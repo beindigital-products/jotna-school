@@ -62,7 +62,7 @@ export function Footer() {
           <div className="flex flex-col gap-4">
             <Brand size="md" className="h-20 w-auto" />
             <p className="max-w-xs text-sm leading-6 text-gray-600">
-              Apprendre en s&apos;amusant, du CP au CM2. Sans pub, données
+              Apprendre en s&apos;amusant, du CI au CM2. Sans pub, données
               protégées.
             </p>
             <div className="flex flex-wrap items-center gap-2">
@@ -112,7 +112,7 @@ export function Footer() {
             © {new Date().getFullYear()} Jotna School. Tous droits réservés.
           </p>
           <p className="text-xs text-gray-400">
-            Fait avec soin pour les élèves du CP au CM2.
+            Fait avec soin pour les élèves du CI au CM2.
           </p>
         </div>
       </div>
