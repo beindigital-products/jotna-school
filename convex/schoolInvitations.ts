@@ -61,13 +61,14 @@ export const inviteTeacher = mutation({
     if (!school) throw new ConvexError("Créez d'abord votre école.");
 
     // DANS UNE ÉCOLE, UN PROFESSEUR EST LIÉ À UNE CLASSE. Dès que l'école a
-    // des classes, l'invitation en nomme une ; une école qui n'en a pas encore
-    // invite quand même, et attribue la classe ensuite depuis « Mon école ».
+    // une classe sans professeur, l'invitation en nomme une ; sinon (aucune
+    // classe, ou toutes prises) l'école invite quand même, et attribue la
+    // classe ensuite depuis « Mon école ».
     const schoolClasses = await ctx.db
       .query("schoolClasses")
       .withIndex("by_school", (q) => q.eq("schoolId", school._id))
       .take(CLASSES_LIMIT);
-    if (args.schoolClassId === undefined && schoolClasses.length > 0) {
+    if (args.schoolClassId === undefined && schoolClasses.some((c) => !c.teacherId)) {
       throw new ConvexError("Choisissez la classe de ce professeur.");
     }
     const chosen =

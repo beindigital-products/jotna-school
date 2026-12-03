@@ -239,8 +239,22 @@ export const todo = query({
       .query("subscriptions")
       .withIndex("by_endsAt", (q) => q.gt("endsAt", now).lt("endsAt", now + 60 * DAY_MS))
       .take(200);
+    // Un client qui a déjà signé la suite n'est pas à relancer.
+    const later = await ctx.db
+      .query("subscriptions")
+      .withIndex("by_endsAt", (q) => q.gt("endsAt", now))
+      .take(CAP.subscriptions);
+    const renewed = (s: Doc<"subscriptions">) =>
+      later.some(
+        (o) =>
+          o.ownerType === s.ownerType &&
+          o.ownerId === s.ownerId &&
+          o.endsAt > s.endsAt &&
+          o.status !== "draft" &&
+          o.status !== "cancelled",
+      );
     const endingActive = ending.filter(
-      (s) => s.status === "active" || s.status === "past_due",
+      (s) => (s.status === "active" || s.status === "past_due") && !renewed(s),
     );
     if (endingActive.length > 0) {
       items.push({

@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { type Id } from "@/convex/_generated/dataModel";
 import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useIdParam } from "@/components/dashboard/use-id-param";
 import {
   AlertCircle,
   BookOpen,
@@ -167,10 +167,9 @@ function Progress({
 }
 
 function TeacherPdfUploadDetailPageInner() {
-  const searchParams = useSearchParams();
-  // Sans identifiant, la lecture est sautée : une chaîne vide passée comme
-  // identifiant Convex fait lever la requête et tombe la page.
-  const id = searchParams.get("id") ?? "";
+  // Sans identifiant bien formé, la lecture est sautée : passé à Convex, il
+  // fait lever la requête et tombe la page.
+  const id = useIdParam() ?? "";
   const uploadId = id as Id<"pdfUploads">;
   // Le serveur rend `null` pour l'import d'un autre professeur : pas besoin
   // de relire le profil ici pour le renvoyer.

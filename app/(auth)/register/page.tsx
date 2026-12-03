@@ -218,7 +218,7 @@ function LaunchGate({
         >
           activez votre espace parent ici
         </Link>
-        .
+        . Avant le lancement, un code d&apos;invitation est aussi demandé.
       </div>
 
       <p className="text-center text-sm text-gray-600">

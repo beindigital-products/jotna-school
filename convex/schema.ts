@@ -672,7 +672,13 @@ export default defineSchema({
     removedAt: v.optional(v.number()),
   })
     .index("by_school", ["schoolId"])
-    .index("by_profile", ["profileId"]),
+    .index("by_profile", ["profileId"])
+    // Chaque départ puis retour ajoute une ligne : les lignes actives et les
+    // sorties se lisent par statut, pour qu'une lecture bornée ne manque pas
+    // la ligne qui compte.
+    .index("by_school_and_status", ["schoolId", "status"])
+    .index("by_profile_and_status", ["profileId", "status"])
+    .index("by_profile_school_status", ["profileId", "schoolId", "status"]),
 
   // Les essais ratés de codes (`convex/codeAttempts.ts`) : un professeur qui
   // essaie des codes élèves au hasard est freiné. Une ligne par professeur et

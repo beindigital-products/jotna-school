@@ -16,7 +16,6 @@ import {
   drawStudentCode,
   ensurePersonalSchool,
   loginCodeOf,
-  STAFF_PER_PROFILE_LIMIT,
   placeStudentInClass,
 } from "./classroomHelpers";
 
@@ -471,14 +470,14 @@ export const joinSchoolWithCode = mutation({
     // RETIRÉ PAR L'ÉCOLE, IL NE REVIENT PAS PAR LE CODE. Sans ce refus, retirer
     // un professeur ne coupait rien : il connaît le code école et le
     // ressaisissait. La direction peut le réinviter, ou changer le code.
-    const history = await ctx.db
+    const lastExit = await ctx.db
       .query("schoolStaff")
-      .withIndex("by_profile", (q) => q.eq("profileId", profile._id))
-      .take(STAFF_PER_PROFILE_LIMIT);
-    const exits = history
-      .filter((row) => row.schoolId === school._id && row.status === "removed")
-      .sort((a, b) => (b.removedAt ?? 0) - (a.removedAt ?? 0));
-    if (exits[0]?.removedBy === "school") {
+      .withIndex("by_profile_school_status", (q) =>
+        q.eq("profileId", profile._id).eq("schoolId", school._id).eq("status", "removed"),
+      )
+      .order("desc")
+      .first();
+    if (lastExit?.removedBy === "school") {
       throw new ConvexError(
         `La direction de ${school.name} vous a retiré de l'école. Pour y ` +
           "revenir, demandez-lui une invitation.",

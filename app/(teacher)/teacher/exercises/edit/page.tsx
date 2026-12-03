@@ -4,7 +4,7 @@ import { Suspense, useState } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
-import { useSearchParams } from "next/navigation";
+import { useIdParam } from "@/components/dashboard/use-id-param";
 import { FileQuestion, Plus, Save, X } from "lucide-react";
 import { useServerFormSync } from "@/hooks/use-server-form-sync";
 import type { ExerciseType } from "@/convex/exerciseTypes";
@@ -63,10 +63,9 @@ function NotFound({ title }: { title: string }) {
 }
 
 function TeacherExerciseEditPageInner() {
-  const searchParams = useSearchParams();
-  // Sans identifiant, la lecture est sautée : une chaîne vide passée comme
-  // identifiant Convex fait lever la requête et tombe la page.
-  const id = searchParams.get("id") ?? "";
+  // Sans identifiant bien formé, la lecture est sautée : passé à Convex, il
+  // fait lever la requête et tombe la page.
+  const id = useIdParam() ?? "";
   const exerciseId = id as Id<"exercises">;
   const exercise = useQuery(
     api.exercises.getById,

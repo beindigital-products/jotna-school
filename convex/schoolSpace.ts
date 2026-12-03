@@ -53,10 +53,18 @@ export const mySchool = query({
       return { school: null, teachers: [], formerTeachers: [], classes: [] };
     }
 
-    const staff = await ctx.db
-      .query("schoolStaff")
-      .withIndex("by_school", (q) => q.eq("schoolId", school._id))
-      .take(STAFF_LIMIT);
+    const staffByStatus = (status: "active" | "removed") =>
+      ctx.db
+        .query("schoolStaff")
+        .withIndex("by_school_and_status", (q) =>
+          q.eq("schoolId", school._id).eq("status", status),
+        )
+        .order("desc")
+        .take(STAFF_LIMIT);
+    const staff = [
+      ...(await staffByStatus("active")).reverse(),
+      ...(await staffByStatus("removed")),
+    ];
 
     const teachers = [];
     // Les anciens professeurs : la dernière sortie de chacun, s'il n'est pas
@@ -278,6 +286,19 @@ export const removeTeacher = mutation({
       removedBy: "school",
       removedAt: Date.now(),
     });
+
+    // Une invitation restée en attente le ferait revenir : elle tombe avec lui.
+    const pending = await ctx.db
+      .query("schoolInvitations")
+      .withIndex("by_teacher_and_status", (q) =>
+        q.eq("teacherId", args.profileId).eq("status", "pending"),
+      )
+      .take(STAFF_LIMIT);
+    for (const invitation of pending) {
+      if (invitation.schoolId === school._id) {
+        await ctx.db.patch(invitation._id, { status: "cancelled" });
+      }
+    }
 
     const classes = await ctx.db
       .query("schoolClasses")
