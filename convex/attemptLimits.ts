@@ -8,17 +8,15 @@
  *   `recordAttemptFailure` et `clearAttempts`. Elle doit RENDRE son refus au
  *   lieu de lever : une mutation qui lève annule ses écritures, compteur
  *   compris ;
- * - une ACTION (`parentLink.signUpWithCode`) n'a pas de base : elle passe par
- *   les fonctions internes `status`, `fail` et `clear`. Une action ne porte
- *   pas de transaction, chaque appel s'écrit pour de bon, et elle peut lever
- *   après avoir compté l'échec.
+ * - une ACTION (`parentLink.signUpWithCode`) n'a pas de base : elle compte ses
+ *   échecs dans sa propre mutation (`parentLink.claimForSignup`) et efface le
+ *   compteur par la fonction interne `clear`.
  */
 import { v } from "convex/values";
 
 import type { Doc } from "./_generated/dataModel";
 import {
   internalMutation,
-  internalQuery,
   type MutationCtx,
   type QueryCtx,
 } from "./_generated/server";
@@ -88,17 +86,6 @@ export async function clearAttempts(
 }
 
 // ── Pour les actions ────────────────────────────────────────────────────────
-
-export const status = internalQuery({
-  args: { scope: scopeValidator, subject: v.string() },
-  handler: async (ctx, args) => attemptStatus(ctx, args.scope, args.subject, Date.now()),
-});
-
-export const fail = internalMutation({
-  args: { scope: scopeValidator, subject: v.string() },
-  handler: async (ctx, args) =>
-    recordAttemptFailure(ctx, args.scope, args.subject, Date.now()),
-});
 
 export const clear = internalMutation({
   args: { scope: scopeValidator, subject: v.string() },

@@ -122,7 +122,7 @@ describe("cleanCouponDraft : bornes", () => {
     expect(cleanCouponDraft({ ...base, label: " \n\t " }, NOW).ok).toBe(false);
   });
 
-  it("borne le code choisi à 4..24 lettres ou chiffres, après normalisation", () => {
+  it("borne le code choisi à 8..24 lettres ou chiffres, après normalisation", () => {
     expect(cleanCouponDraft({ ...base, customCode: "a-b-c-d-e-f-g-h" }, NOW).ok).toBe(true);
     expect(cleanCouponDraft({ ...base, customCode: "a-b-c-d-e-f-g" }, NOW).ok).toBe(false);
     expect(cleanCouponDraft({ ...base, customCode: "x".repeat(24) }, NOW).ok).toBe(true);

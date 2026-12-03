@@ -38,7 +38,9 @@ Convex sont une API publique. Le refus est donc au serveur, à deux endroits de
 Il reconnaît une inscription publique au champ que `profile()` joint au profil
 (`SELF_SIGNUP_INVITATION_FIELD`) : `profile()` n'est appelé que par les flux du
 fournisseur `Password`, jamais par `createAccount`, donc un provisionnement ne
-porte pas ce champ et ne demande pas de code.
+porte pas ce champ et ne demande pas de code. Seule exception avant le
+lancement : l'inscription par billet parent, qui le joint elle-même (voir plus
+bas).
 
 Les règles (forme du code, motifs de refus, phrases) sont dans
 `convex/invitationRules.ts`, pures et testées ; les fonctions dans

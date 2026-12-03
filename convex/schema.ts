@@ -1589,7 +1589,8 @@ export default defineSchema({
   // LE FREIN D'ESSAIS RATÉS (`attemptLimits.ts`, règles dans
   // `attemptLimitRules.ts`). Une ligne par clé : `coupon:<profil>` pour un
   // compte qui saisit des codes promo, `parentTicket:<code d'invitation>` pour
-  // une inscription par billet parent. Écrite seulement quand une tentative
+  // une inscription par billet parent, `parentTicketLinked:<profil>` pour un
+  // parent connecté. Écrite seulement quand une tentative
   // échoue, effacée au premier succès.
   attemptLimits: defineTable({
     key: v.string(),

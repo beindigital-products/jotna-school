@@ -63,6 +63,15 @@ const LINKED_REFUSALS = {
 } as const;
 
 /**
+ * Ce compte peut-il rattacher un enfant comme parent ? Demandé AVANT de lire le
+ * billet : sinon un compte élève ou professeur devinerait des billets et lirait
+ * des prénoms.
+ */
+function mayLinkAsParent(role: string): boolean {
+  return decideLinkChild({ guardianRole: role, relation: "parent", targetRole: "student" }).ok;
+}
+
+/**
  * Compte un billet refusé pour ce parent, et rend le refus à afficher, avec
  * le blocage s'il vient d'être posé.
  */
@@ -120,6 +129,9 @@ export const checkCode = mutation({
   args: { code: v.string() },
   handler: async (ctx, args): Promise<TicketResult> => {
     const guardian = await linkedGuardian(ctx);
+    if (!mayLinkAsParent(guardian.role)) {
+      return { ok: false, tone: "error", message: LINKED_REFUSALS.notParent };
+    }
     const now = Date.now();
     const gate = await attemptStatus(ctx, "parentTicketLinked", guardian._id, now);
     if (!gate.allowed) {
@@ -170,6 +182,9 @@ export const redeemCode = mutation({
   args: { code: v.string() },
   handler: async (ctx, args): Promise<TicketResult> => {
     const guardian = await linkedGuardian(ctx);
+    if (!mayLinkAsParent(guardian.role)) {
+      return { ok: false, tone: "error", message: LINKED_REFUSALS.notParent };
+    }
     const now = Date.now();
     const gate = await attemptStatus(ctx, "parentTicketLinked", guardian._id, now);
     if (!gate.allowed) {
@@ -229,7 +244,7 @@ export const redeemCode = mutation({
       return {
         ok: false,
         tone: "warning",
-        message: "Cet enfant figure déjà dans votre espace — rien n'a été modifié.",
+        message: "Cet enfant figure déjà dans votre espace. Ce billet ne peut plus servir.",
       };
     }
 
@@ -270,7 +285,7 @@ export const redeemCode = mutation({
 //
 // LE FREIN PORTE SUR LE CODE D'INVITATION (`attemptLimits`, portée
 // `parentTicket`) : 5 billets faux par code d'invitation en 15 minutes, puis
-// 30 minutes de blocage. Une action n'a pas d'adresse IP à freiner ; le code
+// 15 minutes de blocage. Une action n'a pas d'adresse IP à freiner ; le code
 // d'invitation est la seule clé que l'attaquant ne peut pas changer à volonté,
 // et un mauvais billet ne le consomme pas.
 //

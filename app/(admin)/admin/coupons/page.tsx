@@ -212,7 +212,7 @@ function CreateCouponForm({
       <Field
         label="Code (facultatif)"
         htmlFor="coupon-code"
-        hint="Laissez vide pour un code tiré au sort (PROMO-XXXX-XXXX). Sinon, de 4 à 24 lettres ou chiffres."
+        hint="Laissez vide pour un code tiré au sort (PROMO-XXXX-XXXX). Sinon, de 8 à 24 lettres ou chiffres."
       >
         <Input
           id="coupon-code"
