@@ -67,7 +67,12 @@ export const COUPON_LIMITS = {
   maxAmountFcfa: 10_000_000,
   maxUses: 10_000,
   labelMax: 80,
-  customCodeMin: 4,
+  /**
+   * Huit au moins : un code choisi se devine plus facilement qu'un code tiré.
+   * À quatre caractères, tout l'espace se balayait en une heure et demie
+   * (campagne QA du 24 novembre 2026, SEC-001).
+   */
+  customCodeMin: 8,
   customCodeMax: 24,
 } as const;
 

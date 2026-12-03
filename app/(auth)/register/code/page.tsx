@@ -3,8 +3,8 @@
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, Ticket } from "lucide-react";
 import { refusalMessage } from "@/lib/refusalMessage";
@@ -16,20 +16,36 @@ import { refusalMessage } from "@/lib/refusalMessage";
  * avec un code d'invitation `JOTNA-…`). Cet écran reste pour les familles
  * d'une école qui a importé ses élèves (`studentImport`) : le billet porte un
  * code qui crée le compte ET rattache l'enfant déjà inscrit
- * (`parentLink.signUpWithCode`). Ce chemin ne demande pas de code
- * d'invitation : le billet en tient lieu, et l'école qui l'a imprimé a déjà
- * été admise.
+ * (`parentLink.signUpWithCode`).
+ *
+ * AVANT LE LANCEMENT, IL FAUT AUSSI UN CODE D'INVITATION (`JOTNA-…`), comme
+ * sur `/register` : règle du propriétaire, appliquée à ce chemin le 24
+ * novembre 2026 (le billet seul ouvrait un compte, et se devinait). Le lien
+ * d'invitation `/register/code/?code=…` le remplit d'avance.
  *
  * LA CONNEXION SUIT LA CRÉATION, dans la foulée. L'action serveur crée le
  * compte mais n'ouvre pas de session : sans ce second appel, la famille
  * devrait retaper les mêmes identifiants sur l'écran d'à côté.
  */
 export default function ParentActivationPage() {
+  // `useSearchParams` exige une frontière Suspense en export statique.
+  return (
+    <Suspense fallback={null}>
+      <ParentActivationForm />
+    </Suspense>
+  );
+}
+
+function ParentActivationForm() {
   const { signIn } = useAuthActions();
+  const searchParams = useSearchParams();
   const signUpWithCode = useAction(api.parentLink.signUpWithCode);
   const router = useRouter();
 
   const [code, setCode] = useState("");
+  const [invitationCode, setInvitationCode] = useState(
+    () => searchParams.get("code") ?? "",
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,7 +66,7 @@ export default function ParentActivationPage() {
 
     setLoading(true);
     try {
-      await signUpWithCode({ code, name, email, password });
+      await signUpWithCode({ code, invitationCode, name, email, password });
     } catch (err) {
       // Le serveur distingue code inconnu, code déjà utilisé et code expiré :
       // trois gestes différents pour la famille. On affiche sa phrase.
@@ -118,6 +134,27 @@ export default function ParentActivationPage() {
         </div>
         <p className="mt-1 text-xs text-gray-500">
           Le code ne contient ni O, ni I, ni zéro.
+        </p>
+      </div>
+
+      <div>
+        <label htmlFor="invitation-code" className="block text-sm font-medium mb-1">
+          Code d&apos;invitation
+        </label>
+        <input
+          id="invitation-code"
+          type="text"
+          required
+          autoCapitalize="characters"
+          spellCheck={false}
+          value={invitationCode}
+          onChange={(e) => setInvitationCode(e.target.value)}
+          placeholder="JOTNA-XXXX-XXXX"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono tracking-wide focus:outline-none focus:ring-2 focus:ring-amber-500"
+        />
+        <p className="mt-1 text-xs text-gray-500">
+          Jotna School n&apos;est pas encore lancé : il faut aussi le code
+          d&apos;invitation reçu de l&apos;équipe ou de l&apos;école.
         </p>
       </div>
 

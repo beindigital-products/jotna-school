@@ -56,6 +56,9 @@ npx convex run invitations:issue '{"label":"Équipe Jotna","maxUses":1}'
 
 - au serveur, retirer le contrôle du code dans `Password.profile()` et l'appel
   à `redeemInvitation` dans `createOrUpdateUser` (`convex/auth.ts`) ;
+- dans `parentLink.signUpWithCode`, retirer l'exigence du code d'invitation et
+  le champ « Code d'invitation » de `/register/code`, en gardant un frein
+  d'essais ratés (aujourd'hui posé sur le code d'invitation) ;
 - sur le site, retirer `SignupGateProvider` de `app/page.tsx` et de
   `app/(auth)/layout.tsx` (les boutons redeviennent de simples liens), retirer
   l'étape du code dans `app/(auth)/register/page.tsx`, et reprendre les textes
@@ -69,15 +72,16 @@ Les codes et leur historique peuvent rester en base : ils ne gênent rien.
 | Rôle | Qui crée le compte | Ce qui autorise |
 | --- | --- | --- |
 | `parent`, `professeur`, `directeur` | La personne, sur `/register` | Un code d'invitation, avant le lancement. Le rôle est filtré (`decideSelfSignupRole`) : jamais `student`, jamais `admin` |
-| `parent` | La famille, sur `/register/code` | Un billet émis par l'école pour son enfant (`PIO-…`) |
+| `parent` | La famille, sur `/register/code` | Un billet émis par l'école pour son enfant (`PIO-…`) ET, avant le lancement, un code d'invitation |
 | `student` | Un parent, un professeur ou un directeur connecté | `studentAccounts.creationRights` : son enfant, ou une de ses classes |
 | `student` | L'école, par import de sa liste d'élèves | Lien : le personnel n'importe que dans son école |
 | `directeur`, `professeur` | L'équipe Jotna, depuis la fiche de l'école | `callerIsAdmin` |
 | `admin` | Personne | Se pose sur le déploiement, hors de l'application |
 
-Seule la première ligne demande un code d'invitation. Le billet d'une école en
-tient lieu pour une famille : il a été imprimé par une école déjà admise, pour
-un enfant nommé.
+Les deux premières lignes demandent un code d'invitation avant le lancement.
+Le billet d'une école en tenait lieu jusqu'au 24 novembre 2026 ; la campagne QA
+de ce jour a montré qu'un billet se devinait sans session (SEC-001@1853), et le
+propriétaire a choisi d'exiger les deux.
 
 ## Comment chacun se connecte
 
@@ -201,13 +205,30 @@ code de connexion engendré pour l'enfant.
 ## Faiblesse connue
 
 `parentLink.signUpWithCode` est publique et non authentifiée : elle ne peut
-pas l'être autrement, son appelant n'a pas encore de compte. Rien ne limite
-son débit. Un code deviné donne donc un compte, là où il ne donnait qu'un
-rattachement auparavant.
+pas l'être autrement, son appelant n'a pas encore de compte. Depuis le 24
+novembre 2026, elle exige un code d'invitation, et chaque billet refusé compte
+contre ce code : 5 billets faux en 15 minutes bloquent le code d'invitation 15
+minutes (`attemptLimits`, portée `parentTicket`). Une action n'a pas d'adresse
+IP à freiner ; le code d'invitation est la clé que l'attaquant ne choisit pas.
 
-L'écart reste mesuré : l'espace de codes se compte en centaines de millions,
-chaque code meurt à la première consommation et expire seul. La limitation de
-débit se traite au niveau du déploiement, pas dans le code applicatif.
+Les codes promo sont freinés de la même façon, par compte (`coupons.redeem`,
+5 essais ratés en 15 minutes) ; un appel sans session est refusé sans lire le
+code. Règles : `convex/attemptLimitRules.ts`.
+
+Un parent connecté qui saisit un billet (`/parent/children/code`) passe par
+deux mutations freinées par compte : `parentLink.checkCode` (aperçu du prénom)
+et `redeemCode` (rattachement), 5 billets refusés en 15 minutes puis 30
+minutes de blocage. L'ancienne requête `previewCode`, qui ne pouvait rien
+compter, est supprimée. Le frein de l'inscription par billet lit et compte
+dans une seule mutation (`parentLink.claimForSignup`), pour que des appels
+simultanés ne le dépassent pas.
+
+Limite assumée : le frein de l'inscription par billet porte sur le code
+d'invitation. Cinq billets faux bloquent donc 15 minutes toutes les familles
+qui partagent ce code d'invitation. Préférer des codes d'invitation à peu de
+places pour les familles.
+
+Reste sans frein : `invitations.check` (huit symboles, voir ci-dessous).
 
 `invitations.check` est dans le même cas : la pop-up l'appelle sans session,
 pour dire tout de suite si un code d'invitation est bon. Les codes d'invitation

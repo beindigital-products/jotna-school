@@ -31,12 +31,20 @@ export function CouponRedeemCard() {
   const redemptions = useQuery(api.coupons.myRedemptions);
   const [code, setCode] = useState("");
   const [done, setDone] = useState<string | null>(null);
+  const [refused, setRefused] = useState<string | null>(null);
   const { busy, error, run } = useAsyncAction("Le code n'a pas pu être utilisé.");
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    // Un second envoi pendant le premier compterait un essai de plus.
+    if (busy) return;
     setDone(null);
+    setRefused(null);
     const result = await run(() => redeem({ code }));
+    if (result && !result.ok) {
+      setRefused(result.message);
+      return;
+    }
     if (result) {
       setCode("");
       setDone(
@@ -69,6 +77,7 @@ export function CouponRedeemCard() {
             onChange={(e) => {
               setCode(e.target.value);
               setDone(null);
+              setRefused(null);
             }}
           />
           <Button
@@ -82,7 +91,7 @@ export function CouponRedeemCard() {
         </div>
       </Field>
 
-      {error && <Notice tone="error">{error}</Notice>}
+      {(refused ?? error) && <Notice tone="error">{refused ?? error}</Notice>}
       {done && <Notice tone="success">Code accepté : {done}</Notice>}
 
       {redemptions && redemptions.length > 0 && (

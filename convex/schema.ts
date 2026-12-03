@@ -1586,6 +1586,18 @@ export default defineSchema({
     createdBy: v.id("profiles"),
   }).index("by_code", ["code"]),
 
+  // LE FREIN D'ESSAIS RATÉS (`attemptLimits.ts`, règles dans
+  // `attemptLimitRules.ts`). Une ligne par clé : `coupon:<profil>` pour un
+  // compte qui saisit des codes promo, `parentTicket:<code d'invitation>` pour
+  // une inscription par billet parent. Écrite seulement quand une tentative
+  // échoue, effacée au premier succès.
+  attemptLimits: defineTable({
+    key: v.string(),
+    failures: v.number(),
+    windowStartedAt: v.number(),
+    lockedUntil: v.optional(v.number()),
+  }).index("by_key", ["key"]),
+
   // Une utilisation de coupon par un compte. L'avantage est COPIÉ à
   // l'utilisation : désactiver le coupon ensuite ne retire rien à qui l'a déjà
   // pris. `schoolId` : l'école du compte `directeur`, s'il en a une.

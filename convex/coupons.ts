@@ -18,10 +18,13 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx } from "./_generated/server";
 import { callerAdminProfile, callerIsAdmin, callerProfile } from "./access";
+import { lockMessage } from "./attemptLimitRules";
+import { attemptStatus, clearAttempts, recordAttemptFailure } from "./attemptLimits";
 import {
   buildCouponCode,
   cleanCouponDraft,
   COUPON_REFUSALS,
+  COUPON_ROLES,
   couponStatus,
   decideCouponRedemption,
   describeCouponBenefit,
@@ -222,28 +225,53 @@ async function ownedSchoolId(
   return schools.find((school) => school.kind !== "personal")?._id;
 }
 
+export type RedeemResult =
+  | { ok: true; benefitLabel: string; accessUntil: number | null }
+  | { ok: false; message: string };
+
 /**
- * Utilise un coupon pour le compte connecté, ou LÈVE avec la phrase à
- * afficher. Le compteur et la ligne d'utilisation s'écrivent dans la même
- * transaction : deux comptes sur la dernière place n'entrent pas tous les deux.
+ * Utilise un coupon pour le compte connecté.
+ *
+ * LE REFUS EST RENDU, PAS LEVÉ. Chaque code faux est compté
+ * (`attemptLimits`, 5 essais ratés par compte en 15 minutes, puis 15 minutes
+ * de blocage) : une mutation qui lève annulerait ce compte. La carte « Code
+ * promo » affiche `message`.
+ *
+ * L'ORDRE DES CONTRÔLES FERME L'ORACLE. Sans session, puis avec un compte qui
+ * n'a pas droit aux coupons (élève, admin), puis pendant un blocage, la
+ * mutation répond SANS LIRE le coupon : la réponse ne dit rien de l'existence
+ * d'un code. Avant ce correctif, un appel anonyme distinguait un code
+ * inconnu d'un code existant, à 388 essais par seconde (SEC-001, SEC-002).
+ *
+ * Le compteur d'utilisations et la ligne d'utilisation s'écrivent dans la
+ * même transaction : deux comptes sur la dernière place n'entrent pas tous
+ * les deux.
  */
 export const redeem = mutation({
   args: { code: v.string() },
-  handler: async (
-    ctx,
-    args,
-  ): Promise<{ benefitLabel: string; accessUntil: number | null }> => {
-    const code = normalizeCouponCode(args.code);
-    if (code === "") throw new ConvexError(COUPON_REFUSALS.missing);
-
+  handler: async (ctx, args): Promise<RedeemResult> => {
     const profile = await callerProfile(ctx);
+    if (profile === null) {
+      throw new ConvexError("Connectez-vous pour utiliser un code.");
+    }
+    if (!(COUPON_ROLES as readonly string[]).includes(profile.role)) {
+      return { ok: false, message: COUPON_REFUSALS.not_eligible };
+    }
+
+    const now = Date.now();
+    const gate = await attemptStatus(ctx, "coupon", profile._id, now);
+    if (!gate.allowed) return { ok: false, message: lockMessage(gate.retryAt, now) };
+
+    const code = normalizeCouponCode(args.code);
+    if (code === "") return { ok: false, message: COUPON_REFUSALS.missing };
+
     const coupon = await ctx.db
       .query("coupons")
       .withIndex("by_code", (q) => q.eq("code", code))
       .unique();
 
     const already =
-      profile !== null && coupon !== null
+      coupon !== null
         ? await ctx.db
             .query("couponRedemptions")
             .withIndex("by_profileId_and_couponId", (q) =>
@@ -252,17 +280,26 @@ export const redeem = mutation({
             .first()
         : null;
 
-    const now = Date.now();
     const decision = decideCouponRedemption({
       coupon,
-      role: profile?.role ?? null,
+      role: profile.role,
       alreadyRedeemed: already !== null,
       now,
     });
-    if (!decision.ok) throw new ConvexError(COUPON_REFUSALS[decision.reason]);
-    // La règle a refusé tout `null` et tout rôle hors de `COUPON_ROLES`.
-    const caller = profile!;
+    if (!decision.ok) {
+      const { lockedUntil } = await recordAttemptFailure(ctx, "coupon", profile._id, now);
+      return {
+        ok: false,
+        message:
+          lockedUntil !== null
+            ? `${COUPON_REFUSALS[decision.reason]} ${lockMessage(lockedUntil, now)}`
+            : COUPON_REFUSALS[decision.reason],
+      };
+    }
+    // La règle a refusé un coupon `null`.
+    const caller = profile;
     const found = coupon!;
+    await clearAttempts(ctx, "coupon", caller._id);
 
     const accessUntil = freeAccessUntil(found.benefit, now);
     await ctx.db.patch("coupons", found._id, { useCount: found.useCount + 1 });
@@ -276,6 +313,7 @@ export const redeem = mutation({
       accessUntil,
     });
     return {
+      ok: true,
       benefitLabel: describeCouponBenefit(found.benefit),
       accessUntil: accessUntil ?? null,
     };

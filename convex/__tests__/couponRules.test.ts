@@ -79,7 +79,8 @@ describe("cleanCouponDraft", () => {
     [{ benefitKind: "percent", benefitValue: 120 }, "1 à 100 %"],
     [{ benefitKind: "amount", benefitValue: 50 }, "remise va de"],
     [{ maxUses: 0 }, "sert de 1"],
-    [{ customCode: "ab" }, "4 à 24"],
+    [{ customCode: "ab" }, "8 à 24"],
+    [{ customCode: "rent27" }, "8 à 24"],
     [{ expiresAt: NOW - 1 }, "déjà passée"],
     [{ startsAt: NOW + 5 * DAY, expiresAt: NOW + 2 * DAY }, "après le début"],
   ])("refuse %o", (patch, fragment) => {

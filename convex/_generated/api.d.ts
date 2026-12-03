@@ -37,6 +37,8 @@ import type * as arabic_progressRules from "../arabic/progressRules.js";
 import type * as arabic_quran from "../arabic/quran.js";
 import type * as arabic_speechText from "../arabic/speechText.js";
 import type * as arabic_voice from "../arabic/voice.js";
+import type * as attemptLimitRules from "../attemptLimitRules.js";
+import type * as attemptLimits from "../attemptLimits.js";
 import type * as attempts from "../attempts.js";
 import type * as attemptsExplain from "../attemptsExplain.js";
 import type * as attemptsVerify from "../attemptsVerify.js";
@@ -343,6 +345,8 @@ declare const fullApi: ApiFromModules<{
   "arabic/quran": typeof arabic_quran;
   "arabic/speechText": typeof arabic_speechText;
   "arabic/voice": typeof arabic_voice;
+  attemptLimitRules: typeof attemptLimitRules;
+  attemptLimits: typeof attemptLimits;
   attempts: typeof attempts;
   attemptsExplain: typeof attemptsExplain;
   attemptsVerify: typeof attemptsVerify;

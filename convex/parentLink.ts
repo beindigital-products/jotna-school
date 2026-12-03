@@ -2,14 +2,21 @@ import { ConvexError, v } from "convex/values";
 import {
   action,
   internalMutation,
-  internalQuery,
   mutation,
-  query,
+  type MutationCtx,
 } from "./_generated/server";
-import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
+import { api, internal } from "./_generated/api";
 import { createAccount, getAuthUserId } from "@convex-dev/auth/server";
 import { decideLinkChild } from "./linkRules";
 import { normalizeCode } from "./importCodes";
+import {
+  INVITATION_REFUSALS,
+  normalizeInvitationCode,
+  SELF_SIGNUP_INVITATION_FIELD,
+} from "./invitationRules";
+import { lockMessage } from "./attemptLimitRules";
+import { attemptStatus, clearAttempts, recordAttemptFailure } from "./attemptLimits";
 
 // ---------------------------------------------------------------------------
 // RATTACHEMENT D'UN PARENT PAR CODE — spec §6.3.
@@ -36,8 +43,63 @@ import { normalizeCode } from "./importCodes";
 /** Liens lus pour un tuteur — au-delà, la question du doublon change d'échelle. */
 const GUARDIAN_LINKS_LIMIT = 200;
 
+/** Ce que rendent `checkCode` et `redeemCode` : jamais une exception pour un code faux. */
+export type TicketResult =
+  | { ok: true; studentName: string }
+  | { ok: false; message: string; tone: "error" | "warning" };
+
+const LINKED_REFUSALS = {
+  unknown:
+    "Ce code n'existe pas. Vérifiez les caractères du billet — il ne " +
+    "contient ni O ni I ni zéro, que des lettres et des chiffres nets.",
+  expired: "Ce code a expiré. L'école peut en imprimer un nouveau.",
+  redeemed:
+    "Ce code a déjà été utilisé par un autre adulte de la famille. " +
+    "Demandez-en un nouveau à l'école si vous devez y accéder aussi.",
+  redeemedBySelf:
+    "Vous avez déjà utilisé ce code : cet enfant figure dans votre espace.",
+  notStudent: "Ce code ne désigne plus un élève.",
+  notParent: "Seul un compte parent peut rattacher un enfant.",
+} as const;
+
 /**
- * Regarde un code sans le consommer, pour que l'écran confirme AVANT d'agir.
+ * Compte un billet refusé pour ce parent, et rend le refus à afficher, avec
+ * le blocage s'il vient d'être posé.
+ */
+async function refuseTicket(
+  ctx: MutationCtx,
+  guardianId: Id<"profiles">,
+  message: string,
+  tone: "error" | "warning",
+  now: number,
+): Promise<TicketResult> {
+  const { lockedUntil } = await recordAttemptFailure(
+    ctx,
+    "parentTicketLinked",
+    guardianId,
+    now,
+  );
+  return {
+    ok: false,
+    tone: lockedUntil !== null ? "error" : tone,
+    message: lockedUntil !== null ? `${message} ${lockMessage(lockedUntil, now)}` : message,
+  };
+}
+
+/** Le parent connecté, ou une exception (pas de compte, pas de profil). */
+async function linkedGuardian(ctx: MutationCtx) {
+  const userId = await getAuthUserId(ctx);
+  if (userId === null) throw new ConvexError("Non authentifié");
+  const guardian = await ctx.db
+    .query("profiles")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .unique();
+  if (!guardian) throw new ConvexError("Profil introuvable");
+  return guardian;
+}
+
+/**
+ * Regarde un billet sans le consommer, pour que l'écran confirme AVANT d'agir.
  *
  * Un parent qui tape un code veut voir le prénom de son enfant s'afficher avant
  * de valider : c'est ce qui rattrape une faute de frappe qui tomberait par
@@ -45,39 +107,49 @@ const GUARDIAN_LINKS_LIMIT = 200;
  * difficilement réversible — rien dans le dépôt ne défait un `studentGuardians`
  * — donc la confirmation n'est pas du confort.
  *
- * ELLE NE REND QUE LE PRÉNOM, jamais l'identifiant de l'élève ni sa classe : un
- * code juste suffit à lire ce nom, et il n'y a pas de raison d'en dire plus à
- * qui n'a pas encore prouvé qu'il est le bon parent. Une requête ne lève
- * jamais : `null` couvre l'inconnu comme le périmé.
+ * UNE MUTATION, ET NON PLUS UNE REQUÊTE. La requête `previewCode` répondait
+ * sans limite (100 billets en 25 ms, campagne QA du 24 novembre 2026,
+ * CON-001) : une requête ne peut rien écrire, donc rien compter. Chaque
+ * billet refusé compte ici contre le parent (`attemptLimits`, portée
+ * `parentTicketLinked` : 5 en 15 minutes, puis 30 minutes de blocage), et le
+ * refus est RENDU, pas levé, pour que le compte soit écrit.
+ *
+ * ELLE NE REND QUE LE PRÉNOM, jamais l'identifiant de l'élève ni sa classe.
  */
-export const previewCode = query({
+export const checkCode = mutation({
   args: { code: v.string() },
-  handler: async (ctx, args) => {
-    const userId = await getAuthUserId(ctx);
-    if (userId === null) return null;
+  handler: async (ctx, args): Promise<TicketResult> => {
+    const guardian = await linkedGuardian(ctx);
+    const now = Date.now();
+    const gate = await attemptStatus(ctx, "parentTicketLinked", guardian._id, now);
+    if (!gate.allowed) {
+      return { ok: false, tone: "error", message: lockMessage(gate.retryAt, now) };
+    }
 
     const normalized = normalizeCode(args.code);
-    if (normalized === "") return null;
-
-    // `.first()` ET NON `.unique()` : une REQUÊTE ne lève jamais (convention du
-    // dépôt), et `.unique()` lève sur un doublon. L'unicité est vérifiée à
-    // l'émission ; si elle était malgré tout violée, mieux vaut un écran qui
-    // montre un enfant qu'un écran qui casse. La mutation, elle, garde
-    // `.unique()` — c'est là que l'invariant doit se faire entendre.
+    if (normalized === "") {
+      return { ok: false, tone: "error", message: "Saisissez le code inscrit sur le billet." };
+    }
     const link = await ctx.db
       .query("parentLinkCodes")
       .withIndex("by_code", (q) => q.eq("code", normalized))
       .first();
-    if (!link) return null;
-    if (link.redeemedBy) return { status: "redeemed" as const, name: null };
-    if (link.expiresAt <= Date.now()) {
-      return { status: "expired" as const, name: null };
+    if (!link) {
+      return refuseTicket(ctx, guardian._id, LINKED_REFUSALS.unknown, "error", now);
     }
-
+    if (link.redeemedBy) {
+      return link.redeemedBy === guardian._id
+        ? { ok: false, tone: "warning", message: LINKED_REFUSALS.redeemedBySelf }
+        : refuseTicket(ctx, guardian._id, LINKED_REFUSALS.redeemed, "warning", now);
+    }
+    if (link.expiresAt <= now) {
+      return refuseTicket(ctx, guardian._id, LINKED_REFUSALS.expired, "warning", now);
+    }
     const student = await ctx.db.get(link.studentId);
-    if (!student) return null;
-
-    return { status: "ready" as const, name: student.name };
+    if (!student || student.role !== "student") {
+      return refuseTicket(ctx, guardian._id, LINKED_REFUSALS.notStudent, "error", now);
+    }
+    return { ok: true, studentName: student.name };
   },
 });
 
@@ -89,28 +161,24 @@ export const previewCode = query({
  * où deux parents consomment le même code, et Convex sérialise les
  * transactions précisément pour qu'on n'ait pas à y penser.
  *
- * LES REFUS SE DISTINGUENT, à dessein. « Code inconnu », « déjà utilisé » et
- * « expiré » appellent trois gestes différents — retaper, demander à l'autre
- * parent, en redemander un à l'école — et les confondre en un « code invalide »
- * laisserait la famille sans savoir quoi faire. Rien n'est divulgué pour
- * autant : ces réponses ne valent que pour qui tient déjà un code, et l'espace
- * de codes se compte en centaines de millions.
+ * LES REFUS SE DISTINGUENT, à dessein : retaper, demander à l'autre parent,
+ * en redemander un à l'école sont trois gestes différents. Ils sont RENDUS et
+ * comptés, comme dans `checkCode` : sans ce frein, un compte connecté essayait
+ * 100 billets en 278 ms (CON-001).
  */
 export const redeemCode = mutation({
   args: { code: v.string() },
-  handler: async (ctx, args) => {
-    const userId = await getAuthUserId(ctx);
-    if (userId === null) throw new ConvexError("Non authentifié");
-
-    const guardian = await ctx.db
-      .query("profiles")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .unique();
-    if (!guardian) throw new ConvexError("Profil introuvable");
+  handler: async (ctx, args): Promise<TicketResult> => {
+    const guardian = await linkedGuardian(ctx);
+    const now = Date.now();
+    const gate = await attemptStatus(ctx, "parentTicketLinked", guardian._id, now);
+    if (!gate.allowed) {
+      return { ok: false, tone: "error", message: lockMessage(gate.retryAt, now) };
+    }
 
     const normalized = normalizeCode(args.code);
     if (normalized === "") {
-      throw new ConvexError("Saisissez le code inscrit sur le billet.");
+      return { ok: false, tone: "error", message: "Saisissez le code inscrit sur le billet." };
     }
 
     const link = await ctx.db
@@ -118,26 +186,15 @@ export const redeemCode = mutation({
       .withIndex("by_code", (q) => q.eq("code", normalized))
       .unique();
     if (!link) {
-      throw new ConvexError(
-        "Ce code n'existe pas. Vérifiez les caractères du billet — il ne " +
-          "contient ni O ni I ni zéro, que des lettres et des chiffres nets.",
-      );
+      return refuseTicket(ctx, guardian._id, LINKED_REFUSALS.unknown, "error", now);
     }
-
     if (link.redeemedBy) {
-      throw new ConvexError(
-        link.redeemedBy === guardian._id
-          ? "Vous avez déjà utilisé ce code : cet enfant figure dans votre espace."
-          : "Ce code a déjà été utilisé par un autre adulte de la famille. " +
-            "Demandez-en un nouveau à l'école si vous devez y accéder aussi.",
-      );
+      return link.redeemedBy === guardian._id
+        ? { ok: false, tone: "warning", message: LINKED_REFUSALS.redeemedBySelf }
+        : refuseTicket(ctx, guardian._id, LINKED_REFUSALS.redeemed, "warning", now);
     }
-
-    const now = Date.now();
     if (link.expiresAt <= now) {
-      throw new ConvexError(
-        "Ce code a expiré. L'école peut en imprimer un nouveau.",
-      );
+      return refuseTicket(ctx, guardian._id, LINKED_REFUSALS.expired, "warning", now);
     }
 
     const student = await ctx.db.get(link.studentId);
@@ -151,11 +208,14 @@ export const redeemCode = mutation({
       targetRole: student?.role ?? null,
     });
     if (!decision.ok) {
-      throw new ConvexError(
-        decision.reason === "target_not_student"
-          ? "Ce code ne désigne plus un élève."
-          : "Seul un compte parent peut rattacher un enfant.",
-      );
+      return {
+        ok: false,
+        tone: "error",
+        message:
+          decision.reason === "target_not_student"
+            ? LINKED_REFUSALS.notStudent
+            : LINKED_REFUSALS.notParent,
+      };
     }
 
     const existing = await ctx.db
@@ -165,13 +225,12 @@ export const redeemCode = mutation({
     if (existing.some((l) => l.studentId === link.studentId)) {
       // Le code est bon et le lien existe déjà : on le consomme quand même,
       // sinon il resterait utilisable par un tiers alors qu'il a servi.
-      await ctx.db.patch(link._id, {
-        redeemedBy: guardian._id,
-        redeemedAt: now,
-      });
-      throw new ConvexError(
-        "Cet enfant figure déjà dans votre espace — rien n'a été modifié.",
-      );
+      await ctx.db.patch(link._id, { redeemedBy: guardian._id, redeemedAt: now });
+      return {
+        ok: false,
+        tone: "warning",
+        message: "Cet enfant figure déjà dans votre espace — rien n'a été modifié.",
+      };
     }
 
     await ctx.db.insert("studentGuardians", {
@@ -179,13 +238,10 @@ export const redeemCode = mutation({
       guardianId: guardian._id,
       relation: "parent",
     });
+    await ctx.db.patch(link._id, { redeemedBy: guardian._id, redeemedAt: now });
+    await clearAttempts(ctx, "parentTicketLinked", guardian._id);
 
-    await ctx.db.patch(link._id, {
-      redeemedBy: guardian._id,
-      redeemedAt: now,
-    });
-
-    return { studentName: student?.name ?? "" };
+    return { ok: true, studentName: student?.name ?? "" };
   },
 });
 
@@ -198,19 +254,28 @@ export const redeemCode = mutation({
 // aucun formulaire qui crée un compte parent. Sans ce qui suit, une famille
 // tenant un billet n'aurait littéralement aucune porte.
 //
-// L'AUTORISATION EST LE CODE, ET RIEN D'AUTRE. Cette action est publique et
-// non authentifiée — elle ne peut pas l'être autrement, son appelant n'a pas
-// encore de compte. C'est le même secret que `redeemCode` exige déjà : usage
-// unique, daté, émis par l'école pour un élève nommé.
+// AVANT LE LANCEMENT, LE BILLET NE SUFFIT PLUS : IL FAUT AUSSI UN CODE
+// D'INVITATION. Règle du propriétaire (12 novembre 2026) : personne ne crée de
+// compte sans un code émis dans `/admin/invitations`. Ce chemin y faisait
+// exception (« le billet en tient lieu »), et la campagne QA du 24 novembre
+// 2026 a montré ce que cela coûtait (SEC-001@1853) : sans session ni frein, un
+// script essayait 1 500 billets par seconde, et un billet deviné donnait le
+// compte parent d'un enfant, puis son code de connexion. Le propriétaire a
+// choisi d'exiger les deux le même jour.
 //
-// CE QUE CELA COÛTE, ET POURQUOI ON L'ACCEPTE. Un code deviné donne ici un
-// compte, là où il ne donnait qu'un rattachement. L'écart est moindre qu'il
-// n'y paraît : avant la fermeture de l'inscription, obtenir le compte d'abord
-// prenait trente secondes et le rattachement suivait. L'espace de codes se
-// compte en centaines de millions, chacun meurt à la première consommation et
-// expire seul. Il n'y a EN REVANCHE aucune limitation de débit sur ce
-// point d'entrée — c'est la faiblesse connue, et elle se traite au niveau du
-// déploiement, pas ici.
+// LE CODE D'INVITATION SE CONSOMME DANS LA TRANSACTION QUI CRÉE LE COMPTE.
+// Il voyage dans le profil sous `SELF_SIGNUP_INVITATION_FIELD`, comme pour
+// une inscription publique : `auth.ts` (`createOrUpdateUser`) le consomme ou
+// annule la création. Aucun compte ne naît sans place comptée.
+//
+// LE FREIN PORTE SUR LE CODE D'INVITATION (`attemptLimits`, portée
+// `parentTicket`) : 5 billets faux par code d'invitation en 15 minutes, puis
+// 30 minutes de blocage. Une action n'a pas d'adresse IP à freiner ; le code
+// d'invitation est la seule clé que l'attaquant ne peut pas changer à volonté,
+// et un mauvais billet ne le consomme pas.
+//
+// LE JOUR DU LANCEMENT, en rouvrant l'inscription (`docs/comptes-et-acces.md`),
+// retirer aussi l'exigence d'invitation ici, et garder un frein.
 //
 // LES MESSAGES DE REFUS RESTENT DISTINCTS, comme dans `redeemCode` : retaper,
 // demander à l'autre parent, ou en redemander un à l'école sont trois gestes
@@ -219,31 +284,58 @@ export const redeemCode = mutation({
 // ---------------------------------------------------------------------------
 
 /**
- * Le code est-il consommable, et par qui ? Lecture seule, avant toute
- * écriture — la vérification qui compte est refaite dans la mutation.
+ * Le billet est-il consommable ? — avec le frein, DANS UNE SEULE TRANSACTION.
+ *
+ * Lire le blocage, lire le billet et compter l'échec se faisaient en trois
+ * appels séparés depuis l'action : 200 appels simultanés évaluaient 44
+ * billets au lieu de 5 (campagne QA du 24 novembre 2026, CON-002). Une
+ * mutation Convex est sérialisable : deux essais sur le même code
+ * d'invitation lisent et écrivent la même ligne `attemptLimits`, donc l'un
+ * des deux rejoue après l'autre.
+ *
+ * Le refus est rendu, pas levé : une mutation qui lève annulerait le
+ * comptage.
  */
-export const claimableCode = internalQuery({
-  args: { code: v.string() },
+export const claimForSignup = internalMutation({
+  args: { code: v.string(), invitationCode: v.string() },
   handler: async (
     ctx,
     args,
-  ): Promise<
-    | { ok: true; studentName: string }
-    | { ok: false; reason: "unknown" | "redeemed" | "expired" | "not_student" }
-  > => {
+  ): Promise<{ ok: true; studentName: string } | { ok: false; message: string }> => {
+    const now = Date.now();
+    const gate = await attemptStatus(ctx, "parentTicket", args.invitationCode, now);
+    if (!gate.allowed) return { ok: false, message: lockMessage(gate.retryAt, now) };
+
     const link = await ctx.db
       .query("parentLinkCodes")
       .withIndex("by_code", (q) => q.eq("code", args.code))
       .first();
-    if (!link) return { ok: false, reason: "unknown" };
-    if (link.redeemedBy) return { ok: false, reason: "redeemed" };
-    if (link.expiresAt <= Date.now()) return { ok: false, reason: "expired" };
-
-    const student = await ctx.db.get(link.studentId);
-    if (!student || student.role !== "student") {
-      return { ok: false, reason: "not_student" };
+    const student = link ? await ctx.db.get(link.studentId) : null;
+    const reason = !link
+      ? "unknown"
+      : link.redeemedBy
+        ? "redeemed"
+        : link.expiresAt <= now
+          ? "expired"
+          : !student || student.role !== "student"
+            ? "not_student"
+            : null;
+    if (reason !== null) {
+      const { lockedUntil } = await recordAttemptFailure(
+        ctx,
+        "parentTicket",
+        args.invitationCode,
+        now,
+      );
+      return {
+        ok: false,
+        message:
+          lockedUntil !== null
+            ? `${CLAIM_REFUSALS[reason]} ${lockMessage(lockedUntil, now)}`
+            : CLAIM_REFUSALS[reason],
+      };
     }
-    return { ok: true, studentName: student.name };
+    return { ok: true, studentName: student!.name };
   },
 });
 
@@ -327,6 +419,7 @@ export const attachGuardianByCode = internalMutation({
 export const signUpWithCode = action({
   args: {
     code: v.string(),
+    invitationCode: v.string(),
     name: v.string(),
     email: v.string(),
     password: v.string(),
@@ -335,6 +428,10 @@ export const signUpWithCode = action({
     const normalized = normalizeCode(args.code);
     if (normalized === "") {
       throw new ConvexError("Saisissez le code inscrit sur le billet.");
+    }
+    const invitationCode = normalizeInvitationCode(args.invitationCode);
+    if (invitationCode === "") {
+      throw new ConvexError(INVITATION_REFUSALS.missing);
     }
     if (args.name.trim() === "") {
       throw new ConvexError("Le nom est obligatoire.");
@@ -350,14 +447,20 @@ export const signUpWithCode = action({
       throw new ConvexError("L'adresse de courriel est obligatoire.");
     }
 
-    // On refuse sur le code AVANT de créer quoi que ce soit : inutile de
-    // fabriquer un compte pour découvrir ensuite que le billet est périmé.
-    const claim = await ctx.runQuery(internal.parentLink.claimableCode, {
-      code: normalized,
+    // L'invitation d'abord : sans elle, on ne regarde même pas le billet.
+    const invitation = await ctx.runQuery(api.invitations.check, {
+      code: invitationCode,
     });
-    if (!claim.ok) {
-      throw new ConvexError(CLAIM_REFUSALS[claim.reason]);
-    }
+    if (!invitation.ok) throw new ConvexError(invitation.message);
+
+    // On refuse sur le billet AVANT de créer quoi que ce soit : inutile de
+    // fabriquer un compte pour découvrir ensuite que le billet est périmé.
+    // Chaque billet refusé compte contre le code d'invitation.
+    const claim = await ctx.runMutation(internal.parentLink.claimForSignup, {
+      code: normalized,
+      invitationCode,
+    });
+    if (!claim.ok) throw new ConvexError(claim.message);
 
     let user;
     try {
@@ -368,9 +471,19 @@ export const signUpWithCode = action({
           email,
           name: args.name.trim(),
           role: "parent",
+          // Consommé par `createOrUpdateUser` dans la transaction qui crée
+          // le compte : place prise, ou compte annulé.
+          [SELF_SIGNUP_INVITATION_FIELD]: invitationCode,
         } as unknown as Parameters<typeof createAccount>[1]["profile"],
       }));
-    } catch {
+    } catch (error) {
+      // L'invitation a pu être prise entre la vérification et la création
+      // (dernière place) : on dit laquelle des deux portes a refusé.
+      const message =
+        error instanceof ConvexError && typeof error.data === "string" ? error.data : "";
+      if ((Object.values(INVITATION_REFUSALS) as string[]).includes(message)) {
+        throw new ConvexError(message);
+      }
       // `createAccount` lève aussi pour d'autres raisons, mais l'adresse déjà
       // prise est la seule que la personne devant l'écran peut corriger, et
       // de loin la plus fréquente.
@@ -380,9 +493,14 @@ export const signUpWithCode = action({
       );
     }
 
-    return await ctx.runMutation(internal.parentLink.attachGuardianByCode, {
+    const attached = await ctx.runMutation(internal.parentLink.attachGuardianByCode, {
       code: normalized,
       guardianUserId: user._id,
     });
+    await ctx.runMutation(internal.attemptLimits.clear, {
+      scope: "parentTicket",
+      subject: invitationCode,
+    });
+    return attached;
   },
 });
