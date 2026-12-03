@@ -1,17 +1,17 @@
 # Graph Report - jobno-school-pr-merge-f6206e  (2026-12-03)
 
 ## Corpus Check
-- 1039 files · ~2,025,381 words
+- 1039 files · ~2,025,518 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .tsv 3, .css 1)
 
 ## Summary
-- 17164 nodes · 46910 edges · 335 communities (318 shown, 17 thin omitted)
+- 17164 nodes · 46913 edges · 335 communities (318 shown, 17 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 2951 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3ad03d07`
+- Built from commit: `ed9375af`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -365,12 +365,12 @@
   components/student/world/pio-walker.tsx → docs/pio-animations.md
 - `DifficultyStage` --implements--> `Palier difficulty relative to the topic's palier count`  [INFERRED]
   convex/palierRules.ts → docs/paliers-et-exercices.md
-- `Le repli `prefers-reduced-motion`` --references--> `useGameFeel()`  [INFERRED]
-  docs/direction-jeu-exercices.md → components/student/game-kit/use-game-feel.tsx
 - `buildPalierBaseSystemPrompt()` --implements--> `Math prompt quotas and distractors (symbols, words, blanks, other operations)`  [INFERRED]
   convex/paliers/prompts.ts → docs/paliers-et-exercices.md
 - `buildReadingSession()` --implements--> `Verses heard then read one at a time (talqin)`  [INFERRED]
   lib/arabic/session.ts → docs/module-arabe-coran.md
+- `Le cadre en bois` --references--> `FrostBar()`  [INFERRED]
+  docs/direction-jeu-exercices.md → components/student/game/session-stage.tsx
 
 ## Import Cycles
 - 2-file cycle: `convex/badges.ts -> convex/students.ts -> convex/badges.ts`
@@ -1658,35 +1658,35 @@ Nodes (3): entryOf(), subjectOfKind(), topicOfKind()
   docs/monde-de-pio.md · relation: references
 - `Managua MVP implementation plan (6 phases, 60+ items)` → `MVP final status: 28 routes build, 119 unit tests (9 files), 5 Playwright E2E files`  [AMBIGUOUS]
   tasks/todo.md · relation: conceptually_related_to
-- `Removed profiles.createChildAccount and /parent/children/add` → `createChildProfile`  [AMBIGUOUS]
-  docs/comptes-et-acces.md · relation: conceptually_related_to
+- `badges:normalizeCatalog one-off threshold fix` → `normalizeRarities`  [AMBIGUOUS]
+  docs/progression-niveau-etoiles-trophees.md · relation: conceptually_related_to
 - `Android app target (Gradle project in android/, Capacitor 8.5.2, SDK 36, Java 21)` → `Not covered: no native plugins, no App Store publication`  [AMBIGUOUS]
   docs/capacitor-ios.md · relation: conceptually_related_to
 - `Two build targets: website (no student space) vs iOS/Android app` → `motion/README.md`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
 - `Pio walk: constant speed, 0.45-2.4 s per step, whole-sprite bounce, camera follows` → `Walk speed 90 world-px per second (WALK_SPEED), matched to the clip's steps`  [AMBIGUOUS]
   docs/monde-de-pio.md · relation: conceptually_related_to
-- `badges:normalizeCatalog one-off threshold fix` → `normalizeRarities`  [AMBIGUOUS]
-  docs/progression-niveau-etoiles-trophees.md · relation: conceptually_related_to
+- `Removed profiles.createChildAccount and /parent/children/add` → `createChildProfile`  [AMBIGUOUS]
+  docs/comptes-et-acces.md · relation: conceptually_related_to
 - `allowBuilds` → `ignoredBuiltDependencies`  [AMBIGUOUS]
   pnpm-workspace.yaml · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **14 isolated node(s):** `ExercisePlayer orchestrator with QCM, DragDrop, Match, Order, ShortAnswer components`, `Managua: gamified educational web app for CE2-CM2 (8-10 years), francophone/Senegalese focus`, `Focus-mode cream status bar and palier-end frosted override`, `Dev database content state (2026-09-27): duplicate and level-less topics`, `CoreGraphics` (+9 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7505 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **14 isolated node(s):** `ExercisePlayer orchestrator with QCM, DragDrop, Match, Order, ShortAnswer components`, `Managua: gamified educational web app for CE2-CM2 (8-10 years), francophone/Senegalese focus`, `Dev database content state (2026-09-27): duplicate and level-less topics`, `Focus-mode cream status bar and palier-end frosted override`, `CoreGraphics` (+9 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7506 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `vitest` connect `vitest` to `admin/exercises/edit/page.tsx`, `lecon/page.tsx`, `programme/index.ts`, `callerIsAdmin`, `session-stage.tsx`, `convex_generated_server`, `ref_generated_datamodel`, `paliers/index.ts`, `offline-session.tsx`, `dashboard/ui.tsx`, `mathRepair.ts`, `cm1Civique.ts`, `QcmExercise.tsx`, `tracing-canvas.tsx`, `aiGateway/index.ts`, `cm1MathsKit.ts`, `economy.ts`, `game-kit/index.ts`, `Pio`, `cm1FrancaisGrammaireTemplates.test.ts`, `students.ts`, `makeContext`, `seance.tsx`, `daily-chest.tsx`, `scoring.ts`, `alphabetEnglishTemplates.test.ts`, `exercise-types.tsx`, `arabe/page.tsx`, `demo-bank.test.ts`, `ref_react`, `PALIER_SIZE`, `email-brand.ts`, `levelOf`, `allProgrammeEntries`, `quests.ts`, `pixel.ts`, `ce1SciencesTemplates.test.ts`, `item-pictures.tsx`, `@testing-library/react`, `ce1MathsTemplates.test.ts`, `devDependencies`, `ce2Maths2Templates.test.ts`, `billing.ts`, `ce2CiviqueArtsTemplates.test.ts`, `ce2Maths1Templates.test.ts`, `cpSciencesRolesTemplates.test.ts`, `ce2SciencesTemplates.test.ts`, `ce1CiviqueArtsTemplates.test.ts`, `ce1HistoryGeographyTemplates.test.ts`, `prompts.ts`, `all`, `convex_generated_server_query`, `cpEnglishReadingWritingTemplates.test.ts`, `cm1MathsFractionsTemplates.test.ts`, `arabic.test.ts`, `ce1FrancaisTemplates.test.ts`, `use-student-data.ts`, `ce2HistoryGeographyTemplates.test.ts`, `MatchExercise.tsx`, `ref_lucide_react`, `invitations.ts`, `cpFrancaisArtsTemplates.test.ts`, `OfflineEngine`, `exerciseAudit.ts`, `cm1FrancaisRecitTemplates.test.ts`, `cm2AnglaisTemplates.test.ts`, `ce2FrancaisSuiteTemplates.test.ts`, `ce2AnglaisTemplates.test.ts`, `ce1AnglaisTemplates.test.ts`, `ciEnglishTemplates.test.ts`, `ciArtsTemplates.test.ts`, `cpMathsMeasuresTemplates.test.ts`, `ciSciencesTemplates.test.ts`, `ce1LectureTemplates.test.ts`, `ciCivicsTemplates.test.ts`, `ce1Maths2Templates.test.ts`, `ce2FrancaisTemplates.test.ts`, `ceAnglaisLot4Templates.test.ts`, `ceAnglaisLot3Templates.test.ts`, `ce1HomophonesTemplates.test.ts`, `cm1FrancaisConjugaisonTemplates.test.ts`, `cpHistoryGeographyTemplates.test.ts`, `item-pictures.ts`, `cpMathsNumbersTemplates.test.ts`, `coupons.ts`, `historyGeographyTemplates.test.ts`, `cpCiviqueTemplates.test.ts`, `problemTemplates.test.ts`, `cm1FrancaisAccordsTemplates.test.ts`, `badgeRules.ts`, `coffre.tsx`, `all`, `cm1FrancaisHomophonesTemplates.test.ts`, `prompt-reader.tsx`, `ShortAnswerExercise.tsx`, `cm1MathsMesuresTemplates.test.ts`, `clip-source.ts`, `pricing.ts`, `dashboard-tour.tsx`, `TileVoiceEndToEnd.test.tsx`, `cm1FrancaisInformerTemplates.test.ts`, `exercise-types.test.tsx`, `cm1MathsDecimauxTemplates.test.ts`, `cm1MathsFiguresTemplates.test.ts`, `cpRepetitionsParPalier.test.ts`, `missingVisual.ts`, `shared.ts`, `exerciseRules.ts`, `SceneClip.tsx`, `cm2MathsDecimauxTemplates.test.ts`, `teacher/settings/__tests__/page.test.tsx`, `games/types.ts`, `pio-lite.mjs`, `scene-dock.test.tsx`, `adminPulse.ts`, `admin/dashboard/page.tsx`, `use-dakar-night.ts`?**
-  _High betweenness centrality (0.187) - this node is a cross-community bridge._
-- **What connects `ExercisePlayer orchestrator with QCM, DragDrop, Match, Order, ShortAnswer components`, `Managua: gamified educational web app for CE2-CM2 (8-10 years), francophone/Senegalese focus`, `Focus-mode cream status bar and palier-end frosted override` to the rest of the system?**
+  _High betweenness centrality (0.191) - this node is a cross-community bridge._
+- **What connects `ExercisePlayer orchestrator with QCM, DragDrop, Match, Order, ShortAnswer components`, `Managua: gamified educational web app for CE2-CM2 (8-10 years), francophone/Senegalese focus`, `Dev database content state (2026-09-27): duplicate and level-less topics` to the rest of the system?**
   _14 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `games/index.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.015089378568765575 - nodes in this community are weakly interconnected._
 - **Why does `convex` connect `ref_lucide_react` to `admin/exercises/edit/page.tsx`, `use-student-data.ts`, `lecon/page.tsx`, `placement.ts`, `programme/index.ts`, `invitations.ts`, `callerIsAdmin`, `convex_generated_server`, `ref_generated_datamodel`, `OfflineEngine`, `ecoles/detail/page.tsx`, `paliers/index.ts`, `offline-session.tsx`, `dashboard/ui.tsx`, `aiGateway/index.ts`, `package.json`, `economy.ts`, `convex_generated_server_mutation`, `lib/offline/sync.ts`, `coupons.ts`, `students.ts`, `scoring.ts`, `exercise-types.tsx`, `adminPulse.ts`, `ref_react`, `admin/dashboard/page.tsx`, `email-brand.ts`, `clip-source.ts`, `quests.ts`, `item-pictures.tsx`, `dashboard-tour.tsx`, `devDependencies`, `billing.ts`, `context.ts`, `Card`, `convex_generated_server_query`, `exerciseRules.ts`, `convex_generated_server_internalmutation`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `pick` be split into smaller, more focused modules?**
   _Cohesion score 0.01646177758937403 - nodes in this community are weakly interconnected._
 

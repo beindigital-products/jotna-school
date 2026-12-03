@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "app/(auth)/register/page.tsx": {
-    "mtime": 1796291632.4998798,
-    "seen": 1796291712.981508,
-    "ast_hash": "c7e19bc1a4a1e429f3e98a3a6f805c0b",
+    "mtime": 1796293084.4780977,
+    "seen": 1796293185.85466,
+    "ast_hash": "989e16129f0fa547260b7aac41cf1d25",
     "semantic_hash": ""
   },
   "app/(auth)/reset-password/page.tsx": {
@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "app/(teacher)/teacher/exercises/edit/page.tsx": {
-    "mtime": 1796291632.3911777,
-    "seen": 1796291712.9815328,
-    "ast_hash": "c192a87a95bb0c2890a101282fc9855c",
+    "mtime": 1796293081.4847846,
+    "seen": 1796293185.854686,
+    "ast_hash": "336b4d872de499f93a04c222d63fbe5e",
     "semantic_hash": ""
   },
   "app/(teacher)/teacher/exercises/page.tsx": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "app/(teacher)/teacher/pdf-uploads/detail/page.tsx": {
-    "mtime": 1796291632.3918073,
-    "seen": 1796291712.981534,
-    "ast_hash": "c5461d52388143c0d59e1a88e1ef97c8",
+    "mtime": 1796293081.4841094,
+    "seen": 1796293185.854687,
+    "ast_hash": "ddccff31147948631e860725319a56e5",
     "semantic_hash": ""
   },
   "app/(teacher)/teacher/pdf-uploads/page.tsx": {
@@ -1386,9 +1386,9 @@
     "semantic_hash": "52389820c4ce232d4354023a9b2c1022"
   },
   "convex/schema.ts": {
-    "mtime": 1796291866.6350255,
-    "seen": 1796291926.8378408,
-    "ast_hash": "f3d1b1dfe09300812dd60e543611ecf9",
+    "mtime": 1796293081.4826639,
+    "seen": 1796293185.8550599,
+    "ast_hash": "8d63d8eca7912c3c1e6a01f77d1c9219",
     "semantic_hash": ""
   },
   "convex/schools.ts": {
@@ -4110,15 +4110,15 @@
     "semantic_hash": ""
   },
   "convex/classroomHelpers.ts": {
-    "mtime": 1796290571.9940162,
-    "seen": 1796291712.981791,
-    "ast_hash": "000f12399ea311f297af6977185e9691",
+    "mtime": 1796293081.4830205,
+    "seen": 1796293185.8549309,
+    "ast_hash": "40dd271735b18d4beb8c73b4d7a252ed",
     "semantic_hash": ""
   },
   "convex/classrooms.ts": {
-    "mtime": 1796291632.4097202,
-    "seen": 1796291712.981791,
-    "ast_hash": "bb6174a9a899f6b0b4436ea4a8443892",
+    "mtime": 1796293081.4831824,
+    "seen": 1796293185.854932,
+    "ast_hash": "9d20d479b180e8a50ae131ed5dceb4cf",
     "semantic_hash": ""
   },
   "convex/exerciseTypes.ts": {
@@ -5184,9 +5184,9 @@
     "semantic_hash": ""
   },
   "convex/schoolSpace.ts": {
-    "mtime": 1796291632.4133372,
-    "seen": 1796291712.981924,
-    "ast_hash": "ee120c75c0d92c6a96761e236059247e",
+    "mtime": 1796293081.4833667,
+    "seen": 1796293185.855061,
+    "ast_hash": "aa637f07a7d27b95851b5a2f4330b9cc",
     "semantic_hash": ""
   },
   "convex/streakRules.ts": {
@@ -6066,9 +6066,9 @@
     "semantic_hash": ""
   },
   "convex/schoolInvitations.ts": {
-    "mtime": 1796291632.4131296,
-    "seen": 1796291712.981924,
-    "ast_hash": "8ce176acf83b4aa0bb9c8091828ef7e8",
+    "mtime": 1796293081.483526,
+    "seen": 1796293185.8550599,
+    "ast_hash": "809857edc01bf07c44c00325d3bd123c",
     "semantic_hash": ""
   },
   "app/(school)/school/teachers/page.tsx": {
@@ -6192,9 +6192,9 @@
     "semantic_hash": ""
   },
   "convex/adminPulse.ts": {
-    "mtime": 1796291632.4094846,
-    "seen": 1796291712.981772,
-    "ast_hash": "12a0d234e6edcf54f5293a8cfeed06d1",
+    "mtime": 1796293081.483626,
+    "seen": 1796293185.854912,
+    "ast_hash": "92be8c285451af002649f6299882b2ea",
     "semantic_hash": ""
   },
   "convex/__tests__/attemptLimitRules.test.ts": {
