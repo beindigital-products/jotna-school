@@ -1,165 +1,139 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery, useMutation } from "convex/react";
-import { api } from "@/convex/_generated/api";
-import Link from "next/link";
+import { useMutation } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Ticket, UserCircle, CheckCircle } from "lucide-react";
-import { refusalMessage } from "@/lib/refusalMessage";
+import { CheckCircle } from "lucide-react";
+import { api } from "@/convex/_generated/api";
+import {
+  Avatar,
+  Button,
+  Card,
+  Field,
+  Notice,
+  PageHeader,
+  Input,
+  useAsyncAction,
+} from "@/components/dashboard/ui";
 
 /**
  * Le parent saisit le code imprimé sur le billet remis par l'école.
  *
- * DEUX TEMPS, ET LE PREMIER N'ÉCRIT RIEN. On montre d'abord le prénom de
- * l'enfant que le code désigne, et on attend une confirmation. C'est ce qui
+ * DEUX TEMPS. On montre d'abord le prénom de l'enfant que le code désigne
+ * (`parentLink.checkCode`, qui ne rattache rien mais compte un billet refusé
+ * contre le compte), et on attend une confirmation. C'est ce qui
  * rattrape la faute de frappe qui tomberait par malchance sur un code valide
  * d'un autre élève — et rien dans le dépôt ne défait un `studentGuardians`,
  * donc le rattachement est difficilement réversible.
  */
+type Checked =
+  | { code: string; result: FunctionReturnType<typeof api.parentLink.checkCode> }
+  | null;
+
 export default function ChildCodePage() {
   const router = useRouter();
+  const check = useMutation(api.parentLink.checkCode);
   const redeem = useMutation(api.parentLink.redeemCode);
 
   const [code, setCode] = useState("");
-  const [checked, setChecked] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const preview = useQuery(
-    api.parentLink.previewCode,
-    checked ? { code: checked } : "skip",
+  const [checked, setChecked] = useState<Checked>(null);
+  const [refused, setRefused] = useState<FunctionReturnType<
+    typeof api.parentLink.redeemCode
+  > | null>(null);
+  const checking = useAsyncAction("Ce code n'a pas pu être vérifié.");
+  const { busy, error, run, clearError } = useAsyncAction(
+    "Ce code n'a pas pu être utilisé.",
   );
 
-  async function handleConfirm() {
-    setBusy(true);
-    setError(null);
-    try {
-      await redeem({ code: checked });
-      router.push("/parent/dashboard");
-    } catch (err) {
-      setError(refusalMessage(err, "Ce code n'a pas pu être utilisé."));
-      setBusy(false);
-    }
+  async function handleCheck(event: React.FormEvent) {
+    event.preventDefault();
+    // Chaque vérification compte : un second envoi pendant le premier
+    // consommerait un essai de plus.
+    if (checking.busy) return;
+    clearError();
+    setRefused(null);
+    const typed = code.trim();
+    const result = await checking.run(() => check({ code: typed }));
+    if (result) setChecked({ code: typed, result });
   }
 
+  async function handleConfirm() {
+    if (!checked || busy) return;
+    const result = await run(() => redeem({ code: checked.code }));
+    if (!result) return;
+    if (result.ok) router.push("/parent/children");
+    else setRefused(result);
+  }
+
+  const shown = refused ?? checked?.result ?? null;
+
   return (
-    <div className="mx-auto max-w-lg space-y-6">
-      <Link
-        href="/parent/children"
-        className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-gray-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Mes enfants
-      </Link>
+    <div className="mx-auto max-w-xl space-y-6">
+      <PageHeader
+        back={{ href: "/parent/children", label: "Mes enfants" }}
+        title="Code du billet de l'école"
+        description="L'école vous a remis un billet portant un code. Saisissez-le pour retrouver votre enfant dans votre espace."
+      />
 
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
-          <Ticket className="h-6 w-6 text-teal-600" />
-          Rattacher avec le code de l&apos;école
-        </h1>
-        <p className="mt-1 text-gray-500">
-          L&apos;école vous a remis un billet portant un code. Saisissez-le ici
-          pour retrouver votre enfant dans votre espace.
-        </p>
-      </div>
-
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          setError(null);
-          setChecked(code.trim());
-        }}
-        className="space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
-      >
-        <div>
-          <label
-            htmlFor="parent-code"
-            className="block text-sm font-medium text-gray-700"
-          >
-            Code du billet
-          </label>
-          <input
+      <Card as="form" onSubmit={handleCheck} className="space-y-4 p-5 sm:p-6">
+        <Field
+          label="Code du billet"
+          htmlFor="parent-code"
+          hint="Le code ne contient ni O, ni I, ni zéro : seulement des caractères qui ne se confondent pas."
+        >
+          <Input
             id="parent-code"
             required
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={(e) => {
+              setCode(e.target.value);
+              // Un code modifié n'est plus celui qu'on a vérifié.
+              setChecked(null);
+              setRefused(null);
+            }}
             placeholder="PIO-7C4K2M"
             autoCapitalize="characters"
             autoCorrect="off"
+            autoComplete="off"
             spellCheck={false}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 font-mono text-lg tracking-wider uppercase focus:border-teal-500 focus:ring-1 focus:ring-teal-500 focus:outline-none"
+            className="font-mono text-lg uppercase tracking-wider sm:text-lg"
           />
-          <p className="mt-1 text-xs text-gray-400">
-            Le code ne contient ni O, ni I, ni zéro — seulement des caractères
-            qui ne se confondent pas.
-          </p>
-        </div>
-
-        <button
-          type="submit"
-          className="w-full rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
-        >
+        </Field>
+        <Button type="submit" busy={checking.busy} className="w-full">
           Vérifier le code
-        </button>
-      </form>
+        </Button>
+      </Card>
 
-      {checked && preview === undefined && (
-        <p className="text-sm text-gray-400">Vérification…</p>
-      )}
+      <div aria-live="polite" className="space-y-4">
+        {checking.error && <Notice tone="error">{checking.error}</Notice>}
 
-      {checked && preview === null && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          Ce code n&apos;existe pas. Vérifiez chaque caractère du billet, ou
-          demandez-en un nouveau à l&apos;école.
-        </div>
-      )}
+        {shown && !shown.ok && <Notice tone={shown.tone}>{shown.message}</Notice>}
 
-      {preview?.status === "expired" && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          Ce code a expiré. L&apos;école peut en imprimer un nouveau.
-        </div>
-      )}
-
-      {preview?.status === "redeemed" && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          Ce code a déjà été utilisé. Si c&apos;est un autre adulte de la
-          famille, demandez un second billet à l&apos;école.
-        </div>
-      )}
-
-      {preview?.status === "ready" && (
-        <div className="space-y-4 rounded-xl border border-teal-200 bg-teal-50 p-6">
-          <div className="flex items-center gap-3">
-            <UserCircle className="h-10 w-10 text-teal-600" />
-            <div>
-              <p className="text-xs text-teal-700">Ce code désigne</p>
-              <p className="text-lg font-semibold text-gray-900">
-                {preview.name}
-              </p>
+        {!refused && checked?.result.ok && (
+          <Card className="space-y-4 p-5 sm:p-6">
+            <div className="flex items-center gap-3">
+              <Avatar name={checked.result.studentName} />
+              <div className="min-w-0">
+                <p className="text-sm text-stone-600">Ce code désigne</p>
+                <p className="break-words text-lg font-semibold text-stone-900">
+                  {checked.result.studentName}
+                </p>
+              </div>
             </div>
-          </div>
-          <p className="text-sm text-teal-800">
-            Confirmez seulement s&apos;il s&apos;agit bien de votre enfant : ce
-            rattachement vous donnera accès à sa progression.
-          </p>
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-50"
-          >
-            <CheckCircle className="h-4 w-4" />
-            {busy ? "Rattachement…" : `Oui, c'est mon enfant`}
-          </button>
-        </div>
-      )}
+            <p className="text-sm text-stone-700">
+              Confirmez seulement s&apos;il s&apos;agit bien de votre enfant :
+              ce rattachement vous donne accès à sa progression.
+            </p>
+            <Button onClick={handleConfirm} busy={busy} className="w-full">
+              {!busy && <CheckCircle className="h-4 w-4" aria-hidden />}
+              Oui, c&apos;est mon enfant
+            </Button>
+          </Card>
+        )}
 
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+        {error && <Notice tone="error">{error}</Notice>}
+      </div>
     </div>
   );
 }

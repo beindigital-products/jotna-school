@@ -45,11 +45,12 @@ export async function activeStaffRows(
   ctx: QueryCtx | MutationCtx,
   profileId: Id<"profiles">,
 ): Promise<Doc<"schoolStaff">[]> {
-  const rows = await ctx.db
+  return await ctx.db
     .query("schoolStaff")
-    .withIndex("by_profile", (q) => q.eq("profileId", profileId))
+    .withIndex("by_profile_and_status", (q) =>
+      q.eq("profileId", profileId).eq("status", "active"),
+    )
     .take(STAFF_PER_PROFILE_LIMIT);
-  return rows.filter((row) => row.status === "active");
 }
 
 /** Vrai si ce profil dirige cette école (ligne `directeur` active). */

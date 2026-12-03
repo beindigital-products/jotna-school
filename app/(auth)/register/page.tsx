@@ -218,7 +218,7 @@ function LaunchGate({
         >
           activez votre espace parent ici
         </Link>
-        .
+        . Avant le lancement, un code d&apos;invitation est aussi demandé.
       </div>
 
       <p className="text-center text-sm text-gray-600">
@@ -485,7 +485,8 @@ function RegisterForm({
 
       {role === "parent" && (
         <Link
-          href="/register/code"
+          // L'invitation déjà acceptée suit la famille : elle n'a pas à la retaper.
+          href={`/register/code/?${new URLSearchParams({ code: invitationCode })}`}
           className="inline-flex items-center justify-center gap-2 text-sm text-gray-600 hover:text-gray-900"
         >
           <Ticket className="h-4 w-4" />
