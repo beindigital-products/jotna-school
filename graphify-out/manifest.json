@@ -552,9 +552,9 @@
     "semantic_hash": ""
   },
   "components/landing/footer.tsx": {
-    "mtime": 1796290571.9808989,
-    "seen": 1796291712.981611,
-    "ast_hash": "7da2ec9a41631b6f2f7436f0acaaf522",
+    "mtime": 1796292288.4120004,
+    "seen": 1796292319.8920078,
+    "ast_hash": "c0e89f285fcefda462be76249cd5ab99",
     "semantic_hash": ""
   },
   "components/landing/for-whom.tsx": {
