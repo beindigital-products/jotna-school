@@ -3,7 +3,7 @@ import { MotionGlobalConfig } from "framer-motion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChallengePlayer } from "@/components/coding/challenge-player";
 import { CONSIGNES } from "@/lib/coding/consignes";
-import { LEVEL_1 } from "@/lib/coding/curriculum";
+import { LEVEL_1, type GridChallenge } from "@/lib/coding/curriculum";
 import { playUrl } from "@/lib/voice-player";
 
 MotionGlobalConfig.skipAnimations = true;
@@ -24,9 +24,9 @@ vi.mock("@/components/student/pio", () => ({
 const STEP = 10;
 const lesson = (id: string) => LEVEL_1.find((l) => l.id === id)!;
 /** Leçon 3, défi b : haut, haut, droite. Une pierre au milieu. */
-const arrows = lesson("n1-l3").challenges[1];
-const direct = lesson("n1-l1").challenges[0];
-const debug = lesson("n1-l6").challenges[0];
+const arrows = lesson("n1-l3").challenges[1] as GridChallenge;
+const direct = lesson("n1-l1").challenges[0] as GridChallenge;
+const debug = lesson("n1-l6").challenges[0] as GridChallenge;
 
 /** Les phrases dites, dans l'ordre, par leur clé de catalogue. */
 const said = () =>
@@ -109,7 +109,7 @@ describe("ChallengePlayer", () => {
     expect(bitouCell()).toBe("0,1");
     expect(said().at(-1)).toBe("retour.bravo.2");
     tap(/Continuer/);
-    expect(onDone).toHaveBeenCalledWith({ attempts: 1, hints: 0 });
+    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ attempts: 1, hints: 0 }));
   });
 
   it("ne bouge pas Bitou tant que le programme n'est pas lancé", () => {
@@ -180,7 +180,7 @@ describe("ChallengePlayer", () => {
 
     expect(bitouCell()).toBe("1,1");
     tap(/Continuer/);
-    expect(onDone).toHaveBeenCalledWith({ attempts: 1, hints: 0 });
+    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ attempts: 1, hints: 0 }));
   });
 
   it("en contrôle direct, un choc ne déplace pas Bitou et compte un essai", () => {
@@ -192,7 +192,7 @@ describe("ChallengePlayer", () => {
 
     tap("Flèche vers le haut");
     tap(/Continuer/);
-    expect(onDone).toHaveBeenCalledWith({ attempts: 2, hints: 0 });
+    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ attempts: 2, hints: 0 }));
   });
 
   it("l'aide monte d'un cran : Pio montre, pose la première carte, puis joue la solution", () => {
@@ -257,7 +257,7 @@ describe("ChallengePlayer", () => {
     tap("Lancer le programme");
     run(4);
     tap(/Continuer/);
-    expect(onDone).toHaveBeenCalledWith({ attempts: 1, hints: 0 });
+    expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ attempts: 1, hints: 0 }));
   });
 
   it("en contrôle direct, un enfant qui se promène longtemps repart du départ au lieu de se bloquer", () => {

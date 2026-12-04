@@ -5,6 +5,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { checkAccess, requireAccess } from "./access";
 import { timestampToYmd, todayYmd } from "./streakRules";
 import { CARDS, findShopItem } from "./gameCatalog";
+import { moduleAccessForProfile } from "./modules";
 import {
   DAILY_PALIER_CAP,
   WALLET_CAP,
@@ -179,16 +180,24 @@ export async function rewardBadge(
   });
 }
 
-/** L'enfant a-t-il fini un palier le jour `dayKey` ? C'est ce qui prépare le coffre. */
+/**
+ * L'enfant a-t-il fini un palier, ou une leçon de « Code avec Pio », le jour
+ * `dayKey` ? C'est ce qui prépare le coffre.
+ */
 async function playedOn(ctx: QueryCtx | MutationCtx, studentId: Id<"profiles">, dayKey: string) {
   const recent = await ctx.db
     .query("palierAttempts")
     .withIndex("by_user", (q) => q.eq("userId", studentId))
     .order("desc")
     .take(20);
-  return recent.some(
-    (attempt) => attempt.completedAt !== undefined && timestampToYmd(attempt.completedAt) === dayKey,
-  );
+  if (recent.some((attempt) => attempt.completedAt !== undefined && timestampToYmd(attempt.completedAt) === dayKey)) {
+    return true;
+  }
+  const coding = await ctx.db
+    .query("codingProgress")
+    .withIndex("by_student", (q) => q.eq("studentId", studentId))
+    .unique();
+  return coding?.lastLessonAt !== undefined && timestampToYmd(coding.lastLessonAt) === dayKey;
 }
 
 async function chestOf(ctx: QueryCtx | MutationCtx, studentId: Id<"profiles">, dayKey: string) {
@@ -346,6 +355,10 @@ export const buyItem = mutation({
 
     const item = findShopItem(args.itemId);
     if (!item) throw new ConvexError({ code: "UNKNOWN_ITEM" });
+    // Un objet de Bitou ne se vend qu'aux élèves dont l'école a allumé « Code avec Pio ».
+    if (item.owner === "bitou" && !(await moduleAccessForProfile(ctx as unknown as QueryCtx, profile, "code_pio")).enabled) {
+      throw new ConvexError({ code: "UNKNOWN_ITEM" });
+    }
 
     const wallet = await walletOf(ctx, profile._id);
     const balance = wallet?.cauris ?? 0;

@@ -70,7 +70,10 @@ function isFocusRoute(pathname: string): boolean {
     // Une leçon d'arabe demande la même concentration qu'un palier : elle fait
     // écouter, répéter au micro et écrire au doigt, et la barre du bas
     // passerait sous le carré d'écriture sur un téléphone.
-    /^\/student\/arabe\/lecon/.test(pathname)
+    /^\/student\/arabe\/lecon/.test(pathname) ||
+    // « Code avec Pio » est un jeu plein écran : son socle de cartes tient le
+    // bas de l'écran, la barre de navigation passerait dessus.
+    /^\/student\/code/.test(pathname)
   );
 }
 

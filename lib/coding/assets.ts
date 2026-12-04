@@ -54,13 +54,18 @@ export const SFX_NAMES = [
   "lancer",
   "bip",
   "reussite",
+  // Les notes de la frise (leçon « Les motifs ») : une par couleur de perle.
+  "note-r",
+  "note-b",
+  "note-y",
+  "note-g",
 ] as const;
 
 export type SfxName = (typeof SFX_NAMES)[number];
 
 export const sfxSrc = (name: SfxName): string => `/sounds/code/${name}.mp3`;
 
-export type CinematicId = "decouverte" | "premiere-pile" | "debout";
+export type CinematicId = "decouverte" | "premiere-pile" | "debout" | "bras" | "bosse" | "couleurs" | "decollage" | "coeur";
 
 export interface Cinematic {
   id: CinematicId;
@@ -121,6 +126,85 @@ export const CINEMATICS: Record<CinematicId, Cinematic> = {
       power: "cine.debout.pouvoir",
     },
   },
+  bras: {
+    id: "bras",
+    title: "Le bras retrouvé",
+    video: "/videos/code/bras.mp4",
+    poster: "/videos/code/bras.jpg",
+    captions: [{ at: 0, key: "cine.bras.1" }],
+    reveal: {
+      headline: "Bitou a un bras tout neuf !",
+      before: 2,
+      after: 3,
+      power: "cine.bras.pouvoir",
+    },
+  },
+  bosse: {
+    id: "bosse",
+    title: "Plus une bosse",
+    video: "/videos/code/bosse.mp4",
+    poster: "/videos/code/bosse.jpg",
+    captions: [{ at: 0, key: "cine.bosse.1" }],
+    reveal: {
+      headline: "Bitou est tout neuf et étanche !",
+      before: 3,
+      after: 4,
+      power: "cine.bosse.pouvoir",
+    },
+  },
+  couleurs: {
+    id: "couleurs",
+    title: "Les couleurs",
+    video: "/videos/code/couleurs.mp4",
+    poster: "/videos/code/couleurs.jpg",
+    captions: [{ at: 0, key: "cine.couleurs.1" }],
+    reveal: {
+      headline: "Bitou est repeint à neuf !",
+      before: 4,
+      after: 5,
+      power: "cine.couleurs.pouvoir",
+    },
+  },
+  decollage: {
+    id: "decollage",
+    title: "Prêt à décoller",
+    video: "/videos/code/decollage.mp4",
+    poster: "/videos/code/decollage.jpg",
+    captions: [{ at: 0, key: "cine.decollage.1" }],
+    reveal: {
+      headline: "Bitou a ses propulseurs !",
+      before: 5,
+      after: 6,
+      power: "cine.decollage.pouvoir",
+    },
+  },
+  coeur: {
+    id: "coeur",
+    title: "Le cœur d'étoile",
+    video: "/videos/code/coeur.mp4",
+    poster: "/videos/code/coeur.jpg",
+    captions: [{ at: 0, key: "cine.coeur.1" }],
+    reveal: {
+      headline: "Bitou est complet !",
+      before: 6,
+      after: 7,
+      power: "cine.coeur.pouvoir",
+    },
+  },
+};
+
+/**
+ * LES OBSTACLES DE CHAQUE PAYS. Le moteur ne connaît que « une case
+ * fermée » (`S`) ; l'écran la dessine avec l'objet du pays, pris au
+ * catalogue des images (`public/objets/`).
+ */
+export const COUNTRY_OBSTACLE: Record<number, { src: string; alt: string }> = {
+  1: { src: "/objets/pierre.webp", alt: "La pierre" },
+  2: { src: "/objets/charrette.webp", alt: "La charrette" },
+  3: { src: "/objets/crocodile.webp", alt: "Le crocodile" },
+  4: { src: "/objets/baobab.webp", alt: "Le baobab" },
+  5: { src: "/objets/maison.webp", alt: "La maison" },
+  6: { src: "/objets/pierre.webp", alt: "La pierre" },
 };
 
 /** Le sous-titre à afficher à cet instant de la vidéo. */

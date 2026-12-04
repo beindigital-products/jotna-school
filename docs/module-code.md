@@ -337,14 +337,15 @@ programmes de l'enfant**.
 
 ### 8.1 L'allumage
 
-- Ajouter `"code"` à `moduleKeyValidator` dans `convex/moduleCatalog.ts`.
+- Ajouter `"code_pio"` à `moduleKeyValidator` dans `convex/moduleCatalog.ts`.
   L'union s'élargit sans migration.
 - Un descripteur dans `MODULES` : titre, résumé, `studentHref: "/student/code"`,
   médaillon.
 - Sur le camp, le médaillon de Bitou à côté de Pio, comme celui du Coran.
 
-**À trancher :** module optionnel que chaque école allume (proposition pour le
-lancement, le temps d'un pilote), ou matière du tronc commun pour tous ?
+**Tranché le 4 décembre 2026 :** module optionnel, éteint par défaut, qu'un
+admin ou le directeur allume pour son école, comme l'arabe. Ce qui est fait
+est décrit au §12, « Dans l'espace élève ».
 
 **À trancher :** les familles inscrites sans école y ont-elles accès ?
 Aujourd'hui, un module ne s'allume que par école.
@@ -562,28 +563,144 @@ images de cinématique et les deux vidéos.
 
 ---
 
-## 12. Ce qui est construit (3 décembre 2026)
+## 12. Ce qui est construit (4 décembre 2026)
 
-La partie « écrans » du niveau 1 est codée et jouable sur `/dev/code/`, sans
-compte ni serveur. Le module n'est pas encore dans l'espace élève : il lui
-manque l'allumage par école et la progression au serveur (§8.1, §8.4).
+Les six pays du voyage sont codés et jouables : sur `/dev/code/`, sans compte
+ni serveur, et dans l'espace élève (`/student/code`) pour les écoles qui
+allument le module. Dans l'espace élève, le serveur garde la progression et
+rejoue chaque leçon. Dans l'application, le module se joue aussi sans réseau.
 
 ### Ce qui marche
 
-- Le parcours complet d'un enfant : le camp, la cinématique « L'étoile
-  tombée », « La première pile », le chemin, l'histoire d'une leçon, ses défis,
-  la récolte, puis le Gardien et la cinématique « Debout ! ».
-- Six leçons jouables (1, 2, 3, 5, 6, 7) et le Gardien du camp : 21 défis. Les
-  leçons 4 et 8 (routine du matin, motifs) attendent d'être branchées sur les
-  types d'exercice existants ; le chemin les montre « Bientôt » et les saute.
+- Le voyage entier, du camp à la station des étoiles : six pays de onze étapes
+  chacun (huit leçons à boulon, le Gardien, l'atelier, la capsule « Citoyen du
+  numérique »). La station n'a pas de capsule : sa leçon 8, « Vrai ou faux sur
+  Internet », en tient lieu.
+- La carte des pays (`world-screen.tsx`) : un pays s'ouvre quand le Gardien du
+  pays d'avant est battu. Toucher un pays fermé, Pio dit pourquoi.
+- Six réparations de Bitou, une par Gardien battu, chacune avec sa cinématique
+  sonorisée : « Debout ! », « Le bras retrouvé », « Plus une bosse », « Les
+  couleurs », « Prêt à décoller », « Le cœur d'étoile ». Bitou passe de l'état 1
+  à l'état 7.
+- La fin du voyage suit le §3 : le Gardien final (un programme avec un bloc
+  nommé, une condition et une boucle sur trois chemins, puis la liste du
+  retour), la cinématique « Le cœur d'étoile », le chef-d'œuvre, puis le
+  diplôme « Codeur de Pio » : les six pays, les étoiles gagnées, la date, et
+  sur le web un bouton bleu pour l'imprimer (l'application n'imprime pas).
+  Pio le dit à voix haute, et la carte des pays le rouvre ensuite
+  (« Mon diplôme »).
+- Les défis sans grille, un par notion du §3 : ranger une routine, continuer
+  une frise, compter, colorier un dessin secret, prédire l'arrivée, donner des
+  réactions à des événements, faire jouer deux personnages, attraper des
+  boulons (mon premier jeu), la tortue qui dessine, le plan de la ville en
+  coordonnées, le langage des 0 et des 1, ranger des sacs avec une balance, et
+  à la station le bloc à réglage « polygone », les listes (ajouter, retirer,
+  puis faire parcourir la liste à Bitou), deviner un nombre en coupant en deux
+  (comparé au hasard : environ 50 essais), le plus court chemin, le passage
+  des blocs au texte, et une machine qui apprend d'exemples. Chaque photo
+  d'entraînement a sa photo nouvelle « voisine » : une seule étiquette fausse,
+  et la machine se trompe sur cette photo.
+- Les défis de grille gagnent les notions des pays : boucle « répète », boucle
+  « jusqu'à », condition « si… sinon », blocs nommés, boîte à nombre, plusieurs
+  forêts qu'un même programme doit traverser l'une après l'autre.
+- L'obstacle change de pays en pays (pierre, charrette, crocodile, baobab,
+  maison) et la carte de condition montre celui du pays.
+- L'aide monte d'un cran dans les jeux de la station : d'abord une piste,
+  puis Pio montre (le plus court trajet en pointillés, la touche suivante de
+  la liste, le nombre du milieu).
+- Un choc ne fait aucun bruit d'échec (décision D9) : une vibration, et Pio
+  le dit. Un état « pas encore » est orange, jamais rouge.
+- Chaque touche de la station se dit quand on la touche : le village où va
+  Bitou, « Je retire le premier », chaque mot du clavier de code (« Avance de
+  trois cases »), « On recommence le trajet ». Parcourir et entraîner se
+  disent par leur résultat.
+- Pio n'est jamais coupé par un bravo : une phrase qui accompagne une action
+  (« Regarde le bloc polygone dessiner », « La liste est juste ! ») va au bout
+  avant la suivante. Si l'enfant touche quelque chose entre-temps, la phrase
+  qui attendait est oubliée.
 - La fiche de Bitou : on le touche, il réagit, on lui donne une pile.
-- La progression se garde sur l'appareil (`localStorage`).
+- Sur `/dev/code/`, la progression se garde sur l'appareil (`localStorage`).
+  Dans l'espace élève, elle se garde au serveur (section suivante).
+
+### Dans l'espace élève
+
+L'élève ouvre le module par le médaillon « Code avec Pio » de son accueil.
+La page `/student/code` joue le même jeu que la démonstration. La barre de
+navigation disparaît pendant la partie, et le bouton de retour du camp ramène
+à l'accueil.
+
+- **L'allumage.** Le module est éteint par défaut (`code_pio`, dans
+  `convex/moduleCatalog.ts`). Un admin l'allume depuis la fiche de l'école
+  (`/admin/ecoles/detail`), le directeur depuis les réglages de son école
+  (carte « Modules optionnels »). Tant qu'il est éteint, la page dit à l'élève que son
+  école ne l'a pas encore ouvert.
+- **Le pays de départ.** Sans réglage, l'élève commence au pays de sa classe :
+  le CI au camp, le CP au marché, et ainsi de suite jusqu'au CM2 à la station
+  (`placementForClass`, `convex/coding/rules.ts`). Le professeur (pour ses
+  élèves), le directeur (pour son école) ou un admin peuvent choisir un autre
+  pays dans une liste. Placer ouvre un pays sans valider de leçon, et les pays
+  d'avant restent ouverts.
+- **Les passerelles (§4).** Un élève entré au fleuve ou à la forêt sans avoir
+  battu le Gardien d'avant commence par la passerelle 1-2 (quatre étapes :
+  programmes longs, carte « répète », chemin le plus court, chasse aux bugs).
+  Entré à la ville ou à la station, il commence par la passerelle 1-4 (six
+  étapes : tourner, répéter, corriger, événements, « si… alors », « répète
+  jusqu'à »). Les étapes reprennent les défis des pays d'avant, avec leurs
+  consignes ; chacune a sa propre histoire dite par Pio, et Pio présente la
+  passerelle sur le chemin. Elle rapporte une pile et des cauris, pas de
+  boulon. Finie, elle joue la réparation du Gardien d'avant le pays d'entrée
+  (« Les couleurs » pour la ville) : Bitou arrive à l'état de ce pays, et la
+  leçon 1 s'ouvre (`lib/coding/levels/bridges.ts`, `activeBridge` dans
+  `lib/coding/progress.ts`).
+- **Le reste du jeu.** Une leçon de code finie compte comme un palier : elle
+  prépare le coffre du jour, fait avancer la mission « Fais une leçon avec
+  Bitou » (tirée environ un jour sur deux quand l'école a allumé le module) et
+  peut donner un trophée (« Apprenti codeur », « Codeur de Pio »). La récolte
+  le fête : après sa phrase, Pio dit la mission réussie et le nouveau trophée,
+  et leurs cartes s'affichent. Sans réseau, la mission et le trophée se
+  calculent sur l'appareil, par les mêmes règles. Les deux trophées se posent
+  dans le catalogue par `npx convex run badges:ensureCodingBadges`.
+- **Le diplôme** porte le nom de l'enfant.
+- **Le marché** vend trois objets pour Bitou quand l'école a allumé le
+  module : une caisse à outils, un panneau solaire et une lanterne étoile
+  (`gameCatalog.SHOP_ITEMS`, `owner: "bitou"`). Achetés, ils se posent autour
+  de Bitou au camp du module, pas au camp de Pio. Le serveur refuse de les
+  vendre à un élève dont l'école n'a pas le module. Sur la page de
+  démonstration, le menu des outils les montre (« Objets de Bitou »).
+- **Plein écran dans l'application.** La page du module annule les marges du
+  mode focus, comme la séance d'un palier, et les écrans en colonne prennent
+  la hauteur de l'écran moins l'encoche (`--code-screen-h`). Sans cela, sur
+  iPhone, le camp descendait d'une encoche de trop et son bouton passait sous
+  l'écran.
+- **Le serveur rejoue.** L'écran n'envoie jamais « j'ai gagné ». Pour chaque
+  défi, il envoie le programme joué (ou les lignes de texte), avec le nombre
+  d'essais et d'aides. `convex/coding/rules.ts` reconstruit ce programme bloc
+  par bloc, dans des limites de taille, le rejoue avec le même moteur sur la
+  grille et sur ses variantes, puis calcule les étoiles. Une leçon encore
+  fermée est refusée. Pour les défis sans grille, les essais et les aides sont
+  ceux que l'appareil déclare.
+- **Les cauris.** Une leçon rapporte ses étoiles plus 5 cauris, soit 8 au plus
+  (`creditCauris`, référence `code:<leçon>`). Rejouer une leçon ne paie que
+  les étoiles gagnées en plus.
+- **Sans réseau, dans l'application.** Le moteur hors ligne garde la
+  progression sur l'appareil (`pack/coding.json`). Chaque leçon finie, chaque
+  cinématique vue et chaque pile donnée s'écrit dans le journal (`codingLesson`,
+  `codingSeen`, `codingPile`). L'enfant voit sa récolte tout de suite,
+  calculée par les mêmes règles. À la synchronisation, le serveur rejoue chaque
+  leçon comme en ligne, et `offlineReceipts` empêche de l'appliquer deux fois.
+  Les voix et les vidéos du module sont dans l'application et se jouent sans
+  réseau.
+- **Les adultes.** Le professeur voit ses élèves et leur pays dans « Mes
+  élèves », le directeur et l'admin ceux de l'école. Sur la fiche d'un élève,
+  le parent et le professeur trouvent une carte « Code avec Pio » : le pays en
+  cours, les boulons, les étoiles, ou le diplôme.
 
 ### La voix : aucun énoncé sans son
 
-Chaque énoncé et chaque retour de Pio est dit. Les 54 phrases sont dans
+Chaque énoncé et chaque retour de Pio est dit. Les 373 phrases sont dans
 `lib/coding/consignes.ts`, et chacune a son fichier dans `public/voix-code/`.
-`lib/__tests__/codingAssets.test.ts` casse si un fichier manque.
+`lib/__tests__/codingStationLevel.test.ts` casse si un fichier manque, pour
+n'importe quel pays.
 
 - La voix de Pio est celle de l'application : Steve (`jfEwztGDkpbpy89xeku6`),
   modèle `elevenlabs/eleven-v4`, par le serveur `studio`.
@@ -635,8 +752,9 @@ d'installer le fichier.
 
 ### Les cinématiques : voix, musique, bruitages
 
-Trois vidéos dans `public/videos/code/` : `decouverte.mp4` (15 s),
-`premiere-pile.mp4` et `debout.mp4` (6,5 s chacune). Chacune porte dans sa
+Huit vidéos dans `public/videos/code/` : `decouverte.mp4` (15 s), puis
+`premiere-pile.mp4` et les six réparations (`debout`, `bras`, `bosse`,
+`couleurs`, `decollage`, `coeur`), de 6,5 s chacune. Chacune porte dans sa
 bande-son la voix de Pio, une musique (`elevenlabs/music-v2.5`) et des
 bruitages (`elevenlabs/sound-effects-v2`). L'image est une vraie animation
 (`klingai/kling-v2.6-i2v`) : les personnages bougent pendant cinq secondes,
@@ -651,6 +769,35 @@ Le son se refait sans toucher à l'image : `bash scripts/mix-code-cinematics.sh`
 voix, aucun bruitage ne tombe sur un mot, et le son entre et sort en fondu. Le
 niveau d'une vidéo (−17 à −19 LUFS) est celui des voix du jeu : l'enfant ne
 touche pas au volume entre un défi et une cinématique.
+
+### La direction artistique : celle de l'application, pas une autre
+
+Retour du propriétaire le 4 décembre 2026, après avoir joué : le chemin était
+« une image avec des traits » alors que le sentier d'une matière est une carte
+en relief, les écrans de jeu donnaient l'impression de changer d'application,
+et Pio était parfois trop petit. Le module reprend donc les pièces mêmes du
+jeu, sans style à lui :
+
+- **Le chemin** est la carte de jeu (`GameMap`, `components/student/world/`) :
+  savane peinte, sentier qui serpente, étapes rondes en relief (`TrailNode`),
+  Pio qui marche jusqu'à l'étape touchée, zoom. Bitou attend à côté de l'étape
+  à jouer. Le sentier monte, avec la carte d'étape collée en bas.
+- **Un défi** se joue dans la coque de la séance (`components/coding/stage.tsx`,
+  mêmes briques que `SessionStage`) : monde peint, planche de bois et sentier
+  de progression en haut, grand Pio et sa bulle, carte crème, socle en bois
+  en bas. Les cartes à poser sont des tuiles du kit (`Tile3D`), « Lancer » et
+  « Continuer » des boutons 3D (`ActionButton3D`). Le programme se construit
+  dans le socle, juste au-dessus des touches.
+- **La fiche de Bitou** est posée sur la savane, sa réparation sur une planche.
+- **Pio** mesure 28 % de la hauteur de l'écran dans un défi, 112 px sur le
+  chemin, 108 px dans une cinématique.
+- **Le premier écran** : sur un petit téléphone (360 × 640), la grille entière
+  du Gardien tient au-dessus du socle, sans faire défiler (18 px de marge
+  mesurés ; 36 à 375 × 667, 33 à 390 × 844). Sur tablette, le chemin et le
+  défi prennent tout l'écran.
+
+Ne pas redonner au module un fond, un bouton ou une carte à lui : prendre la
+pièce du kit (`components/student/game-kit/`).
 
 ### La réussite se fête
 
@@ -674,22 +821,27 @@ ce que le navigateur joue, dans l'ordre. Il faut que `pnpm dev` tourne :
 node scripts/verify-code-module.mjs --base http://localhost:3000
 ```
 
-Il fait 21 contrôles : chaque écran dit sa phrase puis son bouton, les trois
-cinématiques jouent avec le son et leurs sous-titres se suivent, Bitou glisse
-d'une case à l'autre (17 positions intermédiaires relevées sur un programme),
-une réussite fait jaillir l'éclat et ses confettis, les étoiles de la récolte
-se posent une à une, la carte fausse de la leçon « Oups ! » se remplace à sa
-place, le « Pas à pas » avance d'une case par toucher, le Gardien se bat, et
-« Debout ! » répare Bitou, et l'écran de fin d'une cinématique tient sur une
-image claire. Le 4 décembre 2026 les 21 passent, sans erreur de
-fichier ni de console. C'est ce script qui a trouvé le défaut du bouton non
-annoncé après une lecture bloquée.
+Il rejoue dix sections, de A (premier lancement) à J (la passerelle d'un
+élève entré à la ville), et fait 47 contrôles : chaque écran dit sa phrase
+puis son bouton, les cinématiques jouent avec le son, Bitou glisse d'une case
+à l'autre, chaque pays se joue jusqu'à son Gardien, chaque réparation fait
+passer Bitou à l'état suivant, le diplôme parle, la passerelle finie répare
+Bitou et ouvre la ville, et sur un écran de 360 × 640 rien ne passe sous le
+socle.
+Deux options : `--from G` reprend à une section (chacune pose sa propre
+progression), `--android emulator-5570` joue la même partie dans le Chrome
+d'un émulateur Android, à la taille de son écran.
+
+Ne modifier aucun fichier du module pendant qu'il tourne : le rechargement à
+chaud de `pnpm dev` casse la partie en cours.
 
 **Les mots, par double transcription.** Chaque fichier de `public/voix-code/`
 et la bande-son des trois vidéos sont donnés deux fois à un modèle qui
 transcrit l'audio (`google/gemini-2.5-flash`, par le Vercel AI Gateway, textes
-fictifs seulement), et la transcription est comparée au catalogue. Les 54
-phrases ressortent justes. Seuls le nom « Bitou » et les « bip » trompent
+fictifs seulement), et la transcription est comparée au catalogue. Une phrase
+mal entendue deux fois est refaite : au niveau 6, « Compare les deux listes »
+(entendu « compte à parler »), et « chevreau » (entendu « chevreuil » à chaque
+prise, remplacé par le mouton). Seuls le nom « Bitou » et les « bip » trompent
 parfois le modèle, sans changer le sens.
 
 **Le jeu de la voix et le mixage, par un juge sévère.** Un second modèle
@@ -756,6 +908,60 @@ Cet essai a montré un défaut, corrigé depuis : l'écran de fin restait sur le
 noir du fondu. Ce n'est pas un vrai téléphone (ni le son réel dans la main
 d'un enfant, ni un Android), et ce n'est pas l'application Capacitor.
 
+**Contre un vrai Convex, sur le web et dans l'application Android.** Le
+4 décembre 2026, le module a été joué contre un déploiement Convex local,
+avec les données fictives de l'école de test, dans un Chrome piloté par
+Playwright. Le directeur allume le module. Un élève de CM1 arrive à la ville
+et va jouer la leçon 1 au camp : le serveur la rejoue et donne 3 étoiles,
+verse 8 cauris une seule fois et garde les cinématiques vues. Tout revient
+après un rechargement. Enfin, le professeur place un élève au fleuve.
+9 contrôles sur 9.
+
+Rejoué le même jour après l'ajout des passerelles et des récompenses, avec un
+élève de CM2 qui n'avait jamais joué : la station s'ouvre par la passerelle
+1-4, la leçon 1 attend. La leçon jouée au camp montre sur sa récolte la
+mission réussie et le trophée « Apprenti codeur », décerné une seule fois par
+le serveur, et le coffre du jour est prêt sur l'accueil. 15 contrôles sur 15.
+
+Même essai dans l'application Android construite par Capacitor, sur un
+émulateur. Une leçon jouée en ligne arrive au serveur. Relancée sans réseau,
+l'application ouvre le module, fait jouer la leçon 2 et montre sa récolte,
+alors que le serveur ne l'a pas reçue. Au retour du réseau, la
+synchronisation l'apporte, le serveur la rejoue, et elle ne s'applique
+qu'une fois. 8 contrôles sur 8, puis de nouveau après l'ajout des passerelles,
+avec un élève qui n'avait jamais joué. Pour couper le réseau, on retire le
+tunnel `adb reverse` vers Convex et on relance l'application à froid. La
+marche à suivre est dans `docs/capacitor-ios.md`, « Essayer contre un Convex
+local ».
+
+**L'application iPhone, en simulateur.** Le 4 décembre 2026, l'application
+iOS construite par Capacitor a été jouée au doigt contre le même Convex local,
+avec un élève de CM1 qui n'avait jamais joué : le médaillon, les deux
+cinématiques, le chemin de la ville ouvert par la passerelle (Pio la
+présente), l'étape 1 jouée en deux programmes, puis la récolte avec la pile
+et le trophée « Apprenti codeur ». Le serveur a gardé l'étape, rejouée.
+L'essai a montré un défaut, corrigé et revérifié : le jeu descendait d'une
+encoche de trop.
+
+Avec le même élève, ensuite : l'achat au marché des trois objets de Bitou
+(la bourse baisse à chaque achat, chaque carte dit « Posé près de Bitou »),
+puis les trois objets posés autour de lui au camp du module. Après
+`seedFinishedJourney`, la carte des pays montre « Mon diplôme », le diplôme
+porte son nom, et la fiche montre Bitou complet. Cette seconde partie a
+trouvé et fait corriger deux défauts : le camp du module affichait le
+compteur de cauris propre au module au lieu du solde de la bourse, et la
+fiche d'un Bitou complet disait encore « on répare ses pieds » (elle a
+maintenant une phrase par moment du voyage, dite par Pio).
+
+Sur le web, un élève dont la mission du jour tombait sur Bitou (le tirage est
+calculable d'avance, voir `pickDailyQuests`) a vu sa mission avancer et se
+fêter sur la récolte, puis a acheté la caisse à outils : 70 cauris débités,
+l'objet posé au camp. 18 contrôles sur 18.
+
+Les outils de ces essais sont dans `convex/testSeedsCoding.ts`, réservés au
+déploiement de développement qu'on nomme : `grantTestCauris` (des cauris
+d'essai, par le vrai journal) et `seedFinishedJourney` (le voyage fini).
+
 **L'écoute par une personne.** Rien de ce qui précède ne dit si la voix plaît.
 La page `/dev/code/ecoute/` aligne les trois cinématiques et les 54 phrases,
 chacune avec son bouton, et un « Tout écouter » qui les enchaîne. Pour essayer
@@ -763,27 +969,49 @@ le jeu sur un vrai téléphone, `pnpm dev` répond aussi sur le réseau local :
 ouvrir `http://<adresse du poste>:<port>/dev/code/` depuis un téléphone sur le
 même Wi-Fi.
 
+Le 4 décembre 2026, le propriétaire a écouté les voix et les cinématiques sur
+cette page, puis joué au module sur un vrai téléphone : il a validé les voix
+jouées.
+
 ### Où vit le code
 
 | Fichier | Ce qu'il porte |
 | --- | --- |
 | `lib/coding/engine.ts` | Le moteur : un niveau et un programme donnent les pas de Bitou et le verdict. Pur. |
-| `lib/coding/curriculum.ts` | Les leçons et les défis du niveau 1. |
+| `lib/coding/curriculum.ts` | Les types de défis, les six pays et leur ordre. |
+| `lib/coding/levels/n1.ts` à `n6.ts` | Les leçons et les défis de chaque pays. |
+| `lib/coding/levels/bridges.ts` | Les passerelles 1-2 et 1-4, faites des défis des pays d'avant. |
+| `lib/coding/build.ts` | Les raccourcis pour écrire un défi de grille (cartes, boucles, conditions). |
+| `lib/coding/games.ts`, `pixel.ts`, `workshop.ts`, `city.ts`, `station.ts` | Les règles pures des défis sans grille : prédire, colorier, l'atelier, la tortue, le binaire, la balance, le plus court chemin, deviner un nombre, les listes, la machine qui apprend, le texte. |
 | `lib/coding/progress.ts` | Ce qui s'ouvre, ce qu'on gagne, l'état de réparation de Bitou. Pur. |
 | `lib/coding/consignes.ts` | Tout ce qui se dit à voix haute. |
 | `lib/coding/assets.ts` | Les images de Bitou, les bruitages, les cinématiques. |
 | `components/coding/audio.ts` | La voix (`useSpoken`) et les bruitages (`playSfx`). |
-| `components/coding/challenge-player.tsx` | Un défi : la grille, les cartes, l'aide de Pio. |
+| `components/coding/challenge-player.tsx` | Un défi de grille : les cartes, les forêts, l'atelier, l'aide de Pio. |
+| `components/coding/program-editor.tsx` | L'arbre du programme et ses cartes (boucles, conditions, blocs nommés). |
+| `components/coding/mini-games.tsx`, `more-games.tsx`, `city-games.tsx`, `station-games.tsx` | Les défis sans grille, pays par pays, dans la même coque (`Frame`). `useLine` dit les phrases ; `sayAfter` attend que Pio ait fini la sienne. |
+| `components/coding/world-screen.tsx` | La carte des six pays. |
+| `components/coding/stage.tsx` | La scène d'un défi, dans la coque de la séance, et son socle. |
 | `components/coding/cinematic.tsx` | Le lecteur de cinématiques. |
-| `components/coding/screens.tsx` | Le camp, le chemin, l'histoire, la récolte, la fiche de Bitou. |
-| `components/coding/code-module.tsx` | Le parcours d'un écran à l'autre, et la progression gardée sur l'appareil. |
+| `components/coding/screens.tsx` | Le camp, le chemin, l'histoire, la récolte, la fiche de Bitou, le diplôme. |
+| `components/coding/code-module.tsx` | Le parcours d'un écran à l'autre. La progression vient d'un `CodingStore` : l'appareil sur `/dev/code/`, le serveur dans l'espace élève. |
 | `app/dev/code/` | La page de démonstration. |
+| `app/(student)/student/code/page.tsx` | Le module dans l'espace élève. |
+| `convex/coding/rules.ts` | Le pays de départ selon la classe, la reconstruction d'un programme reçu, le rejeu d'une leçon et ses étoiles. Pur, partagé avec le moteur hors ligne. |
+| `convex/coding/progress.ts` | Lire et garder la progression, finir une leçon (cauris compris), placer un élève, les résumés pour les adultes. |
+| `hooks/use-student-data.ts` (`useCodingState`) | D'où vient la progression : Convex sur le web, le moteur hors ligne dans l'application. |
+| `lib/offline/model.ts` (`buildCoding`) | La progression hors ligne, rejouée depuis le journal de l'appareil. |
+| `components/coding/placement-list.tsx` | Les élèves et leur pays, pour l'école et le professeur. |
 | `components/coding/voice-audition.tsx`, `app/dev/code/ecoute/` | La page d'écoute des voix. |
 | `scripts/verify-code-module.mjs` | Le parcours rejoué dans Chrome, son compris. |
-| `scripts/mix-code-cinematics.sh` | La bande-son des trois cinématiques. |
+| `scripts/mix-code-cinematics.sh` | La bande-son des huit cinématiques. |
+| `scripts/level-code-voices.py` | Ramène les nouvelles voix au même niveau (−19 LUFS). |
 
-Les tests : `lib/__tests__/codingEngine.test.ts`, `codingCurriculum.test.ts`,
-`codingAssets.test.ts`, et `components/coding/__tests__/`.
+Les tests : `lib/__tests__/coding*.test.ts` (le moteur, chaque pays, chaque
+règle, le voyage entier, une voix pour chaque phrase),
+`components/coding/__tests__/` (chaque jeu se dit, réagit et se gagne) et
+`convex/__tests__/codingRules.test.ts` (le serveur rejoue la solution de
+chaque leçon et refuse les programmes forgés).
 
 ### Deux relectures, le 3 décembre 2026
 
@@ -803,35 +1031,33 @@ fait corriger, entre autres :
 
 ### Ce qui reste
 
+- Les familles inscrites sans école n'y ont pas accès : un module ne s'allume
+  que par école (§8.1).
+- Le serveur garde les étoiles, les cinématiques vues et les piles, mais ni
+  le meilleur programme de chaque leçon ni les tentatives (§8.4). Le tableau
+  de classe du §7 en aura besoin.
+- Pour les défis sans grille, les essais et les aides sont ceux que déclare
+  l'appareil. Un élève qui tricherait gagnerait au plus 8 cauris par leçon
+  ouverte, une seule fois.
+- Les applications ont été essayées sur émulateur Android et sur simulateur
+  d'iPhone, pas encore sur un vrai téléphone dans la main d'un enfant.
 - Les bruitages passent par un petit lecteur du module, pas par `lib/sounds`,
-  que la charte désigne comme le seul. À y brancher.
+  que la charte désigne comme le seul. Ils suivent le réglage des sons de
+  l'élève, coupé par défaut ; la page de démonstration les allume d'office.
 - « Je montre » (Pio résout le premier défi), le défi bonus et la difficulté
   qui s'ajuste (§5) ne sont pas faits.
-- Les poses de joie, de surprise et de danse n'existent que pour l'état 1 de
-  Bitou. Après le Gardien, il garde son image debout.
-- Les cauris affichés sont comptés sur l'appareil, pas par `economy.ts`.
-- Quelques textes font 13 px, sous les tailles de la charte.
-- L'allumage par école, la progression au serveur, le serveur qui rejoue les
-  programmes, les cauris versés par `economy.ts`.
-- Les leçons 4 et 8 du niveau 1, puis les niveaux 2 à 6.
-- Les poses de Bitou en clips animés, comme Pio. Aujourd'hui ce sont des
-  images fixes.
-- Les bruitages suivent le réglage des sons de l'élève, coupé par défaut. La
-  page de démonstration les allume d'office.
-- L'entrée de la pile et du boulon dans le catalogue des tuiles
-  (`lib/item-images.ts`) : leurs images sont pour l'instant dans
-  `public/images/code/`.
-- Le défi du jour, les réparations espacées, l'atelier libre, les couleurs de
-  Bitou au marché, les écrans du professeur et du parent.
-- Aucun essai sur un vrai téléphone, sur Android, ni dans l'application
-  Capacitor : seulement Chrome sur ordinateur et Safari en simulateur d'iPhone.
-- L'écran d'un défi garde le fond en dégradé de la maquette. Deux juges le
-  trouvent moins immersif que le reste : à décider par le propriétaire.
-- Aucune écoute par une personne : les voix et les cinématiques ont été
-  contrôlées par transcription et par un modèle qui les note, pas à l'oreille.
-- Les consignes de défi restent les phrases les moins jouées (expressivité
-  autour de 5 sur 10). Une vraie comédienne ou un vrai comédien ferait mieux
-  que des indications de jeu.
-- Les voix du module sont plus jouées que celles du reste de l'application,
-  enregistrées sans indication. À harmoniser si la différence s'entend.
-
+- Les poses de Bitou en clips animés, comme Pio : ce sont des images fixes.
+- Au Gardien final, le bloc « vole » est déjà écrit : l'enfant l'appelle sans
+  le construire. Le chef-d'œuvre garde les cartes de l'atelier (flèches,
+  ramasse, répète), sans condition ni bloc nommé.
+- Le « pas à pas » n'existe pas dans « Des blocs au texte ».
+- Le code des jeux se répète d'un jeu à l'autre (la manche, les minuteries, la
+  fête) et `code-module.tsx` choisit le jeu par une longue suite de tests. Un
+  `useGameRound` et une table « genre → jeu » simplifieraient sans rien
+  changer pour l'enfant.
+- « Devine le nombre » montre 100 cases d'environ 30 px sur un petit
+  téléphone, sous les 44 px de la charte. C'est voulu (voir les cent nombres
+  aide à couper en deux), mais à revoir si des élèves de CM2 se trompent de
+  case.
+- Les voix du module sont plus jouées que celles du reste de l'application.
+  À harmoniser si la différence s'entend.

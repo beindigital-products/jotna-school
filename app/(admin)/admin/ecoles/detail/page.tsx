@@ -26,6 +26,7 @@ import {
   ArabicPlacementList,
   PLACEMENT_NOTICE,
 } from "@/components/arabic/placement-editor";
+import { CODING_PLACEMENT_NOTICE, CodingPlacementList } from "@/components/coding/placement-list";
 import Link from "next/link";
 import { DateField } from "@/components/dashboard/ui";
 import {
@@ -1785,7 +1786,7 @@ function ModulesSection({ schoolId }: { schoolId: Doc<"schools">["_id"] }) {
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const toggle = async (moduleKey: "arabe_coran", enabled: boolean) => {
+  const toggle = async (moduleKey: "arabe_coran" | "code_pio", enabled: boolean) => {
     setPending(moduleKey);
     setError(null);
     try {
@@ -1863,6 +1864,9 @@ function ModulesSection({ schoolId }: { schoolId: Doc<"schools">["_id"] }) {
       {modules?.some(
         (module_) => module_.key === "arabe_coran" && module_.enabled,
       ) && <ArabicPlacementPanel schoolId={schoolId} />}
+      {modules?.some(
+        (module_) => module_.key === "code_pio" && module_.enabled,
+      ) && <CodingPlacementPanel schoolId={schoolId} />}
     </section>
   );
 }
@@ -1880,6 +1884,30 @@ function ModulesSection({ schoolId }: { schoolId: Doc<"schools">["_id"] }) {
  * élèves de son école, le professeur les siens, mais ils lisent le même
  * avertissement et les mêmes libellés. Cet écran n'apporte que la liste.
  */
+/** « Code avec Pio » : le pays de chaque élève, et où le placer. */
+function CodingPlacementPanel({ schoolId }: { schoolId: Doc<"schools">["_id"] }) {
+  const roster = useQuery(api.coding.progress.listForSchool, { schoolId });
+  return (
+    <div className="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+      <div className="mb-1 flex items-center gap-2">
+        <GraduationCap className="h-5 w-5 text-gray-400" />
+        <h3 className="font-medium text-gray-900">Code avec Pio : le pays de chaque élève</h3>
+      </div>
+      <p className="mb-4 text-sm text-gray-500">
+        {CODING_PLACEMENT_NOTICE} Les professeurs peuvent placer les élèves de leurs propres classes depuis leur espace.
+      </p>
+      {roster === undefined ? (
+        <div className="flex items-center gap-2 text-sm text-gray-500">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Chargement...
+        </div>
+      ) : (
+        <CodingPlacementList students={roster.students} truncated={roster.truncated} />
+      )}
+    </div>
+  );
+}
+
 function ArabicPlacementPanel({
   schoolId,
 }: {

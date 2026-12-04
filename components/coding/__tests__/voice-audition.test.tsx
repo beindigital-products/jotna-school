@@ -32,6 +32,11 @@ describe("la page d'écoute des voix", () => {
       "/videos/code/decouverte.mp4",
       "/videos/code/premiere-pile.mp4",
       "/videos/code/debout.mp4",
+      "/videos/code/bras.mp4",
+      "/videos/code/bosse.mp4",
+      "/videos/code/couleurs.mp4",
+      "/videos/code/decollage.mp4",
+      "/videos/code/coeur.mp4",
     ]);
   });
 

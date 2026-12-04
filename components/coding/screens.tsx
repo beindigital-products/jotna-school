@@ -11,10 +11,18 @@
 
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import { BadgeShield } from "@/components/student/badge-icon";
+import { SHOP_ITEMS } from "@/convex/gameCatalog";
+import { campItemImageSrc } from "@/lib/game-assets";
+import { Map as MapIcon } from "lucide-react";
 import { GameButton } from "@/components/student/game/game-button";
 import { SpeechBubble } from "@/components/student/game/speech-bubble";
 import { Reward } from "@/components/student/game-kit/reward";
+import { StageBackdrop } from "@/components/student/game-kit/stage-backdrop";
 import { Pio } from "@/components/student/pio";
+import { GameMap, type MapNodeContext } from "@/components/student/world/game-map";
+import { TrailNode } from "@/components/student/world/trail";
+import { trailPointAt, type TrailLayout } from "@/components/student/world/trail-geometry";
 import {
   BITOU_STAGES,
   BOLT_SRC,
@@ -28,17 +36,21 @@ import {
   type ConsigneKey,
   type PioConsigneKey,
 } from "@/lib/coding/consignes";
-import { LEVEL_1, type Lesson } from "@/lib/coding/curriculum";
+import { typeset } from "@/components/landing/typeset";
+import { boltLessons, bridgeOf, COUNTRIES, lessonLabel, levelOf, LEVELS, type Lesson, type LevelInfo } from "@/lib/coding/curriculum";
 import {
-  BOLTS_TOTAL,
   MAX_ENERGY,
   boltsCount,
+  boltsTotal,
+  currentLevel,
   isDone,
   isUnlocked,
   nextLesson,
+  pathLessons,
   type CodingProgress,
   type LessonReward,
 } from "@/lib/coding/progress";
+import { useIsNativeApp } from "@/hooks/use-native-app";
 import { buzz, playSfx, useSpoken, useVoice } from "./audio";
 import {
   ArrowIcon,
@@ -56,7 +68,6 @@ import {
 } from "./parts";
 
 const SAVANNA = "/images/world/hub-savanna-portrait.jpg";
-const TRAIL = "/images/world/map-trail-bg.jpg";
 
 const PileIcon = () => (
   // eslint-disable-next-line @next/next/no-img-element
@@ -99,7 +110,7 @@ function SpokenBubble({
 }) {
   return (
     <div className={`relative ${className}`} data-spoken-line={line}>
-      <SpeechBubble bubbleKey={line}>{consigneText(line)}</SpeechBubble>
+      <SpeechBubble bubbleKey={line}>{typeset(consigneText(line))}</SpeechBubble>
       <SpeakerButton status={status} onPress={onReplay} className="absolute -right-2 -top-4 z-20" />
     </div>
   );
@@ -109,30 +120,84 @@ function SpokenBubble({
 // Le camp
 // ---------------------------------------------------------------------------
 
+/**
+ * LES OBJETS DE BITOU, achetés au marché (`gameCatalog.SHOP_ITEMS`, `owner:
+ * "bitou"`), posés autour de lui au camp. Le cadre est la rangée de Pio et
+ * Bitou, bornée à la largeur d'un téléphone. Décor seulement : rien ne se
+ * touche, tout passe derrière Pio et Bitou ; un objet du ciel flotte (coupé
+ * par `gk-motion` en mouvement réduit).
+ */
+function BitouItems({ ownedItemIds }: { ownedItemIds: readonly string[] }) {
+  const owned = new Set(ownedItemIds);
+  const items = SHOP_ITEMS.filter((item) => item.owner === "bitou" && owned.has(item.id));
+  if (items.length === 0) return null;
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-full max-w-[400px] -translate-x-1/2" data-bitou-items>
+      {items.map((item, rank) => (
+        <motion.div
+          key={item.id}
+          initial={{ opacity: 0, scale: 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3 + rank * 0.1, type: "spring", stiffness: 260, damping: 16 }}
+          className="absolute -translate-x-1/2"
+          style={{ left: `${item.spot.x}%`, bottom: `${item.spot.bottom}%`, width: `${item.spot.width}%` }}
+          data-bitou-item={item.id}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- objet détouré du décor */}
+          <img
+            src={campItemImageSrc(item.id)}
+            alt=""
+            draggable={false}
+            className={`w-full drop-shadow-[0_8px_8px_rgba(60,30,0,0.4)] ${item.spot.bottom >= 50 ? "gk-motion animate-[float-slow_4.5s_ease-in-out_infinite]" : ""}`}
+          />
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
 export function CampScreen({
   progress,
   stage,
   onRepair,
   onBitou,
   onStory,
+  onLeave,
+  ownedItemIds = [],
+  walletCauris = null,
 }: {
   progress: CodingProgress;
   stage: BitouStage;
   onRepair: () => void;
   onBitou: () => void;
   onStory: () => void;
+  /** Dans l'espace élève : revenir à l'accueil de l'application. */
+  onLeave?: () => void;
+  /** Les objets achetés au marché : ceux de Bitou se posent autour de lui. */
+  ownedItemIds?: readonly string[];
+  /**
+   * Dans l'espace élève : le solde de la bourse, le même que l'en-tête de
+   * l'application. Sans lui (démonstration), les cauris gagnés dans le module.
+   */
+  walletCauris?: number | null;
 }) {
   // Un enfant qui revient n'entend pas deux fois l'histoire de la découverte.
   const line: PioConsigneKey = progress.seen.firstPile ? "camp.retour" : "camp.decouverte";
   const spoken = useSpoken(line, 0, "bouton.orange");
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden" data-screen="camp">
+    <div className="relative flex min-h-[var(--code-screen-h,100dvh)] flex-col overflow-hidden" data-screen="camp">
       <Backdrop src={SAVANNA} />
-      <div className="relative flex justify-end p-4">
-        <CauriPill count={progress.cauris} />
+      <div className={`relative flex p-4 ${onLeave ? "justify-between" : "justify-end"}`}>
+        {onLeave && (
+          <RoundButton label="Revenir à l'accueil" onPress={onLeave}>
+            <BackIcon />
+          </RoundButton>
+        )}
+        <CauriPill count={walletCauris ?? progress.cauris} />
       </div>
       <SpokenBubble line={line} status={spoken.status} onReplay={spoken.replay} className="relative mx-7 mt-2" />
       <div className="relative mt-auto flex items-end justify-center px-2">
+        <BitouItems ownedItemIds={ownedItemIds} />
         <div className="-mr-4">
           <Pio state="hello" size={236} className="drop-shadow-[0_18px_22px_rgba(60,30,0,0.45)]" />
         </div>
@@ -150,7 +215,7 @@ export function CampScreen({
           )}
         </button>
       </div>
-      <div className="relative flex flex-col items-stretch gap-3 px-8 pb-8 pt-4">
+      <div className="relative flex flex-col items-stretch gap-3 px-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-4">
         <GameButton tone="orange" size="lg" onClick={onRepair} icon={<WrenchIcon />}>
           Réparer Bitou
         </GameButton>
@@ -176,44 +241,85 @@ export function CampScreen({
 // Le chemin
 // ---------------------------------------------------------------------------
 
-const NODE_GAP = 108;
-const NODE_X = [92, 214, 300, 204, 104, 196, 296, 206, 196];
-const MAP_WIDTH = 390;
-
-function nodePoint(rank: number, count: number) {
-  return { x: NODE_X[rank % NODE_X.length], y: 96 + (count - 1 - rank) * NODE_GAP };
-}
+/**
+ * LE CHEMIN DU NIVEAU, SUR LA CARTE DE JEU DE L'APPLICATION.
+ *
+ * Demande du propriétaire (4 décembre 2026) : le chemin du module était « une
+ * image avec des traits », alors que le sentier d'une matière est une carte
+ * en relief où Pio marche. C'est maintenant la MÊME carte (`GameMap`), avec
+ * les mêmes étapes rondes (`TrailNode`) : savane peinte, sentier qui serpente,
+ * Pio qui va jusqu'à l'étape touchée, zoom au pincement. Le sentier monte (la
+ * première leçon est en bas), et `bottomPad` laisse la place à la carte
+ * d'étape collée en bas du cadre, comme sur le chemin du Coran.
+ */
+const CODE_TRAIL: TrailLayout = {
+  worldWidth: 420,
+  rowHeight: 150,
+  topPad: 210,
+  bottomPad: 400,
+  swing: 92,
+  direction: "up",
+};
 
 type NodeState = "done" | "current" | "locked" | "soon";
 
+const SHAKE_MS = 450;
+
+/** Bitou attend l'enfant à côté de l'étape à jouer. */
+function BitouOnTrail({ index, count, stage }: { index: number; count: number; stage: BitouStage }) {
+  // `trailPointAt` tient compte du sens du sentier (il monte) ; `trailNodePoint` non.
+  const { x, y } = trailPointAt(index, count, CODE_TRAIL);
+  return (
+    <div
+      className="pointer-events-none absolute z-10"
+      style={{ left: x, top: y, transform: "translate(34%, -92%)" }}
+    >
+      <Bitou stage={stage} className="h-[96px] gk-motion animate-[world-bob_3s_ease-in-out_infinite]" />
+    </div>
+  );
+}
+
 export function PathScreen({
   progress,
+  level,
   stage,
   onPlay,
   onBack,
   onBitou,
+  onWorld,
 }: {
   progress: CodingProgress;
+  /** Le pays dont on montre le chemin. */
+  level: LevelInfo;
   stage: BitouStage;
   onPlay: (lessonId: string) => void;
   onBack: () => void;
   onBitou: () => void;
+  /** Ouvre la carte des pays. */
+  onWorld: () => void;
 }) {
-  const upcoming = nextLesson(progress);
-  const [selectedId, setSelectedId] = useState(upcoming?.id ?? "n1-gardien");
+  // Le pays d'entrée d'un élève placé commence par sa passerelle (§4).
+  const LESSONS = pathLessons(progress, level);
+  const upcoming = nextLesson(progress, level);
+  const [selectedId, setSelectedId] = useState(upcoming?.id ?? LESSONS[LESSONS.length - 1].id);
+  const [shakingId, setShakingId] = useState<string | null>(null);
   const [line, setLine] = useState<{ key: PioConsigneKey; nonce: number }>({
-    key: upcoming ? "chemin.accueil" : "chemin.fini",
+    key: !upcoming
+      ? (`chemin.fini.${level.number}` as PioConsigneKey)
+      : upcoming.kind === "bridge"
+        ? "chemin.passerelle"
+        : "chemin.accueil",
     nonce: 0,
   });
-  const spoken = useSpoken(line.key, line.nonce, line.key === "chemin.accueil" ? "chemin.bitou" : null);
-  const currentNode = useRef<HTMLButtonElement>(null);
+  // Pio dit l'écran, puis le bouton de Bitou ; dès le deuxième pays, celui de la carte.
+  const welcome = line.key === "chemin.accueil" || line.key === "chemin.passerelle";
+  const spoken = useSpoken(
+    line.key,
+    line.nonce,
+    welcome ? (currentLevel(progress).number > 1 ? ["chemin.bitou", "chemin.carte"] : "chemin.bitou") : null,
+  );
 
-  useEffect(() => {
-    currentNode.current?.scrollIntoView?.({ block: "center" });
-  }, []);
-
-  const count = LEVEL_1.length;
-  const height = 96 + (count - 1) * NODE_GAP + 150;
+  const count = LESSONS.length;
   const stateOf = (lesson: Lesson): NodeState =>
     lesson.soon
       ? "soon"
@@ -222,152 +328,161 @@ export function PathScreen({
         : isUnlocked(progress, lesson.id)
           ? "current"
           : "locked";
-  const selected = LEVEL_1.find((lesson) => lesson.id === selectedId) ?? LEVEL_1[0];
+  const selected = LESSONS.find((lesson) => lesson.id === selectedId) ?? LESSONS[0];
   const selectedState = stateOf(selected);
-  const focusRank = LEVEL_1.findIndex((lesson) => lesson.id === (upcoming?.id ?? "n1-gardien"));
-  const focus = nodePoint(focusRank, count);
+  const currentIndex = upcoming ? LESSONS.indexOf(upcoming) : -1;
+  // Tout est fini : Pio et Bitou sont devant le Gardien, au bout du sentier.
+  const focusIndex = currentIndex === -1 ? count - 1 : currentIndex;
   const totalStars = Object.values(progress.lessons).reduce((sum, entry) => sum + entry.stars, 0);
-  const trail = LEVEL_1.map((_, rank) => nodePoint(rank, count))
-    .map((point, rank) => `${rank === 0 ? "M" : "L"}${point.x} ${point.y}`)
-    .join(" ");
+  const playable = LESSONS.filter((lesson) => !lesson.soon);
+  const doneCount = playable.filter((lesson) => isDone(progress, lesson.id)).length;
 
-  const select = (lesson: Lesson) => {
+  const refuse = (lesson: Lesson, key: PioConsigneKey) => {
+    setLine((current) => ({ key, nonce: current.nonce + 1 }));
+    setShakingId(lesson.id);
+    window.setTimeout(() => setShakingId(null), SHAKE_MS);
+  };
+
+  const select = (lesson: Lesson, ctx: MapNodeContext) => {
     buzz(8);
     setSelectedId(lesson.id);
     const state = stateOf(lesson);
-    // « Touche l'étape qui brille » : la toucher la lance, sans autre bouton.
-    if (state === "current") {
-      onPlay(lesson.id);
-      return;
-    }
-    if (state === "soon") setLine((current) => ({ key: "chemin.bientot", nonce: current.nonce + 1 }));
-    if (state === "locked") setLine((current) => ({ key: "chemin.ferme", nonce: current.nonce + 1 }));
+    if (state === "soon") return refuse(lesson, "chemin.bientot");
+    if (state === "locked") return refuse(lesson, "chemin.ferme");
+    // « Touche l'étape qui brille » : Pio y est déjà, la toucher la lance.
+    if (state === "current" && ctx.isPioHere) return onPlay(lesson.id);
+    // Sinon Pio y va à pied ; à l'arrivée, la carte de l'étape se lève.
+    ctx.walkTo();
   };
 
+  const renderNode = (ctx: MapNodeContext) => {
+    const lesson = LESSONS[ctx.index];
+    const state = stateOf(lesson);
+    const name = lessonLabel(lesson);
+    return (
+      <div key={lesson.id} data-node={lesson.id} data-node-state={state}>
+        <TrailNode
+          x={ctx.x}
+          y={ctx.y}
+          index={ctx.index}
+          status={state === "done" ? "completed" : state === "current" ? "in_progress" : "locked"}
+          stars={progress.lessons[lesson.id]?.stars ?? 0}
+          label={`${name}, ${lesson.title}${state === "soon" ? ", bientôt" : ""}`}
+          selected={selectedId === lesson.id}
+          shaking={shakingId === lesson.id}
+          onSelect={() => select(lesson, ctx)}
+        />
+      </div>
+    );
+  };
+
+  const controlDepth = { "--btn-depth": "#c9a35a" } as React.CSSProperties;
+
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden" data-screen="path">
-      <Backdrop src={TRAIL} />
-      <div className="relative z-20 flex items-center gap-2.5 p-4">
-        <RoundButton label="Retour au camp" onPress={onBack}>
-          <BackIcon />
-        </RoundButton>
-        <div className="flex-1 rounded-full border-2 border-white bg-teal-700 px-4 py-2 text-center font-display text-[17px] font-bold text-white">
-          Code avec Pio
-        </div>
-        <div className="flex items-center gap-1.5 rounded-full border-2 border-amber-200 bg-[#fff7e0] px-3 py-2 font-display text-[15px] font-bold text-amber-950">
-          <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden>
-            <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#ffb020" stroke="#b45309" strokeWidth={1.5} strokeLinejoin="round" />
-          </svg>
-          <span aria-label={`${totalStars} étoiles`}>{totalStars}</span>
-        </div>
-      </div>
-
-      <div className="relative z-10 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-        <div className="relative left-1/2" style={{ width: MAP_WIDTH, height, marginLeft: -MAP_WIDTH / 2 }}>
-          <svg viewBox={`0 0 ${MAP_WIDTH} ${height}`} width={MAP_WIDTH} height={height} aria-hidden className="absolute inset-0">
-            <path d={trail} fill="none" stroke="#fff8e6" strokeWidth={20} strokeLinecap="round" strokeLinejoin="round" />
-            <path d={trail} fill="none" stroke="#e9a83a" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 14" />
-          </svg>
-          <div className="absolute left-4 top-3 rounded-2xl border-2 border-white bg-savanna-earth px-3.5 py-1.5 font-display text-[15px] font-bold text-white shadow-[0_6px_12px_-6px_rgba(0,0,0,0.5)]">
-            Niveau 1 · Le camp
-          </div>
-          {LEVEL_1.map((lesson, rank) => {
-            const point = nodePoint(rank, count);
-            const state = stateOf(lesson);
-            const guardian = lesson.kind === "guardian";
-            const size = guardian ? 72 : state === "current" ? 64 : 56;
-            const tone =
-              state === "done"
-                ? "bg-green-600 text-white shadow-[0_5px_0_#166534]"
-                : state === "current"
-                  ? "bg-gradient-to-b from-amber-400 to-orange-500 text-white shadow-[0_5px_0_#b45309]"
-                  : state === "soon"
-                    ? "border-dashed bg-[#fff8e6]/80 text-[#5b4a2a]"
-                    : "bg-[#e7d9b8] text-[#5b4a2a] shadow-[0_5px_0_#b8a67c]";
-            const label = `${lesson.number ? `Leçon ${lesson.number}` : "Le Gardien"}, ${lesson.title}, ${
-              state === "done"
-                ? `${progress.lessons[lesson.id].stars} étoiles`
-                : state === "current"
-                  ? "à jouer"
-                  : state === "soon"
-                    ? "bientôt"
-                    : "fermée"
-            }`;
-            return (
-              <div key={lesson.id} className="absolute" style={{ left: point.x - size / 2, top: point.y - size / 2 }}>
-                {state === "current" && (
-                  <div className="absolute -inset-1.5 gk-motion animate-[gk-ring_1.6s_ease-out_infinite] rounded-full bg-savanna-sun/50" />
-                )}
-                <button
-                  type="button"
-                  ref={state === "current" ? currentNode : undefined}
-                  onClick={() => select(lesson)}
-                  aria-label={label}
-                  aria-pressed={selectedId === lesson.id}
-                  data-node={lesson.id}
-                  data-node-state={state}
-                  className={`gk-focus relative flex items-center justify-center rounded-full border-4 border-white font-display text-xl font-bold ${tone} ${selectedId === lesson.id ? "ring-4 ring-white/80" : ""}`}
-                  style={{ width: size, height: size }}
-                >
-                  {guardian ? (
-                    <svg viewBox="0 0 24 24" className="size-8" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z" />
-                      <path d="M9 12l2 2 4-4" />
-                    </svg>
-                  ) : (
-                    lesson.number
-                  )}
-                </button>
-                {state === "done" && (
-                  <Stars count={progress.lessons[lesson.id].stars} size={16} className="absolute left-1/2 top-full mt-1.5 -translate-x-1/2" />
-                )}
+    <div className="relative h-dvh overflow-hidden" data-screen="path">
+      <GameMap
+        layout={CODE_TRAIL}
+        count={count}
+        initialPioIndex={focusIndex}
+        currentIndex={currentIndex === -1 ? count - 1 : currentIndex}
+        onArrive={(index) => setSelectedId(LESSONS[index].id)}
+        poseAt={(index) => (isDone(progress, LESSONS[index].id) ? "cheer" : "hello")}
+        renderNode={renderNode}
+        pioSize={112}
+        className="h-full"
+        worldExtras={<BitouOnTrail index={focusIndex} count={count} stage={stage} />}
+        hud={
+          <>
+            {/* L'en-tête du niveau, collé au cadre : le même bouton et la même bannière que le sentier d'une matière. */}
+            <div className="pointer-events-none absolute left-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-20 flex max-w-[calc(100%-5rem)] items-center gap-2">
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label="Retour au camp"
+                className="btn-chunky gk-focus pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-b from-amber-50 to-amber-200 text-amber-900"
+                style={controlDepth}
+              >
+                <BackIcon />
+              </button>
+              <button
+                type="button"
+                onClick={onWorld}
+                aria-label="Voir les pays de Bitou"
+                className="btn-chunky gk-focus pointer-events-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[3px] border-white bg-gradient-to-b from-amber-50 to-amber-200 text-amber-900"
+                style={controlDepth}
+              >
+                <MapIcon className="size-6" strokeWidth={2.6} aria-hidden />
+              </button>
+              <div className="pointer-events-auto flex min-w-0 items-center gap-2.5 rounded-full border-[3px] border-white bg-[linear-gradient(135deg,#0f766e,#0f766ecc)] py-1 pl-1.5 pr-4 text-white shadow-lg">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white/25 shadow-inner">
+                  <Bitou stage={stage} alt="" className="h-9" />
+                </span>
+                <div className="min-w-0">
+                  <h1 className="text-outline truncate font-display text-lg font-extrabold leading-tight">Code avec Pio</h1>
+                  <p className="font-display text-xs font-bold opacity-95">
+                    {level.place} · {doneCount}/{playable.length} étapes
+                    {totalStars > 0 && (
+                      <>
+                        {" · "}
+                        <svg viewBox="0 0 24 24" className="-mt-0.5 inline size-3.5" aria-hidden>
+                          <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#fde047" />
+                        </svg>{" "}
+                        <span aria-label={`${totalStars} étoiles`}>{totalStars}</span>
+                      </>
+                    )}
+                  </p>
+                </div>
               </div>
-            );
-          })}
-          <motion.div
-            className="pointer-events-none absolute z-10"
-            initial={false}
-            style={{ left: 0, top: 0 }}
-            animate={{ x: focus.x + 20, y: focus.y - 96 }}
-            transition={{ type: "spring", stiffness: 160, damping: 18 }}
-          >
-            <Bitou stage={stage} className="h-[84px]" />
-          </motion.div>
-        </div>
-      </div>
-
-      <div className="relative z-20 flex flex-col gap-3 rounded-t-[2rem] border-t-4 border-amber-200 bg-[#fff8e6] px-5 pb-6 pt-4 shadow-[0_-12px_30px_-12px_rgba(0,0,0,0.4)]">
-        <div className="flex items-center gap-2.5" data-spoken-line={line.key}>
-          <div className="size-14 shrink-0">
-            <Pio state={selectedState === "locked" ? "think" : "idle"} size={56} />
-          </div>
-          <p className="flex-1 font-display text-[15px] font-semibold leading-snug text-amber-950">
-            {consigneText(line.key)}
-          </p>
-          <SpeakerButton status={spoken.status} onPress={spoken.replay} />
-        </div>
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <div className="font-display text-[13px] font-semibold text-teal-700">
-              {selected.number ? `Leçon ${selected.number} sur 8` : "Le défi de fin de niveau"}
             </div>
-            <div className="truncate font-display text-[22px] font-bold text-amber-950">{selected.title}</div>
-          </div>
-          <Stars count={progress.lessons[selected.id]?.stars ?? 0} size={26} />
-        </div>
-        {selectedState === "done" || selectedState === "current" ? (
-          <GameButton tone="green" size="lg" onClick={() => onPlay(selected.id)} icon={<PlayIcon />}>
-            {selectedState === "done" ? "Rejouer" : "Jouer"}
-          </GameButton>
-        ) : (
-          <div className="flex h-14 items-center justify-center rounded-2xl border-2 border-dashed border-[#b8a67c] font-display text-base font-semibold text-[#5b4a2a]">
-            {selectedState === "soon" ? "Bientôt" : "Fermée"}
-          </div>
-        )}
-        <GameButton tone="white" onClick={onBitou} icon={<Bitou stage={stage} alt="" className="h-7" />}>
-          Voir Bitou
-        </GameButton>
-      </div>
+
+            {/* La carte de l'étape choisie, levée en bas du cadre. */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+              <div
+                className="pointer-events-auto mx-auto flex max-w-lg flex-col gap-3 rounded-3xl border-[3px] border-teal-600 bg-white/95 p-4 shadow-xl"
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                <div className="flex items-center gap-2.5" data-spoken-line={line.key}>
+                  <p className="flex-1 font-display text-[15px] font-semibold leading-snug text-amber-950">
+                    {typeset(consigneText(line.key))}
+                  </p>
+                  <SpeakerButton status={spoken.status} onPress={spoken.replay} />
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-display text-xs font-extrabold uppercase tracking-wide text-teal-700">
+                      {selected.kind === "bridge"
+                        ? `Passerelle · étape ${selected.number} sur ${bridgeOf(selected.id)?.lessons.length ?? 0}`
+                        : selected.number
+                        ? `Leçon ${selected.number} sur ${boltLessons(level).length}`
+                        : selected.kind === "guardian"
+                          ? "Le défi de fin de niveau"
+                          : selected.kind === "workshop"
+                            ? "L'atelier libre"
+                            : "Citoyen du numérique"}
+                    </p>
+                    <h2 className="truncate font-display text-xl font-extrabold leading-tight text-amber-950">
+                      {selected.title}
+                    </h2>
+                  </div>
+                  <Stars count={progress.lessons[selected.id]?.stars ?? 0} size={26} />
+                </div>
+                {selectedState === "done" || selectedState === "current" ? (
+                  <GameButton tone="green" size="lg" onClick={() => onPlay(selected.id)} icon={<PlayIcon />}>
+                    {selectedState === "done" ? "Rejouer" : "Jouer"}
+                  </GameButton>
+                ) : (
+                  <div className="flex h-14 items-center justify-center rounded-2xl border-2 border-dashed border-[#b8a67c] font-display text-base font-semibold text-[#5b4a2a]">
+                    {selectedState === "soon" ? "Bientôt" : "Fermée"}
+                  </div>
+                )}
+                <GameButton tone="white" onClick={onBitou} icon={<Bitou stage={stage} alt="" className="h-7" />}>
+                  Voir Bitou
+                </GameButton>
+              </div>
+            </div>
+          </>
+        }
+      />
     </div>
   );
 }
@@ -393,7 +508,7 @@ export function StoryScreen({
 }) {
   const spoken = useSpoken(story, 0, "bouton.vert");
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-hidden" data-screen="story">
+    <div className="relative flex min-h-[var(--code-screen-h,100dvh)] flex-col overflow-hidden" data-screen="story">
       <Backdrop src={SAVANNA} />
       <div className="relative flex items-center gap-2.5 p-4">
         <RoundButton label="Quitter la leçon" onPress={onExit}>
@@ -402,7 +517,7 @@ export function StoryScreen({
         <Segments total={total} current={0} />
       </div>
       <div className="relative text-center font-display text-[15px] font-bold text-white [text-shadow:0_1px_0_rgba(0,0,0,0.35),0_2px_8px_rgba(0,0,0,0.35)]">
-        {lesson.number ? `Leçon ${lesson.number} · ` : ""}
+        {lesson.number ? `${lessonLabel(lesson)} · ` : ""}
         {lesson.title}
       </div>
       <SpokenBubble line={story} status={spoken.status} onReplay={spoken.replay} className="relative mx-6 mt-4" />
@@ -429,6 +544,18 @@ export function StoryScreen({
 // La récolte
 // ---------------------------------------------------------------------------
 
+/** Un trophée gagné, tel que le carnet de l'élève le donne (`unseenBadges`). */
+export interface CodingTrophy {
+  badgeId: string;
+  name: string;
+  description: string;
+  icon: string;
+  rarity: "common" | "rare" | "epic" | "legendary";
+}
+
+/** Une mission finie il y a plus longtemps que ça n'est plus fêtée : ce n'est pas cette leçon. */
+const MISSION_FRESH_MS = 10 * 60_000;
+
 export function RewardScreen({
   lesson,
   stars,
@@ -436,6 +563,10 @@ export function RewardScreen({
   progress,
   stage,
   onContinue,
+  missionDoneAt = null,
+  trophy = null,
+  onMissionCelebrated,
+  onTrophySeen,
 }: {
   lesson: Lesson;
   stars: number;
@@ -443,16 +574,75 @@ export function RewardScreen({
   progress: CodingProgress;
   stage: BitouStage;
   onContinue: () => void;
+  /** Quand la mission « Fais une leçon avec Bitou » a été finie, si elle n'a pas encore été fêtée. */
+  missionDoneAt?: number | null;
+  /** Un trophée gagné et pas encore vu. Il peut arriver après l'écran : le serveur le décerne juste après. */
+  trophy?: CodingTrophy | null;
+  onMissionCelebrated?: (at: number) => void;
+  onTrophySeen?: (badgeId: string) => void;
 }) {
   const guardian = lesson.kind === "guardian";
   // Une leçon rejouée ne redonne pas de boulon : Pio ne le promet pas.
+  // L'atelier et la capsule ne donnent pas de boulon, mais une pile la première fois.
+  const extra = lesson.kind === "workshop" || lesson.kind === "citizen" || lesson.kind === "bridge";
   const line: PioConsigneKey = reward.bolt
     ? "recolte.lecon"
     : guardian && reward.pile
       ? "recolte.gardien"
-      : "recolte.rejoue";
+      : extra && reward.pile
+        ? lesson.kind === "workshop"
+          ? "recolte.atelier"
+          : lesson.kind === "bridge"
+            ? "recolte.passerelle"
+            : "recolte.citoyen"
+        : "recolte.rejoue";
   const spoken = useSpoken(line, 0, "bouton.vert");
-  const bolts = boltsCount(progress);
+  // Une passerelle montre ses étapes faites ; un pays, ses boulons.
+  const bridge = bridgeOf(lesson.id);
+  const lessonLevel = levelOf(lesson.id) ?? LEVELS[0];
+  const bolts = bridge ? bridge.lessons.filter((step) => isDone(progress, step.id)).length : boltsCount(progress, lessonLevel);
+  const BOLTS_TOTAL = bridge ? bridge.lessons.length : boltsTotal(lessonLevel);
+  const meterLabel = bridge ? `${bolts} étapes de la passerelle sur ${BOLTS_TOTAL}` : `${bolts} boulons sur ${BOLTS_TOTAL}`;
+
+  // LA FÊTE DU RESTE DU JEU : la mission avec Bitou réussie, un trophée gagné.
+  // Chaque carte se montre une fois (instantané), et Pio la dit APRÈS la
+  // récolte et le bouton vert, jamais par-dessus.
+  // Les garde-fous sont des refs : en mode strict, React rejoue chaque effet
+  // une fois au montage, et un état encore `false` laisserait Pio dire la
+  // même phrase deux fois (et marquer le trophée vu deux fois).
+  const [mission, setMission] = useState(false);
+  const [shownTrophy, setShownTrophy] = useState<CodingTrophy | null>(null);
+  const missionTaken = useRef(false);
+  const trophyTaken = useRef(false);
+  const extraLines = useRef<ConsigneKey[]>([]);
+  const firstLineStarted = useRef(false);
+  useEffect(() => {
+    if (missionTaken.current || missionDoneAt === null || Date.now() - missionDoneAt > MISSION_FRESH_MS) return;
+    missionTaken.current = true;
+    extraLines.current.push("recolte.mission");
+    onMissionCelebrated?.(missionDoneAt);
+     
+    setMission(true);
+  }, [missionDoneAt, onMissionCelebrated]);
+  useEffect(() => {
+    if (trophyTaken.current || !trophy) return;
+    trophyTaken.current = true;
+    extraLines.current.push("recolte.trophee");
+    onTrophySeen?.(trophy.badgeId);
+    playSfx("reussite");
+     
+    setShownTrophy(trophy);
+  }, [trophy, onTrophySeen]);
+  const { status, say } = spoken;
+  useEffect(() => {
+    if (status === "playing") {
+      firstLineStarted.current = true;
+      return;
+    }
+    if (!firstLineStarted.current || extraLines.current.length === 0) return;
+    const next = extraLines.current.shift()!;
+    void say(next, () => extraLines.current.shift() ?? null);
+  }, [status, say, mission, shownTrophy]);
 
   // L'éclat part une fois l'écran posé : anneau, étoiles en roue, confettis.
   const [celebration, setCelebration] = useState<number | null>(null);
@@ -463,7 +653,7 @@ export function RewardScreen({
   }, []);
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-[#fff8e6]" data-screen="reward">
+    <div className="relative flex min-h-[var(--code-screen-h,100dvh)] flex-col bg-[#fff8e6]" data-screen="reward">
       <div className="relative h-[392px] shrink-0 overflow-hidden rounded-b-[2rem] bg-[linear-gradient(180deg,#5db9f2_0%,#9ddcfb_55%,#f6c452_100%)]">
         <div className="absolute left-1/2 top-[70px] size-[300px] -translate-x-1/2 gk-motion animate-[sun-pulse_6s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,#fff7c2_0%,#ffd23f_45%,rgba(255,176,32,0)_72%)]" />
         <h1 className="absolute inset-x-0 top-7 text-center font-display text-[40px] font-bold text-white [text-shadow:0_2px_0_rgba(0,0,0,0.3),0_4px_12px_rgba(0,0,0,0.3)]">
@@ -492,13 +682,13 @@ export function RewardScreen({
         <div className="flex items-center gap-3.5 rounded-3xl border-2 border-teal-300 bg-teal-50 px-4 py-3.5" data-spoken-line={line}>
           <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl border-2 border-teal-300 bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={BOLT_SRC} alt="" className="size-[52px] rounded-xl" />
+            <img src={extra ? PILE_SRC : BOLT_SRC} alt="" className="size-[52px] rounded-xl" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <p className="font-display text-[17px] font-bold leading-snug text-teal-900">{consigneText(line)}</p>
+            <p className="font-display text-[17px] font-bold leading-snug text-teal-900">{typeset(consigneText(line))}</p>
             <div
               role="img"
-              aria-label={`${bolts} boulons sur ${BOLTS_TOTAL}`}
+              aria-label={meterLabel}
               className="grid gap-1"
               style={{ gridTemplateColumns: `repeat(${BOLTS_TOTAL}, minmax(0, 1fr))` }}
             >
@@ -510,11 +700,131 @@ export function RewardScreen({
           <SpeakerButton status={spoken.status} onPress={spoken.replay} />
         </div>
 
+        {mission && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ delay: 0.5, type: "spring", stiffness: 180 }}
+            className="flex items-center gap-3 rounded-3xl border-2 border-lime-300 bg-gradient-to-br from-lime-50 to-emerald-50 px-4 py-3"
+            data-testid="reward-mission"
+          >
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-lime-400 to-green-600 text-2xl text-white" aria-hidden>
+              ✓
+            </span>
+            <p className="font-display text-[16px] font-bold leading-snug text-green-900">{typeset(consigneText("recolte.mission"))}</p>
+          </motion.div>
+        )}
+
+        {shownTrophy && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ delay: 0.3, type: "spring", stiffness: 180 }}
+            className="flex items-center gap-3 rounded-3xl border-2 border-purple-300 bg-gradient-to-br from-purple-50 to-fuchsia-50 px-4 py-3"
+            data-testid="reward-trophy"
+          >
+            <BadgeShield iconName={shownTrophy.icon} badgeName={shownTrophy.name} tier={shownTrophy.rarity} locked={false} size={64} />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xs font-extrabold uppercase tracking-wider text-purple-700">Nouveau trophée</p>
+              <p className="truncate font-display text-lg font-extrabold text-purple-900">{shownTrophy.name}</p>
+              <p className="text-xs text-purple-700">{shownTrophy.description}</p>
+            </div>
+          </motion.div>
+        )}
+
         <div className="mt-auto">
           <GameButton tone="green" size="lg" onClick={onContinue} className="w-full" icon={<ArrowIcon />}>
             Continuer
           </GameButton>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Le diplôme « Codeur de Pio » : la fin du voyage, après le cœur d'étoile
+// ---------------------------------------------------------------------------
+
+export function DiplomaScreen({
+  progress,
+  stage,
+  name,
+  onContinue,
+}: {
+  progress: CodingProgress;
+  stage: BitouStage;
+  /** Le nom de l'enfant, dans l'espace élève. La page de démonstration n'en a pas. */
+  name?: string | null;
+  onContinue: () => void;
+}) {
+  // Imprimer n'existe que sur le web : l'application (Capacitor) n'a pas d'imprimante.
+  const canPrint = !useIsNativeApp();
+  const spoken = useSpoken("diplome", 0, canPrint ? ["diplome.imprimer", "bouton.vert"] : "bouton.vert");
+  const stars = Object.values(progress.lessons).reduce((sum, entry) => sum + entry.stars, 0);
+  const today = new Date().toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const [celebration, setCelebration] = useState<number | null>(null);
+  useEffect(() => {
+    playSfx("reussite");
+    const timer = setTimeout(() => setCelebration(1), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="relative flex min-h-[var(--code-screen-h,100dvh)] flex-col bg-[linear-gradient(180deg,#5db9f2_0%,#9ddcfb_55%,#f6c452_100%)]" data-screen="diploma">
+      {/* Le ciel et le soleil de la récolte : le diplôme est une récolte, la dernière. */}
+      <div className="pointer-events-none absolute left-1/2 top-[40px] size-[320px] -translate-x-1/2 gk-motion animate-[sun-pulse_6s_ease-in-out_infinite] rounded-full bg-[radial-gradient(circle,#fff7c2_0%,#ffd23f_45%,rgba(255,176,32,0)_72%)]" />
+      <Reward fire={celebration} />
+      <div className="relative mx-4 mt-6 flex flex-col items-center gap-2 rounded-3xl border-2 border-amber-200 bg-white px-4 pb-4 pt-5 text-center shadow-[0_10px_20px_-12px_rgba(0,0,0,0.4)] print:shadow-none">
+        <p className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-amber-700">Diplôme</p>
+        <h1 className="font-display text-[30px] font-bold leading-tight text-amber-950">Codeur de Pio</h1>
+        {name?.trim() && (
+          <p className="font-display text-sm font-semibold text-amber-800">
+            décerné à{" "}
+            <span className="block text-[22px] font-extrabold leading-tight text-teal-800" data-testid="diploma-name">
+              {name.trim()}
+            </span>
+          </p>
+        )}
+        <p className="max-w-[300px] font-display text-[15px] font-semibold leading-snug text-amber-900">
+          {typeset("Pour avoir réparé Bitou, pays après pays, du camp jusqu'à la station des étoiles.")}
+        </p>
+        <ol className="mt-1 grid w-full grid-cols-3 gap-1.5" aria-label="Les six pays du voyage">
+          {COUNTRIES.map((country) => (
+            <li
+              key={country.number}
+              className="flex flex-col items-center rounded-xl border-2 border-teal-300 bg-teal-50 px-1 py-1.5 font-display text-[11px] font-extrabold leading-tight text-teal-900"
+            >
+              <span className="flex size-6 items-center justify-center rounded-full bg-teal-600 text-[13px] text-white" aria-hidden>
+                ✓
+              </span>
+              {country.place}
+              <span className="text-[10px] font-bold text-teal-700">{country.grade}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-1 flex items-center gap-2 font-display text-lg font-bold text-amber-950" data-testid="diploma-stars">
+          <StarIcon />
+          {stars} étoiles
+        </div>
+        <p className="font-display text-xs font-semibold text-amber-800">Le {today}</p>
+      </div>
+      <div className="relative mt-auto flex items-end justify-center">
+        <div className="-mr-8">
+          <Pio state="cheer" size={190} className="drop-shadow-[0_16px_20px_rgba(0,0,0,0.45)]" />
+        </div>
+        <Bitou stage={stage} pose="danse" className="h-[170px] drop-shadow-[0_10px_8px_rgba(0,0,0,0.45)]" />
+      </div>
+      <div className="relative flex items-center gap-3 px-6 pb-8 pt-2 print:hidden" data-spoken-line="diplome">
+        <SpeakerButton status={spoken.status} onPress={spoken.replay} />
+        {canPrint && (
+          <GameButton tone="sky" size="md" onClick={() => window.print()} className="flex-1">
+            Imprimer
+          </GameButton>
+        )}
+        <GameButton tone="green" size="md" onClick={onContinue} className="flex-1" icon={<ArrowIcon />}>
+          Continuer
+        </GameButton>
       </div>
     </div>
   );
@@ -549,16 +859,22 @@ export function BitouScreen({
   const [pose, setPose] = useState<BitouPose>("idle");
   const [taps, setTaps] = useState(0);
   const [pop, setPop] = useState(0);
-  const bolts = boltsCount(progress);
+  const here = currentLevel(progress);
+  const bolts = boltsCount(progress, here);
+  const BOLTS_TOTAL = boltsTotal(here);
+  // Ce que Pio explique suit la réparation : les pieds au camp, la suite
+  // ensuite, et un Bitou tout réparé n'attend plus de boulon pour ses pieds.
+  const ficheLine: PioConsigneKey = stage >= 7 ? "fiche.complet" : here.number > 1 ? "fiche.suite" : "bitou.fiche";
 
   useEffect(() => {
     // Bitou salue, puis Pio explique l'écran : les deux textes affichés sont dits.
     void say("bitou.idle")
-      .then((finished) => finished && say("bitou.fiche"))
+      .then((finished) => finished && say(ficheLine))
       .then((finished) => {
         if (finished) void say("fiche.boutons");
       });
-  }, [say]);
+    // La phrase ne change qu'avec l'avancée du voyage (une chaîne : même valeur, même effet).
+  }, [say, ficheLine]);
 
   const react = (nextPose: BitouPose, nextLine: ConsigneKey) => {
     setPose(nextPose);
@@ -583,7 +899,11 @@ export function BitouScreen({
   };
 
   return (
-    <div className="relative flex min-h-dvh flex-col gap-3 bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] p-4" data-screen="bitou">
+    <div className="relative isolate flex min-h-[var(--code-screen-h,100dvh)] flex-col gap-3 p-4" data-screen="bitou">
+      {/* La savane du camp derrière la fiche, comme derrière une séance. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <StageBackdrop className="h-full" horizon={72} horizonFrom="screen" painted />
+      </div>
       <div className="flex items-center gap-2.5">
         <RoundButton label="Retour" onPress={onBack}>
           <BackIcon />
@@ -609,7 +929,7 @@ export function BitouScreen({
       <div className="relative flex flex-col items-center overflow-hidden rounded-[1.75rem] border-4 border-white bg-[linear-gradient(180deg,#5db9f2_0%,#9ddcfb_60%,#f6c452_100%)] px-3 pb-3 pt-4 shadow-[0_10px_20px_-12px_rgba(0,0,0,0.45)]">
         <div className="absolute left-1/2 top-10 size-60 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,#fff7c2_0%,#ffd23f_45%,rgba(255,176,32,0)_72%)]" />
         <div className="relative w-full" data-spoken-line={line}>
-          <SpeechBubble bubbleKey={line} compact>{consigneText(line)}</SpeechBubble>
+          <SpeechBubble bubbleKey={line} compact>{typeset(consigneText(line))}</SpeechBubble>
           <SpeakerButton status={voice.status} onPress={() => void say(line)} className="absolute -right-1 -top-3 z-20" />
         </div>
         <button
@@ -649,8 +969,8 @@ export function BitouScreen({
 
       <div className="flex flex-col gap-2 rounded-[1.4rem] border-2 border-teal-300 bg-[#fff8e6] p-3">
         <div className="flex items-center gap-2.5">
-          <p className="flex-1 text-[13px] leading-snug text-teal-900">{consigneText("bitou.fiche")}</p>
-          <SpeakerButton status="idle" onPress={() => void say("bitou.fiche")} label="Écouter l'explication de Pio" />
+          <p className="flex-1 text-[13px] leading-snug text-teal-900">{typeset(consigneText(ficheLine))}</p>
+          <SpeakerButton status="idle" onPress={() => void say(ficheLine)} label="Écouter l'explication de Pio" />
         </div>
         <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${BOLTS_TOTAL}, minmax(0, 1fr))` }} role="img" aria-label={`${bolts} boulons sur ${BOLTS_TOTAL}`}>
           {Array.from({ length: BOLTS_TOTAL }, (_, rank) =>
@@ -664,9 +984,14 @@ export function BitouScreen({
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 rounded-[1.4rem] bg-savanna-night p-3 text-white">
-        <div className="font-display text-base font-bold">Sa réparation</div>
-        <div className="grid grid-cols-8 items-end gap-1" role="img" aria-label={`Étape ${stage + 1} sur 8 de la réparation`}>
+      <div className="relative flex flex-col gap-2 overflow-hidden rounded-[1.4rem] border-2 border-[#5b3516] bg-[linear-gradient(180deg,#9a5827_0%,#7f4720_100%)] p-3 text-white shadow-[inset_0_2px_0_rgb(255_255_255_/_0.2),0_6px_0_#5b3516]">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{ backgroundImage: "repeating-linear-gradient(0deg, transparent 0 9px, rgba(0,0,0,0.18) 9px 10px)" }}
+        />
+        <div className="text-outline relative font-display text-base font-extrabold">Sa réparation</div>
+        <div className="relative grid grid-cols-8 items-end gap-1" role="img" aria-label={`Étape ${stage + 1} sur 8 de la réparation`}>
           {BITOU_STAGES.map((step) => (
             <Bitou
               key={step}

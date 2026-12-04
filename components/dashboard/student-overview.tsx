@@ -55,6 +55,8 @@ export function StudentOverview({
   const stats = useQuery(api.students.getStudentStats, args);
   const detail = useQuery(api.students.getStudentDetail, args);
   const reports = useQuery(api.reports.listByStudent, args);
+  // « Code avec Pio » : un résumé, seulement si l'élève a commencé le module.
+  const coding = useQuery(api.coding.progress.studentSummary, args);
 
   if (studentId && (stats === undefined || detail === undefined)) {
     return <LoadingBlock />;
@@ -152,6 +154,31 @@ export function StudentOverview({
           </div>
         )}
       </section>
+
+      {coding && (
+        <section className="space-y-3" data-coding-summary>
+          <SectionTitle>Code avec Pio</SectionTitle>
+          <Card className="p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate font-medium text-stone-900">
+                {coding.finished ? "Voyage fini : diplôme de Codeur de Pio" : `Pays ${coding.level} : ${coding.place} (${coding.grade})`}
+              </span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-stone-700">{coding.stars} étoiles</span>
+            </div>
+            {!coding.finished && (
+              <div className="mt-2">
+                <ProgressBar
+                  value={coding.boltsTotal > 0 ? Math.round((coding.bolts / coding.boltsTotal) * 100) : 0}
+                  label={`Boulons gagnés à ${coding.place}`}
+                />
+              </div>
+            )}
+            <p className="mt-2 text-xs text-stone-600">
+              {coding.bolts} boulons sur {coding.boltsTotal} dans ce pays · {coding.lessonsDone} étapes finies en tout
+            </p>
+          </Card>
+        </section>
+      )}
 
       {detail.earnedBadges.length > 0 && (
         <section className="space-y-3">

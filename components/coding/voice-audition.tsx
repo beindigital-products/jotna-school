@@ -25,13 +25,17 @@ import { newVoiceOwner, playUrl, stopPlaying } from "@/lib/voice-player";
 
 /** Les familles de phrases, par le début de leur clé, dans l'ordre du parcours. */
 const GROUPS: readonly { title: string; prefixes: readonly string[] }[] = [
-  { title: "Le camp et le chemin", prefixes: ["camp.", "chemin."] },
+  { title: "Le camp, le chemin et les pays", prefixes: ["camp.", "chemin.", "monde."] },
   { title: "Les phrases des cinématiques", prefixes: ["cine."] },
   { title: "L'histoire de chaque leçon", prefixes: ["histoire."] },
   { title: "L'énoncé des défis", prefixes: ["defi."] },
+  {
+    title: "Les mini-jeux : la routine, l'atelier, la capsule « Citoyen »",
+    prefixes: ["routine.", "atelier.", "citoyen", "nombre.", "graine.", "reaction.", "acteur.", "flou.", "event.", "duo.", "chevre.", "catch.", "coord.", "tri.", "score.", "mdp.", "polygone.", "liste.", "devine.", "reseau.", "label.", "train.", "infox.", "texte."],
+  },
   { title: "Les retours de Pio", prefixes: ["retour."] },
   { title: "L'aide", prefixes: ["aide."] },
-  { title: "La récolte", prefixes: ["recolte."] },
+  { title: "La récolte et le diplôme", prefixes: ["recolte.", "diplome"] },
   { title: "Les boutons", prefixes: ["bouton.", "fiche."] },
   { title: "Bitou", prefixes: ["bitou."] },
 ];

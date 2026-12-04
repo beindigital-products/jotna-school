@@ -1,9 +1,12 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { initialProgress } from "@/lib/coding/progress";
 import { MotionGlobalConfig } from "framer-motion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CinematicPlayer } from "@/components/coding/cinematic";
 import { CodeModule, resetCodingProgress } from "@/components/coding/code-module";
 import { CINEMATICS } from "@/lib/coding/assets";
+import { findLesson } from "@/lib/coding/curriculum";
+import { RewardScreen } from "@/components/coding/screens";
 import { playUrl } from "@/lib/voice-player";
 
 MotionGlobalConfig.skipAnimations = true;
@@ -17,7 +20,10 @@ vi.mock("@/lib/voice-player", () => ({
 
 vi.mock("canvas-confetti", () => ({ default: vi.fn() }));
 
-vi.mock("@/components/student/pio", () => ({
+// La carte de jeu (`GameMap`) prend aussi `pioWalkFacing` dans ce module :
+// seul le dessin de Pio est remplacé.
+vi.mock("@/components/student/pio", async (original) => ({
+  ...(await original<typeof import("@/components/student/pio")>()),
   Pio: ({ state }: { state: string }) => <div data-pio={state} />,
 }));
 
@@ -34,6 +40,26 @@ const phase = () =>
   document.querySelector("[data-cinematic]")!.getAttribute("data-cinematic-phase");
 const stored = () =>
   JSON.parse(window.localStorage.getItem("jotna.code.progress.v1") ?? "{}");
+
+// La carte de jeu interroge l'écran (pointeur, mouvement réduit) : jsdom n'a
+// pas `matchMedia`.
+window.matchMedia ??= ((query: string) => ({
+  matches: false,
+  media: query,
+  onchange: null,
+  addEventListener: () => {},
+  removeEventListener: () => {},
+  addListener: () => {},
+  removeListener: () => {},
+  dispatchEvent: () => false,
+})) as typeof window.matchMedia;
+
+// … ni `ResizeObserver`, avec lequel la carte mesure son cadre.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+} as unknown as typeof ResizeObserver;
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -196,8 +222,8 @@ describe("CodeModule", () => {
 
     tap(/Leçon 2, .*fermée/);
     expect(said().at(-1)).toBe("chemin.ferme");
-    tap(/Leçon 4, .*bientôt/);
-    expect(said().at(-1)).toBe("chemin.bientot");
+    tap(/Le Gardien, .*fermée/);
+    expect(said().at(-1)).toBe("chemin.ferme");
   });
 
   it("lance la leçon quand on touche l'étape qui brille, comme Pio le dit", () => {
@@ -208,7 +234,7 @@ describe("CodeModule", () => {
     tap(/Passer/);
     tap("Continuer");
 
-    tap(/Leçon 1, .*à jouer/);
+    tap(/Leçon 1, .*en cours/);
 
     expect(said().at(-1)).toBe("histoire.l1");
   });
@@ -239,7 +265,164 @@ describe("CodeModule", () => {
     play.mockRestore();
   });
 
-  it("joue une leçon de l'histoire à la récolte, et garde ce qui est gagné", () => {
+  it("dans l'espace élève, passe au magasin les programmes gagnants de chaque défi (la preuve que le serveur rejoue)", async () => {
+    const completeLesson = vi.fn(async () => ({ starsGained: 3, cauris: 8, bolt: true, pile: true }));
+    const store = {
+      progress: { ...initialProgress, seen: { ...initialProgress.seen, discovery: true, firstPile: true } },
+      completeLesson,
+      markSeen: vi.fn(),
+      givePile: vi.fn(),
+    };
+    const onLeave = vi.fn();
+    render(<CodeModule store={store} onLeave={onLeave} />);
+    tap("Revenir à l'accueil");
+    expect(onLeave).toHaveBeenCalled();
+
+    tap("Réparer Bitou");
+    tap("Jouer");
+    tap("C'est parti");
+    tap("Flèche vers le haut");
+    tap(/Continuer/);
+    tap("Flèche vers la droite");
+    tap("Flèche vers la droite");
+    tap(/Continuer/);
+    for (const arrow of ["gauche", "gauche"]) tap(`Flèche vers la ${arrow}`);
+    tap("Flèche vers le haut");
+    tap("Flèche vers le haut");
+    tap(/Continuer/);
+    await act(async () => {});
+
+    expect(completeLesson).toHaveBeenCalledTimes(1);
+    const [lessonId, stars, runs] = completeLesson.mock.calls[0] as unknown as [string, number, { program?: unknown }[]];
+    expect(lessonId).toBe("n1-l1");
+    expect(stars).toBe(3);
+    expect(runs.map((run) => run.program)).toEqual([
+      [{ kind: "move", dir: "up" }],
+      [{ kind: "move", dir: "right" }, { kind: "move", dir: "right" }],
+      [{ kind: "move", dir: "left" }, { kind: "move", dir: "left" }, { kind: "move", dir: "up" }, { kind: "move", dir: "up" }],
+    ]);
+    expect(said().slice(-2)).toEqual(["recolte.lecon", "bouton.vert"]);
+  });
+
+  it("au camp, les objets de Bitou achetés au marché se posent autour de lui, et ceux de Pio non", () => {
+    render(<CodeModule ownedItemIds={["caisse-outils", "lanterne-etoile", "djembe"]} />);
+    const shown = [...document.querySelectorAll("[data-bitou-item]")].map((node) => node.getAttribute("data-bitou-item"));
+    expect(shown).toEqual(["caisse-outils", "lanterne-etoile"]);
+  });
+
+  it("dans l'espace élève, le camp montre le solde de la bourse, pas le compteur du module", () => {
+    const store = {
+      progress: { ...initialProgress, cauris: 8, seen: { ...initialProgress.seen, discovery: true, firstPile: true } },
+      completeLesson: vi.fn(),
+      markSeen: vi.fn(),
+      givePile: vi.fn(),
+      walletCauris: 238,
+    };
+    render(<CodeModule store={store} />);
+    expect(screen.getByLabelText("238 cauris")).toBeTruthy();
+    expect(screen.queryByLabelText("8 cauris")).toBeNull();
+  });
+
+  it("un élève placé à la ville commence par la passerelle, et Pio la présente", () => {
+    const store = {
+      progress: { ...initialProgress, placed: 5, seen: { ...initialProgress.seen, discovery: true, firstPile: true } },
+      completeLesson: vi.fn(),
+      markSeen: vi.fn(),
+      givePile: vi.fn(),
+    };
+    render(<CodeModule store={store} />);
+    tap("Réparer Bitou");
+    expect(document.querySelector("[data-screen=path] h1")!.parentElement!.textContent).toContain("La ville");
+    expect(said()).toContain("chemin.passerelle");
+    expect(document.querySelector("[data-node=p14-l1]")!.getAttribute("data-node-state")).toBe("current");
+    expect(document.querySelector("[data-node=p14-l2]")!.getAttribute("data-node-state")).toBe("locked");
+    expect(document.querySelector("[data-node=n5-l1]")!.getAttribute("data-node-state")).toBe("locked");
+    expect(screen.getByText("Passerelle · étape 1 sur 6")).toBeTruthy();
+    tap("Jouer");
+    expect(said().at(-1)).toBe("histoire.p14.l1");
+    expect(screen.getByText(/Passerelle 1 · Bitou tourne/)).toBeTruthy();
+  });
+
+  it("la passerelle finie, la réparation la suit, puis Bitou entre dans son pays", () => {
+    const bridgeDone = Object.fromEntries(["p14-l1", "p14-l2", "p14-l3", "p14-l4", "p14-l5", "p14-l6"].map((id) => [id, { stars: 3 }]));
+    const markSeen = vi.fn();
+    const store = {
+      progress: { ...initialProgress, placed: 5, lessons: bridgeDone, seen: { ...initialProgress.seen, discovery: true, firstPile: true } },
+      completeLesson: vi.fn(),
+      markSeen,
+      givePile: vi.fn(),
+    };
+    render(<CodeModule store={store} />);
+    tap("Réparer Bitou");
+    // La cinématique du Gardien d'avant la ville : celle qui amène Bitou à l'état 5.
+    expect(video().getAttribute("src")).toBe(CINEMATICS.couleurs.video);
+    tap(/Passer/);
+    tap(/Aider Bitou|Continuer/);
+    expect(markSeen).toHaveBeenCalledWith("bridge5");
+    expect(document.querySelector("[data-screen=path]")).toBeTruthy();
+  });
+
+  it("la récolte fête la mission avec Bitou et le trophée, après sa phrase, une seule fois", async () => {
+    const onMissionCelebrated = vi.fn();
+    const onTrophySeen = vi.fn();
+    const trophy = { badgeId: "b1", name: "Premier code", description: "Finis ta première leçon avec Bitou", icon: "Bot", rarity: "common" as const };
+    const { rerender } = render(
+      <RewardScreen
+        lesson={findLesson("n1-l1")!}
+        stars={3}
+        reward={{ starsGained: 3, cauris: 8, bolt: true, pile: true }}
+        progress={initialProgress}
+        stage={1}
+        onContinue={vi.fn()}
+        missionDoneAt={Date.now() - 1000}
+        trophy={null}
+        onMissionCelebrated={onMissionCelebrated}
+        onTrophySeen={onTrophySeen}
+      />,
+    );
+    for (let i = 0; i < 6; i++) await act(async () => {});
+    // Le trophée arrive après l'écran : le serveur le décerne juste après la leçon.
+    rerender(
+      <RewardScreen
+        lesson={findLesson("n1-l1")!}
+        stars={3}
+        reward={{ starsGained: 3, cauris: 8, bolt: true, pile: true }}
+        progress={initialProgress}
+        stage={1}
+        onContinue={vi.fn()}
+        missionDoneAt={Date.now() - 1000}
+        trophy={trophy}
+        onMissionCelebrated={onMissionCelebrated}
+        onTrophySeen={onTrophySeen}
+      />,
+    );
+    for (let i = 0; i < 6; i++) await act(async () => {});
+    expect(said()).toEqual(["recolte.lecon", "bouton.vert", "recolte.mission", "recolte.trophee"]);
+    expect(screen.getByTestId("reward-mission")).toBeTruthy();
+    expect(screen.getByTestId("reward-trophy").textContent).toContain("Premier code");
+    expect(onMissionCelebrated).toHaveBeenCalledTimes(1);
+    expect(onTrophySeen).toHaveBeenCalledWith("b1");
+    expect(onTrophySeen).toHaveBeenCalledTimes(1);
+  });
+
+  it("une mission finie il y a longtemps n'est pas celle de cette leçon : pas de fête", async () => {
+    render(
+      <RewardScreen
+        lesson={findLesson("n1-l1")!}
+        stars={3}
+        reward={{ starsGained: 3, cauris: 8, bolt: true, pile: true }}
+        progress={initialProgress}
+        stage={1}
+        onContinue={vi.fn()}
+        missionDoneAt={Date.now() - 60 * 60_000}
+      />,
+    );
+    for (let i = 0; i < 6; i++) await act(async () => {});
+    expect(said()).toEqual(["recolte.lecon", "bouton.vert"]);
+    expect(screen.queryByTestId("reward-mission")).toBeNull();
+  });
+
+  it("joue une leçon de l'histoire à la récolte, et garde ce qui est gagné", async () => {
     render(<CodeModule />);
     tap("Réparer Bitou");
     tap(/Passer/);
@@ -262,8 +445,11 @@ describe("CodeModule", () => {
     tap("Flèche vers le haut");
     tap("Flèche vers le haut");
     tap(/Continuer/);
+    // La fin d'une leçon passe par le magasin (le serveur, dans l'espace élève) : elle répond plus tard.
+    await act(async () => {});
 
-    expect(said().at(-1)).toBe("recolte.lecon");
+    // La récolte se dit, puis le bouton à toucher.
+    expect(said().slice(-2)).toEqual(["recolte.lecon", "bouton.vert"]);
     expect(screen.getByTestId("reward-cauris").textContent).toContain("+8");
     // La récolte est une fête : les étoiles se posent une à une.
     const delays = [...document.querySelectorAll("[data-screen=reward] [data-star-earned]")].map(
@@ -279,6 +465,27 @@ describe("CodeModule", () => {
     expect(
       document.querySelector("[data-node=n1-l2]")!.getAttribute("data-node-state"),
     ).toBe("current");
+  });
+
+  it("la fiche de Bitou dit où en est sa réparation : les pieds au camp, la suite ensuite, puis Bitou complet", async () => {
+    const seen = { ...initialProgress.seen, discovery: true, firstPile: true };
+    const open = async (progress: typeof initialProgress) => {
+      vi.mocked(playUrl).mockClear();
+      const { unmount } = render(<CodeModule store={{ progress, completeLesson: vi.fn(), markSeen: vi.fn(), givePile: vi.fn() }} />);
+      tap("Jouer avec Bitou");
+      for (let i = 0; i < 4; i++) await act(async () => {});
+      const heard = said();
+      const line = heard[heard.indexOf("bitou.idle") + 1];
+      unmount();
+      return line;
+    };
+    expect(await open({ ...initialProgress, seen })).toBe("bitou.fiche");
+    expect(await open({ ...initialProgress, placed: 2, seen })).toBe("fiche.suite");
+    const all = Object.fromEntries(
+      ["n1-gardien", "n2-gardien", "n3-gardien", "n4-gardien", "n5-gardien", "n6-gardien"].map((id) => [id, { stars: 3 }]),
+    );
+    const repaired = Object.fromEntries(["guardian1", "guardian2", "guardian3", "guardian4", "guardian5", "guardian6"].map((key) => [key, true]));
+    expect(await open({ ...initialProgress, lessons: all, seen: { ...seen, ...repaired } })).toBe("fiche.complet");
   });
 
   it("laisse jouer avec Bitou : il réagit, et une pile lui rend de l'énergie", () => {

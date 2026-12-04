@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Star, Flag, Compass, Check, ScrollText } from "lucide-react";
+import { BookOpen, Star, Flag, Compass, Check, ScrollText, Bot } from "lucide-react";
 import { motion } from "framer-motion";
 import { pioSays } from "@/lib/pioCopy";
 import { useDailyQuests } from "@/hooks/use-student-data";
@@ -22,6 +22,7 @@ const ICONS = {
   earn_stars: Star,
   validate_palier: Flag,
   play_subject: Compass,
+  code_lesson: Bot,
 } as const;
 
 export function QuestBoard({ className = "" }: { className?: string }) {

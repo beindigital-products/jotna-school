@@ -13,6 +13,10 @@ export type Snapshot = NonNullable<FunctionReturnType<typeof api.offline.pack.sn
 export type ContentPack = NonNullable<FunctionReturnType<typeof api.offline.pack.content>>;
 export type BadgeInputs = NonNullable<FunctionReturnType<typeof api.offline.pack.badgeInputs>>;
 export type ArabicSnapshot = NonNullable<FunctionReturnType<typeof api.offline.pack.arabicSnapshot>>;
+/** « Code avec Pio » : la progression telle que le serveur la rend (`coding.progress.getState`). */
+export type CodingSnapshot = FunctionReturnType<typeof api.coding.progress.getState>;
+/** Ce que l'appareil garde d'une leçon de code jouée sans réseau : les preuves de chaque défi. */
+export type CodingRun = { attempts: number; hints: number; program?: unknown; lines?: unknown };
 
 export type PackSubject = ContentPack["subjects"][number];
 export type PackTopic = ContentPack["topics"][number];
@@ -89,7 +93,10 @@ export type OutboxEntry = {
     | { kind: "arabicLessonComplete"; id: string; at: number; lessonKey: string }
     | { kind: "soundEnabled"; id: string; at: number; enabled: boolean }
     | { kind: "levelSeen"; id: string; at: number; level: number }
-    | { kind: "badgesSeen"; id: string; at: number; badgeIds: string[] };
+    | { kind: "badgesSeen"; id: string; at: number; badgeIds: string[] }
+    | { kind: "codingLesson"; id: string; at: number; lessonId: string; runs: CodingRun[] }
+    | { kind: "codingSeen"; id: string; at: number; key: string }
+    | { kind: "codingPile"; id: string; at: number };
   /** L'accusé de réception du serveur ; l'entrée reste visible jusqu'au paquet suivant. */
   ackedAt?: number;
 };
@@ -117,6 +124,8 @@ export type OfflineData = {
   badgeInputs: BadgeInputs | null;
   arabic: ArabicSnapshot | null;
   arabicReceivedAt: number;
+  coding: CodingSnapshot | null;
+  codingReceivedAt: number;
   sessions: LocalSession[];
   outbox: OutboxEntry[];
   localBadges: LocalBadge[];

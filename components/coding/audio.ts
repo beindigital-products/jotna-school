@@ -75,7 +75,9 @@ export function useVoice(): Voice {
         if (run.current === mine) {
           setStatus((current) => (current === "unavailable" ? current : "idle"));
           const next = finished ? after?.() : null;
-          if (next) sayAgain.current(next);
+          // `after` est redemandé à la fin de chaque phrase : il rend la
+          // suivante d'une file, puis `null` quand la file est vide.
+          if (next) sayAgain.current(next, after);
         }
         return finished;
       });
@@ -110,7 +112,7 @@ export function useVoice(): Voice {
  * Dit `key` dès qu'elle change. `nonce` permet de redire la MÊME phrase (un
  * deuxième choc de suite doit se redire). Rend de quoi la réécouter.
  *
- * `then` s'enchaîne quand `key` est allée au bout : c'est la phrase qui dit
+ * `then` (une phrase, ou une file de phrases) s'enchaîne quand `key` est allée au bout : c'est la phrase qui dit
  * quel bouton toucher, pour un enfant qui ne lit pas le mot écrit dessus. Une
  * phrase coupée (l'enfant a déjà agi) n'enchaîne rien. Une phrase que le
  * navigateur a bloquée (aucun toucher encore) se redit au premier toucher, et
@@ -119,19 +121,22 @@ export function useVoice(): Voice {
 export function useSpoken(
   key: ConsigneKey | null,
   nonce = 0,
-  then: ConsigneKey | null = null,
+  then: ConsigneKey | readonly ConsigneKey[] | null = null,
 ) {
   const voice = useVoice();
   const { say } = voice;
+  // Une file de phrases à enchaîner : sa forme écrite sert de dépendance stable.
+  const chain = then === null ? "" : typeof then === "string" ? then : then.join("|");
 
   useEffect(() => {
     if (!key) return;
     let alive = true;
-    void say(key, () => (alive ? then : null));
+    const queue = chain ? (chain.split("|") as ConsigneKey[]) : [];
+    void say(key, () => (alive ? (queue.shift() ?? null) : null));
     return () => {
       alive = false;
     };
-  }, [key, nonce, say, then]);
+  }, [key, nonce, say, chain]);
 
   const replay = useCallback(() => {
     if (key) void say(key);
@@ -163,5 +168,21 @@ export function playSfx(name: SfxName): void {
 export function buzz(pattern: number | number[]): void {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) {
     navigator.vibrate(pattern);
+  }
+}
+
+/**
+ * Joue la note d'une perle de frise. C'est le CONTENU de la leçon (on écoute
+ * la musique pour la continuer), pas un bruitage : elle joue même quand les
+ * bruitages sont coupés.
+ */
+export function playNote(name: SfxName): void {
+  if (typeof Audio === "undefined") return;
+  try {
+    const audio = new Audio(sfxSrc(name));
+    audio.volume = 0.7;
+    void audio.play().catch(() => {});
+  } catch {
+    // Un appareil sans audio : la frise reste en couleurs.
   }
 }

@@ -21,75 +21,98 @@
  */
 
 import { motion } from "framer-motion";
-import { Reward } from "@/components/student/game-kit/reward";
+import { ArrowRight, Check, Delete, Play, StepForward } from "lucide-react";
+import { ActionButton3D, Reward, Tile3D } from "@/components/student/game-kit";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   BOLT_SRC,
   PILE_SRC,
-  STONE_SRC,
+  COUNTRY_OBSTACLE,
   type BitouPose,
   type BitouStage,
+  type SfxName,
 } from "@/lib/coding/assets";
 import { bravoKey, type PioConsigneKey } from "@/lib/coding/consignes";
-import type { Challenge, Tool } from "@/lib/coding/curriculum";
+import type { GridChallenge } from "@/lib/coding/curriculum";
+import { enter, insertAt, insertBlock, isValidCursor, listAt, removeAt, ROOT, setRepeatTimes, type Cursor } from "@/lib/coding/editor";
+import { isContainerTool, toBlock, toolLabel, toolOf, type Tool } from "@/lib/coding/tools";
 import {
   boltsOf,
+  colorAt,
   goalOf,
   runProgram,
   startOf,
   stonesOf,
+  countBlocks,
   type Block,
   type Cell,
+  type Dir,
+  type MatColor,
   type RunResult,
 } from "@/lib/coding/engine";
-import { buzz, playSfx, useSpoken } from "./audio";
-import { Bitou, BulbIcon, CloseIcon, Coach, RoundButton, Segments } from "./parts";
+import type { CodeLine } from "@/lib/coding/station";
+import { cycleCell, workshopLevel } from "@/lib/coding/workshop";
+import { buzz, playNote, playSfx, useSpoken } from "./audio";
+import { Bitou } from "./parts";
+import { needsTree, ObstacleContext, ProgramTree, ToolGlyph, ToolKey, toolTone } from "./program-editor";
+import { CodeDock, CodeStage, useBoardFit } from "./stage";
 
 export interface ChallengeRun {
+  /** Les cartes du programme gagnant, et le plus court possible (du CP au CM2). */
+  blocks?: number;
+  par?: number;
   /** Le nombre de lancers (ou de chocs, en contrôle direct). */
   attempts: number;
   /** Le nombre d'aides demandées. */
   hints: number;
+  /** Le programme gagnant, que le serveur rejoue (`convex/coding/rules.ts`). */
+  program?: readonly Block[];
+  /** Les lignes écrites gagnantes (« Des blocs au texte »), rejouées de même. */
+  lines?: readonly CodeLine[];
 }
 
-const TOOLS: Record<Tool, { label: string; bg: string; depth: string; turn: number }> = {
-  up: { label: "Flèche vers le haut", bg: "#0369a1", depth: "#0c4a6e", turn: 0 },
-  right: { label: "Flèche vers la droite", bg: "#15803d", depth: "#14532d", turn: 90 },
-  down: { label: "Flèche vers le bas", bg: "#be185d", depth: "#831843", turn: 180 },
-  left: { label: "Flèche vers la gauche", bg: "#b45309", depth: "#78350f", turn: 270 },
-  pick: { label: "Carte ramasse", bg: "#7e22ce", depth: "#581c87", turn: 0 },
-};
-
-const toBlock = (tool: Tool): Block =>
-  tool === "pick" ? { kind: "pick" } : { kind: "move", dir: tool };
-
-const toTool = (block: Block): Tool =>
-  block.kind === "move" ? block.dir : "pick";
+/**
+ * LES TAILLES DU SOCLE. `Tile3D` pose sa hauteur sur sa FACE (`gk-face-light`),
+ * pas sur sa racine : c'est elle qu'on règle. Sur un écran court (700 px de
+ * haut ou moins : 360 × 640, 375 × 667), tout se resserre, pour que la grille
+ * entière reste au-dessus du socle sans faire défiler (le budget du premier
+ * écran, comme dans la séance).
+ */
+const KEY_FACE =
+  "[&_.gk-face-light]:!px-0 [@media(max-height:700px)]:[&_.gk-face-light]:!min-h-[44px] [@media(max-height:700px)]:[&_.gk-face-light]:!py-1";
+const CARD_FACE =
+  "[&_.gk-face-light]:!min-h-[42px] [&_.gk-face-light]:!px-0 [&_.gk-face-light]:!py-1 [@media(max-height:700px)]:[&_.gk-face-light]:!min-h-[34px]";
+const SLOT_HEIGHT = "h-[47px] [@media(max-height:700px)]:h-[39px]";
+const ACTION_SHORT = "[@media(max-height:700px)]:!min-h-[50px]";
 
 const cellKey = (cell: Cell) => `${cell.row},${cell.col}`;
 
+/** Les tapis de couleur que Bitou sait lire (niveau 4). */
+const MAT_BG: Record<MatColor | "none", string> = {
+  none: "bg-[#fde9a8]",
+  r: "bg-rose-400",
+  g: "bg-emerald-400",
+  y: "bg-yellow-300",
+};
+const MAT_WORDS: Record<MatColor, string> = { r: "tapis rouge", g: "tapis vert", y: "tapis jaune" };
+
+/** L'atelier musique : la note de chaque direction (do, mi, sol, la). */
+const NOTE_OF: Record<Dir, SfxName> = { up: "note-y", right: "note-b", down: "note-r", left: "note-g" };
+
+/** Ce qu'il y a sur une case de l'atelier, dit au lecteur d'écran. */
+const cellWord = (mark: string | undefined) =>
+  mark === "o" ? "un boulon" : mark === "S" ? "une pierre" : mark === "P" ? "la pile" : "vide";
+
+const HEADING_WORDS: Record<Dir, string> = { up: "en haut", down: "en bas", left: "à gauche", right: "à droite" };
+
 /** En contrôle direct, Bitou peut se promener : on ne compte pas ses pas. */
 const DIRECT_MOVES_MAX = 60;
-
-function ToolGlyph({ tool, className = "size-7" }: { tool: Tool; className?: string }) {
-  if (tool === "pick") {
-    return (
-      <svg viewBox="0 0 24 24" className={className} fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden style={{ transform: `rotate(${TOOLS[tool].turn}deg)` }}>
-      <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="#fff" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 type Phase = "edit" | "running" | "stepping" | "won";
 
 interface View {
   pos: Cell;
+  heading: Dir;
   picked: readonly string[];
 }
 
@@ -101,16 +124,44 @@ export function ChallengePlayer({
   onDone,
   onExit,
   stepMs = 480,
+  country = 1,
+  title = "Code avec Pio",
+  label = "Leçon",
 }: {
-  challenge: Challenge;
+  /** Le nom de la leçon, sur la planche de l'en-tête. */
+  title?: string;
+  /** « Leçon 3 » ou « Le Gardien », devant le numéro du défi. */
+  label?: string;
+  challenge: GridChallenge;
   stage: BitouStage;
   index: number;
   total: number;
   onDone: (run: ChallengeRun) => void;
   onExit: () => void;
   stepMs?: number;
+  /** Le pays (1 à 6) : il choisit l'objet qui ferme une case. */
+  country?: number;
 }) {
-  const { level, mode } = challenge;
+  const { mode } = challenge;
+  const obstacle = COUNTRY_OBSTACLE[country] ?? COUNTRY_OBSTACLE[1];
+  const workshop = challenge.workshop === true;
+  // L'atelier : l'enfant remplit la grille lui-même (`lib/coding/workshop.ts`).
+  const [rows, setRows] = useState(challenge.level.rows);
+  const baseLevel = useMemo(
+    () => (workshop ? workshopLevel(challenge.level, rows) : challenge.level),
+    [challenge.level, rows, workshop],
+  );
+  // LES FORÊTS (niveau 4, généraliser) : le même programme doit réussir sur la
+  // grille du défi ET sur chacune de ses variantes. Elles se jouent l'une après
+  // l'autre ; la grille montrée est celle qui joue.
+  const forests = useMemo(
+    () => [baseLevel, ...(challenge.variants ?? []).map((variant) => ({ ...baseLevel, rows: variant }))],
+    [baseLevel, challenge.variants],
+  );
+  const [forest, setForest] = useState(0);
+  const level = forests[forest] ?? baseLevel;
+  // Dans l'atelier, une danse au moins a eu lieu : le bouton bleu « J'ai fini » apparaît.
+  const [danced, setDanced] = useState(false);
   const start = useMemo(() => startOf(level), [level]);
   const goal = useMemo(() => goalOf(level), [level]);
   const stones = useMemo(() => new Set(stonesOf(level).map(cellKey)), [level]);
@@ -118,7 +169,17 @@ export function ChallengePlayer({
   const maxCards = mode === "direct" ? DIRECT_MOVES_MAX : level.maxBlocks;
 
   const [program, setProgram] = useState<readonly Block[]>(challenge.prefill ?? []);
-  const [view, setView] = useState<View>({ pos: start, picked: [] });
+  const startHeading: Dir = level.heading ?? "right";
+  const [view, setView] = useState<View>({ pos: start, heading: startHeading, picked: [] });
+  // Où ira la prochaine carte (dans une boucle, une branche) : la racine au départ.
+  const [cursor, setCursor] = useState<Cursor>(ROOT);
+  const tree = useMemo(() => needsTree(challenge.tools, challenge.prefill), [challenge.tools, challenge.prefill]);
+  // Bitou a un avant dès que le défi propose « avance » ou « tourne » : on montre où il regarde.
+  const facing = challenge.tools.some((tool) => tool === "forward" || tool === "turnLeft" || tool === "turnRight" || tool === "jump");
+  const run = useCallback(
+    (cards: readonly Block[]) => runProgram(level, cards, { functions: challenge.functions }),
+    [challenge.functions, level],
+  );
   const [phase, setPhase] = useState<Phase>("edit");
   const [active, setActive] = useState<number | null>(null);
   const [line, setLine] = useState<{ key: PioConsigneKey; nonce: number }>({
@@ -137,10 +198,15 @@ export function ChallengePlayer({
   const [celebration, setCelebration] = useState<number | null>(null);
 
   const attempts = useRef(0);
-  const cursor = useRef<{ result: RunResult; next: number } | null>(null);
+  const stepper = useRef<{ result: RunResult; next: number } | null>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
+  // La grille tient au-dessus du socle (`useBoardFit`, `stage.tsx`).
+  const board = useRef<HTMLDivElement>(null);
+  const fit = useBoardFit(board, level.id);
+
   const spoken = useSpoken(line.key, line.nonce, phase === "won" ? "bouton.vert" : null);
+  const [celebrateDance, setCelebrateDance] = useState(false);
 
   const later = useCallback((fn: () => void, ms: number) => {
     timers.current.push(setTimeout(fn, ms));
@@ -158,11 +224,12 @@ export function ChallengePlayer({
   }, []);
 
   const resetView = useCallback(() => {
-    setView({ pos: start, picked: [] });
+    setForest(0);
+    setView({ pos: startOf(forests[0]), heading: forests[0].heading ?? "right", picked: [] });
     setActive(null);
     setBumping(false);
-    cursor.current = null;
-  }, [start]);
+    stepper.current = null;
+  }, [forests]);
 
   const win = useCallback(() => {
     setPhase("won");
@@ -183,33 +250,63 @@ export function ChallengePlayer({
         .filter((done) => done.kind === "pick")
         .map((done) => cellKey(done.pos));
       setActive(step.index);
-      setView({ pos: step.pos, picked });
+      setView({ pos: step.pos, heading: step.heading, picked });
       if (step.kind === "bump") {
         setBumping(true);
         setPose("curieux");
         buzz(40);
       } else {
-        playSfx(step.kind === "pick" ? "ramasse" : "pas");
+        if (challenge.music && (step.kind === "move" || step.kind === "jump")) {
+          // L'atelier musique : chaque direction a sa note.
+          playNote(NOTE_OF[step.heading]);
+        } else {
+          playSfx(step.kind === "pick" ? "ramasse" : step.kind === "turn" ? "carte" : "pas");
+        }
       }
     },
-    [],
+    [challenge.music],
   );
 
   /** La fin d'un programme : gagné, ou on rend la main avec le bon mot. */
   const finish = useCallback(
-    (result: RunResult, demo: boolean) => {
-      cursor.current = null;
+    (result: RunResult, demo: boolean, rank = 0) => {
+      stepper.current = null;
+      if (workshop && result.outcome !== "bump" && result.outcome !== "limit") {
+        // L'atelier ne note pas : chaque programme est une danse. Tous les
+        // objets pris (ou la pile atteinte) : la fête du jeu en plus.
+        setDanced(true);
+        setPose("danse");
+        if (result.outcome === "success") {
+          setCelebration((count) => (count ?? 0) + 1);
+          setCelebrateDance(true);
+          playSfx("reussite");
+          buzz([12, 40, 12]);
+        }
+        speak("atelier.fini");
+        later(() => {
+          resetView();
+          setPose("idle");
+          setCelebrateDance(false);
+          setPhase("edit");
+        }, 1800);
+        return;
+      }
       if (result.outcome === "success" && !demo) {
         win();
         return;
       }
       if (!demo) {
         speak(
-          result.outcome === "bump"
-            ? "retour.choc"
-            : result.bolts < result.boltsTotal
-              ? "retour.boulons"
-              : "retour.court",
+          rank > 0
+            ? // Réussi dans la première forêt, pas dans celle-ci : le programme n'est pas général.
+              "retour.variante"
+            : result.outcome === "limit"
+              ? "retour.boucle"
+              : result.outcome === "bump"
+              ? "retour.choc"
+              : result.bolts < result.boltsTotal
+                ? "retour.boulons"
+                : "retour.court",
         );
       }
       later(() => {
@@ -219,7 +316,7 @@ export function ChallengePlayer({
         if (demo) setProgram(challenge.prefill ?? []);
       }, demo ? stepMs * 2 : Math.max(900, stepMs * 2));
     },
-    [challenge.prefill, later, resetView, speak, stepMs, win],
+    [challenge.prefill, later, resetView, speak, stepMs, win, workshop],
   );
 
   const launch = useCallback(
@@ -228,7 +325,8 @@ export function ChallengePlayer({
         speak(challenge.consigne);
         return;
       }
-      const result = runProgram(level, cards);
+      // Le verdict de chaque forêt est calculé d'avance ; l'écran les joue l'une après l'autre.
+      const results = forests.map((place) => runProgram(place, cards, { functions: challenge.functions }));
       if (!demo) {
         attempts.current++;
         speak("retour.lance");
@@ -239,38 +337,58 @@ export function ChallengePlayer({
       setGap(null);
       resetView();
       playSfx("lancer");
-      result.steps.forEach((_, rank) => {
-        later(() => showStep(result, rank), stepMs * (rank + 1));
-      });
-      later(() => finish(result, demo), stepMs * (result.steps.length + 1));
+      const play = (rank: number, delay: number) => {
+        const result = results[rank];
+        later(() => {
+          setForest(rank);
+          setView({ pos: startOf(forests[rank]), heading: forests[rank].heading ?? "right", picked: [] });
+          setActive(null);
+          setBumping(false);
+        }, delay);
+        result.steps.forEach((_, step) => {
+          later(() => showStep(result, step), delay + stepMs * (step + 1));
+        });
+        const end = delay + stepMs * (result.steps.length + 1);
+        if (result.outcome === "success" && rank + 1 < results.length) {
+          // Cette forêt est réussie : on passe à la suivante, avec le même programme.
+          later(() => {
+            playSfx("reussite");
+            if (!demo) speak("retour.variante.suivante");
+          }, end);
+          play(rank + 1, end + 900);
+          return;
+        }
+        later(() => finish(result, demo, rank), end);
+      };
+      play(0, 0);
     },
-    [challenge.consigne, finish, later, level, resetView, showStep, speak, stepMs],
+    [challenge.consigne, challenge.functions, finish, forests, later, resetView, showStep, speak, stepMs],
   );
 
   /** « Pas à pas » : un appui, une carte. Pour chercher l'erreur d'un programme. */
   const stepOnce = useCallback(() => {
     if (program.length === 0) return;
     // Le dernier pas est joué : on attend le verdict, sans le doubler.
-    if (cursor.current && cursor.current.next >= cursor.current.result.steps.length) return;
-    if (!cursor.current) {
+    if (stepper.current && stepper.current.next >= stepper.current.result.steps.length) return;
+    if (!stepper.current) {
       attempts.current++;
       resetView();
       setGap(null);
-      cursor.current = { result: runProgram(level, program), next: 0 };
+      stepper.current = { result: run(program), next: 0 };
       setPhase("stepping");
       setPose("idle");
     }
-    const run = cursor.current;
-    if (!run) return;
-    if (run.next < run.result.steps.length) {
-      showStep(run.result, run.next);
-      run.next++;
+    const current = stepper.current;
+    if (!current) return;
+    if (current.next < current.result.steps.length) {
+      showStep(current.result, current.next);
+      current.next++;
     }
-    if (run.next >= run.result.steps.length) {
-      const result = run.result;
+    if (current.next >= current.result.steps.length) {
+      const result = current.result;
       later(() => finish(result, false), stepMs);
     }
-  }, [finish, later, level, program, resetView, showStep, stepMs]);
+  }, [finish, later, program, resetView, run, showStep, stepMs]);
 
   const press = useCallback(
     (tool: Tool) => {
@@ -278,13 +396,22 @@ export function ChallengePlayer({
       setHintTool(null);
       buzz(8);
       if (mode === "program") {
-        if (program.length >= maxCards) {
+        if (countBlocks(program) >= maxCards) {
           speak("retour.plein");
           return;
         }
         playSfx("carte");
-        const at = gap ?? program.length;
-        setProgram([...program.slice(0, at), toBlock(tool), ...program.slice(at)]);
+        const block = toBlock(tool);
+        if (tree) {
+          const target = isValidCursor(program, cursor) ? cursor : ROOT;
+          const where = listAt(program, target)?.length ?? 0;
+          setProgram(insertBlock(program, target, block));
+          // Une boucle ou une condition posée : les cartes suivantes vont dedans.
+          if (isContainerTool(tool)) setCursor(enter(target, where, block.kind === "if" ? "then" : "body"));
+          else setCursor(target);
+          return;
+        }
+        setProgram(insertAt(program, ROOT, gap ?? program.length, block));
         setGap(null);
         return;
       }
@@ -297,7 +424,7 @@ export function ChallengePlayer({
         return;
       }
       const next = [...program, toBlock(tool)];
-      const result = runProgram(level, next);
+      const result = run(next);
       const rank = result.steps.length - 1;
       if (result.steps[rank].kind === "bump") {
         attempts.current++;
@@ -319,7 +446,7 @@ export function ChallengePlayer({
         win();
       }
     },
-    [challenge.consigne, gap, later, level, maxCards, mode, phase, program, resetView, showStep, speak, win],
+    [challenge.consigne, cursor, gap, later, maxCards, mode, phase, program, resetView, run, showStep, speak, tree, win],
   );
 
   const removeCard = useCallback(
@@ -332,8 +459,37 @@ export function ChallengePlayer({
     [mode, phase, program],
   );
 
+  /** Retirer une carte du programme en arbre (et ce qu'elle contient). */
+  const removeTree = useCallback(
+    (at: Cursor, index: number) => {
+      if (phase !== "edit") return;
+      playSfx("carte");
+      const next = removeAt(program, at, index);
+      setProgram(next);
+      // Le curseur était dans la carte retirée : il remonte où elle était.
+      if (!isValidCursor(next, cursor)) setCursor(at);
+    },
+    [cursor, phase, program],
+  );
+
+  /** La touche « effacer » : la dernière carte de là où est le curseur, ou on remonte. */
+  const removeLast = useCallback(() => {
+    if (!tree) {
+      removeCard(program.length - 1);
+      return;
+    }
+    const list = listAt(program, cursor) ?? [];
+    if (list.length > 0) removeTree(cursor, list.length - 1);
+    else if (cursor.length > 0) setCursor(cursor.slice(0, -1));
+  }, [cursor, program, removeCard, removeTree, tree]);
+
   const hint = useCallback(() => {
     if (phase !== "edit") return;
+    if (workshop) {
+      // L'atelier n'a pas de solution : Pio redit comment jouer.
+      speak("atelier.boutons");
+      return;
+    }
     const level2 = hints + 1;
     setHints(level2);
     if (level2 === 1) {
@@ -342,12 +498,13 @@ export function ChallengePlayer({
     }
     resetView();
     setGap(null);
+    setCursor(ROOT);
     if (level2 === 2) {
       speak("aide.2");
       if (mode === "program") setProgram([challenge.solution[0]]);
       else {
         setProgram([]);
-        setHintTool(toTool(challenge.solution[0]));
+        setHintTool(toolOf(challenge.solution[0]));
       }
       return;
     }
@@ -355,7 +512,20 @@ export function ChallengePlayer({
     if (mode === "program") setProgram(challenge.solution);
     else setProgram([]);
     launch(challenge.solution, true);
-  }, [challenge.solution, hints, launch, mode, phase, resetView, speak]);
+  }, [challenge.solution, hints, launch, mode, phase, resetView, speak, workshop]);
+
+  /** L'atelier : toucher une case fait tourner son objet. */
+  const paint = useCallback(
+    (row: number, col: number) => {
+      if (!workshop || phase !== "edit") return;
+      const next = cycleCell(rows, row, col);
+      if (next === rows) return;
+      buzz(8);
+      playSfx("carte");
+      setRows(next);
+    },
+    [phase, rows, workshop],
+  );
 
   const cols = level.rows[0].length;
   const cells = level.rows.flatMap((_, row) =>
@@ -370,50 +540,101 @@ export function ChallengePlayer({
   });
   while (slots.length < maxCards) slots.push({ block: null, rank: null, hole: false });
 
+  const won = phase === "won";
+
   return (
-    <div className="flex min-h-dvh flex-col gap-3 p-4" data-challenge={level.id} data-phase={phase}>
-      <div className="flex items-center gap-2.5">
-        <RoundButton label="Quitter la leçon" onPress={onExit}>
-          <CloseIcon />
-        </RoundButton>
-        <Segments total={total} current={index} />
-        <RoundButton label="Demander de l'aide à Pio" onPress={hint} className="text-amber-700">
-          <BulbIcon />
-        </RoundButton>
-      </div>
-
-      <Coach
-        line={line.key}
-        status={spoken.status}
-        onReplay={spoken.replay}
-        pio={phase === "won" ? "cheer" : bumping ? "encourage" : "idle"}
-      />
-
+    <ObstacleContext.Provider value={obstacle}>
+    <CodeStage
+      data-challenge={level.id}
+      data-phase={phase}
+      title={title}
+      subtitle={workshop ? label : `${label} · Défi ${index}/${Math.max(1, total - 1)}`}
+      index={index - 1}
+      total={Math.max(1, total - 1)}
+      line={line.key}
+      voice={{ status: spoken.status, onReplay: spoken.replay }}
+      pio={won || celebrateDance ? "cheer" : bumping ? "encourage" : "ask"}
+      onQuit={onExit}
+      onHint={hint}
+      cardKey={level.id}
+      celebrate={won}
+    >
+      {country >= 5 && level.goalCount !== undefined && level.goalCount > 0 && !workshop && (
+        // La boîte à nombre (niveau 5) : une variable qui compte les boulons portés.
+        <p className="mb-1.5 text-center font-display text-sm font-extrabold text-teal-800" data-box={view.picked.length}>
+          Boîte à nombre : <span className="text-xl">{view.picked.length}</span>
+        </p>
+      )}
+      {(challenge.functions || forests.length > 1) && (
+        // Les blocs nommés et le compteur de forêts partagent une ligne : la grille garde la place.
+        <div className="mb-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          {challenge.functions && (
+            // Les blocs nommés (niveau 5) : ce qu'il y a dedans, pour que l'enfant sache ce qu'il appelle.
+            <div className="flex flex-col gap-1" data-functions>
+              {Object.entries(challenge.functions).map(([name, body]) => (
+                <div key={name} className="flex flex-wrap items-center gap-1 rounded-xl bg-violet-100 p-1.5" aria-label={`Le bloc ${name} contient ${body.length} cartes`}>
+                  <span className="rounded-lg bg-violet-600 px-2 py-1 font-display text-xs font-extrabold text-white">{name}</span>
+                  {body.map((block, rank) => (
+                    <span key={rank} className="flex size-7 items-center justify-center rounded-lg bg-white text-violet-900 shadow">
+                      <ToolGlyph tool={toolOf(block)} className="size-4" />
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+          {forests.length > 1 && (
+            <p data-forest={forest + 1} className="text-center font-display text-sm font-extrabold text-teal-800">
+              Forêt {forest + 1} sur {forests.length}
+            </p>
+          )}
+        </div>
+      )}
+      {/* Le plateau : un sol de sable posé dans la carte, comme les pièces d'un exercice. */}
       <div
         role="group"
         aria-label={`Grille de ${level.rows.length} sur ${cols} cases`}
-        className="relative mx-auto grid aspect-square w-[min(300px,100%)] gap-1.5 rounded-3xl border-4 border-white bg-savanna-sand-deep p-2 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.5)]"
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+        className={`relative mx-auto grid aspect-square w-[min(420px,100%,36svh)] gap-1.5 ${workshop ? "[@media(max-height:700px)]:w-[min(300px,100%,29svh)]" : "[@media(max-height:700px)]:w-[min(300px,100%,33svh)]"} rounded-3xl border-2 border-white bg-savanna-sand-deep p-2 shadow-[0_5px_0_#b8862f,0_10px_16px_-10px_rgba(60,30,0,0.5)]`}
+        ref={board}
+        data-fit={fit ?? undefined}
+        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, maxWidth: fit ? `${fit}px` : undefined }}
       >
         {cells.map((cell) => {
           const id = cellKey(cell);
           const here = view.pos.row === cell.row && view.pos.col === cell.col;
-          const isGoal = goal.row === cell.row && goal.col === cell.col;
+          const isGoal = goal !== null && goal.row === cell.row && goal.col === cell.col;
+          const paintable = workshop && editing && !(cell.row === start.row && cell.col === start.col);
           return (
             <div
               key={id}
               data-cell={id}
-              className="relative flex aspect-square items-center justify-center rounded-xl bg-[#fde9a8]"
+              role={paintable ? "button" : undefined}
+              tabIndex={paintable ? 0 : undefined}
+              aria-label={paintable ? `Case ${cell.row + 1}, ${cell.col + 1} : ${cellWord(level.rows[cell.row][cell.col])}. Toucher pour changer` : undefined}
+              onClick={paintable ? () => paint(cell.row, cell.col) : undefined}
+              onKeyDown={
+                paintable
+                  ? (event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        paint(cell.row, cell.col);
+                      }
+                    }
+                  : undefined
+              }
+              data-mat={colorAt(level, cell) ?? undefined}
+              className={`relative flex aspect-square items-center justify-center rounded-xl ${MAT_BG[colorAt(level, cell) ?? "none"]} shadow-[inset_0_-3px_0_rgba(184,134,47,0.35),inset_0_2px_0_rgba(255,255,255,0.6)] ${paintable ? "cursor-pointer transition-transform duration-100 active:scale-95 gk-focus" : ""}`}
             >
+              {colorAt(level, cell) && <span className="sr-only">{MAT_WORDS[colorAt(level, cell) ?? "r"]}</span>}
               {stones.has(id) && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={STONE_SRC} alt="La pierre" className="size-[78%] rounded-lg" />
+                <img src={obstacle.src} alt={obstacle.alt} className="size-[78%] rounded-lg object-contain mix-blend-multiply" />
               )}
               {bolts.includes(id) && !view.picked.includes(id) && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={BOLT_SRC} alt="Un boulon" className="size-[70%] rounded-lg" />
               )}
-              {isGoal && !(here && phase === "won") && (
+              {isGoal && !(here && won) && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={PILE_SRC}
@@ -428,7 +649,27 @@ export function ChallengePlayer({
                   className={`absolute inset-0 z-10 flex items-end justify-center ${bumping ? "gk-motion animate-[gk-shake-soft_0.45s_ease-in-out]" : ""}`}
                   data-testid="bitou-cell"
                 >
-                  <Bitou stage={stage} pose={pose} className="h-[112%]" />
+                  {/* Regardé de face, Bitou se retourne quand il part vers la gauche. */}
+                  <span
+                    className={`flex h-[112%] items-end justify-center ${pose === "danse" ? "gk-motion origin-bottom animate-[gk-dance_0.6s_ease-in-out_infinite]" : ""}`}
+                    data-dancing={pose === "danse" || undefined}
+                  >
+                    <Bitou
+                      stage={stage}
+                      pose={pose}
+                      className={`h-full transition-transform duration-200 ${view.heading === "left" ? "-scale-x-100" : ""}`}
+                    />
+                  </span>
+                  {facing && (
+                    <span
+                      aria-label={`Bitou regarde ${HEADING_WORDS[view.heading]}`}
+                      role="img"
+                      data-heading={view.heading}
+                      className="absolute -bottom-1 left-1/2 flex size-6 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white bg-teal-600 text-white shadow"
+                    >
+                      <ToolGlyph tool={view.heading} className="size-4" />
+                    </span>
+                  )}
                 </motion.div>
               )}
             </div>
@@ -437,124 +678,152 @@ export function ChallengePlayer({
         <Reward fire={celebration} className="z-20" />
       </div>
 
-      {phase === "won" ? (
-        <div className="mt-auto flex flex-col gap-3 rounded-[1.75rem] border-4 border-lime-300 bg-gradient-to-b from-lime-100 to-green-200 p-4">
-          <button
-            type="button"
-            onClick={() => onDone({ attempts: attempts.current, hints })}
-            className="btn-chunky gk-focus flex h-14 items-center justify-center gap-2 rounded-2xl bg-gradient-to-b from-lime-400 to-green-600 font-display text-xl font-extrabold text-white"
-            style={{ "--btn-depth": "#166534" } as React.CSSProperties}
+      <CodeDock>
+        {won ? (
+          <ActionButton3D
+            tone="green"
+            shine
+            onClick={() => onDone({ attempts: attempts.current, hints, blocks: countBlocks(program), par: challenge.par, program })}
+            icon={<ArrowRight className="h-6 w-6" strokeWidth={3} aria-hidden />}
           >
             Continuer
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </button>
-        </div>
-      ) : (
-        <div className="mt-auto flex flex-col gap-3">
-          {mode === "program" && (
-            <div
-              role="group"
-              aria-label="Mon programme"
-              className="grid gap-1.5 rounded-[1.25rem] border-2 border-amber-200 bg-[#fff8e6] p-2.5"
-              style={{ gridTemplateColumns: `repeat(${slotCols}, minmax(0, 1fr))` }}
-            >
-              {slots.map(({ block, rank, hole }, at) => {
-                if (!block || rank === null) {
-                  return (
-                    <div
-                      key={`slot-${at}`}
-                      data-hole={hole}
-                      className={`h-12 rounded-xl border-2 border-dashed ${hole ? "gk-motion animate-[gk-pop_0.9s_ease-in-out_infinite] border-savanna-sun bg-savanna-sun/25" : "border-[#d6a94a]"}`}
-                    />
-                  );
-                }
-                const tool = toTool(block);
-                return (
-                  <button
-                    key={rank}
-                    type="button"
-                    disabled={!editing}
-                    onClick={() => removeCard(rank)}
-                    aria-label={`${TOOLS[tool].label}, carte ${rank + 1}. Toucher pour l'enlever`}
-                    data-active={active === rank}
-                    className={`gk-focus flex h-12 items-center justify-center rounded-xl transition-transform ${active === rank ? "scale-110 ring-4 ring-savanna-sun" : ""}`}
-                    style={{ background: TOOLS[tool].bg }}
-                  >
-                    <ToolGlyph tool={tool} className="size-6" />
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div
-            className="grid gap-2"
-            style={{ gridTemplateColumns: `repeat(${challenge.tools.length + (mode === "program" ? 1 : 0)}, minmax(0, 1fr))` }}
-          >
-            {challenge.tools.map((tool) => (
-              <button
-                key={tool}
-                type="button"
-                disabled={!editing}
-                onClick={() => press(tool)}
-                aria-label={TOOLS[tool].label}
-                className={`btn-chunky gk-focus flex h-[60px] items-center justify-center rounded-2xl disabled:opacity-60 ${hintTool === tool ? "gk-motion animate-[gk-pop_0.9s_ease-in-out_infinite] ring-4 ring-savanna-sun" : ""}`}
-                style={{ background: TOOLS[tool].bg, "--btn-depth": TOOLS[tool].depth } as React.CSSProperties}
+          </ActionButton3D>
+        ) : (
+          <>
+            {workshop && danced && editing && (
+              <ActionButton3D
+                tone="sky"
+                shine
+                onClick={() => onDone({ attempts: attempts.current, hints: 0 })}
+                icon={<Check className="h-6 w-6" strokeWidth={3} aria-hidden />}
+                className={ACTION_SHORT}
               >
-                <ToolGlyph tool={tool} className="size-8" />
-              </button>
-            ))}
-            {mode === "program" && (
-              <button
-                type="button"
-                disabled={!editing || program.length === 0}
-                onClick={() => removeCard(program.length - 1)}
-                aria-label="Enlever la dernière carte"
-                className="btn-chunky gk-focus flex h-[60px] items-center justify-center rounded-2xl bg-white text-amber-900 disabled:opacity-60"
-                style={{ "--btn-depth": "#d6c39a" } as React.CSSProperties}
-              >
-                <svg viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M9 5H21v14H9l-6-7z" />
-                  <path d="M12 9l5 6M17 9l-5 6" />
-                </svg>
-              </button>
+                J&apos;ai fini
+              </ActionButton3D>
             )}
-          </div>
-
-          {mode === "program" && (
-            <div className="flex gap-2.5">
-              {challenge.prefill && (
-                <button
-                  type="button"
-                  disabled={phase === "running" || program.length === 0}
-                  onClick={stepOnce}
-                  className="btn-chunky gk-focus flex h-16 flex-1 items-center justify-center gap-2 rounded-[1.25rem] bg-white font-display text-base font-extrabold text-amber-900 disabled:opacity-60"
-                  style={{ "--btn-depth": "#d6c39a" } as React.CSSProperties}
-                >
-                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d="M6 5v14l9-7zM19 5v14" />
-                  </svg>
-                  Pas à pas
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!editing}
-                onClick={() => launch(program)}
-                aria-label="Lancer le programme"
-                className="btn-chunky gk-focus flex h-16 flex-[2] items-center justify-center rounded-[1.25rem] bg-gradient-to-b from-lime-400 to-green-600 disabled:opacity-60"
-                style={{ "--btn-depth": "#166534" } as React.CSSProperties}
+            {mode === "program" && tree && (
+              <ProgramTree
+                program={program}
+                handlers={{
+                  cursor,
+                  editing,
+                  active,
+                  onCursor: (at) => {
+                    buzz(8);
+                    setCursor(at);
+                  },
+                  onRemove: removeTree,
+                  digits: country >= 3,
+                  onTimes: (at, index, times) => {
+                    playSfx("carte");
+                    setProgram(setRepeatTimes(program, at, index, times));
+                  },
+                }}
+              />
+            )}
+            {mode === "program" && !tree && (
+              <div
+                role="group"
+                aria-label="Mon programme"
+                className="grid gap-1.5 rounded-2xl border border-[#c98240]/70 bg-[#5b3516]/45 p-1.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.35)]"
+                style={{ gridTemplateColumns: `repeat(${slotCols}, minmax(0, 1fr))` }}
               >
-                <svg viewBox="0 0 24 24" className="size-9" aria-hidden>
-                  <path d="M7 4.5v15l13-7.5z" fill="#fff" stroke="#fff" strokeWidth={2} strokeLinejoin="round" />
-                </svg>
-              </button>
+                {slots.map(({ block, rank, hole }, at) => {
+                  if (!block || rank === null) {
+                    return (
+                      <div
+                        key={`slot-${at}`}
+                        data-hole={hole}
+                        className={`${SLOT_HEIGHT} rounded-xl border-2 border-dashed ${hole ? "gk-motion animate-[gk-pop_0.9s_ease-in-out_infinite] border-savanna-sun bg-savanna-sun/25" : "border-[#e9c58f]/70"}`}
+                      />
+                    );
+                  }
+                  const tool = toolOf(block);
+                  return (
+                    <Tile3D
+                      key={rank}
+                      tone={toolTone(tool)}
+                      state={active === rank ? "choisie" : "repos"}
+                      align="center"
+                      disabled={!editing}
+                      onPress={() => removeCard(rank)}
+                      aria-label={`${toolLabel(tool)}, carte ${rank + 1}. Toucher pour l'enlever`}
+                      data-active={active === rank}
+                      className={CARD_FACE}
+                    >
+                      <ToolGlyph tool={tool} className="mx-auto size-6" />
+                    </Tile3D>
+                  );
+                })}
+              </div>
+            )}
+            <div
+              className="grid gap-2"
+              style={{
+                gridTemplateColumns:
+                  challenge.tools.length + 1 > 6
+                    ? "repeat(auto-fit, minmax(54px, 1fr))"
+                    : `repeat(${challenge.tools.length + (mode === "program" ? 1 : 0)}, minmax(0, 1fr))`,
+              }}
+            >
+              {challenge.tools.map((tool) => (
+                <ToolKey
+                  key={tool}
+                  tool={tool}
+                  glowing={hintTool === tool}
+                  disabled={!editing}
+                  onPress={() => press(tool)}
+                  className={KEY_FACE}
+                />
+              ))}
+              {mode === "program" && (
+                <Tile3D
+                  tone="neutre"
+                  align="center"
+                  size="lg"
+                  disabled={!editing || (program.length === 0 && cursor.length === 0)}
+                  onPress={removeLast}
+                  aria-label="Enlever la dernière carte"
+                  className={KEY_FACE}
+                >
+                  <Delete className="mx-auto h-7 w-7" strokeWidth={2.6} aria-hidden />
+                </Tile3D>
+              )}
             </div>
-          )}
-        </div>
-      )}
-    </div>
+
+            {mode === "program" && (
+              <div className="flex gap-2.5">
+                {challenge.prefill && (
+                  <div className="min-w-0 flex-1">
+                    <ActionButton3D
+                      tone="white"
+                      disabled={phase === "running" || program.length === 0}
+                      onClick={stepOnce}
+                      icon={<StepForward className="h-5 w-5" strokeWidth={2.8} aria-hidden />}
+                      className={`w-full ${ACTION_SHORT}`}
+                    >
+                      Pas à pas
+                    </ActionButton3D>
+                  </div>
+                )}
+                <div className="min-w-0 flex-[2]">
+                  <ActionButton3D
+                    tone="green"
+                    disabled={!editing}
+                    shine={editing && program.length > 0}
+                    onClick={() => launch(program)}
+                    ariaLabel="Lancer le programme"
+                    className={`w-full ${ACTION_SHORT}`}
+                  >
+                    <Play className="h-8 w-8 fill-current" aria-hidden />
+                  </ActionButton3D>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </CodeDock>
+    </CodeStage>
+    </ObstacleContext.Provider>
   );
 }

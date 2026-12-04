@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * LES PIÈCES COMMUNES DES ÉCRANS DE « CODE AVEC PIO » : Bitou, Pio qui parle,
- * le bouton haut-parleur, les étoiles.
+ * LES PIÈCES COMMUNES DES ÉCRANS DE « CODE AVEC PIO » : Bitou, le bouton
+ * haut-parleur, les étoiles. La scène d'un défi est dans `stage.tsx`.
  *
  * Le dessin suit la maquette du 3 décembre 2026
  * (https://claude.ai/artifact/66R4uZ4tbniXSzpCtnyPpJ) et la direction du jeu
@@ -10,15 +10,12 @@
  */
 
 import type { ReactNode } from "react";
-import { Pio, type PioState } from "@/components/student/pio";
-import { SpeechBubble } from "@/components/student/game/speech-bubble";
 import {
   BITOU_ALT,
   bitouSrc,
   type BitouPose,
   type BitouStage,
 } from "@/lib/coding/assets";
-import { consigneText, type ConsigneKey } from "@/lib/coding/consignes";
 import type { VoiceStatus } from "./audio";
 
 export function Bitou({
@@ -73,38 +70,6 @@ export function SpeakerButton({
         {playing && <path d="M19 6a8.5 8.5 0 0 1 0 12" />}
       </svg>
     </button>
-  );
-}
-
-/**
- * Pio, sa bulle et le haut-parleur. La bulle affiche mot pour mot la phrase
- * qui est dite : c'est le texte pour l'adulte, la voix est pour l'enfant.
- */
-export function Coach({
-  line,
-  status,
-  onReplay,
-  pio = "idle",
-  pioSize = 84,
-  className = "",
-}: {
-  line: ConsigneKey;
-  status: VoiceStatus;
-  onReplay: () => void;
-  pio?: PioState;
-  pioSize?: number;
-  className?: string;
-}) {
-  return (
-    <div className={`flex items-center gap-2 ${className}`} data-coach-line={line}>
-      <div className="shrink-0" style={{ width: pioSize, height: pioSize }}>
-        <Pio state={pio} size={pioSize} />
-      </div>
-      <SpeechBubble bubbleKey={line} compact tail="left" align="start" className="min-w-0 flex-1">
-        <span data-testid="coach-line">{consigneText(line)}</span>
-      </SpeechBubble>
-      <SpeakerButton status={status} onPress={onReplay} label="Réécouter la consigne" />
-    </div>
   );
 }
 
@@ -189,12 +154,6 @@ export const CloseIcon = () => (
 export const BackIcon = () => (
   <svg viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
     <path d="M15 5l-7 7 7 7" />
-  </svg>
-);
-
-export const BulbIcon = () => (
-  <svg viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
   </svg>
 );
 

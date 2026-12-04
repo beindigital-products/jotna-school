@@ -15,12 +15,20 @@ import {
   useAsyncAction,
 } from "@/components/dashboard/ui";
 import { useServerFormSync } from "@/hooks/use-server-form-sync";
+import { Switch } from "@/components/ui/switch";
+import { CODING_PLACEMENT_NOTICE, CodingPlacementList } from "@/components/coding/placement-list";
+import type { Id } from "@/convex/_generated/dataModel";
 
 export default function SchoolSettingsPage() {
   return (
     <AccountSettings
       description="Votre compte et les informations de l'école."
-      after={<SchoolIdentityCard />}
+      after={
+        <>
+          <SchoolIdentityCard />
+          <SchoolModulesCard />
+        </>
+      }
     />
   );
 }
@@ -99,3 +107,64 @@ function SchoolIdentityCard() {
     </Card>
   );
 }
+
+/**
+ * LES MODULES OPTIONNELS, POUR LE DIRECTEUR. Le serveur le laisse allumer un
+ * module pour SON école (`modules.setForSchool`, garde `callerAdministersSchool`) ;
+ * jusqu'ici, seul l'espace d'administration montrait l'interrupteur. Éteint par
+ * défaut, et éteindre n'efface rien.
+ */
+function SchoolModulesCard() {
+  const data = useQuery(api.schoolSpace.mySchool);
+  const schoolId = data?.school?._id as Id<"schools"> | undefined;
+  const modules = useQuery(api.modules.listForSchool, schoolId ? { schoolId } : "skip");
+  const setForSchool = useMutation(api.modules.setForSchool);
+  const { busy, error, run } = useAsyncAction("Le module n'a pas pu être changé.");
+  if (!schoolId || !modules) return null;
+  const codingOn = modules.some((module_) => module_.key === "code_pio" && module_.enabled);
+
+  return (
+    <Card className="space-y-4 p-5 sm:p-6" data-school-modules>
+      <CardTitle icon={School}>Modules optionnels</CardTitle>
+      <p className="text-sm text-stone-600">
+        Des enseignements en plus, que votre école prend ou non. Éteints par défaut ; les éteindre n&apos;efface rien.
+      </p>
+      <ul className="divide-y divide-stone-100">
+        {modules.map((module_) => (
+          <li key={module_.key} className="flex items-start justify-between gap-4 py-3">
+            <div className="min-w-0">
+              <p className="font-medium text-stone-900">{module_.title}</p>
+              <p className="text-sm text-stone-600">{module_.summary}</p>
+            </div>
+            <Switch
+              checked={module_.enabled}
+              disabled={busy}
+              aria-label={`${module_.enabled ? "Éteindre" : "Allumer"} ${module_.title}`}
+              onCheckedChange={(enabled) =>
+                void run(async () => {
+                  await setForSchool({ schoolId, moduleKey: module_.key, enabled });
+                  return true;
+                })
+              }
+            />
+          </li>
+        ))}
+      </ul>
+      {error && <Notice tone="error">{error}</Notice>}
+      {codingOn && <SchoolCodingPlacement schoolId={schoolId} />}
+    </Card>
+  );
+}
+
+/** « Code avec Pio » : le pays de chaque élève de l'école, et où le placer. */
+function SchoolCodingPlacement({ schoolId }: { schoolId: Id<"schools"> }) {
+  const roster = useQuery(api.coding.progress.listForSchool, { schoolId });
+  return (
+    <div className="space-y-3 border-t border-stone-100 pt-4">
+      <p className="font-medium text-stone-900">Code avec Pio : le pays de chaque élève</p>
+      <p className="text-sm text-stone-600">{CODING_PLACEMENT_NOTICE}</p>
+      {roster === undefined ? null : <CodingPlacementList students={roster.students} truncated={roster.truncated} />}
+    </div>
+  );
+}
+

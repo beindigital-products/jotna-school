@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# LA BANDE-SON DES TROIS CINÉMATIQUES DE « CODE AVEC PIO ».
+# LA BANDE-SON DES CINÉMATIQUES DE « CODE AVEC PIO ».
 #
 # Refait le son de `public/videos/code/*.mp4` sans toucher à l'image : la voix
 # de Pio (`public/voix-code/cine.*.mp3`), la musique et les bruitages
@@ -65,7 +65,66 @@ ffmpeg -v error -y -i $O/debout.mp4 -i $S/musique-reparation.mp3 \
   [bd][vo]amix=inputs=2:normalize=0:duration=longest,${END}[a]" \
   -map 0:v -map "[a]" -t 6.5 "${ENC[@]}" "$TMP/debout.mp4"
 
-for name in decouverte premiere-pile debout; do
+# « Le bras retrouvé » : la clé, la phrase, puis le bip de Bitou qui lève son bras.
+ffmpeg -v error -y -i $O/bras.mp4 -i $S/musique-reparation.mp3 \
+  -i $V/cine.bras.1.mp3 -i $S/bruit-cle.mp3 -i $BIP -filter_complex "
+  [1:a]volume=0.42,afade=t=in:st=0:d=0.6,afade=t=out:st=4.2:d=2.0:curve=qsin[m];
+  [2:a]adelay=600:all=1,volume=1.7,apad=whole_dur=6.5,asplit=2[vo][vsc];
+  [3:a]adelay=50:all=1,volume=0.25[s1];[4:a]adelay=4600:all=1,volume=0.45[s2];
+  [s1][s2]amix=inputs=2:normalize=0:duration=longest[sx];
+  [m][sx]amix=inputs=2:normalize=0:duration=longest[bed];
+  [bed][vsc]${DUCK}[bd];
+  [bd][vo]amix=inputs=2:normalize=0:duration=longest,${END}[a]" \
+  -map 0:v -map "[a]" -t 6.5 "${ENC[@]}" "$TMP/bras.mp4"
+
+# « Plus une bosse » : les coups de marteau (la clé), la phrase, puis le plouf (bip) quand Bitou plonge.
+ffmpeg -v error -y -i $O/bosse.mp4 -i $S/musique-reparation.mp3 \
+  -i $V/cine.bosse.1.mp3 -i $S/bruit-cle.mp3 -i $BIP -filter_complex "
+  [1:a]volume=0.42,afade=t=in:st=0:d=0.6,afade=t=out:st=4.2:d=2.0:curve=qsin[m];
+  [2:a]adelay=500:all=1,volume=1.7,apad=whole_dur=6.5,asplit=2[vo][vsc];
+  [3:a]adelay=50:all=1,volume=0.25[s1];[4:a]adelay=4700:all=1,volume=0.45[s2];
+  [s1][s2]amix=inputs=2:normalize=0:duration=longest[sx];
+  [m][sx]amix=inputs=2:normalize=0:duration=longest[bed];
+  [bed][vsc]${DUCK}[bd];
+  [bd][vo]amix=inputs=2:normalize=0:duration=longest,${END}[a]" \
+  -map 0:v -map "[a]" -t 6.5 "${ENC[@]}" "$TMP/bosse.mp4"
+
+# « Les couleurs » : le pinceau (la clé), la phrase, puis le bip des capteurs qui s'allument.
+ffmpeg -v error -y -i $O/couleurs.mp4 -i $S/musique-reparation.mp3 \
+  -i $V/cine.couleurs.1.mp3 -i $S/bruit-reveil.mp3 -i $BIP -filter_complex "
+  [1:a]volume=0.42,afade=t=in:st=0:d=0.6,afade=t=out:st=4.2:d=2.0:curve=qsin[m];
+  [2:a]adelay=400:all=1,volume=1.7,apad=whole_dur=6.5,asplit=2[vo][vsc];
+  [3:a]adelay=4300:all=1,volume=0.3,afade=t=out:st=5.6:d=0.8[s1];[4:a]adelay=5200:all=1,volume=0.4[s2];
+  [s1][s2]amix=inputs=2:normalize=0:duration=longest[sx];
+  [m][sx]amix=inputs=2:normalize=0:duration=longest[bed];
+  [bed][vsc]${DUCK}[bd];
+  [bd][vo]amix=inputs=2:normalize=0:duration=longest,${END}[a]" \
+  -map 0:v -map "[a]" -t 6.5 "${ENC[@]}" "$TMP/couleurs.mp4"
+
+# « Prêt à décoller » : la clé sur les propulseurs, la phrase, puis le réveil (le souffle) au décollage.
+ffmpeg -v error -y -i $O/decollage.mp4 -i $S/musique-reparation.mp3 \
+  -i $V/cine.decollage.1.mp3 -i $S/bruit-cle.mp3 -i $S/bruit-reveil.mp3 -filter_complex "
+  [1:a]volume=0.42,afade=t=in:st=0:d=0.6,afade=t=out:st=4.2:d=2.0:curve=qsin[m];
+  [2:a]adelay=500:all=1,volume=1.7,apad=whole_dur=6.5,asplit=2[vo][vsc];
+  [3:a]adelay=50:all=1,volume=0.25[s1];[4:a]adelay=3600:all=1,volume=0.35,afade=t=out:st=5.6:d=0.8[s2];
+  [s1][s2]amix=inputs=2:normalize=0:duration=longest[sx];
+  [m][sx]amix=inputs=2:normalize=0:duration=longest[bed];
+  [bed][vsc]${DUCK}[bd];
+  [bd][vo]amix=inputs=2:normalize=0:duration=longest,${END}[a]" \
+  -map 0:v -map "[a]" -t 6.5 "${ENC[@]}" "$TMP/decollage.mp4"
+
+# « Le cœur d'étoile » : la phrase (4 s), puis le carillon de l'étoile quand le cœur se rallume.
+ffmpeg -v error -y -i $O/coeur.mp4 -i $S/musique-reparation.mp3 \
+  -i $V/cine.coeur.1.mp3 -i $S/bruit-etoile.mp3 -filter_complex "
+  [1:a]volume=0.42,afade=t=in:st=0:d=0.6,afade=t=out:st=4.2:d=2.0:curve=qsin[m];
+  [2:a]adelay=400:all=1,volume=1.7,apad=whole_dur=6.5,asplit=2[vo][vsc];
+  [3:a]adelay=4550:all=1,volume=0.45,afade=t=out:st=5.8:d=0.6[sx];
+  [m][sx]amix=inputs=2:normalize=0:duration=longest[bed];
+  [bed][vsc]${DUCK}[bd];
+  [bd][vo]amix=inputs=2:normalize=0:duration=longest,${END}[a]" \
+  -map 0:v -map "[a]" -t 6.5 "${ENC[@]}" "$TMP/coeur.mp4"
+
+for name in decouverte premiere-pile debout bras bosse couleurs decollage coeur; do
   cp "$TMP/$name.mp4" "$O/$name.mp4"
   audio=$(ffprobe -v error -select_streams a:0 -show_entries stream=duration -of csv=p=0 "$O/$name.mp4")
   video=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 "$O/$name.mp4")

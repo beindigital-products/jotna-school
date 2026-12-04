@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MotionGlobalConfig } from "framer-motion";
-import { CARDS, SHOP_ITEMS } from "@/convex/gameCatalog";
+import { CARDS, SHOP_ITEMS, shopItemsFor } from "@/convex/gameCatalog";
 import { CampItems } from "../camp-items";
 import { CardAlbum } from "../card-album";
 import { ChestMedallion, DailyChestOverlay } from "../daily-chest";
@@ -63,8 +63,33 @@ describe("CardAlbum — l'album de cartes", () => {
 });
 
 describe("MarketStall — l'étal du marché", () => {
-  const cheapest = [...SHOP_ITEMS].sort((a, b) => a.price - b.price)[0];
-  const dearest = [...SHOP_ITEMS].sort((a, b) => b.price - a.price)[0];
+  // Les objets du camp de Pio : ceux de Bitou ne se montrent qu'avec le module.
+  const PIO_ITEMS = SHOP_ITEMS.filter((item) => item.owner === undefined);
+  const BITOU_ITEMS = SHOP_ITEMS.filter((item) => item.owner === "bitou");
+  const cheapest = [...PIO_ITEMS].sort((a, b) => a.price - b.price)[0];
+  const dearest = [...PIO_ITEMS].sort((a, b) => b.price - a.price)[0];
+
+  it("les objets de Bitou n'existent qu'avec « Code avec Pio » allumé", () => {
+    expect(BITOU_ITEMS.length).toBeGreaterThanOrEqual(3);
+    expect(shopItemsFor(false)).toEqual(PIO_ITEMS);
+    expect(shopItemsFor(true)).toEqual(SHOP_ITEMS);
+    renderStall({ cauris: 1000 });
+    for (const item of BITOU_ITEMS) expect(screen.queryByText(item.name)).toBeNull();
+  });
+
+  it("avec le module, l'étal vend aussi pour Bitou, et un objet de Bitou se pose près de lui", () => {
+    const [first, second] = BITOU_ITEMS;
+    const { onBuy } = renderStall({ cauris: 1000, codingEnabled: true, ownedItemIds: [second.id] });
+    expect(screen.getAllByText("Pour Bitou").length).toBe(BITOU_ITEMS.length);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Acheter ${first.name} pour`) }));
+    expect(onBuy).toHaveBeenCalledWith(first);
+    expect(screen.getByText("Posé près de Bitou")).toBeTruthy();
+  });
+
+  it("le camp de Pio ne montre pas les objets de Bitou", () => {
+    const { container } = render(<CampItems ownedItemIds={SHOP_ITEMS.map((item) => item.id)} />);
+    expect(container.querySelectorAll("img")).toHaveLength(PIO_ITEMS.length);
+  });
 
   function renderStall(props: Partial<Parameters<typeof MarketStall>[0]> = {}) {
     const onBuy = vi.fn();

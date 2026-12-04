@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { CodeModule, resetCodingProgress } from "@/components/coding/code-module";
+import { SHOP_ITEMS } from "@/convex/gameCatalog";
+
+/** Les objets de Bitou, pour les voir au camp sans compte ni cauris. */
+const BITOU_ITEMS = SHOP_ITEMS.filter((item) => item.owner === "bitou").map((item) => item.id);
 import { preloadAll, setSoundEnabledLocal } from "@/lib/sounds";
 
 /**
@@ -15,6 +19,8 @@ import { preloadAll, setSoundEnabledLocal } from "@/lib/sounds";
 export function CodeDemo() {
   const [sounds, setSounds] = useState(true);
   const [run, setRun] = useState(0);
+  const [tools, setTools] = useState(false);
+  const [items, setItems] = useState(false);
 
   useEffect(() => {
     setSoundEnabledLocal(sounds);
@@ -23,25 +29,49 @@ export function CodeDemo() {
 
   return (
     <main className="min-h-dvh bg-savanna-night">
-      <CodeModule key={run} />
-      <div className="fixed right-1 top-1/2 z-[60] flex -translate-y-1/2 flex-col items-end gap-1.5 text-[11px] font-semibold text-white opacity-70 hover:opacity-100">
+      <CodeModule key={run} ownedItemIds={items ? BITOU_ITEMS : undefined} />
+      {/* Les outils de la démo, repliés derrière un petit bouton : ouverts, ils
+          couvriraient la colonne de droite des cartes de jeu. */}
+      <div className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+6.5rem)] left-1 z-[60] flex flex-col items-start gap-1.5 text-[11px] font-semibold text-white">
+        {tools && (
+          <>
+            <button
+              type="button"
+              onClick={() => {
+                resetCodingProgress();
+                setRun((value) => value + 1);
+                setTools(false);
+              }}
+              className="rounded-full bg-black/70 px-3 py-1.5"
+            >
+              Recommencer
+            </button>
+            <button
+              type="button"
+              onClick={() => setSounds((value) => !value)}
+              aria-pressed={sounds}
+              className="rounded-full bg-black/70 px-3 py-1.5"
+            >
+              Bruitages : {sounds ? "oui" : "non"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setItems((value) => !value)}
+              aria-pressed={items}
+              className="rounded-full bg-black/70 px-3 py-1.5"
+            >
+              Objets de Bitou : {items ? "oui" : "non"}
+            </button>
+          </>
+        )}
         <button
           type="button"
-          onClick={() => {
-            resetCodingProgress();
-            setRun((value) => value + 1);
-          }}
-          className="rounded-full bg-black/60 px-3 py-1.5"
+          onClick={() => setTools((value) => !value)}
+          aria-expanded={tools}
+          aria-label="Outils de la démo"
+          className="flex size-7 items-center justify-center rounded-full bg-black/40 opacity-60 hover:opacity-100"
         >
-          Recommencer
-        </button>
-        <button
-          type="button"
-          onClick={() => setSounds((value) => !value)}
-          aria-pressed={sounds}
-          className="rounded-full bg-black/60 px-3 py-1.5"
-        >
-          Bruitages : {sounds ? "oui" : "non"}
+          ⋯
         </button>
       </div>
     </main>

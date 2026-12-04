@@ -21,6 +21,7 @@ import { Reward } from "@/components/student/game-kit/reward";
 import { Pio } from "@/components/student/pio";
 import { captionAt, PILE_SRC, type Cinematic } from "@/lib/coding/assets";
 import { consigneText } from "@/lib/coding/consignes";
+import { typeset } from "@/components/landing/typeset";
 import { stopPlaying } from "@/lib/voice-player";
 import { playSfx, useSpoken } from "./audio";
 import { Bitou, SpeakerButton } from "./parts";
@@ -169,15 +170,16 @@ export function CinematicPlayer({
         {(phase === "video" || phase === "blocked" || phase === "end") && (
           <div className="absolute inset-x-5 bottom-6 flex flex-col gap-3">
             <div className="flex items-end gap-2.5">
-              <div className="size-[72px] shrink-0">
-                <Pio state="idle" size={72} animated={false} />
+              {/* Pio raconte : assez grand pour qu'on le reconnaisse d'un coup d'œil. */}
+              <div className="size-[108px] shrink-0">
+                <Pio state="idle" size={108} animated={false} />
               </div>
               <p
                 data-testid="cinematic-caption"
                 data-caption={caption}
                 className="flex-1 rounded-[1.4rem] bg-white px-4 py-3.5 text-lg font-semibold leading-snug text-amber-950 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.6)]"
               >
-                {consigneText(caption)}
+                {typeset(consigneText(caption))}
               </p>
             </div>
             <div
@@ -229,7 +231,7 @@ export function CinematicPlayer({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={PILE_SRC} alt="" className="size-11 shrink-0 rounded-xl" />
               <p data-testid="cinematic-power" className="flex-1 text-[15px] font-semibold leading-snug">
-                {consigneText(reveal.power)}
+                {typeset(consigneText(reveal.power))}
               </p>
               <SpeakerButton status={power.status} onPress={power.replay} label="Réécouter le nouveau pouvoir" />
             </div>
