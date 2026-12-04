@@ -6233,6 +6233,162 @@
     "ast_hash": "5c284023e955e6726fdf88f630f96372",
     "semantic_hash": ""
   },
+  "app/dev/code/client.tsx": {
+    "mtime": 1796334311.1259537,
+    "seen": 1796334972.71011,
+    "ast_hash": "3a8dfbb553c6e47b861bca2bdcfed716",
+    "semantic_hash": ""
+  },
+  "app/dev/code/code-demo.tsx": {
+    "mtime": 1796334610.256636,
+    "seen": 1796334972.710111,
+    "ast_hash": "3d176b79aa27f6c2ebae88c30c112b60",
+    "semantic_hash": ""
+  },
+  "app/dev/code/page.tsx": {
+    "mtime": 1796334295.5858657,
+    "seen": 1796334972.710112,
+    "ast_hash": "212c5349a6924e01ba9b45a6760e0f6d",
+    "semantic_hash": ""
+  },
+  "components/coding/__tests__/challenge-player.test.tsx": {
+    "mtime": 1796340066.6062162,
+    "seen": 1796340456.738538,
+    "ast_hash": "122e00b4a97fed111c76c40eb81192aa",
+    "semantic_hash": ""
+  },
+  "components/coding/__tests__/code-module.test.tsx": {
+    "mtime": 1796342397.0636454,
+    "seen": 1796343196.855288,
+    "ast_hash": "be9b1d914beb1161b23f7ce4c737d8fd",
+    "semantic_hash": ""
+  },
+  "components/coding/audio.ts": {
+    "mtime": 1796336903.88225,
+    "seen": 1796337759.9882,
+    "ast_hash": "1cbec85a858fd5c0b1bfa62fde70c988",
+    "semantic_hash": ""
+  },
+  "components/coding/challenge-player.tsx": {
+    "mtime": 1796340103.1378582,
+    "seen": 1796340456.73854,
+    "ast_hash": "e7b3232dea956590cf44c8c221ae49d7",
+    "semantic_hash": ""
+  },
+  "components/coding/cinematic.tsx": {
+    "mtime": 1796342407.7075071,
+    "seen": 1796343196.8552902,
+    "ast_hash": "6ebeb48a7c85d65e6ddfc0f7df9fe79a",
+    "semantic_hash": ""
+  },
+  "components/coding/code-module.tsx": {
+    "mtime": 1796335567.9135358,
+    "seen": 1796335702.0710552,
+    "ast_hash": "dfe5d13057d5f92f296cf0441de4b329",
+    "semantic_hash": ""
+  },
+  "components/coding/parts.tsx": {
+    "mtime": 1796340103.1374257,
+    "seen": 1796340456.7385411,
+    "ast_hash": "90b0aed20efeede9c591a25787a063fc",
+    "semantic_hash": ""
+  },
+  "components/coding/screens.tsx": {
+    "mtime": 1796340111.8334427,
+    "seen": 1796340456.7385411,
+    "ast_hash": "41c99d6329f0ba1e6487dd4b1d4f8b10",
+    "semantic_hash": ""
+  },
+  "lib/__tests__/codingAssets.test.ts": {
+    "mtime": 1796333614.6169202,
+    "seen": 1796334972.7108061,
+    "ast_hash": "85a1483a85e627b9a1d844b64f0eeca6",
+    "semantic_hash": ""
+  },
+  "lib/__tests__/codingCurriculum.test.ts": {
+    "mtime": 1796335567.9136167,
+    "seen": 1796335702.071441,
+    "ast_hash": "4f4db656413970c20b082f4f7fa89e3a",
+    "semantic_hash": ""
+  },
+  "lib/__tests__/codingEngine.test.ts": {
+    "mtime": 1796332745.1264088,
+    "seen": 1796334972.710818,
+    "ast_hash": "6eda6cbf70cc059eeb0bbfcbe472b77f",
+    "semantic_hash": ""
+  },
+  "lib/coding/assets.ts": {
+    "mtime": 1796335567.9120028,
+    "seen": 1796335702.071455,
+    "ast_hash": "96e1893829ebf15490af735159528d98",
+    "semantic_hash": ""
+  },
+  "lib/coding/consignes.ts": {
+    "mtime": 1796343577.6707377,
+    "seen": 1796344175.8702111,
+    "ast_hash": "b259551ca8f0e0e1defc167c6c18f6ab",
+    "semantic_hash": ""
+  },
+  "lib/coding/curriculum.ts": {
+    "mtime": 1796335437.9708347,
+    "seen": 1796335702.071456,
+    "ast_hash": "12f23249a1b0fdfa91310bfa5229b29c",
+    "semantic_hash": ""
+  },
+  "lib/coding/engine.ts": {
+    "mtime": 1796332744.9033368,
+    "seen": 1796334972.710835,
+    "ast_hash": "51f2d250d0cdcfadbf71527cc47d4e73",
+    "semantic_hash": ""
+  },
+  "lib/coding/progress.ts": {
+    "mtime": 1796335567.9134579,
+    "seen": 1796335702.071457,
+    "ast_hash": "8d11ca17164f123df580f69e41f1001a",
+    "semantic_hash": ""
+  },
+  "docs/module-code.md": {
+    "mtime": 1796344400.2817879,
+    "seen": 1796344456.491942,
+    "ast_hash": "d993e9e1810555a5e55b95f89628fd24",
+    "semantic_hash": ""
+  },
+  "components/coding/__tests__/audio.test.tsx": {
+    "mtime": 1796336887.6919708,
+    "seen": 1796337759.988197,
+    "ast_hash": "f68ce906e60770fa423136105cc3d9d7",
+    "semantic_hash": ""
+  },
+  "scripts/verify-code-module.mjs": {
+    "mtime": 1796342436.4711957,
+    "seen": 1796343196.8557289,
+    "ast_hash": "1b411710a0ade22f7f0b9558406a71bd",
+    "semantic_hash": ""
+  },
+  "scripts/mix-code-cinematics.sh": {
+    "mtime": 1796340405.2209983,
+    "seen": 1796340456.7389598,
+    "ast_hash": "803a90a1ab7196a83bae7c4ed6d16195",
+    "semantic_hash": ""
+  },
+  "app/dev/code/ecoute/page.tsx": {
+    "mtime": 1796344298.6539626,
+    "seen": 1796344456.4914508,
+    "ast_hash": "7eec632300db21d53b34070fd1bb65c8",
+    "semantic_hash": ""
+  },
+  "components/coding/__tests__/voice-audition.test.tsx": {
+    "mtime": 1796344267.4937162,
+    "seen": 1796344456.491478,
+    "ast_hash": "b2e5ca68d55193970f0ce7ea32116b25",
+    "semantic_hash": ""
+  },
+  "components/coding/voice-audition.tsx": {
+    "mtime": 1796344298.6452787,
+    "seen": 1796344456.491482,
+    "ast_hash": "2289a4fdd05fa7b59368797bac30f3aa",
+    "semantic_hash": ""
+  },
   "motion/package-lock.json": {
     "mtime": 1796290572.0316513,
     "seen": 1796291712.982035,
