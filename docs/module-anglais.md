@@ -901,15 +901,26 @@ suite :
 
 Les douze jeux du catalogue (section 5) sont maintenant tous codés.
 
+### Vérifié sur Android (émulateur, 4 décembre 2026)
+
+APK de débogage compilé (Java 21 exigé par Capacitor 8), installé sur un
+émulateur Android 15 : connexion, camp d'anglais, générique de leçon, étape
+« Hello, Pio! », puis le micro : Android demande l'autorisation
+d'enregistrer, l'enregistrement part, et le micro muet de l'émulateur donne
+bien « Je n'entends rien du tout ». L'émulateur se range en appareil « lite » :
+le camp y montre le décor en dégradé, les lieux restent à leur place.
+
+Pour joindre le serveur Convex LOCAL (`http://127.0.0.1:3210`), l'APK d'essai
+a dû autoriser le trafic non chiffré (`usesCleartextTraffic`,
+`allowMixedContent`), plus `adb reverse tcp:3210 tcp:3210`. Ce réglage n'est
+pas dans le dépôt : le vrai serveur est en https.
+
 ### Ce qui reste
 
 - **La conversation libre du CM** (section 13, point 5) : elle demande un
   modèle de langue, donc un fournisseur tiers qui reçoit ce que dit l'enfant.
   C'est une décision du propriétaire.
 - **Le hors-ligne de l'application** : le module lit Convex en direct.
-- **Android** : le code est copié dans le projet (`cap sync android`), mais
-  aucun émulateur Android n'est installé sur le poste de développement ; rien
-  n'a été essayé sur Android.
 - **Des voix d'enfants réels** pour régler le juge, et un essai du micro sur
   un vrai téléphone : ni l'un ni l'autre ne se fait depuis un ordinateur.
 
