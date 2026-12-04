@@ -70,7 +70,10 @@ function isFocusRoute(pathname: string): boolean {
     // Une leçon d'arabe demande la même concentration qu'un palier : elle fait
     // écouter, répéter au micro et écrire au doigt, et la barre du bas
     // passerait sous le carré d'écriture sur un téléphone.
-    /^\/student\/arabe\/lecon/.test(pathname)
+    /^\/student\/arabe\/lecon/.test(pathname) ||
+    // Tout le module d'anglais : c'est un monde à part (le voyage de Pio), avec
+    // son propre retour au camp ; la scène, les ballons et le micro prennent l'écran.
+    /^\/student\/anglais/.test(pathname)
   );
 }
 

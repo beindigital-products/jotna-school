@@ -5,6 +5,7 @@ import { classEnum, visibleClassValidator } from "./curriculum";
 import { moduleKeyValidator } from "./moduleCatalog";
 import { exerciseTypeValidator } from "./exerciseTypes";
 import { placementLevelValidator } from "./arabic/progressRules";
+import { englishLevelValidator } from "./english/levelValidator";
 import { waitlistAudienceValidator } from "./waitlistRules";
 import { quoteRequestFields } from "./quoteRules";
 
@@ -1627,4 +1628,83 @@ export default defineSchema({
     .index("by_couponId", ["couponId"])
     .index("by_profileId", ["profileId"])
     .index("by_profileId_and_couponId", ["profileId", "couponId"]),
+
+  // ---------------------------------------------------------------------------
+  // LE MODULE « ANGLAIS » (docs/module-anglais.md, `convex/english/`).
+  //
+  // Le contenu est du code (`english/curriculum.ts`) ; ces tables ne gardent
+  // que ce qu'un cahier garderait : où en est l'enfant, ce qu'il a réussi, ses
+  // mots à revoir, son niveau choisi. JAMAIS sa voix ni ce qu'il a dit : l'audio
+  // traverse `english/voice.ts` pour être jugé et n'est écrit nulle part.
+  // ---------------------------------------------------------------------------
+
+  // Le niveau d'anglais CHOISI par un adulte (parent, maître, directeur, admin).
+  // Absent : le niveau vient de la classe (`english/levels.ts`). Une ligne par
+  // élève : choisir à nouveau la réécrit.
+  englishLevels: defineTable({
+    studentId: v.id("profiles"),
+    level: englishLevelValidator,
+    /** Qui l'a choisi, pour l'afficher à l'adulte suivant. */
+    setBy: v.id("profiles"),
+    setByRole: v.string(),
+    updatedAt: v.number(),
+  }).index("by_student", ["studentId"]),
+
+  englishLessonProgress: defineTable({
+    studentId: v.id("profiles"),
+    lessonKey: v.string(),
+    status: v.union(v.literal("in_progress"), v.literal("completed")),
+    /** 0..3, comme le reste de l'espace élève. */
+    stars: v.number(),
+    bestScore: v.number(),
+    startedAt: v.number(),
+    completedAt: v.optional(v.number()),
+    updatedAt: v.number(),
+  })
+    .index("by_student", ["studentId"])
+    .index("by_student_lesson", ["studentId", "lessonKey"]),
+
+  // Une ligne par exercice tenté. `source` : « device » pour ce que l'écran
+  // juge (un ballon, un toucher), « server » pour la parole, jugée après
+  // transcription par une fonction interne qu'aucun client n'atteint.
+  englishAttempts: defineTable({
+    studentId: v.id("profiles"),
+    lessonKey: v.string(),
+    /** Le jeu : « balloon », « repeat », « answer », « spell », « pioSays », « tap »… */
+    activity: v.string(),
+    /** Un item de la leçon (`english/curriculum.ts`, `items`). */
+    itemKey: v.string(),
+    correct: v.boolean(),
+    score: v.optional(v.number()),
+    verdict: v.optional(v.union(v.literal("ok"), v.literal("close"), v.literal("retry"))),
+    source: v.union(v.literal("device"), v.literal("server")),
+    at: v.number(),
+  })
+    .index("by_student_lesson", ["studentId", "lessonKey"])
+    .index("by_student_at", ["studentId", "at"]),
+
+  // Les mots appris et leur révision espacée (`english/progressRules.nextReview`).
+  // `golden` : le mot a été dit « Bravo » au micro, l'autocollant est doré.
+  englishWords: defineTable({
+    studentId: v.id("profiles"),
+    wordKey: v.string(),
+    strength: v.number(),
+    dueAt: v.number(),
+    golden: v.boolean(),
+    learnedAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_student_word", ["studentId", "wordKey"])
+    .index("by_student_due", ["studentId", "dueAt"]),
+
+  // Le garde-fou de dépense de la voix du module, comme `arabicVoiceUsage`
+  // (une ligne par élève et par jour UTC) : un compteur à part, pour que
+  // l'anglais ne mange pas le quota de l'arabe, ni l'inverse.
+  englishVoiceUsage: defineTable({
+    studentId: v.id("profiles"),
+    dayKey: v.string(),
+    sttCalls: v.number(),
+    ttsChars: v.number(),
+    updatedAt: v.number(),
+  }).index("by_student_day", ["studentId", "dayKey"]),
 });
