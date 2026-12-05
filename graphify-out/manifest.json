@@ -6270,9 +6270,9 @@
     "semantic_hash": ""
   },
   "components/coding/challenge-player.tsx": {
-    "mtime": 1796392152.8498313,
-    "seen": 1796399852.9820669,
-    "ast_hash": "f99b44d30f3f948db6cbbe9213e3985d",
+    "mtime": 1796428866.4773269,
+    "seen": 1796429284.5447922,
+    "ast_hash": "d3705dfe8f90d306b959b4b5e27a463f",
     "semantic_hash": ""
   },
   "components/coding/cinematic.tsx": {
@@ -6630,9 +6630,9 @@
     "semantic_hash": ""
   },
   "convex/testSeedsCoding.ts": {
-    "mtime": 1796412814.7099657,
-    "seen": 1796421829.9643672,
-    "ast_hash": "caf5d1c534402233aef851dbbc5b3032",
+    "mtime": 1796429081.4008644,
+    "seen": 1796429284.545333,
+    "ast_hash": "75705d01dce32c6eb1790477896ee0ca",
     "semantic_hash": ""
   },
   "motion/package-lock.json": {
