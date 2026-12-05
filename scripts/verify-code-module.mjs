@@ -22,7 +22,7 @@
  * installé (le script prend le Chrome du poste, pas celui de Playwright).
  *
  * USAGE
- *   node scripts/verify-code-module.mjs [--base http://localhost:3000] [--out <dossier>] [--from <A…I>] [--android <série>]
+ *   node scripts/verify-code-module.mjs [--base http://localhost:3000] [--out <dossier>] [--from <A…J>] [--android <série>] [--slow <facteur>]
  *
  *   --out <dossier>   où poser les captures ; défaut : un dossier temporaire.
  *                     JAMAIS dans le dépôt.
@@ -30,6 +30,7 @@
  *                     moteur que la WebView de l'application), par exemple
  *                     `--android emulator-5570`. Le port du serveur est
  *                     renvoyé vers l'émulateur (`adb reverse`).
+ *   --slow <facteur>  multiplie les délais d'attente (2 par défaut sur Android) ;
  *   --from <lettre>   reprend à une section (chacune pose sa progression) ;
  *                     une attente qui ne lit qu'une section sautée est
  *                     « sautée ». Une section qui a tourné compte toujours.
@@ -48,6 +49,10 @@ const arg = (name, fallback) => {
 };
 const SHOTS = arg("out", null) ?? mkdtempSync(join(tmpdir(), "code-avec-pio-"));
 mkdirSync(SHOTS, { recursive: true });
+// Sur un poste chargé, l'émulateur joue vidéos et voix plus lentement : les
+// délais d'attente se multiplient (`--slow 3`). Par défaut 1, ou 2 sur Android.
+const SLOW = Number(arg("slow", process.argv.includes("--android") ? "2" : "1"));
+const T = (ms) => Math.round(ms * SLOW);
 const URL = `${arg("base", "http://localhost:3000").replace(/\/$/, "")}/dev/code/`;
 const KEY = "jotna.code.progress.v1";
 const log = [];        // tout ce qui a joué, dans l'ordre
@@ -74,12 +79,13 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
     browser = await chromium.launch({ channel: "chrome", headless: true });
     page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   }
-  // Aucune action ne doit attendre sans fin : 30 s par action, 25 min pour tout le parcours.
-  page.setDefaultTimeout(30000);
+  // Aucune action ne doit attendre sans fin : 30 s par action, 25 min pour tout
+  // le parcours (multipliés par --slow).
+  page.setDefaultTimeout(T(30000));
   setTimeout(() => {
-    console.error("ÉCHEC le parcours a dépassé 25 minutes ; dernier écran :", log.slice(-3).map((e) => e.key).join(", "));
+    console.error(`ÉCHEC le parcours a dépassé ${T(25)} minutes ; dernier écran :`, log.slice(-3).map((e) => e.key).join(", "));
     process.exit(2);
-  }, 25 * 60 * 1000).unref();
+  }, T(25 * 60 * 1000)).unref();
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 160)); });
   await page.exposeFunction("__rec", (kind, src) => { log.push({ kind, key: short(src), t: Date.now() }); });
@@ -101,7 +107,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   const mark = () => log.length;
   const ended = async (key, from, timeout = 15000) => {
     const t0 = Date.now();
-    while (Date.now() - t0 < timeout) {
+    while (Date.now() - t0 < T(timeout)) {
       if (log.slice(from).some((e) => e.kind === "ended" && e.key === key)) return true;
       await sleep(100);
     }
@@ -113,7 +119,14 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   const screen = () => page.evaluate(() => document.querySelector("[data-screen]")?.dataset.screen ?? document.querySelector("[data-cinematic]")?.dataset.cinematic ?? null);
   const bitouX = () => page.evaluate(() => { const r = document.querySelector("[data-testid=bitou-cell] img").getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; });
   const sample = async (count, every) => { const out = []; for (let i = 0; i < count; i++) { out.push((await bitouX()).join(",")); await sleep(every); } return new Set(out).size; };
-  const seed = async (progress) => { await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(progress)]); await page.reload(); };
+  // Après le rechargement, attendre qu'un écran du module soit dessiné : sur un
+  // émulateur lent, la page « chargée » n'avait pas encore son camp.
+  const seed = async (progress) => {
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(progress)]);
+    await page.reload();
+    await page.waitForSelector("[data-screen]", { timeout: T(30000) });
+    await sleep(300);
+  };
   const shot = (name) => page.screenshot({ path: `${SHOTS}/${name}.png` });
 
   // Les sections se relancent seules : --from G saute A à F (chacune pose sa progression).
@@ -204,12 +217,21 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
 
   m = mark();
   await btn("Réparer Bitou").click();
-  await sleep(3000);
-  const v1 = await page.evaluate(() => { const v = document.querySelector("video"); return { t: v.currentTime, paused: v.paused, muted: v.muted, volume: v.volume }; });
-  await shot("A2-cine-decouverte");
+  // Les sous-titres se relèvent à chaque changement jusqu'à l'écran de fin :
+  // des relevés à heure fixe en manquaient un sur un poste chargé.
   const caps = [];
-  for (const wait of [0, 3500, 5000]) { await sleep(wait); caps.push(await page.evaluate(() => document.querySelector("[data-testid=cinematic-caption]").dataset.caption)); }
-  await page.waitForSelector("[data-cinematic-phase=end]", { timeout: 12000 });
+  let v1 = null;
+  const capStart = Date.now();
+  while (Date.now() - capStart < T(30000)) {
+    const c = await page.evaluate(() => document.querySelector("[data-testid=cinematic-caption]")?.dataset.caption ?? null);
+    if (c && caps.at(-1) !== c) caps.push(c);
+    if (!v1 && Date.now() - capStart > 3000) {
+      v1 = await page.evaluate(() => { const v = document.querySelector("video"); return { t: v.currentTime, paused: v.paused, muted: v.muted, volume: v.volume }; });
+    }
+    if (await page.locator("[data-cinematic-phase=end]").count()) break;
+    await sleep(150);
+  }
+  await page.waitForSelector("[data-cinematic-phase=end]", { timeout: T(12000) });
   await sleep(300);
   // L'écran de fin tient sur la dernière image claire, pas sur le noir du fondu.
   const endFrame = await page.evaluate(() => { const v = document.querySelector("video"); return +(v.duration - v.currentTime).toFixed(2); });
@@ -218,7 +240,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
 
   m = mark();
   await btn("Aider Bitou").click();
-  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: 12000 });
+  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: T(12000) });
   const okPile = (await ended("cine.pile.pouvoir", m)) && (await ended("bouton.vert", m));
   await shot("A3-reveal-pile");
   report.A3_premiere_pile = { ok: okPile, started: started(m) };
@@ -246,7 +268,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
     // Les confettis arrivent après l'éclat, par un module chargé à la demande :
     // on leur laisse deux secondes, pas une durée fixe.
     let confetti = 0;
-    for (let wait = 0; wait < 2000 && confetti === 0; wait += 100) {
+    for (let wait = 0; wait < T(2000) && confetti === 0; wait += 100) {
       await sleep(100);
       confetti = await page.evaluate(() => document.querySelectorAll("canvas").length);
     }
@@ -317,7 +339,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await sleep(250);
   const cards = await page.getByRole("button", { name: /, carte \d/ }).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label").split(",")[0]));
   await btn("Lancer le programme").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 9000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(9000) });
   const vertB = await ended("bouton.vert", m, 15000);
   report.B_oups = { story6, bug, choc, vertB, moving, afterRun, hole, cards, won: await phase(), sfx: [...new Set(started(m).filter((k) => k.startsWith("sfx:")))], heard: heard(m) };
   await shot("B3-oups-gagne");
@@ -354,7 +376,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await sleep(700);
   await shot("C2-gardien-en-course");
   const movingG = await sample(40, 60);
-  await page.waitForSelector("[data-phase=won]", { timeout: 9000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(9000) });
   const vertG = await ended("bouton.vert", m);
   report.C1_gardien = { storyG, consigneG, movingG, vertG, sfx: [...new Set(started(m).filter((k) => k.startsWith("sfx:")))], heard: heard(m) };
   m = mark();
@@ -367,7 +389,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await sleep(2500);
   const v3 = await page.evaluate(() => { const v = document.querySelector("video"); return v ? { src: v.currentSrc.split("/").pop(), t: +v.currentTime.toFixed(1), paused: v.paused, muted: v.muted } : null; });
   await shot("C4-cine-debout");
-  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: 12000 });
+  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: T(12000) });
   const pouvoir = (await ended("cine.debout.pouvoir", m)) && (await ended("bouton.vert", m));
   await shot("C5-reveal-debout");
   await btn("Continuer").click();
@@ -392,7 +414,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
     await ended(name === "Bitou recharge sa pile." ? "routine.2" : "routine.1", from);
   }
   await btn("Il se lave.").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 6000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(6000) });
   await shot("D1-ordre-gagne");
   const vert4a = (await ended("retour.bravo.ordre", m)) && (await ended("bouton.vert", m));
   await btn("Continuer").click();
@@ -404,7 +426,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await sleep(1600);
   const kept4 = await page.evaluate(() => [...document.querySelectorAll("[data-slot][data-item]")].map((e) => e.dataset.item));
   for (const name of ["Bitou recharge sa pile.", "Il se lave.", "Il part se promener."]) { await btn(name).click(); await sleep(250); }
-  await page.waitForSelector("[data-phase=won]", { timeout: 6000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(6000) });
   const vert4b = await ended("bouton.vert", m, 15000);
   await btn("Continuer").click();
   await sleep(500);
@@ -423,7 +445,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   const box8 = await small("D2-motif");
   let m8 = mark();
   await btn("Perle bleue").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 8000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(8000) });
   await shot("D2-motif-gagne");
   const vert8a = (await ended("retour.bravo.motif", m8)) && (await ended("bouton.vert", m8));
   const melody8 = started(m8).filter((k) => k.startsWith("sfx:note-")).map((k) => k.slice(9));
@@ -434,12 +456,12 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   const retry8 = await ended("retour.motif", m8, 15000);
   await sleep(1600);
   await btn("Perle jaune").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 8000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(8000) });
   await btn("Continuer").click();
   await sleep(5000);
   await btn("Perle bleue").click();
   await btn("Perle jaune").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 9000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(9000) });
   await btn("Continuer").click();
   await sleep(500);
   report.D2_motif = { story8, consigne8, intro8, melody8, vert8a, retry8, box8, screen: await screen() };
@@ -457,7 +479,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   const boxA = await small("D3-atelier");
   await btn("Lancer le programme").click();
   let dancing = false;
-  for (let wait = 0; wait < 4000 && !dancing; wait += 100) { await sleep(100); dancing = await page.evaluate(() => !!document.querySelector("[data-dancing]")); }
+  for (let wait = 0; wait < T(4000) && !dancing; wait += 100) { await sleep(100); dancing = await page.evaluate(() => !!document.querySelector("[data-dancing]")); }
   await shot("D3-atelier-danse");
   const finiA = await ended("atelier.fini", m, 15000);
   await sleep(1500);
@@ -477,7 +499,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   const nonC = (await ended("citoyen1.b", m, 10000)) && (await ended("retour.citoyen1.non", m, 15000));
   m = mark();
   await btn("Ici, Pio est avec sa maman.").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 6000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(6000) });
   const bonC = (await ended("retour.citoyen1.bon", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("D4-citoyen-gagne");
   await btn("Continuer").click();
@@ -525,7 +547,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await shot("E2-repete");
   await btn("Lancer le programme").click();
   const movingR = await sample(25, 60);
-  await page.waitForSelector("[data-phase=won]", { timeout: 9000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(9000) });
   const vertR = await ended("bouton.vert", m, 15000);
   await shot("E2-repete-gagne");
   report.E2_repete = { story3, consigneR, obstacle, times, movingR, vertR };
@@ -537,7 +559,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   m = mark();
   await ended("defi.n2.compte", m, 20000);
   await btn("Trois.").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 6000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(6000) });
   const compte = (await ended("nombre.3", m)) && (await ended("retour.compte.bon", m)) && (await ended("bouton.vert", m));
   await shot("E3-compte");
   await seed({ v: 1, seen: seen2, lessons: L([...N1, ...n2(6)]), piles: 2, energy: 2, cauris: 120 });
@@ -547,7 +569,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await ended("defi.pixel.symboles", m, 20000);
   const heart = [".#.#.", "#####", "#####", ".###.", "..#.."];
   for (const [row, line] of heart.entries()) for (const [col, mark2] of [...line].entries()) if (mark2 === "#") await page.locator(`[data-pixel="${row},${col}"]`).click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 6000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(6000) });
   const pixel = (await ended("retour.bravo.pixel", m)) && (await ended("bouton.vert", m));
   await shot("E3-pixel");
   const boxP = await small("E3-pixel");
@@ -562,7 +584,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await sleep(2500);
   const v4 = await page.evaluate(() => { const v = document.querySelector("video"); return v ? { src: v.currentSrc.split("/").pop(), t: +v.currentTime.toFixed(1), paused: v.paused, muted: v.muted } : null; });
   await shot("E4-cine-bras");
-  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: 12000 });
+  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: T(12000) });
   const pouvoirB = (await ended("cine.bras.pouvoir", m)) && (await ended("bouton.vert", m));
   await shot("E4-reveal-bras");
   await btn("Continuer").click();
@@ -587,7 +609,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   m = mark();
   await ended("defi.predict", m, 20000);
   await btn("Case 3, 3").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 9000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(9000) });
   const predict = (await ended("retour.bravo.predict", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("F1-predire");
   const boxF1 = await small("F1-predire");
@@ -599,7 +621,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await ended("defi.event.1", m, 20000);
   await btn("Il saute.").click();
   await btn("Il plonge.").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 6000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(6000) });
   await btn("Toucher le poisson").click();
   await sleep(200);
   const dive = await page.evaluate(() => document.querySelector('[data-actor="poisson"] [data-moving]')?.dataset.moving);
@@ -616,7 +638,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   for (let n = 0; n < 3; n++) await btn("Carte avance").click();
   await shot("F3-duo");
   await btn("Lancer les deux programmes").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 9000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(9000) });
   const duo = await ended("retour.bravo.duo", m, 15000);
   const boxF3 = await small("F3-duo");
 
@@ -628,14 +650,14 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await ended("defi.n3.gardien", m, 20000);
   for (const name of ["Carte saute", "Carte saute", "Carte tourne à gauche", "Carte saute", "Carte saute", "Carte tourne à gauche", "Carte saute", "Carte saute"]) { await btn(name).click(); await sleep(100); }
   await btn("Lancer le programme").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 12000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(12000) });
   const guardian3 = await ended("bouton.vert", m, 15000);
   await shot("F4-gardien-fleuve");
   await btn("Continuer").click();
   await sleep(500);
   m = mark();
   await btn("Continuer").click();
-  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: 15000 });
+  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: T(15000) });
   const bosse = (await ended("cine.bosse.pouvoir", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("F5-reveal-bosse");
   await btn("Continuer").click();
@@ -655,7 +677,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await btn("Carte avance").click();
   await btn("Lancer le programme").click();
   let forests = new Set();
-  for (let wait = 0; wait < 12000; wait += 150) {
+  for (let wait = 0; wait < T(12000); wait += 150) {
     await sleep(150);
     const f = await page.evaluate(() => document.querySelector("[data-forest]")?.dataset.forest);
     if (f) forests.add(f);
@@ -674,7 +696,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await sleep(300);
   await shot("G2-jeu");
   // Bitou suit chaque boulon : on lit sa colonne dans la page.
-  for (let wait = 0; wait < 40000 && (await phase()) !== "won"; wait += 120) {
+  for (let wait = 0; wait < T(40000) && (await phase()) !== "won"; wait += 120) {
     const target = await page.evaluate(() => {
       const bolt = document.querySelector("[data-catch-cell] img");
       const me = document.querySelector("[data-catcher]")?.parentElement?.dataset.catchCell;
@@ -700,13 +722,13 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await shot("G3-gardien-programme");
   const boxG = await small("G3-gardien");
   await btn("Lancer le programme").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 30000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(30000) });
   const guardian4 = await ended("bouton.vert", m, 15000);
   await btn("Continuer").click();
   await sleep(500);
   m = mark();
   await btn("Continuer").click();
-  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: 15000 });
+  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: T(15000) });
   const couleurs = (await ended("cine.couleurs.pouvoir", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("G4-reveal-couleurs");
   await btn("Continuer").click();
@@ -727,7 +749,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   for (let n = 0; n < 3; n++) await btn("Un tour de plus").click();
   const boxH1 = await small("H1-tortue");
   await btn("Lancer la tortue").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 30000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(30000) });
   const turtle = consigneT && (await ended("retour.bravo.tortue", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("H1-tortue-gagne");
 
@@ -738,7 +760,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await btn("Réparer Bitou").click();
   await sleep(2500);
   const v5 = await page.evaluate(() => { const v = document.querySelector("video"); return v ? { src: v.currentSrc.split("/").pop(), paused: v.paused, muted: v.muted } : null; });
-  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: 20000 });
+  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: T(20000) });
   const decollage = (await ended("cine.decollage.pouvoir", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("H2-reveal-decollage");
   await btn("Continuer").click();
@@ -859,7 +881,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await btn("Entraîner la machine").click();
   const fooled = (await ended("train.essai", m, 10000)) && (await ended("retour.train.non", m, 15000));
   await shot("I7-machine-trompee");
-  await page.waitForSelector("[data-example=chat]", { timeout: 10000 });
+  await page.waitForSelector("[data-example=chat]", { timeout: T(10000) });
   await page.locator("[data-example=chat]").click();
   await btn("C'est un chat.").click();
   m = mark();
@@ -905,7 +927,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await sleep(500);
   m = mark();
   await btn("Continuer").click();
-  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: 20000 });
+  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: T(20000) });
   const coeur = (await ended("cine.coeur.pouvoir", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("I10-reveal-coeur");
   await btn("Continuer").click();
@@ -917,11 +939,11 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   const chef = await ended("atelier.chefdoeuvre", m, 20000);
   for (const name of ["Flèche vers la droite", "Flèche vers le haut"]) { await btn(name).click(); await sleep(120); }
   await btn("Lancer le programme").click();
-  await page.getByRole("button", { name: /J'ai fini/ }).click({ timeout: 20000 });
+  await page.getByRole("button", { name: /J'ai fini/ }).click({ timeout: T(20000) });
   await sleep(500);
   m = mark();
   await btn("Continuer").click();
-  await page.waitForSelector("[data-screen=diploma]", { timeout: 10000 });
+  await page.waitForSelector("[data-screen=diploma]", { timeout: T(10000) });
   const diploma = chef && pathAfterCoeur === "path" && (await ended("diplome", m, 15000)) && (await ended("diplome.imprimer", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("I11-diplome");
   const boxDiploma = await page.evaluate(() => {
@@ -953,7 +975,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await btn("Carte répète jusqu'à la pile").click();
   await btn("Carte avance").click();
   await btn("Lancer le programme").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 30000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(30000) });
   await sleep(400);
   await page.getByRole("button", { name: /Continuer/ }).last().click();
   m = mark();
@@ -976,16 +998,16 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   });
   await shot("J1b-grille-petite");
   await btn("Lancer le programme").click();
-  await page.waitForSelector("[data-phase=won]", { timeout: 30000 });
+  await page.waitForSelector("[data-phase=won]", { timeout: T(30000) });
   await sleep(400);
   m = mark();
   await page.getByRole("button", { name: /Continuer/ }).last().click();
-  await page.waitForSelector("[data-screen=reward]", { timeout: 15000 });
+  await page.waitForSelector("[data-screen=reward]", { timeout: T(15000) });
   const rewardJ = (await ended("recolte.passerelle", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("J2-passerelle-recolte");
   m = mark();
   await btn("Continuer").click();
-  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: 20000 });
+  await page.waitForSelector("[data-cinematic-phase=reveal]", { timeout: T(20000) });
   const repairJ = (await ended("cine.couleurs.pouvoir", m, 15000)) && (await ended("bouton.vert", m, 15000));
   await shot("J3-passerelle-reparation");
   await btn("Continuer").click();
