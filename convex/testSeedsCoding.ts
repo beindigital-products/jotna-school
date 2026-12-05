@@ -3,7 +3,7 @@ import { internalMutation, internalQuery, type QueryCtx } from "./_generated/ser
 import type { Id } from "./_generated/dataModel";
 import { assertTargetedDeployment } from "./testSeedsSchool";
 import { creditCauris } from "./economy";
-import { LEVELS } from "../lib/coding/curriculum";
+import { ALL_LESSONS, LEVELS } from "../lib/coding/curriculum";
 import { SEEN_KEYS, initialProgress } from "../lib/coding/progress";
 
 // ---------------------------------------------------------------------------
@@ -17,6 +17,7 @@ import { SEEN_KEYS, initialProgress } from "../lib/coding/progress";
 //
 //     npx convex run testSeedsCoding:grantTestCauris '{"confirmDeployment":"<nom>","loginCode":"…","amount":300}'
 //     npx convex run testSeedsCoding:seedFinishedJourney '{"confirmDeployment":"<nom>","loginCode":"…"}'
+//     npx convex run testSeedsCoding:seedLessonsDone '{"confirmDeployment":"<nom>","loginCode":"…","lessonIds":["p14-l1"]}'
 //
 // Elles ne s'appellent jamais depuis un écran : `internal*`, hors de l'API publique.
 // ---------------------------------------------------------------------------
@@ -56,6 +57,37 @@ export const grantTestCauris = internalMutation({
     const studentId = await studentByLoginCode(ctx, args.loginCode);
     const now = Date.now();
     return await creditCauris(ctx, studentId, { refKey: `seed:${now}`, target: args.amount, reason: "seed", at: now });
+  },
+});
+
+/**
+ * Des étapes faites (3 étoiles), et les deux cinématiques du début vues :
+ * de quoi reprendre un essai juste avant l'étape à vérifier (la dernière
+ * étape d'une passerelle, par exemple). Les étapes inconnues sont refusées.
+ */
+export const seedLessonsDone = internalMutation({
+  args: { confirmDeployment: v.string(), loginCode: v.string(), lessonIds: v.array(v.string()) },
+  handler: async (ctx, args) => {
+    assertTargetedDeployment(args.confirmDeployment);
+    const known = new Set(ALL_LESSONS.map((lesson) => lesson.id));
+    const unknown = args.lessonIds.filter((id) => !known.has(id));
+    if (unknown.length > 0) throw new Error(`Étapes inconnues : ${unknown.join(", ")}`);
+    const studentId = await studentByLoginCode(ctx, args.loginCode);
+    const row = await ctx.db
+      .query("codingProgress")
+      .withIndex("by_student", (q) => q.eq("studentId", studentId))
+      .unique();
+    const before = row?.progress ?? { ...initialProgress, v: 1 as const };
+    const { placed: _placed, ...base } = before as typeof initialProgress;
+    const stored = {
+      ...base,
+      v: 1 as const,
+      seen: { ...base.seen, discovery: true, firstPile: true },
+      lessons: { ...base.lessons, ...Object.fromEntries(args.lessonIds.map((id) => [id, { stars: 3 }])) },
+    };
+    if (row) await ctx.db.patch(row._id, { progress: stored, updatedAt: Date.now() });
+    else await ctx.db.insert("codingProgress", { studentId, progress: stored, updatedAt: Date.now() });
+    return { lessons: Object.keys(stored.lessons).length };
   },
 });
 

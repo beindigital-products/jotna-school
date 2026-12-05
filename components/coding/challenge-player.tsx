@@ -665,9 +665,11 @@ export function ChallengePlayer({
                       aria-label={`Bitou regarde ${HEADING_WORDS[view.heading]}`}
                       role="img"
                       data-heading={view.heading}
-                      className="absolute -bottom-1 left-1/2 flex size-6 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white bg-teal-600 text-white shadow"
+                      // Taille relative à la case : sur une petite grille, une pastille fixe de 24 px
+                      // couvrait toute la case et cachait Bitou.
+                      className="absolute -bottom-1 left-1/2 flex aspect-square w-[40%] max-w-6 -translate-x-1/2 items-center justify-center rounded-full border-2 border-white bg-teal-600 text-white shadow"
                     >
-                      <ToolGlyph tool={view.heading} className="size-4" />
+                      <ToolGlyph tool={view.heading} className="size-[70%]" />
                     </span>
                   )}
                 </motion.div>
