@@ -915,6 +915,43 @@ a dû autoriser le trafic non chiffré (`usesCleartextTraffic`,
 `allowMixedContent`), plus `adb reverse tcp:3210 tcp:3210`. Ce réglage n'est
 pas dans le dépôt : le vrai serveur est en https.
 
+### L'écoute avec des voix d'enfants simulées (5 décembre 2026)
+
+288 extraits passés par la vraie transcription, avec les deux écoutes du
+serveur. Chiffres du dernier passage, sur le juge corrigé. Trois voix de synthèse rendues enfantines : la voix plus aiguë et
+plus lente, et un bruit de classe en fond. Deux voix françaises qui parlent
+anglais (une fille, un garçon) et une voix anglaise. Les phrases viennent de
+21 leçons des trois étapes : réponses, mots, épellations. S'y ajoutent des
+réponses fausses : un autre mot de la leçon, un mot hors leçon, une réponse
+dite à moitié.
+
+- **Aucune réponse fausse acceptée** : 141 sur 141 refusées.
+- **La voix anglaise d'enfant** passe 46 fois sur 49 (« bravo » ou
+  « presque »).
+- **Les voix françaises** passent 43 fois sur 98. Elles lisent
+  l'anglais avec les règles du français (« I live in Thies » devient
+  « Easy peasy ») et épellent avec les noms français des lettres. Le juge
+  refuse alors à raison.
+- **Deux défauts trouvés et corrigés.** Une réponse qui n'est qu'un nombre
+  (« fifteen ») n'avait aucun mot-indice. Les cases libres en donnent
+  maintenant, après le vocabulaire de la leçon : les nombres, les âges
+  d'enfant (3 à 16 ans, ceux qu'accepte la case), les villes du Sénégal et les
+  étapes du voyage. La case acceptait déjà ces nombres, ces âges et ces lieux :
+  les indices ne font passer aucune erreur. Et un mot trouvé par la seule
+  écoute avec indices reste « presque », jamais « bravo ». Second défaut :
+  l'épellation comparait les lettres place par place, donc une lettre perdue au
+  milieu (« M-O-N-I-N-G ») faisait tomber toute la suite. Les lettres sont
+  maintenant alignées (distance d'édition) : le R manque, le reste est juste,
+  et c'est « presque ».
+- **L'épellation reste stricte.** Une lettre redite tout de suite pour se
+  corriger ne compte pas. Une lettre en trop au milieu donne « presque », et
+  Pio montre la lettre qui devait venir. Des lettres justes noyées dans des
+  lettres parasites (l'alphabet entier pour BOY) restent « pas encore ».
+
+Le script d'essai n'est pas dans le dépôt (il appelle le service payant de
+transcription). Ces voix restent des voix de synthèse : seuls de vrais enfants
+diront le vrai taux de réussite.
+
 ### Ce qui reste
 
 - **La conversation libre du CM** (section 13, point 5) : elle demande un

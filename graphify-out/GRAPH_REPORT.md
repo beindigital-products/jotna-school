@@ -1,17 +1,17 @@
-# Graph Report - english-language-module-1de365  (2026-12-04)
+# Graph Report - english-language-module-1de365  (2026-12-05)
 
 ## Corpus Check
-- 1088 files · ~2,088,952 words
+- 1088 files · ~2,090,479 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 4, .tsv 3, .css 1)
 
 ## Summary
-- 17553 nodes · 48158 edges · 348 communities (331 shown, 17 thin omitted)
+- 17560 nodes · 48167 edges · 353 communities (336 shown, 17 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 2958 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d15dcf64`
+- Built from commit: `4252741d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,18 +23,18 @@
 - cm2AnglaisMots.ts
 - checkAccess
 - programme/index.ts
-- mesuresCe2.ts
+- ce1Vivant.ts
 - cm2Sciences.ts
 - convex/access.ts
-- ce2Order
-- convex
+- calculCp.ts
+- parentLink.ts
 - ref_generated_datamodel
 - cm1AnglaisVerbes.ts
 - ecoles/detail/page.tsx
-- quartier.ts
-- ce1Geographie.ts
+- profiles.ts
+- alphabetEnglishTemplates.test.ts
 - cm1Conjugaison.ts
-- DragDropExercise.tsx
+- MatchExercise.tsx
 - quote-request.tsx
 - cm2Arts.ts
 - mathRepair.ts
@@ -45,12 +45,12 @@
 - ce2Vivant.ts
 - cm2Arts.ts
 - ce2Conjugaison.ts
-- QcmExercise.tsx
+- ExercisePrompt.tsx
 - ce2Link
 - tracing-canvas.tsx
 - aiGateway/index.ts
 - dependencies
-- shell.tsx
+- DashboardShell
 - ce2Grammaire.ts
 - motion/package.json
 - game-kit/index.ts
@@ -59,23 +59,23 @@
 - economy.ts
 - student.tsx
 - @playwright/test
-- schema.ts
-- ce1Civique.ts
+- waitlist.tsx
+- fractionsCm1.ts
 - meet-pio.test.tsx
 - compilerOptions
 - cm2Geographie.ts
 - Outro.tsx
-- MatchExercise.tsx
+- gestes-cables.tsx
 - cm1FrancaisGrammaireTemplates.test.ts
 - cm1Informer.ts
 - games/anglais.ts
 - frenchCiTemplates.test.ts
-- item-pictures.tsx
+- DragDropPictures.test.tsx
 - Presentation.tsx
 - Ad.tsx
-- daily-chest.tsx
+- dashboard-tour.tsx
 - offline-session.tsx
-- ref_generated_datamodel
+- arabic/voice.ts
 - exercise-types.tsx
 - game-map.tsx
 - ce2Gap
@@ -83,12 +83,12 @@
 - compilerOptions
 - cn
 - demo-bank.test.ts
-- ce1Arts.ts
-- ce2Vocabulaire.ts
+- cm1Accords.ts
+- scoring.ts
 - cm1Grammaire.ts
 - arabe/page.tsx
-- model.ts
-- english/lessons.ts
+- students.ts
+- quests.ts
 - rightOption
 - levelOf
 - ce1Francais.ts
@@ -96,22 +96,22 @@
 - Social.tsx
 - allProgrammeEntries
 - ce2Sort
-- ce1SciencesOutils.ts
+- palier-result.tsx
 - Parents.tsx
-- chemin/page.tsx
+- cm2Civique.ts
 - ce2AnglaisVocab.ts
 - ce1SciencesTemplates.test.ts
 - context.ts
 - ce2Geographie.ts
 - compilerOptions
 - cm2Cfee.ts
-- ce1Matiere.ts
+- ce1Civique.ts
 - english/session.ts
 - ce1MathsTemplates.test.ts
 - ce2Anglais.ts
-- useDeviceTier
+- home/page.tsx
 - ce2Maths2Templates.test.ts
-- arabic.test.ts
+- arabic/curriculum.ts
 - Pio
 - billing.ts
 - ce2CiviqueArtsTemplates.test.ts
@@ -128,29 +128,29 @@
 - auth.config.ts
 - clip-source.ts
 - ce1HistoryGeographyTemplates.test.ts
-- prompts.ts
-- admin/dashboard/page.tsx
+- paliers/index.ts
+- framer-motion
 - ok
 - useIdParam
 - auth-store.ts
 - prepare-audio.sh
 - profiles.ts
-- shared.ts
+- mesuresCe1.ts
 - pixel.ts
 - allowBuilds
 - cpEnglishReadingWritingTemplates.test.ts
-- politesse.ts
+- convex/curriculum.ts
 - problemesCe2.ts
 - cm1MathsFractionsTemplates.test.ts
-- english/curriculum.ts
+- ce1Arts.ts
 - Jotna School
 - ce1FrancaisTemplates.test.ts
 - use-student-data.ts
 - ce2HistoryGeographyTemplates.test.ts
-- decrire.ts
-- eq
+- shared.ts
+- convex/badges.ts
 - ref_react
-- ce1Vivant.ts
+- ce1Geographie.ts
 - invitations.ts
 - ce2Lecture.ts
 - cpFrancaisArtsTemplates.test.ts
@@ -163,12 +163,12 @@
 - cm2PhraseComplexe.ts
 - ce2FrancaisSuiteTemplates.test.ts
 - ce2AnglaisTemplates.test.ts
-- ce1AnglaisEpeler.ts
+- listen.ts
 - ce2Arts.ts
 - cm2Modes.ts
 - cm2Problemes.ts
 - ce1AnglaisTemplates.test.ts
-- item-images.ts
+- post-auth/page.tsx
 - ciEnglishTemplates.test.ts
 - ciArtsTemplates.test.ts
 - cm2Informer.ts
@@ -181,15 +181,15 @@
 - ce1Maths2Templates.test.ts
 - ce2FrancaisTemplates.test.ts
 - cm2Poesie.ts
-- framer-motion
+- world-scenes.ts
 - ceAnglaisLot4Templates.test.ts
 - ceAnglaisLot3Templates.test.ts
 - ce1HomophonesTemplates.test.ts
 - cm1FrancaisConjugaisonTemplates.test.ts
-- factChoice
+- ce1Matiere.ts
 - cpHistoryGeographyTemplates.test.ts
 - item-pictures.ts
-- checkConjugated
+- choiceLine
 - lib/offline/sync.ts
 - ce1Lecture.ts
 - cm1Recit.ts
@@ -199,53 +199,53 @@
 - symetrieCe2.ts
 - historyGeographyTemplates.test.ts
 - cpCiviqueTemplates.test.ts
-- figuresCm1.ts
-- paliers/index.ts
+- monde-de-pio.md
+- pregen.ts
 - problemTemplates.test.ts
 - cm1AnglaisTemplates.test.ts
 - session-stage.tsx
-- cm2Vitesse.ts
-- Card
+- qcmWord
+- coupons/page.tsx
 - analyze
 - item-pictures-coverage.mjs
 - cinematics.tsx
 - ok
 - perimetreAireCe2.ts
 - ce1AnglaisGrammaire.ts
-- makeContext
+- ce1AnglaisEpeler.ts
 - optionsOf
-- wordsOf
+- perimetreAireCm1.ts
 - cm1FrancaisHomophonesTemplates.test.ts
-- prompt-reader.tsx
+- vitest
 - textOf
-- answerCheck.ts
+- register/__tests__/page.test.tsx
 - with
-- drills.tsx
+- balloon-fx.tsx
 - cm1MathsMesuresTemplates.test.ts
 - arabic/matching.ts
 - all
 - cm2FrancaisInformerTemplates.test.ts
-- engine.ts
+- item-images.ts
 - ok
 - checkGaps
 - acceptedOf
-- factGap
+- Motion design de Jotna School
 - render-social.mjs
 - social-voices.mjs
 - ok
-- wrongOf
+- ce1SciencesOutils.ts
 - steps
 - build-voix-statique.mjs
-- offline-session.tsx
+- seance.tsx
 - checkQuestions
 - games/words.ts
 - checkQuestions
 - solve
 - wrongOf
-- choiceLine
+- drawingCheck
 - CM1
 - Programme d'anglais du CI au CM2, version 2 (proposition)
-- 3. Comment pousser la DA sans la changer
+- offline-session.test.tsx
 - exercise-types.test.tsx
 - cm1MathsDecimauxTemplates.test.ts
 - cm1MathsFiguresTemplates.test.ts
@@ -260,31 +260,31 @@
 - entryOf
 - landing-icons.tsx
 - visualRepair.ts
-- entryOf
+- eq
 - games/index.ts
 - cm2MathsProblemesTemplates.test.ts
 - student/anglais/page.tsx
 - ok
 - exerciseRules.ts
-- modeRow
+- Hors ligne : l'application joue sans réseau
 - shoot-exercises.mjs
 - ok
 - levelOf
 - build-game-assets.mjs
 - CE2
-- calculCe1.ts
-- aiGateway/db.ts
+- factChoice
+- cm2Vitesse.ts
 - subjectByText
 - cm2MathsDecimauxTemplates.test.ts
 - Le programme du CI au CM2, et les jeux
 - ce2AnglaisNombres.ts
 - ExercisePreview.tsx
 - 13. Pour un vrai niveau : les recommandations pédagogiques
-- cm1AnglaisIlYa.ts
+- mesuresCe1.ts
 - checkDurCalendar
 - checkMonthsGap
 - eq
-- FillBlankExercise.tsx
+- games/types.ts
 - ok
 - module-arabe-coran.md
 - checkBeReply
@@ -299,7 +299,7 @@
 - checkPhrase
 - ios-brand-assets.swift
 - num
-- hifz.ts
+- nombresCe2.ts
 - levelOf
 - CE1
 - chronology
@@ -309,50 +309,50 @@
 - 1. La DA qu'on garde
 - ok
 - checkSort
-- cm1AnglaisLoisirs.ts
+- scene-dock.test.tsx
 - placeName
 - badge-icon.tsx
 - prepare-audio-ad.sh
 - Fiche de relecture pour un enseignant
 - NAME_OF
-- phrases.ts
+- factGap
 - cm1MathsPerimetresTemplates.test.ts
-- tour.tsx
+- mimesCi.ts
 - levelOf
 - checkHomePhrase
-- gapLine
-- pairsOf
+- modeRow
+- linksCheck
 - checkSort
-- sortTiles
+- permutations
 - 7. Corriger sans décourager
 - entryOf
 - native-loop-android.sh
 - levelOf
-- kit/page.tsx
+- politesse.ts
 - checkOrder
 - checkMesGap
-- numbers.ts
+- streak.ts
 - byLevel
 - checkPhrase
-- formOf
-- LocalSession
+- cm1AnglaisIlYa.ts
+- cm1AnglaisLoisirs.ts
 - checkSort
 - adminConsole.ts
 - ok
 - checkOrder
 - native-loop-ios.sh
-- OfflineSync
+- pixel-grid-fit.test.ts
 - La boucle native du jeu : voir un écran dans le vrai webview
 - 9. Le programme, étape par étape
-- budget.ts
-- game-button.tsx
-- pixel-grid-fit.test.ts
-- bare
-- countsByZone
+- pairsOf
+- writeLine
+- scripts
+- gapLine
+- sortTiles
 - 3. Le programme sénégalais
-- checkGap
-- teacher/settings/__tests__/page.test.tsx
-- optionsOf
+- numbers.ts
+- Notice
+- formOf
 - monde-de-pio.md
 - checkQuestion
 - entryOf
@@ -360,6 +360,11 @@
 - entryOf
 - coffre-encode.sh
 - scene-clip-encode.sh
+- waitlist.ts
+- migrations.ts
+- drawConversion
+- englishWords
+- teacher/settings/__tests__/page.test.tsx
 
 ## God Nodes (most connected - your core abstractions)
 1. `shuffle()` - 534 edges
@@ -376,12 +381,12 @@
 ## Surprising Connections (you probably didn't know these)
 - `Module complété (4 décembre 2026)` --references--> `reviewRounds()`  [INFERRED]
   docs/module-anglais.md → lib/english/session.ts
-- `PioState` --implements--> `Nine everyday clips: idle, hello, cheer, sad, amazed, encourage, think, sleep, walk`  [INFERRED]
-  components/student/pio.tsx → docs/pio-animations.md
-- `Le monde de la matière` --references--> `worldSceneIdForTopic()`  [INFERRED]
-  docs/direction-jeu-exercices.md → lib/world-scenes.ts
-- `Le cadre en bois` --references--> `FrostBar()`  [INFERRED]
-  docs/direction-jeu-exercices.md → components/student/game/session-stage.tsx
+- `WalkHeading` --implements--> `Two-direction walk: walkAway (from behind) climbing, walkToward (front) descending`  [INFERRED]
+  components/student/world/pio-walker.tsx → docs/pio-animations.md
+- `buildPalierBaseSystemPrompt()` --implements--> `Math prompt quotas and distractors (symbols, words, blanks, other operations)`  [INFERRED]
+  convex/paliers/prompts.ts → docs/paliers-et-exercices.md
+- `Le sac de l'appareil` --references--> `generateBucketCore()`  [INFERRED]
+  docs/hors-ligne.md → convex/paliers/index.ts
 - `scoreTrace()` --implements--> `What the module does not do (tajwid, binding trace grade, memorization certificate, class dashboard, translation)`  [INFERRED]
   lib/arabic/tracing.ts → docs/module-arabe-coran.md
 
@@ -392,91 +397,91 @@
 - **CLI operations guarded by confirmDeployment (real spend or writes)** — docs_comptes_et_acces_confirm_deployment_guard, convex_testseedsschool_seedtestschool, convex_paliers_pregen_run, convex_paliers_pregen_invalidate, convex_paliers_pregen_repairmath, convex_paliers_pregen_repairdragdrop [EXTRACTED 1.00]
 - **Pure rule modules unit-tested without convex-test** — docs_module_arabe_coran_pure_rule_functions_pattern, convex_arabic_placementrules, convex_palierrules, convex_questrules, convex_tests_palierrules_test, convex_tests_questrules_test [INFERRED 0.85]
 
-## Communities (348 total, 17 thin omitted)
+## Communities (353 total, 17 thin omitted)
 
 ### Community 0 - "anglais/lecon/page.tsx"
-Cohesion: 0.13
-Nodes (44): AlbumStep(), ChallengeStep(), Cinema, EnglishLessonPage(), FinishScreen(), flightKey(), flightSeen(), LessonPlayer() (+36 more)
+Cohesion: 0.11
+Nodes (45): AlbumStep(), ChallengeStep(), Cinema, EnglishLessonPage(), FinishScreen(), LessonScreen(), Loading(), SceneStep() (+37 more)
 
 ### Community 1 - "shuffle"
 Cohesion: 0.01
-Nodes (454): linkKey(), makeBodyCommand(), makeEnglishNumberOrder(), makeNumberAge(), makeNumberLinks(), numbersWithReview(), ALPHABET, CONSONANTS (+446 more)
+Nodes (479): linkKey(), makeBodyCommand(), makeNumberAge(), makeAbcSpell(), makeAbcSpellChoice(), makeAbcVowels(), namesFor(), makeCountDrawingLinks() (+471 more)
 
 ### Community 2 - "pick"
 Cohesion: 0.02
-Nodes (375): makeVoiceGap(), makeCe1FrHomoSort(), makeCe2Scale(), CAP_CM1, dec(), digitAt(), digitsOf(), distinctInRange() (+367 more)
+Nodes (327): CAP_CM1, dec(), digitAt(), digitsOf(), distinctInRange(), distinctNumbers(), lengthOf(), plainDigits() (+319 more)
 
 ### Community 3 - "arabe/lecon/page.tsx"
-Cohesion: 0.11
-Nodes (42): ArabicAlphabetPage(), ArabicLessonPage(), ArabicLessonPageInner(), Centered(), DiscoverLetterStep(), KidFooter(), KidHeader(), LessonSummary() (+34 more)
+Cohesion: 0.07
+Nodes (71): ArabicAlphabetPage(), ArabicLessonPage(), ArabicLessonPageInner(), Centered(), DiscoverLetterStep(), KidFooter(), KidHeader(), LessonSummary() (+63 more)
 
 ### Community 4 - "cm2AnglaisMots.ts"
 Cohesion: 0.02
-Nodes (234): recipe(), storyOrder(), sentenceRow(), ordr(), ALPHABET_ROWS, story(), order(), ASK_ROWS (+226 more)
+Nodes (226): LinkRow, ASK_ROWS, askEn(), askFr(), AskRow, CP_ADJ, CP_COMP, CP_ECRIRE (+218 more)
 
 ### Community 5 - "checkAccess"
 Cohesion: 0.04
-Nodes (99): callerProfile(), checkAccess(), getAccessStateForProfile, getLesson(), callerContext, consumeSttQuota, findClip, MODULE_KEY (+91 more)
+Nodes (101): PlacementStudent, callerProfile(), getLesson(), hifzLessonKey(), closeLesson(), completeLesson, drillValidator, getLessonState (+93 more)
 
 ### Community 6 - "programme/index.ts"
 Cohesion: 0.08
-Nodes (32): VISIBLE_CLASSES, ANGLAIS, EDUCATION_ARTISTIQUE, INSTRUCTION_CIVIQUE, FRANCAIS, GEOGRAPHIE, HISTOIRE, BY_TOPIC_KEY (+24 more)
+Nodes (33): ANGLAIS, EDUCATION_ARTISTIQUE, INSTRUCTION_CIVIQUE, FRANCAIS, GEOGRAPHIE, HISTOIRE, BY_TOPIC_KEY, normalizeName() (+25 more)
 
-### Community 7 - "mesuresCe2.ts"
+### Community 7 - "ce1Vivant.ts"
 Cohesion: 0.03
-Nodes (105): ABOVE_DIVISORS, ABOVE_SPAN, criterionHints(), DIVISORS, DOUBLE_SPAN, drawProduct(), FACTORS, GAP_LENGTH (+97 more)
+Nodes (76): makeCe1InstrumentSort(), makeCe1SoundSort(), makeCe1AuthoritySort(), makeCe1CivicSort(), makeCe1DiffSort(), makeCe1SymbolSort(), makeCe1FrDictionaryTheme(), makeCe1FrImperativeSort() (+68 more)
 
 ### Community 8 - "cm2Sciences.ts"
 Cohesion: 0.02
-Nodes (81): APR_ECRIRE, APR_ENERGIE, APR_ENTRETIEN, APR_GLISSER, APR_ORDRE, APR_POOLS, APR_QCM, APR_RELIER (+73 more)
+Nodes (118): makeCe2ActivityWrite(), makeCe2MeansWrite(), makeCe2RegionWrite(), makeCe2CcWrite(), makeCe2CodWrite(), makeCe2DetWrite(), makeCe2ProgressWrite(), makeCe2TitleWrite() (+110 more)
 
 ### Community 9 - "convex/access.ts"
-Cohesion: 0.03
-Nodes (147): callerAdminProfile(), callerHasProfile(), callerIsAdmin(), callerIsStaff(), callerRole(), callerStaffProfile(), catalogAccess(), currentProfile() (+139 more)
-
-### Community 10 - "ce2Order"
-Cohesion: 0.03
-Nodes (63): ASO_BUTS, ASO_ECRIRE, ASO_GLISSER, ASO_ORDRE, ASO_POOLS, ASO_QCM, ASO_QUI, ASO_RELIER (+55 more)
-
-### Community 11 - "convex"
 Cohesion: 0.02
-Nodes (139): convex, generateExplanation, readVerdict(), verifyShortAnswerWithAI, METHOD_LABEL, sendInvoiceEmail, crons, purgeOfflineReceipts (+131 more)
+Nodes (151): callerAdminProfile(), callerHasProfile(), callerIsAdmin(), callerIsStaff(), callerRole(), callerStaffProfile(), catalogAccess(), currentProfile() (+143 more)
+
+### Community 10 - "calculCp.ts"
+Cohesion: 0.06
+Nodes (73): ADD_TOP, BORROW_FALLBACK, borrowPair(), CALC_STEPS, CARRY_FALLBACK, carryPair(), COIN_VALUES, coinCombos() (+65 more)
+
+### Community 11 - "parentLink.ts"
+Cohesion: 0.07
+Nodes (44): ATTEMPT_POLICIES, AttemptPolicy, AttemptScope, AttemptState, checkAttempt(), lockMessage(), registerFailure(), attemptStatus() (+36 more)
 
 ### Community 12 - "ref_generated_datamodel"
 Cohesion: 0.05
-Nodes (99): activeStaffRows(), activeStudentCount(), callerProfileOrNull(), canManageClass(), CHILDREN_LIMIT, CLASS_STUDENTS_LIMIT, CLASSES_LIMIT, classExists() (+91 more)
+Nodes (102): activeStaffRows(), activeStudentCount(), callerProfileOrNull(), canManageClass(), CHILDREN_LIMIT, CLASS_STUDENTS_LIMIT, CLASSES_LIMIT, classExists() (+94 more)
 
 ### Community 13 - "cm1AnglaisVerbes.ts"
 Cohesion: 0.02
-Nodes (237): hints(), LinkRow, ALL_PAIRS_FR, COUNTABLE, DS_BE, DS_COLORS_FR, DS_ECRIRE, DS_GAP_BE (+229 more)
+Nodes (236): hints(), ALL_PAIRS_FR, COUNTABLE, DS_BE, DS_COLORS_FR, DS_ECRIRE, DS_GAP_BE, DS_GAP_COLOR (+228 more)
 
 ### Community 14 - "ecoles/detail/page.tsx"
-Cohesion: 0.05
-Nodes (74): ADMIN_STATUSES, AdminStatus, AmendableContract, BillingScheduleView, BillingSection(), CandidateList, CLASS_LEVELS, ClassCard() (+66 more)
+Cohesion: 0.06
+Nodes (59): ADMIN_STATUSES, AdminStatus, AmendableContract, ArabicPlacementPanel(), BillingScheduleView, BillingSection(), CandidateList, CLASS_LEVELS (+51 more)
 
-### Community 15 - "quartier.ts"
-Cohesion: 0.03
-Nodes (120): arrivalAt(), deOf(), departureOf(), drawGrid(), FIXED_LANDMARKS, flat(), Grid, gridText() (+112 more)
+### Community 15 - "profiles.ts"
+Cohesion: 0.06
+Nodes (47): METHOD_LABEL, sendInvoiceEmail, sendLinkRequestEmail, decideProfileUpdate(), isDashboardTourDone(), objectPreferences(), ProfileUpdateDecision, ProfileUpdateFields (+39 more)
 
-### Community 16 - "ce1Geographie.ts"
-Cohesion: 0.05
-Nodes (66): AT, COMPASS_ORDERS, Direction, DIRECTION_CLUES, DIRECTION_GAPS, DIRECTIONS, drawPlan(), DRY_MONTHS (+58 more)
+### Community 16 - "alphabetEnglishTemplates.test.ts"
+Cohesion: 0.02
+Nodes (102): embedded(), mocks, Play, plays, Screen(), READING_LEARNER_CLASSES, KEY_WORDS, SHORT_WORDS (+94 more)
 
 ### Community 17 - "cm1Conjugaison.ts"
 Cohesion: 0.03
 Nodes (78): ALL_TENSES, AUX_AVOIR, canIdentify(), canMark(), canUse(), Cell, cells(), ERROR_HINTS (+70 more)
 
-### Community 18 - "DragDropExercise.tsx"
-Cohesion: 0.06
-Nodes (67): boxesSideBySide(), DragDropExercise(), DragDropExerciseProps, DragDropPayload, DraggableItem(), DROP_SPRING, DroppableZone(), itemId() (+59 more)
+### Community 18 - "MatchExercise.tsx"
+Cohesion: 0.05
+Nodes (105): Screen(), Screen(), boxesSideBySide(), DragDropExercise(), DragDropExerciseProps, DragDropPayload, DraggableItem(), DROP_SPRING (+97 more)
 
 ### Community 19 - "quote-request.tsx"
 Cohesion: 0.05
-Nodes (71): DateField(), fromIsoDay(), PhoneField(), update(), splitPhone(), toIsoDay(), DIAL_CODES, Draft (+63 more)
+Nodes (67): DateField(), fromIsoDay(), PhoneField(), update(), splitPhone(), toIsoDay(), DIAL_CODES, Draft (+59 more)
 
 ### Community 20 - "cm2Arts.ts"
 Cohesion: 0.02
-Nodes (161): OrderRow, sortRows(), CMD_ECRIRE, CMD_EMOTIONS, CMD_GLISSER, CMD_IMITER, CMD_MOTS, CMD_ORDRE (+153 more)
+Nodes (152): OrderRow, sortRows(), ASO_BUTS, ASO_ECRIRE, ASO_GLISSER, ASO_ORDRE, ASO_POOLS, ASO_QCM (+144 more)
 
 ### Community 21 - "mathRepair.ts"
 Cohesion: 0.08
@@ -487,32 +492,32 @@ Cohesion: 0.07
 Nodes (37): AD_TOTAL_FRAMES, BackdropProps, HALOS, ShapeProps, Bullet, Props, Word, BoubouPose (+29 more)
 
 ### Community 23 - "scripts"
-Cohesion: 0.07
-Nodes (28): Android app target (Gradle project in android/, Capacitor 8.5.2, SDK 36, Java 21), Capacitor router serves root index.html for any extensionless path, App opening is client-side (NativeAppGate -> router.replace('/post-auth')), Export mode constraints: trailingSlash, unoptimized images, Not covered: no native plugins, no App Store publication, Static export packaged by Capacitor (no Next server on device), Lesson route /student/arabe/lecon?key=<lesson>, nextConfig (+20 more)
+Cohesion: 0.11
+Nodes (13): Android app target (Gradle project in android/, Capacitor 8.5.2, SDK 36, Java 21), Capacitor router serves root index.html for any extensionless path, Export mode constraints: trailingSlash, unoptimized images, Not covered: no native plugins, no App Store publication, Lesson route /student/arabe/lecon?key=<lesson>, nextConfig, @capacitor/android@8.5.2, @capacitor/ios@^8.5.2 (+5 more)
 
 ### Community 24 - "ce2Link"
 Cohesion: 0.02
-Nodes (116): makeCe2PlaceActivityLinks(), makeCe2RegionLinks(), makeCe2WayLinks(), makeCe2CcLink(), makeCe2CodLink(), makeCe2DetLink(), makeCe2PlaceLinks(), makeCe2ProgressLinks() (+108 more)
+Nodes (81): CLI_CLIMATE, CLI_ECRIRE, CLI_GLISSER, CLI_ORDRE, CLI_PLANTS, CLI_POOLS, CLI_QCM, CLI_RAIN (+73 more)
 
 ### Community 25 - "ce1Anglais.ts"
 Cohesion: 0.02
-Nodes (94): A_WORDS, AAN_GAPS, AAN_HINTS, AAN_PAIRS, AAN_PHRASES, AAN_SENTENCES, AAN_SERIES, AAN_WRITES (+86 more)
+Nodes (93): A_WORDS, AAN_GAPS, AAN_HINTS, AAN_PAIRS, AAN_PHRASES, AAN_SENTENCES, AAN_SERIES, AAN_WRITES (+85 more)
 
 ### Community 26 - "ce2Vivant.ts"
 Cohesion: 0.02
-Nodes (109): Fact, GapRow, inFactOrder(), pickRow(), QuestionRow, slotOf(), SortRow, tag() (+101 more)
+Nodes (110): Fact, GapRow, inFactOrder(), pickRow(), slotOf(), SortRow, tag(), windowAt() (+102 more)
 
 ### Community 27 - "cm2Arts.ts"
 Cohesion: 0.03
 Nodes (60): CHA_GLISSER, CHA_MOTS, CHA_QCM, CHA_RELIER, CHA_TROU, Make, makeCm2ChaGlisser(), makeCm2ChaQcm() (+52 more)
 
 ### Community 28 - "ce2Conjugaison.ts"
-Cohesion: 0.01
-Nodes (213): COMPOSE_GAP_HINTS, COMPOSE_GAP_ROWS, COMPOSE_WRITE_HINTS, composeGap(), composeWrite(), FUTUR_CHOICE_HINTS, FUTUR_CHOICE_ROWS, FUTUR_GAP_HINTS (+205 more)
+Cohesion: 0.02
+Nodes (143): COMPOSE_GAP_HINTS, COMPOSE_GAP_ROWS, COMPOSE_WRITE_HINTS, composeGap(), composeWrite(), FUTUR_CHOICE_HINTS, FUTUR_CHOICE_ROWS, FUTUR_GAP_HINTS (+135 more)
 
-### Community 29 - "QcmExercise.tsx"
-Cohesion: 0.04
-Nodes (71): parsePrompt(), promptSizeClass(), PromptText(), RichText(), Words(), pause(), usePromptReader(), EMOJI_OPTION_STACK (+63 more)
+### Community 29 - "ExercisePrompt.tsx"
+Cohesion: 0.05
+Nodes (56): parsePrompt(), promptSizeClass(), PromptText(), RichText(), Words(), pause(), usePromptReader(), payloadScene() (+48 more)
 
 ### Community 30 - "ce2Link"
 Cohesion: 0.02
@@ -523,16 +528,16 @@ Cohesion: 0.17
 Nodes (23): clamp01(), inkOrigin(), rasterizeGlyph(), targetCache, TraceOutcome, TracingCanvas(), alphaToGrid(), clamp01() (+15 more)
 
 ### Community 32 - "aiGateway/index.ts"
-Cohesion: 0.09
-Nodes (36): evaluateBudget(), AI_GATEWAY_BASE_URL, AiClientConfig, createAiClient(), providerModelId(), resolveAiClientConfig(), generate, GenerateResult (+28 more)
+Cohesion: 0.04
+Nodes (77): BudgetContext, BudgetDecision, BudgetTier, evaluateBudget(), GENERATIVE_PURPOSES, KID_INITIATED_PURPOSES, projectMonthEndSpend(), AI_GATEWAY_BASE_URL (+69 more)
 
 ### Community 33 - "dependencies"
 Cohesion: 0.06
-Nodes (40): dependencies, @auth/core@^0.41.3, @base-ui/react@^1.4.0, canvas-confetti@^1.9.4, @capacitor/core@^8.5.2, @capacitor/filesystem@^8.1.3, class-variance-authority@^0.7.1, clsx@^2.1.1 (+32 more)
+Nodes (39): dependencies, @auth/core@^0.41.3, @base-ui/react@^1.4.0, canvas-confetti@^1.9.4, @capacitor/core@^8.5.2, @capacitor/filesystem@^8.1.3, class-variance-authority@^0.7.1, clsx@^2.1.1 (+31 more)
 
-### Community 34 - "shell.tsx"
-Cohesion: 0.07
-Nodes (41): AuthLayout(), ACCENT, ALLOW, NAV, ParentLayout(), LoadingScreen(), PostAuthPage(), ACCENT (+33 more)
+### Community 34 - "DashboardShell"
+Cohesion: 0.13
+Nodes (16): ACCENT, ALLOW, NAV, ParentLayout(), ACCENT, ALLOW, NAV, SchoolLayout() (+8 more)
 
 ### Community 35 - "ce2Grammaire.ts"
 Cohesion: 0.01
@@ -544,7 +549,7 @@ Nodes (39): dependencies, lucide-react@^1.8.0, react@19.2.4, react-dom@19.2.4, r
 
 ### Community 37 - "game-kit/index.ts"
 Cohesion: 0.04
-Nodes (107): ActionBarDemo(), ButtonsDemo(), Card(), Header(), KitShowcase(), LevelBadge(), LISTEN_STATES, OPTIONS (+99 more)
+Nodes (118): ActionBarDemo(), ButtonsDemo(), Card(), Header(), KitShowcase(), LevelBadge(), LISTEN_STATES, OPTIONS (+110 more)
 
 ### Community 38 - "components.json"
 Cohesion: 0.09
@@ -555,40 +560,44 @@ Cohesion: 0.15
 Nodes (12): 10. Ce qu'il faut vérifier avant d'écrire le code, 11. Décisions à prendre, 12. La suite, si le programme est validé, 14. La maquette, 1. La demande, 2. Ce qui existe déjà, et ce que le module ajoute, 4. Les règles du module, 5. Le déroulé d'une leçon (+4 more)
 
 ### Community 40 - "economy.ts"
-Cohesion: 0.05
-Nodes (85): openChest(), buyItem, chestContents(), chestOf(), creditCauris(), getMyCards, getMyWallet, LedgerReason (+77 more)
+Cohesion: 0.06
+Nodes (60): openChest(), buyItem, chestContents(), chestOf(), creditCauris(), getMyCards, getMyWallet, LedgerReason (+52 more)
 
 ### Community 41 - "student.tsx"
 Cohesion: 0.09
 Nodes (51): Pio(), AndroidLogo(), AppleLogo(), Backgrounds(), LINES, NBSP, PlatformBadge(), ScreenIn() (+43 more)
 
-### Community 43 - "schema.ts"
-Cohesion: 0.09
-Nodes (20): placementLevelValidator, englishLevelValidator, createDrafts, exerciseTypeValidator, create, aiPurposeEnum, couponBenefitValidator, join (+12 more)
+### Community 42 - "@playwright/test"
+Cohesion: 0.06
+Nodes (4): Point, @playwright/test@^1.59.1, @playwright/test, MVP final status: 28 routes build, 119 unit tests (9 files), 5 Playwright E2E files
 
-### Community 44 - "ce1Civique.ts"
-Cohesion: 0.04
-Nodes (55): makeCe1DrawOrder(), makeCe1FoldOrder(), AUTHORITY_GAPS, AUTHORITY_PAIRS, AUTHORITY_ROLE, AUTHORITY_WHO, AUTHORITY_WRITES, CIVIC_GAPS (+47 more)
+### Community 43 - "waitlist.tsx"
+Cohesion: 0.33
+Nodes (10): AUDIENCES, Doodles(), Highlight(), MarginLines(), NotebookLines(), PostItBadge(), SubmitButton(), Waitlist() (+2 more)
+
+### Community 44 - "fractionsCm1.ts"
+Cohesion: 0.11
+Nodes (28): allDifferent(), comparableFractions(), compare(), COMPARE_DENOMINATORS, DENOMINATOR_WORDS, drawReadable(), EQUAL_PLAN, EqualPlan (+20 more)
 
 ### Community 45 - "meet-pio.test.tsx"
 Cohesion: 0.08
-Nodes (24): useHeroPio(), HERO_BASE, MEET_BASE, MomentId, MOMENTS, PioStory, STORIES, pickOther() (+16 more)
+Nodes (29): Hero(), CardPio(), GreeterPio(), useHeroPio(), HERO_BASE, MEET_BASE, MomentId, MOMENTS (+21 more)
 
 ### Community 46 - "compilerOptions"
 Cohesion: 0.10
 Nodes (19): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+11 more)
 
 ### Community 47 - "cm2Geographie.ts"
-Cohesion: 0.03
-Nodes (79): DEG_CONSEQUENCE, DEG_ECRIRE, DEG_GLISSER, DEG_ORDRE, DEG_POOLS, DEG_PROBLEME, DEG_QCM, DEG_RELIER (+71 more)
+Cohesion: 0.01
+Nodes (155): makeCe2ActivityGap(), makeCe2MapGap(), makeCe2MaterialGap(), makeCe2RegionGap(), makeCe2CcGap(), makeCe2CodGap(), makeCe2DemGap(), makeCe2PossGap() (+147 more)
 
 ### Community 48 - "Outro.tsx"
 Cohesion: 0.16
 Nodes (13): HEADER_H, NavItem, Role, ROLES, ShellProps, SIDEBAR_W, BrowserThumb(), CELLS (+5 more)
 
-### Community 49 - "MatchExercise.tsx"
-Cohesion: 0.07
-Nodes (31): cableToneFor(), COLUMN_CLASSES, Geometry, matchColumns(), MatchExerciseProps, MatchPayload, pairTone(), samePoints() (+23 more)
+### Community 49 - "gestes-cables.tsx"
+Cohesion: 0.16
+Nodes (12): AROUND_SELF, Cable, CABLE_WIDTH, CableOverlay(), cablePath(), CableTone, Point, Socket (+4 more)
 
 ### Community 50 - "cm1FrancaisGrammaireTemplates.test.ts"
 Cohesion: 0.04
@@ -600,15 +609,15 @@ Nodes (44): Ask, CLOZE_HINTS, CLOZE_ROWS, COUNT_HINTS, COUNT_ROWS, cycle(), Doc,
 
 ### Community 52 - "games/anglais.ts"
 Cohesion: 0.03
-Nodes (130): BIG_THINGS, BODY, BodyPart, choicesOf(), CLASSROOM, COUNTABLES, drawingToWord(), FACE_PARTS (+122 more)
+Nodes (146): BIG_THINGS, BODY, BodyPart, choicesOf(), CLASSROOM, COUNTABLES, drawingToWord(), FACE_PARTS (+138 more)
 
 ### Community 53 - "frenchCiTemplates.test.ts"
-Cohesion: 0.06
-Nodes (32): FEELINGS, FORMULAS, SITUATIONS, agrees(), ALL_SENTENCES, draws, Exo, FEELING_TRUTH (+24 more)
+Cohesion: 0.05
+Nodes (35): LONG_SENTENCES, MEDIUM_SENTENCES, SHORT_SENTENCES, FEELINGS, FORMULAS, SITUATIONS, agrees(), ALL_SENTENCES (+27 more)
 
-### Community 54 - "item-pictures.tsx"
-Cohesion: 0.04
-Nodes (45): ExerciseGallery(), Door(), gallery(), url, OfflineSession(), device, door(), modelFor() (+37 more)
+### Community 54 - "DragDropPictures.test.tsx"
+Cohesion: 0.20
+Nodes (5): FARM, Gate, Payload, play(), renderDrag()
 
 ### Community 55 - "Presentation.tsx"
 Cohesion: 0.12
@@ -618,33 +627,33 @@ Nodes (18): Ad(), BrandWipe(), STRIPES, WIPE_CUT, WIPE_FRAMES, boundaries, Prese
 Cohesion: 0.10
 Nodes (29): AD_CUES, AD_SCENES, boundaries, COMPONENTS, CONFETTI, Cue, End(), Everyone() (+21 more)
 
-### Community 57 - "daily-chest.tsx"
-Cohesion: 0.06
-Nodes (76): JeuDemo(), START_CARDS, JeuPage(), metadata, StudentTreasuresPage(), TabKey, TABS, Treasures() (+68 more)
+### Community 57 - "dashboard-tour.tsx"
+Cohesion: 0.07
+Nodes (60): StudentTreasuresPage(), TabKey, TABS, Treasures(), QuoteRequestButton(), SignupGateProvider(), DashboardTour(), finish() (+52 more)
 
 ### Community 58 - "offline-session.tsx"
-Cohesion: 0.06
-Nodes (72): NO_LOG, palierInPack(), PalierSession(), palierValidated(), SanitizedExo, TopicSessionPageInner(), AttemptProgress, OnlineSession() (+64 more)
+Cohesion: 0.11
+Nodes (42): NO_LOG, palierInPack(), PalierSession(), palierValidated(), SanitizedExo, TopicSessionPageInner(), AttemptProgress, OnlineSession() (+34 more)
 
-### Community 59 - "ref_generated_datamodel"
-Cohesion: 0.03
-Nodes (138): acceptedFormsForLetter(), ALLOWED_MIME, audioContainer(), baseMime(), Expected, listVoices, refValidator, resolveExpected() (+130 more)
+### Community 59 - "arabic/voice.ts"
+Cohesion: 0.04
+Nodes (95): resolveSpeech(), ALLOWED_MIME, audioContainer(), baseMime(), Expected, listVoices, refValidator, scriptOf() (+87 more)
 
 ### Community 60 - "exercise-types.tsx"
-Cohesion: 0.04
-Nodes (70): offered(), loadBank(), peekBank(), CardFrame(), CardGroup(), CardShells(), CardSkeleton(), LoadFailure() (+62 more)
+Cohesion: 0.03
+Nodes (106): allButtons(), answerButtons(), armSpecimen(), BARE_LABELS, BARE_NAMES, BARE_PAIRS, byLabel(), byText() (+98 more)
 
 ### Community 61 - "game-map.tsx"
-Cohesion: 0.06
-Nodes (61): CarteDemo(), renderNode(), ZONES, CartePage(), metadata, remember(), rememberedIndex(), WorldMapPage() (+53 more)
+Cohesion: 0.05
+Nodes (78): CarteDemo(), renderNode(), ZONES, CartePage(), metadata, remember(), rememberedIndex(), WorldMapPage() (+70 more)
 
 ### Community 62 - "ce2Gap"
 Cohesion: 0.02
-Nodes (155): ACCEPTED_ACTS, COMMON_GOODS, COMMON_ROWS, COMMUNITY_FACTS, COMMUNITY_GAP_ROWS, COMMUNITY_LINK_POOL, COMMUNITY_LINK_ROWS, COMMUNITY_ORDER_ROWS (+147 more)
+Nodes (154): ACCEPTED_ACTS, COMMON_GOODS, COMMON_ROWS, COMMUNITY_FACTS, COMMUNITY_GAP_ROWS, COMMUNITY_LINK_POOL, COMMUNITY_LINK_ROWS, COMMUNITY_ORDER_ROWS (+146 more)
 
 ### Community 63 - "problemesCe1.ts"
 Cohesion: 0.02
-Nodes (223): ADD_TOP, BORROW_FALLBACK, borrowPair(), CALC_STEPS, CARRY_FALLBACK, carryPair(), COIN_VALUES, coinCombos() (+215 more)
+Nodes (232): makeChangeDue(), makeShopLeft(), makeCe1FrHomoSort(), TITLE_ORDER_ROWS, makeCe1MesProblem(), ALL_FAMILIES, clockText(), COMPARE_HINTS (+224 more)
 
 ### Community 64 - "compilerOptions"
 Cohesion: 0.12
@@ -652,35 +661,35 @@ Nodes (16): compilerOptions, allowJs, allowSyntheticDefaultImports, forceConsist
 
 ### Community 65 - "cn"
 Cohesion: 0.03
-Nodes (123): ACCENT, AdminLayout(), navGroups, NavLink, NotFound(), DashboardError(), DashboardLoading(), DashboardError() (+115 more)
+Nodes (136): ACCENT, AdminLayout(), navGroups, NavLink, NotFound(), StatusBadge(), AVATAR_SIZES, BUTTON_TONES (+128 more)
 
 ### Community 66 - "demo-bank.test.ts"
-Cohesion: 0.05
-Nodes (78): allButtons(), answerButtons(), armSpecimen(), BARE_LABELS, BARE_NAMES, BARE_PAIRS, buildSpecimens(), byLabel() (+70 more)
+Cohesion: 0.08
+Nodes (40): BANK, BANK, BANK, BANK, BANK, Base, base(), dragDrop() (+32 more)
 
-### Community 67 - "ce1Arts.ts"
-Cohesion: 0.03
-Nodes (63): CLAY_LONG, CLAY_SHORT, COLLAGE_LONG, COLLAGE_SHORT, CUT_LONG, CUT_SHORT, DRAW_GAPS, DRAW_PAIRS (+55 more)
+### Community 67 - "cm1Accords.ts"
+Cohesion: 0.04
+Nodes (44): ADJECTIVE_HINTS, ADJECTIVE_PLURAL, adjectiveRow(), adjectiveRows(), Agreeing, COORDINATED, cycle(), FAR_AGREEING (+36 more)
 
-### Community 68 - "ce2Vocabulaire.ts"
-Cohesion: 0.05
-Nodes (40): ALPHABET_HINTS, ALPHABETICAL, capital(), CLOSINGS, COLOUR_WRITE_HINTS, DICTIONARY_HINTS, FAMILIES, Family (+32 more)
+### Community 68 - "scoring.ts"
+Cohesion: 0.07
+Nodes (58): starsEarned(), badgeSnapshotInput(), BadgeSnapshotRaw, finishPalierAttempt(), getProgressForPalierAttempt, PalierFinishResult, requestHint, verifyAttempt (+50 more)
 
 ### Community 69 - "cm1Grammaire.ts"
 Cohesion: 0.04
 Nodes (57): ATTRIBUTE_HINTS, CC_HINTS, CC_LABEL, CC_ORDER, CcKind, COD_ENTRIES, COI_ENTRIES, cycle() (+49 more)
 
 ### Community 70 - "arabe/page.tsx"
-Cohesion: 0.08
-Nodes (41): ArabePathPage(), renderNode(), shake(), HifzNote(), HifzState, KaabaCard(), LessonCard(), SayButton() (+33 more)
+Cohesion: 0.12
+Nodes (30): ArabePathPage(), renderNode(), shake(), HifzNote(), HifzState, KaabaCard(), LessonCard(), SayButton() (+22 more)
 
-### Community 71 - "model.ts"
-Cohesion: 0.02
-Nodes (192): SubjectDetailPage(), SubjectDetailPageInner(), TopicLevelFields(), catalogReadable(), requireAccess(), BADGE_CONDITIONS, BadgeEvaluation, BadgeParams (+184 more)
+### Community 71 - "students.ts"
+Cohesion: 0.07
+Nodes (51): SubjectDetailPage(), SubjectDetailPageInner(), TopicLevelFields(), DEFAULT_PALIERS_BY_CLASS, defaultPalierCount(), DifficultyStage, effectivePalierCount(), exercisesForTopic() (+43 more)
 
-### Community 72 - "english/lessons.ts"
-Cohesion: 0.10
-Nodes (36): starsFor(), MAX_FAILURES, WINDOW_MS, EnglishAccess, englishAccessForProfile(), callerContext, lessonOpen, recordServerAttempt (+28 more)
+### Community 72 - "quests.ts"
+Cohesion: 0.09
+Nodes (48): PalierAttemptLike, ActivityEvent, ALL_DONE_BONUS, allDone(), applyActivity(), bonusStarsFor(), completedCount(), EASY_TARGETS (+40 more)
 
 ### Community 73 - "rightOption"
 Cohesion: 0.06
@@ -695,48 +704,48 @@ Cohesion: 0.02
 Nodes (83): AGREE_HINTS, ALPHA_HINTS, alphabetical(), alphaSteps(), conjugate(), CONNECTOR_PAIRS, DICO_FIRSTS, DICO_LOGIC (+75 more)
 
 ### Community 76 - "app/page.tsx"
-Cohesion: 0.05
-Nodes (57): StorefrontPage(), FAQ(), ITEMS, COLUMNS, Footer(), FooterColumn, ForWhom(), Row (+49 more)
+Cohesion: 0.06
+Nodes (49): StorefrontPage(), FAQ(), ITEMS, COLUMNS, Footer(), FooterColumn, ForWhom(), Row (+41 more)
 
 ### Community 77 - "Social.tsx"
 Cohesion: 0.10
 Nodes (48): Free(), Hook(), PhoneStage(), VoiceBubble(), ElegantShape(), drift(), pop(), progress() (+40 more)
 
 ### Community 78 - "allProgrammeEntries"
-Cohesion: 0.03
-Nodes (79): GameSpec, generateGames(), listPlan, topicUsesModel(), allProgrammeEntries(), canon(), ci, exactOf() (+71 more)
+Cohesion: 0.02
+Nodes (141): SPELL_WORDS, GAME_KINDS, GameKind, GameSpec, generateGames(), isGameKind(), makeAccepted(), regenerateGame() (+133 more)
 
 ### Community 79 - "ce2Sort"
 Cohesion: 0.02
-Nodes (97): makeCe2MeansSort(), makeCe2PlanOrMap(), makeCe2RegionSort(), makeCe2CcSort(), makeCe2CodSort(), makeCe2DetSort(), makeCe2AreaSort(), makeCe2NeedSort() (+89 more)
+Nodes (97): makeCe2PlanOrMap(), makeCe2CcSort(), makeCe2CodSort(), makeCe2DetSort(), makeCe2AreaSort(), makeCe2NeedSort(), makeCe2PeopleSort(), makeCe2TitleSort() (+89 more)
 
-### Community 80 - "ce1SciencesOutils.ts"
-Cohesion: 0.05
-Nodes (40): makeCe1InstrumentWrite(), makeCe1MimeWrite(), makeCe1AuthorityWrite(), makeCe1CivicWrite(), makeCe1DiffWrite(), makeCe1SymbolWrite(), makeCe1FrFutureWrite(), makeCe1FrNounWrite() (+32 more)
+### Community 80 - "palier-result.tsx"
+Cohesion: 0.09
+Nodes (37): BigStars(), CONFETTI_COLORS, CountUp(), DotState, Gauge(), PalierResultScreen(), PalierResultView, palierStars() (+29 more)
 
 ### Community 81 - "Parents.tsx"
 Cohesion: 0.08
 Nodes (69): Backdrop(), ChapterText(), ClickSounds(), Cursor(), CursorKey, positionAt(), Props, ACCENT (+61 more)
 
-### Community 82 - "chemin/page.tsx"
-Cohesion: 0.09
-Nodes (34): EnglishJourneyPage(), renderNode(), shake(), LessonCard(), LondonCard(), CountryRibbon(), ENGLISH_TRAIL, JOURNEY_POINTS (+26 more)
+### Community 82 - "cm2Civique.ts"
+Cohesion: 0.03
+Nodes (69): AFR_BANQUE, AFR_CONTINENT, AFR_ECRIRE, AFR_GLISSER, AFR_ORDRE, AFR_OUEST, AFR_POOLS, AFR_QCM (+61 more)
 
 ### Community 83 - "ce2AnglaisVocab.ts"
 Cohesion: 0.04
-Nodes (74): BIRTHDAYS, cap(), CLOCK_GAPS, CLOCK_HOURS, CLOCK_ORDERS, CLOCK_PHRASES, CLOCK_QUESTION_PROMPTS, CLOCK_QUESTIONS (+66 more)
+Nodes (75): frenchWord(), makeCe1EnOrdersFrench(), BIRTHDAYS, cap(), CLOCK_GAPS, CLOCK_HOURS, CLOCK_ORDERS, CLOCK_PHRASES (+67 more)
 
 ### Community 84 - "ce1SciencesTemplates.test.ts"
 Cohesion: 0.03
 Nodes (67): AIR_SORT_ZONES, ANIMAL_DIET, ASKS_DISSOLVE, ASKS_STAY, BREATH_GAP_T, BREATH_LINK_T, BREATH_Q, BREATHES_WITH (+59 more)
 
 ### Community 85 - "context.ts"
-Cohesion: 0.06
-Nodes (42): LoginPage(), amiri, fredoka, geistMono, metadata, poppins, RootLayout(), viewport (+34 more)
+Cohesion: 0.07
+Nodes (28): amiri, fredoka, metadata, poppins, RootLayout(), viewport, convex, ConvexClientProvider() (+20 more)
 
 ### Community 86 - "ce2Geographie.ts"
 Cohesion: 0.02
-Nodes (93): participleRows(), ACTIVITY_GAP_HINTS, ACTIVITY_GAP_ROWS, ACTIVITY_HINTS(), ACTIVITY_ROWS, ACTIVITY_SORT_ROWS, ACTIVITY_WRITE_ROWS, AXES (+85 more)
+Nodes (94): participleRows(), ACTIVITY_GAP_HINTS, ACTIVITY_GAP_ROWS, ACTIVITY_HINTS(), ACTIVITY_ROWS, ACTIVITY_SORT_ROWS, ACTIVITY_WRITE_ROWS, AXES (+86 more)
 
 ### Community 87 - "compilerOptions"
 Cohesion: 0.15
@@ -746,13 +755,13 @@ Nodes (12): compilerOptions, esModuleInterop, jsx, lib, module, moduleResolution
 Cohesion: 0.03
 Nodes (87): Agreement, AVOIR_HINTS, AVOIR_NUMBER, AVOIR_ROWS, AVOIR_SHAPES, AVOIR_SUBJECTS, avoirCase(), AvoirShape (+79 more)
 
-### Community 89 - "ce1Matiere.ts"
-Cohesion: 0.04
-Nodes (62): makeCe1FrReadOrder(), BATTERY_STEPS_LONG, BATTERY_STEPS_SHORT, BECOMES_LINES, BECOMES_ORDER, BOIL_STEPS_LONG, BOIL_STEPS_SHORT, cap() (+54 more)
+### Community 89 - "ce1Civique.ts"
+Cohesion: 0.03
+Nodes (68): makeCe1DrawOrder(), makeCe1FoldOrder(), makeCe1InstrumentWrite(), makeCe1MimeWrite(), AUTHORITY_GAPS, AUTHORITY_PAIRS, AUTHORITY_ROLE, AUTHORITY_WHO (+60 more)
 
 ### Community 90 - "english/session.ts"
-Cohesion: 0.11
-Nodes (34): dedupe(), Review(), STAGE_OF_WORD, WordBookPage(), useEnglishVoice(), Chant, chantFor(), ChantKey (+26 more)
+Cohesion: 0.06
+Nodes (58): dedupe(), Review(), STAGE_OF_WORD, WordBookPage(), Chant, chantFor(), ChantKey, chantLine() (+50 more)
 
 ### Community 91 - "ce1MathsTemplates.test.ts"
 Cohesion: 0.07
@@ -762,25 +771,25 @@ Nodes (88): acceptedOf(), additionOk(), blankOf(), BLOCK, borrows(), CALC_TOP, c
 Cohesion: 0.03
 Nodes (85): ansBe(), ansHave(), BAG, bandOfLevel(), Be, BE_GAPS, BE_NEG_HINTS, BE_NEGS (+77 more)
 
-### Community 93 - "useDeviceTier"
-Cohesion: 0.09
-Nodes (32): Acacia(), Cloud(), PaintedSavanna(), StageBackdrop(), StageVars, biomeFor(), BiomeMedallion(), BIOMES (+24 more)
+### Community 93 - "home/page.tsx"
+Cohesion: 0.10
+Nodes (24): ENGLISH_MODULE, IDLE_POSES, ModuleMedallion(), SideModules(), StreakRibbon(), TAP_POSES, biomeFor(), BiomeMedallion() (+16 more)
 
 ### Community 94 - "ce2Maths2Templates.test.ts"
 Cohesion: 0.02
 Nodes (81): ALL_PAIRS, AREA_TILES, AXES, AXES_BY_LEVEL, AXIS_WORDS, BANKNOTES, BASE, BIKES (+73 more)
 
-### Community 95 - "arabic.test.ts"
+### Community 95 - "arabic/curriculum.ts"
 Cohesion: 0.06
-Nodes (67): DOT_LABEL, FORM_LABELS, LetterCard(), ARABIC_LETTERS, ArabicLetter, ArabicLetterKey, Articulation, BY_KEY (+59 more)
+Nodes (53): DOT_LABEL, FORM_LABELS, LetterCard(), MaskedText(), ARABIC_LETTERS, ArabicLetter, Articulation, BY_KEY (+45 more)
 
 ### Community 96 - "Pio"
-Cohesion: 0.10
-Nodes (29): CLIP, isPioState(), isPioStill(), LABELS, OUTFITS, OutfitSpec, Pio(), PioClip() (+21 more)
+Cohesion: 0.09
+Nodes (31): ExplanationContent(), CLIP, isPioState(), isPioStill(), LABELS, OUTFITS, OutfitSpec, Pio() (+23 more)
 
 ### Community 97 - "billing.ts"
-Cohesion: 0.06
-Nodes (49): Afro.tools MCP server (African API specs registry), Claude Code on the web egress proxy blocks external API domains, SubscriptionStatus, auth, BictorysConfig, bictorysConfig(), bictorysHeaders(), bictorysReference() (+41 more)
+Cohesion: 0.05
+Nodes (57): Afro.tools MCP server (African API specs registry), Claude Code on the web egress proxy blocks external API domains, SubscriptionStatus, auth, markOverdueInstallments, BictorysConfig, bictorysConfig(), bictorysHeaders() (+49 more)
 
 ### Community 98 - "ce2CiviqueArtsTemplates.test.ts"
 Cohesion: 0.02
@@ -800,7 +809,7 @@ Nodes (36): config, eslintConfig, devDependencies, @capacitor/cli@^8.5.2, eslint
 
 ### Community 102 - "cpSciencesRolesTemplates.test.ts"
 Cohesion: 0.03
-Nodes (56): ADULT_OF_PHRASE, ADULT_TILES, ALL_RIGHT, ALL_WRONG, ANIMAL_OF_CRY, ANIMAL_TILES, ARTS_KINDS, BAD (+48 more)
+Nodes (69): ADULT_OF_PHRASE, ADULT_TILES, ALL_RIGHT, ALL_WRONG, ANIMAL_OF_CRY, ANIMAL_TILES, ARTS_KINDS, BAD (+61 more)
 
 ### Community 103 - "ce2SciencesTemplates.test.ts"
 Cohesion: 0.02
@@ -808,7 +817,7 @@ Nodes (71): ANIMAL_DEFINITION_T, ANIMAL_ECRIRE_T, ANIMAL_TROU_T, BAD_ACTS_T, BON
 
 ### Community 104 - "cm1Histoire.ts"
 Cohesion: 0.02
-Nodes (118): makeCe2ActivityWrite(), makeCe2MeansWrite(), makeCe2RegionWrite(), makeCe2CcWrite(), makeCe2CodWrite(), makeCe2DetWrite(), makeCe2ProgressWrite(), makeCe2TitleWrite() (+110 more)
+Nodes (117): makeCe2PlaceActivityLinks(), makeCe2RegionLinks(), makeCe2WayLinks(), makeCe2CcLink(), makeCe2CodLink(), makeCe2DetLink(), makeCe2PlaceLinks(), makeCe2ProgressLinks() (+109 more)
 
 ### Community 106 - "ce1CiviqueArtsTemplates.test.ts"
 Cohesion: 0.03
@@ -819,44 +828,44 @@ Cohesion: 0.02
 Nodes (81): COL_CAPITALE, COL_ECRIRE, COL_GLISSER, COL_ORDRE, COL_PERSON, COL_POOLS, COL_QCM, COL_RELIER (+73 more)
 
 ### Community 111 - "clip-source.ts"
-Cohesion: 0.11
-Nodes (21): ClipLookup, drainTiles(), FindClip, loadClips(), PrepareClips, prepareOne(), prepareTile(), prepareWithRetry() (+13 more)
+Cohesion: 0.07
+Nodes (31): common, flush(), inSession(), letPioSpeak(), mocks, SCREENS, ServerStats, Sound (+23 more)
 
 ### Community 112 - "ce1HistoryGeographyTemplates.test.ts"
 Cohesion: 0.02
 Nodes (67): ALSO_SERVES, AT_T, Check, CHECKS, CLUE_T, DIRECTION_GAP_T, DIRECTION_TILES, draws (+59 more)
 
-### Community 113 - "prompts.ts"
-Cohesion: 0.11
-Nodes (32): authorizedFor(), ageForClass(), buildPalierBasePrompt(), buildPalierBaseSystemPrompt(), buildPersonalizedPrompt(), buildPersonalizedSystemPrompt(), buildVariationPrompt(), buildVariationSystemPrompt() (+24 more)
+### Community 113 - "paliers/index.ts"
+Cohesion: 0.05
+Nodes (70): isAiExerciseType(), preparePaliers, blockingDefects(), tallyCodes(), AnswerInputMode, GameAccept, auditShape(), AuditTally (+62 more)
 
-### Community 114 - "admin/dashboard/page.tsx"
-Cohesion: 0.09
-Nodes (42): AdminDashboardPage(), BlockLoading(), EngagementBlock(), FEED_ICON, FeedBlock(), FunnelBlock(), Period, PERIODS (+34 more)
+### Community 114 - "framer-motion"
+Cohesion: 0.06
+Nodes (45): JeuDemo(), START_CARDS, JeuPage(), metadata, BottomNav(), CauriPill(), isActivePath(), isFocusRoute() (+37 more)
 
 ### Community 115 - "ok"
 Cohesion: 0.08
 Nodes (51): checkSort(), checkSort(), checkSort(), checkSort(), checkSort(), checkSort(), checkSort(), checkSort() (+43 more)
 
 ### Community 116 - "useIdParam"
-Cohesion: 0.10
-Nodes (29): Page(), StudentPage(), Page(), ReportPage(), Detail(), SchoolClassDetailPage(), Detail(), TeacherClassDetailPage() (+21 more)
+Cohesion: 0.21
+Nodes (14): Page(), StudentPage(), Page(), ReportPage(), Detail(), TeacherClassDetailPage(), Page(), ReportPage() (+6 more)
 
 ### Community 117 - "auth-store.ts"
 Cohesion: 0.32
 Nodes (6): AuthActions, AuthState, useAuthStore, User, mockAdminUser, mockUser
 
 ### Community 119 - "profiles.ts"
-Cohesion: 0.05
-Nodes (48): blockedStudent(), callerMayReadStudent(), studentIdsTaughtBy(), getAttemptContextForVerification, getAttemptsForExercise, getExerciseAndAttempts, getProgressForTopic, getResumeIndex (+40 more)
+Cohesion: 0.08
+Nodes (24): callerMayReadStudent(), studentIdsTaughtBy(), listByTeacherStudents, getTeacherStudents, buildTopicReport(), EXERCISE_TYPE_LABELS, formatExerciseType(), ReportExercise (+16 more)
 
-### Community 120 - "shared.ts"
-Cohesion: 0.02
-Nodes (140): makeCe2RegionOrder(), makeFigureSteps(), PROCEDURES, TOOLS, allDifferent(), comparableFractions(), compare(), COMPARE_DENOMINATORS (+132 more)
+### Community 120 - "mesuresCe1.ts"
+Cohesion: 0.03
+Nodes (141): ADD_TOP, borrowPairCe1(), borrowsOf(), CALC_STEPS_CE1, carriesOf(), carryPairCe1(), FALLBACK_BORROW, FALLBACK_CARRY (+133 more)
 
 ### Community 121 - "pixel.ts"
-Cohesion: 0.07
-Nodes (43): COLD, COLD_PROMPTS, COLOR_PAINTS, exampleOf(), makeColorPair(), makeColorPick(), makeColorResult(), makeWarmCold() (+35 more)
+Cohesion: 0.08
+Nodes (37): interleave(), ALL_MOTIFS, COPY_HINTS, finish(), isMirrorSymmetric(), LARGE_MOTIFS, makeColorByNumber(), makePixelCopy() (+29 more)
 
 ### Community 122 - "allowBuilds"
 Cohesion: 0.22
@@ -864,23 +873,23 @@ Nodes (9): allowBuilds, esbuild, msw, sharp, unrs-resolver, ignoredBuiltDependen
 
 ### Community 123 - "cpEnglishReadingWritingTemplates.test.ts"
 Cohesion: 0.03
-Nodes (61): ANIMAL_CRY, ANIMAL_SENTENCES, BIG, BODY_BARE, BODY_EMOJI, BODY_WORDS, BODY_YOURS, Check (+53 more)
+Nodes (49): ANIMAL_CRY, ANIMAL_SENTENCES, BIG, BODY_BARE, BODY_EMOJI, BODY_WORDS, BODY_YOURS, Check (+41 more)
 
-### Community 124 - "politesse.ts"
-Cohesion: 0.20
-Nodes (21): choiceHints(), chooseFormulas(), conflicts(), Feeling, feelingTile(), Formula, FormulaId, formulaOf() (+13 more)
+### Community 124 - "convex/curriculum.ts"
+Cohesion: 0.05
+Nodes (59): blockedStudent(), checkAccess(), getAccessStateForProfile, placementLevelValidator, getAttemptContextForVerification, getAttemptsForExercise, getExerciseAndAttempts, getProgressForTopic (+51 more)
 
 ### Community 125 - "problemesCe2.ts"
-Cohesion: 0.06
-Nodes (56): ageExtra(), BANKNOTES, BIKES, BOX_COUNT, BOX_SIZES, BUNDLE_COUNT, BUNDLE_LOOSE, BUNDLE_SIZE (+48 more)
+Cohesion: 0.05
+Nodes (58): ageExtra(), BANKNOTES, BIKES, BOX_COUNT, BOX_SIZES, BUNDLE_COUNT, BUNDLE_LOOSE, BUNDLE_SIZE (+50 more)
 
 ### Community 126 - "cm1MathsFractionsTemplates.test.ts"
 Cohesion: 0.11
 Nodes (29): asked(), checkCompare(), checkEqual(), checkLinks(), checkOne(), checkOrder(), checkPart(), checkRead() (+21 more)
 
-### Community 127 - "english/curriculum.ts"
-Cohesion: 0.09
-Nodes (28): buildCurriculum(), make(), BY_KEY, dedupe(), ENGLISH_CURRICULUM, firstIndexOfStage(), Game, getWordByDigit() (+20 more)
+### Community 127 - "ce1Arts.ts"
+Cohesion: 0.03
+Nodes (64): CLAY_LONG, CLAY_SHORT, COLLAGE_LONG, COLLAGE_SHORT, CUT_LONG, CUT_SHORT, DRAW_GAPS, DRAW_PAIRS (+56 more)
 
 ### Community 128 - "Jotna School"
 Cohesion: 0.25
@@ -891,32 +900,32 @@ Cohesion: 0.04
 Nodes (56): ABSTRACT_NOUNS, AGREE_TABLE, ARTICLE_OF, blankOf(), Check, checkGapTable(), checkLinks(), CHECKS (+48 more)
 
 ### Community 130 - "use-student-data.ts"
-Cohesion: 0.06
-Nodes (66): BottomNav(), CauriPill(), isActivePath(), isFocusRoute(), LevelPill(), NAV, ProfileAvatarLink(), StudentLayout() (+58 more)
+Cohesion: 0.12
+Nodes (40): fileToSquareBlob(), LogoutCard(), ReadOnlyFact(), StudentProfileEditPage(), formatDuration(), LevelRing(), LogoutCard(), SchoolFact() (+32 more)
 
 ### Community 131 - "ce2HistoryGeographyTemplates.test.ts"
 Cohesion: 0.03
 Nodes (55): ACTIVITY_GAP_T, ACTIVITY_T, ACTIVITY_WORD_T, ACTIVITY_WRITE_T, Check, CHECKS, CHOICE_T, COMPASS_VECTOR (+47 more)
 
-### Community 132 - "decrire.ts"
-Cohesion: 0.09
-Nodes (28): AFTER_NOUN, BEFORE_NOUN, Comparison, COMPARISONS, CONTRARIES, CONTRARY_SENTENCES, CONTRARY_WORDS, FEMININE_FORM (+20 more)
+### Community 132 - "shared.ts"
+Cohesion: 0.02
+Nodes (136): Countable, game(), makeAddEmojis(), makeCompareRows(), makeCountEmojis(), makeNumberGroups(), makeTakeAwayEmojis(), MAX_BY_LEVEL (+128 more)
 
-### Community 133 - "eq"
-Cohesion: 0.19
-Nodes (35): checkCare(), checkFauneCover(), checkFauneHabitat(), checkFauneLinks(), checkFauneLives(), checkFauneOdd(), checkFauneSort(), checkMilieuOdd() (+27 more)
+### Community 133 - "convex/badges.ts"
+Cohesion: 0.05
+Nodes (46): catalogReadable(), BADGE_CONDITIONS, BadgeEvaluation, BadgeParams, buildSnapshot(), conditionText(), evaluateBadge(), isSupportedCondition() (+38 more)
 
 ### Community 134 - "ref_react"
 Cohesion: 0.03
-Nodes (96): AdminAiSettingsPage(), Stat(), ArabicPlacementPanel(), SchoolImportPage(), SchoolImportPageInner(), handleImport(), StudentDetailPage(), StudentDetailPageInner() (+88 more)
+Nodes (100): AdminAiSettingsPage(), Stat(), SchoolImportPage(), SchoolImportPageInner(), handleImport(), StudentDetailPage(), StudentDetailPageInner(), DraftsPage() (+92 more)
 
-### Community 135 - "ce1Vivant.ts"
-Cohesion: 0.03
-Nodes (77): makeCe1InstrumentSort(), makeCe1SoundSort(), makeCe1AuthoritySort(), makeCe1CivicSort(), makeCe1DiffSort(), makeCe1SymbolSort(), makeCe1FrDictionaryTheme(), makeCe1FrImperativeSort() (+69 more)
+### Community 135 - "ce1Geographie.ts"
+Cohesion: 0.05
+Nodes (57): AT, COMPASS_ORDERS, Direction, DIRECTION_CLUES, DIRECTION_GAPS, DIRECTIONS, drawPlan(), DRY_MONTHS (+49 more)
 
 ### Community 136 - "invitations.ts"
-Cohesion: 0.04
-Nodes (77): Check, emailField(), fillAndSubmit(), passwordField(), state, ATTEMPT_POLICIES, AttemptPolicy, AttemptScope (+69 more)
+Cohesion: 0.08
+Nodes (36): isAuthenticated, signIn, signOut, store, buildInvitationCode(), cleanInvitationMaxUses(), decideInvitation(), INVITATION_MAX_USES (+28 more)
 
 ### Community 137 - "ce2Lecture.ts"
 Cohesion: 0.04
@@ -931,12 +940,12 @@ Cohesion: 0.14
 Nodes (15): acceptedOf(), blankOf(), checkGaps(), checkLinks(), checkSort(), checkSteps(), checkWrite(), itemsOf() (+7 more)
 
 ### Community 140 - "OfflineEngine"
-Cohesion: 0.15
-Nodes (5): OfflineEngine, writeJson(), OfflineModel, sessionEvent(), OutboxEntry
+Cohesion: 0.06
+Nodes (34): DistributiveOmit, EMPTY_META, FINISHED_SESSION_KEEP_MS, LocalMeta, newId(), newSessionId(), OfflineEngine, writeJson() (+26 more)
 
 ### Community 141 - "exerciseAudit.ts"
-Cohesion: 0.08
-Nodes (63): answersOf(), AnswerWithChoices, asRecord(), auditCiTilePictures(), AuditDefect, auditDragDrop(), auditFillBlank(), auditFillBlankGender() (+55 more)
+Cohesion: 0.06
+Nodes (83): answersOf(), AnswerWithChoices, asRecord(), auditCiTilePictures(), AuditDefect, auditDragDrop(), auditFillBlank(), auditFillBlankGender() (+75 more)
 
 ### Community 142 - "cm2Argumenter.ts"
 Cohesion: 0.05
@@ -962,9 +971,9 @@ Nodes (33): ALTERNATIVES, blankOf(), blankWrongs(), Check, CHECKS, COUPLETS, dra
 Cohesion: 0.03
 Nodes (62): alt(), BANDS3, BE_SORT, Check, CHECKS, CLOCK_QUESTION_PROMPTS, CLOCK_STARTS, D30 (+54 more)
 
-### Community 148 - "ce1AnglaisEpeler.ts"
-Cohesion: 0.07
-Nodes (37): EnWrite, makeCe1EnAanWrite(), makeCe1EnDaysWrite(), writeLine(), BANDS, CHOICES, CONSONANT_POOL, COUNTS (+29 more)
+### Community 148 - "listen.ts"
+Cohesion: 0.13
+Nodes (26): beatCount(), drum(), DURATION_GAPS, DURATION_NOTES, heard(), inclusive(), makeBeatCount(), makeDuration() (+18 more)
 
 ### Community 149 - "ce2Arts.ts"
 Cohesion: 0.04
@@ -976,19 +985,19 @@ Nodes (57): Verb, VERBS, Cell, cells(), CONDITIONAL_ENDINGS, CONDITIONAL_GAP_HIN
 
 ### Community 151 - "cm2Problemes.ts"
 Cohesion: 0.06
-Nodes (48): answerOf(), ARGENT_UNIT, BACKWARD_HINTS, BUY_COUNT, BUY_ITEMS, CHECK_BIG, CHECK_FACTOR, CHECK_SMALL (+40 more)
+Nodes (57): ageExtra(), answerOf(), ARGENT_UNIT, BACKWARD_HINTS, BUY_COUNT, BUY_ITEMS, capital(), CHECK_BIG (+49 more)
 
 ### Community 152 - "ce1AnglaisTemplates.test.ts"
 Cohesion: 0.04
 Nodes (47): blankOf(), Check, checkGapTable(), checkLinks(), CHECKS, checkSort(), checkSteps(), CLOTHES_EMOJI (+39 more)
 
-### Community 153 - "item-images.ts"
+### Community 153 - "post-auth/page.tsx"
 Cohesion: 0.08
-Nodes (32): bareGlyph(), CURLY_APOSTROPHES, findItemImageByEmoji(), findItemImageByGuardEmoji(), findItemImageByWord(), Index, indexes, indexOf() (+24 more)
+Nodes (29): copy(), AuthLayout(), LoginPage(), LoadingScreen(), PostAuthPage(), GuestOnly(), noop(), BackToHome() (+21 more)
 
 ### Community 154 - "ciEnglishTemplates.test.ts"
 Cohesion: 0.05
-Nodes (49): ANIMALS, COLOURS, FRUITS, SAYINGS, ACCEPTABLE, ANIMAL, ANIMAL_OF_EMOJI, ANIMAL_OF_FRENCH (+41 more)
+Nodes (33): ANIMALS, COLOURS, FRUITS, SAYINGS, ACCEPTABLE, ANIMAL, ANIMAL_OF_EMOJI, ANIMAL_OF_FRENCH (+25 more)
 
 ### Community 155 - "ciArtsTemplates.test.ts"
 Cohesion: 0.03
@@ -1003,8 +1012,8 @@ Cohesion: 0.04
 Nodes (41): acceptedOf(), ADD_VERBS, blankOf(), BODY_MEASURES, BODY_PART, CALENDAR, Check, CHECKS (+33 more)
 
 ### Community 158 - "ciSciencesTemplates.test.ts"
-Cohesion: 0.05
-Nodes (43): ALLOWED_EMOJI, ANIMAL, Bank, blankOf(), CARE_ROWS, checkMilieuGap(), checkPlantOrder(), CHECKS (+35 more)
+Cohesion: 0.04
+Nodes (52): CARES, HYGIENE_GAPS, HYGIENE_SCENES, HYGIENE_SEQUENCES, SENSES, TOOL_GAPS, TOOL_SCENES, TOOL_SEQUENCES (+44 more)
 
 ### Community 159 - "ce1LectureTemplates.test.ts"
 Cohesion: 0.06
@@ -1028,15 +1037,15 @@ Nodes (57): ADD_VERBS, ALLOWED_FAMILIES, BASE, Check, checkDurSpan(), checkGeoWr
 
 ### Community 164 - "ce2FrancaisTemplates.test.ts"
 Cohesion: 0.03
-Nodes (39): AUXILIARIES, Check, CHECKS, Clause, DEFINITE, draws, ER_VERBS, Exo (+31 more)
+Nodes (67): AUXILIARIES, blankOf(), Check, checkConjugated(), CHECKS, circumstanceOf(), Clause, composeOf() (+59 more)
 
 ### Community 165 - "cm2Poesie.ts"
 Cohesion: 0.05
 Nodes (52): ALLITERATIONS, Blank, BLANKS, close(), CLOSE_GROUPS, COMPARE_HINTS, COMPARE_ROWS, Comparison (+44 more)
 
-### Community 166 - "framer-motion"
-Cohesion: 0.10
-Nodes (22): PalierNode, StepCard(), SubjectBanner(), SubjectTrailPage(), SubjectTrailPageInner(), renderNode(), TopicPlate(), TreasureMark() (+14 more)
+### Community 166 - "world-scenes.ts"
+Cohesion: 0.21
+Nodes (14): Acacia(), Cloud(), PaintedSavanna(), StageBackdrop(), StageVars, SCENE_DIR, normalize(), PROGRAMME_PREFIX (+6 more)
 
 ### Community 167 - "ceAnglaisLot4Templates.test.ts"
 Cohesion: 0.05
@@ -1054,25 +1063,25 @@ Nodes (45): A_TABLE, acceptedOf(), AGREE_TEXTS, BINS, blankOf(), Check, checkAgr
 Cohesion: 0.09
 Nodes (36): asked(), AUX, checkError(), checkGap(), checkGroup(), checkLink(), checkMarker(), checkSimple() (+28 more)
 
-### Community 171 - "factChoice"
-Cohesion: 0.06
-Nodes (34): makeCe1AuthorityRole(), makeCe1AuthorityWho(), makeCe1CivicSituation(), makeCe1CivicWhy(), makeCe1DiffFact(), makeCe1DiffSituation(), makeCe1SymbolFact(), makeCe1SymbolName() (+26 more)
+### Community 171 - "ce1Matiere.ts"
+Cohesion: 0.04
+Nodes (59): BATTERY_STEPS_LONG, BATTERY_STEPS_SHORT, BECOMES_LINES, BECOMES_ORDER, BOIL_STEPS_LONG, BOIL_STEPS_SHORT, cap(), CUT_STEPS_LONG (+51 more)
 
 ### Community 172 - "cpHistoryGeographyTemplates.test.ts"
 Cohesion: 0.04
 Nodes (35): ASK_TO_MOMENT, cellOfWords(), checkTimetable(), CONTAINS, COURSE_LIST, COURT_EMOJIS, draws, DURATION_RANK (+27 more)
 
 ### Community 173 - "item-pictures.ts"
-Cohesion: 0.08
-Nodes (39): lookupItemImageWord(), normalizeWord(), bareAmbiguousImage(), DECODING_PROMPT, EMOJI_GRAPHEME, explainTilePictures(), graphemes(), hasLetters() (+31 more)
+Cohesion: 0.09
+Nodes (36): bareAmbiguousImage(), EMOJI_GRAPHEME, explainTilePictures(), graphemes(), hasLetters(), headEmoji(), isEmojiGrapheme(), itemImagesInText() (+28 more)
 
-### Community 174 - "checkConjugated"
-Cohesion: 0.27
-Nodes (11): blankOf(), checkConjugated(), composeOf(), conjugation(), formOf(), infinitiveOfGap(), PARTICIPLES, personBeforeBlank() (+3 more)
+### Community 174 - "choiceLine"
+Cohesion: 0.05
+Nodes (51): choiceLine(), makeCe1EnAanPhrase(), makeCe1EnClothesColour(), makeCe1EnDaysNext(), makeCe1EnLikesMeaning(), makeCe1EnLikesReply(), makeCe1EnOrdersSituation(), makeCe1EnWhoQuestion() (+43 more)
 
 ### Community 175 - "lib/offline/sync.ts"
-Cohesion: 0.17
-Nodes (26): ClipMap, clipUrl(), fileOf(), knownClipKeys(), linkClip(), loadMap(), mapWrite, saveClip() (+18 more)
+Cohesion: 0.16
+Nodes (27): ClipMap, clipUrl(), fileOf(), knownClipKeys(), linkClip(), loadMap(), mapWrite, saveClip() (+19 more)
 
 ### Community 176 - "ce1Lecture.ts"
 Cohesion: 0.06
@@ -1080,7 +1089,7 @@ Nodes (44): ACTION_TRIOS, ACTIONS, Animal, ANIMAL_HINTS, ANIMALS, BALL, HIDE, HO
 
 ### Community 177 - "cm1Recit.ts"
 Cohesion: 0.06
-Nodes (44): WriteRow, Ask, ASK_HINTS, ASK_ROWS, CLOZE_HINTS, COUNT_HINTS, COUNT_ROWS, cycle() (+36 more)
+Nodes (44): QuestionRow, Ask, ASK_HINTS, ASK_ROWS, CLOZE_HINTS, COUNT_HINTS, COUNT_ROWS, cycle() (+36 more)
 
 ### Community 178 - "cpMathsNumbersTemplates.test.ts"
 Cohesion: 0.05
@@ -1088,7 +1097,7 @@ Nodes (27): BELOW_20, Check, CHECKS, countsByZone(), distinctNumbers(), draws, E
 
 ### Community 179 - "coupons.ts"
 Cohesion: 0.09
-Nodes (46): buildCouponCode(), cleanCouponDraft(), COUPON_AUDIENCE_LABELS, COUPON_AUDIENCES, COUPON_BENEFIT_KIND_LABELS, COUPON_LIMITS, COUPON_REFUSALS, COUPON_ROLES (+38 more)
+Nodes (45): buildCouponCode(), cleanCouponDraft(), COUPON_AUDIENCE_LABELS, COUPON_AUDIENCES, COUPON_BENEFIT_KIND_LABELS, COUPON_LIMITS, COUPON_REFUSALS, COUPON_ROLES (+37 more)
 
 ### Community 180 - "build-posts.mjs"
 Cohesion: 0.09
@@ -1096,23 +1105,23 @@ Nodes (32): Campagne réseaux sociaux : 40 publications du 19 octobre au 7 novem
 
 ### Community 181 - "symetrieCe2.ts"
 Cohesion: 0.05
-Nodes (45): AXIS_HINTS, BLOCK_OBJECTS, carreaux(), CHOICES_BY_LEVEL, COUNT_WORDS, COUNTED_SOLIDS, CUBE_OBJECTS, CYLINDER_OBJECTS (+37 more)
+Nodes (43): AXIS_HINTS, BLOCK_OBJECTS, carreaux(), CHOICES_BY_LEVEL, COUNT_WORDS, COUNTED_SOLIDS, CUBE_OBJECTS, CYLINDER_OBJECTS (+35 more)
 
 ### Community 182 - "historyGeographyTemplates.test.ts"
 Cohesion: 0.05
-Nodes (32): ACTIVITY_MOMENT, ACTIVITY_RANK, BECOMES, CYCLES, draws, EMOJI_OF, Exo, FAMILY_OF (+24 more)
+Nodes (31): ACTIVITY_MOMENT, ACTIVITY_RANK, BECOMES, CYCLES, draws, EMOJI_OF, Exo, FAMILY_OF (+23 more)
 
 ### Community 183 - "cpCiviqueTemplates.test.ts"
 Cohesion: 0.05
-Nodes (31): SCENES, ALL_RIGHT, ALL_WRONG, Check, CHECKS, draws, DUTIES, Exo (+23 more)
+Nodes (30): SCENES, ALL_RIGHT, ALL_WRONG, Check, CHECKS, draws, DUTIES, Exo (+22 more)
 
-### Community 184 - "figuresCm1.ts"
-Cohesion: 0.07
-Nodes (36): windowAt(), allQuestions(), allTriples(), Classification, CLASSIFICATIONS, COUNT_QUESTIONS, CountQuestion, drawCount() (+28 more)
+### Community 184 - "monde-de-pio.md"
+Cohesion: 0.21
+Nodes (7): Focus-mode cream status bar and palier-end frosted override, Camp (/student/home): painted savanna, Pio, one resume button, missions, world medallions, Carnet (/student/profil): cream page with stamps (level, stars, exercises, trophies, streak), End-of-palier screen replaces the old victory screen, Sentier d'un monde (/student/subjects?id=): a step is a palier of ten exercises, Salle des trophees (/student/badges): shelves from rarest to commonest, MVP gamification plan (progress bar green to gold, badges, confetti unlock, star end screen)
 
-### Community 185 - "paliers/index.ts"
-Cohesion: 0.03
-Nodes (77): isAiExerciseType(), preparePaliers, auditExercise(), blockingDefects(), Findings, isBlocking(), tallyCodes(), AnswerInputMode (+69 more)
+### Community 185 - "pregen.ts"
+Cohesion: 0.04
+Nodes (56): auditExercise(), Findings, isBlocking(), gameCount(), insertGeneratedExercises, isBaseExercise(), allPalierIds(), applyExerciseFixes (+48 more)
 
 ### Community 186 - "problemTemplates.test.ts"
 Cohesion: 0.06
@@ -1124,15 +1133,15 @@ Nodes (35): ADVERBS, CHECKS, CLUE_JOB, CN_SUBJ, CN_VERB, COUNTS, DAY, DS_ADJ (+2
 
 ### Community 188 - "session-stage.tsx"
 Cohesion: 0.04
-Nodes (77): CADRE, Coffre(), COFFRE_CLIP, COFFRE_FERME, COFFRE_OUVERT, coffreGeometry(), ECLAT_MS, LUEUR_MS (+69 more)
+Nodes (70): AnswerFeedback(), AnswerOutcome, AttemptHearts(), Kind, outcomeKind(), REVEAL_MS, revealDelayMs(), SCENE (+62 more)
 
-### Community 189 - "cm2Vitesse.ts"
-Cohesion: 0.14
-Nodes (31): CITIES, CLOCK_STEP, clockText(), COACH, CYCLIST, departure(), distinctTrips(), drawTrip() (+23 more)
+### Community 189 - "qcmWord"
+Cohesion: 0.27
+Nodes (10): distinct(), eq(), inRange(), isTrue(), numberRange(), optionsOf(), pairChecks(), pairsOf() (+2 more)
 
-### Community 190 - "Card"
-Cohesion: 0.04
-Nodes (173): AdminBadgesPage(), BadgeCard(), BadgeForm(), BadgeRow, CONDITION_LABELS, CONDITION_OPTIONS, SubjectRow, AccountList() (+165 more)
+### Community 190 - "coupons/page.tsx"
+Cohesion: 0.05
+Nodes (85): AccountList(), AdminAccountsPage(), normalize(), Role, TABS, AUDIENCE_OPTIONS, BENEFIT_FIELD, BENEFIT_OPTIONS (+77 more)
 
 ### Community 191 - "analyze"
 Cohesion: 0.05
@@ -1143,64 +1152,64 @@ Cohesion: 0.11
 Nodes (37): addStats(), analyseExercise(), asymmetryOf(), buildWave2(), CANDIDATE_RULES, catalogueSingular(), collectUnmatched(), detailsOf() (+29 more)
 
 ### Community 193 - "cinematics.tsx"
-Cohesion: 0.14
-Nodes (25): Film, FILMS, FilmsDemo(), FilmsPage(), metadata, chime(), LateAction(), LessonIntro() (+17 more)
+Cohesion: 0.13
+Nodes (29): Film, FILMS, FilmsDemo(), FilmsPage(), metadata, flightKey(), flightSeen(), LessonPlayer() (+21 more)
 
 ### Community 194 - "ok"
 Cohesion: 0.28
 Nodes (9): acceptedOf(), checkLinks(), checkSoundLinks(), checkSteps(), checkWrite(), ok(), pairsOf(), sameSeq() (+1 more)
 
 ### Community 195 - "perimetreAireCe2.ts"
-Cohesion: 0.05
-Nodes (52): drum(), DURATION_GAPS, DURATION_NOTES, heard(), inclusive(), makeBeatCount(), makeRhythmPattern(), makeSameDifferent() (+44 more)
+Cohesion: 0.07
+Nodes (34): answerOf(), AREA_FORMS, AREA_HINTS, AREA_TILES, areaOf(), Calc, calcChoice(), COMPARE_HINTS (+26 more)
 
 ### Community 196 - "ce1AnglaisGrammaire.ts"
 Cohesion: 0.09
 Nodes (36): sentence(), BOY_TILES, capital(), countFor(), drawn(), FAMILY_THINGS, GIRL_TILES, isRegular() (+28 more)
 
-### Community 197 - "makeContext"
-Cohesion: 0.02
-Nodes (85): KEY_WORDS, SHORT_WORDS, SPELLED_NAMES, SPELL_WORDS, GAME_KINDS, GameKind, ageBand(), gameLevel() (+77 more)
+### Community 197 - "ce1AnglaisEpeler.ts"
+Cohesion: 0.14
+Nodes (20): EnGap, BANDS, CHOICES, CONSONANT_POOL, COUNTS, FIVE, GAPS, hintsFor() (+12 more)
 
 ### Community 198 - "optionsOf"
 Cohesion: 0.07
 Nodes (51): checkAntonym(), checkGap(), checkLink(), checkPrefix(), checkSense(), checkSuffix(), checkSynonym(), checkTheme() (+43 more)
 
-### Community 199 - "wordsOf"
-Cohesion: 0.22
-Nodes (9): circumstanceOf(), hasConjugatedVerb(), isConjugated(), isParticiple(), isPerson(), pronounFor(), subjectPronoun(), tenseOfSentence() (+1 more)
+### Community 199 - "perimetreAireCm1.ts"
+Cohesion: 0.10
+Nodes (36): AREA_CONVERSIONS, AREA_HINTS, AREA_SIDE_HINTS, AREA_THINGS, AreaConversion, areaOf(), AreaThing, AROUND (+28 more)
 
 ### Community 200 - "cm1FrancaisHomophonesTemplates.test.ts"
 Cohesion: 0.09
 Nodes (38): ADJ, ADV, checkError(), checkGap(), checkLink(), checkPhrase(), checkTrick(), checkWrite() (+30 more)
 
-### Community 201 - "prompt-reader.tsx"
-Cohesion: 0.03
-Nodes (63): activeListeners, PromptReader, PromptReaderContext, PromptReaderProvider(), publishReader(), readActive(), readActiveOnServer(), ReaderMedia (+55 more)
+### Community 201 - "vitest"
+Cohesion: 0.02
+Nodes (90): loadedData, state, classes, noClip, orderTileState(), activeListeners, PromptReader, PromptReaderContext (+82 more)
 
 ### Community 202 - "textOf"
 Cohesion: 0.04
 Nodes (70): ADJECTIVE_ROWS, ADJECTIVES, LINK_ROWS, PARTICIPLE_ROWS, PARTICIPLES, PLURAL_ROWS, PLURALS, SORT_ROWS (+62 more)
 
-### Community 203 - "answerCheck.ts"
-Cohesion: 0.05
-Nodes (26): loadedData, state, device, voice, state, PixelArtPayload, createMockCtx(), EqCondition (+18 more)
+### Community 203 - "register/__tests__/page.test.tsx"
+Cohesion: 0.32
+Nodes (5): Check, emailField(), fillAndSubmit(), passwordField(), state
 
 ### Community 204 - "with"
 Cohesion: 0.06
 Nodes (31): concurrency, cancel-in-progress, group, name, runs-on, steps, timeout-minutes, jobs (+23 more)
 
-### Community 205 - "drills.tsx"
-Cohesion: 0.13
-Nodes (22): AirPuffs(), BalloonPop(), between(), BURST_DELAY, CONFETTI_COLORS, FxStyle, piece(), popParticles() (+14 more)
+### Community 205 - "balloon-fx.tsx"
+Cohesion: 0.28
+Nodes (12): AirPuffs(), BalloonPop(), between(), BURST_DELAY, CONFETTI_COLORS, FxStyle, piece(), popParticles() (+4 more)
 
 ### Community 206 - "cm1MathsMesuresTemplates.test.ts"
 Cohesion: 0.11
 Nodes (32): baseOf(), BIGS, checkCompare(), checkConvert(), checkDuration(), checkGap(), checkLinks(), checkOrder() (+24 more)
 
 ### Community 207 - "arabic/matching.ts"
-Cohesion: 0.13
-Nodes (24): judgePronunciation(), judgeReading(), judgeRecitation(), LATIN_ALIASES, LATIN_AMBIGUOUS, LatinForms, latinFormsForLetter(), latinMatches() (+16 more)
+Cohesion: 0.07
+Nodes (52): clampStrength(), HifzRow, hifzStates(), HifzSurahState, isDue(), linkPointOf(), MAX_STRENGTH, nextDueAt() (+44 more)
 
 ### Community 208 - "all"
 Cohesion: 0.07
@@ -1210,9 +1219,9 @@ Nodes (52): checkLink(), checkLink(), checkPluralLink(), checkLink(), apostrophe
 Cohesion: 0.10
 Nodes (30): ALLOWED, CAUSAL, CAUSE, checkCloze(), checkLiaison(), checkLink(), checkOrder(), checkQuestion() (+22 more)
 
-### Community 210 - "engine.ts"
-Cohesion: 0.10
-Nodes (20): DeviceState, DistributiveOmit, EMPTY_META, FINISHED_SESSION_KEEP_MS, LocalMeta, newId(), newSessionId(), ACK_GRACE_MS (+12 more)
+### Community 210 - "item-images.ts"
+Cohesion: 0.08
+Nodes (34): bareGlyph(), CURLY_APOSTROPHES, findItemImageByEmoji(), findItemImageByGuardEmoji(), findItemImageByWord(), Index, indexes, indexOf() (+26 more)
 
 ### Community 211 - "ok"
 Cohesion: 0.20
@@ -1226,9 +1235,9 @@ Nodes (7): blankOf(), checkGaps(), checkSort(), itemsOf(), same(), textOf(), zon
 Cohesion: 0.10
 Nodes (33): checkWrite(), checkConditionalSentence(), checkForm(), checkGap(), checkLink(), checkMode(), checkOdd(), checkSubjunctiveSentence() (+25 more)
 
-### Community 214 - "factGap"
-Cohesion: 0.07
-Nodes (27): makeCe1DrawGap(), makeCe1FoldGap(), makeCe1InstrumentGap(), makeCe1MimeGap(), makeCe1AuthorityGap(), makeCe1CivicGap(), makeCe1DiffGap(), makeCe1SymbolGap() (+19 more)
+### Community 214 - "Motion design de Jotna School"
+Cohesion: 0.22
+Nodes (8): geistMono, Commandes, D'où viennent les images, Déroulé, La publicité « Jotna, c'est gratuit », Le son, Licence de Remotion, Motion design de Jotna School
 
 ### Community 215 - "render-social.mjs"
 Cohesion: 0.11
@@ -1242,9 +1251,9 @@ Nodes (18): chars, dry, durations, entries, key(), lines, make(), music (+10 mor
 Cohesion: 0.18
 Nodes (26): band3(), checkBeSort(), checkCanLinks(), checkCanSort(), checkClockDigits(), checkClockLinks(), checkClockOrder(), checkClockPhrase() (+18 more)
 
-### Community 218 - "wrongOf"
-Cohesion: 0.50
-Nodes (5): ok(), optionsOf(), rightOption(), wrongOf(), wrongsAre()
+### Community 218 - "ce1SciencesOutils.ts"
+Cohesion: 0.07
+Nodes (29): Bin, Fact, FACT_STEP_HINTS, GESTURE_STEP_HINTS, Steps, WriteFact, ANGLE_OBJECTS, COUNT_FACTS (+21 more)
 
 ### Community 219 - "steps"
 Cohesion: 0.07
@@ -1254,17 +1263,17 @@ Nodes (26): concurrency, cancel-in-progress, group, NEXT_PUBLIC_CONVEX_URL, jobs
 Cohesion: 0.08
 Nodes (21): config, dryRun, failed, fileOf(), jiti, MANIFEST, missing, missingChars (+13 more)
 
-### Community 221 - "offline-session.tsx"
-Cohesion: 0.06
-Nodes (67): GalleryInner(), noop(), Params, readParams(), Screen(), StageCard(), tick(), writeParams() (+59 more)
+### Community 221 - "seance.tsx"
+Cohesion: 0.04
+Nodes (70): ExerciseGalleryClient, ExerciseGallery(), GalleryInner(), noop(), Params, readParams(), StageCard(), tick() (+62 more)
 
 ### Community 222 - "checkQuestions"
 Cohesion: 0.83
 Nodes (4): checkQuestions(), optionsOf(), rightOption(), wrongOf()
 
 ### Community 223 - "games/words.ts"
-Cohesion: 0.24
-Nodes (28): choices(), exercise(), LexiconWord, makeCapitalMatch(), makeFirstLetter(), makeFirstSyllable(), makeLastSyllable(), makeLetterCount() (+20 more)
+Cohesion: 0.10
+Nodes (44): gameOriginOf(), TEMPLATE_RETRIES, choices(), exercise(), LEXICON, LexiconWord, makeCapitalMatch(), makeFirstLetter() (+36 more)
 
 ### Community 224 - "checkQuestions"
 Cohesion: 0.83
@@ -1278,9 +1287,9 @@ Nodes (12): apostrophes(), borrows(), carries(), checkGeoLinks(), checkPbLinks()
 Cohesion: 0.20
 Nodes (22): ALL_SENTENCES, askOf(), checkCount(), checkGap(), checkHeading(), checkInfo(), checkKind(), checkLink() (+14 more)
 
-### Community 227 - "choiceLine"
-Cohesion: 0.05
-Nodes (51): choiceLine(), makeCe1EnAanPhrase(), makeCe1EnClothesColour(), makeCe1EnDaysNext(), makeCe1EnLikesMeaning(), makeCe1EnLikesReply(), makeCe1EnOrdersSituation(), makeCe1EnWhoQuestion() (+43 more)
+### Community 227 - "drawingCheck"
+Cohesion: 0.25
+Nodes (9): drawingCheck(), emojiIn(), itemsOf(), ok(), optionsOf(), rightOption(), sortCheck(), withoutEmoji() (+1 more)
 
 ### Community 228 - "CM1"
 Cohesion: 0.08
@@ -1290,9 +1299,9 @@ Nodes (24): ar-cm1-comedie : Jouer la joie et la tristesse, ar-cm1-instruments :
 Cohesion: 0.09
 Nodes (22): 10. Lot 2 : ce qui est fait (26 octobre 2026), 11. Lot 3 : ce qui est fait (26 octobre 2026), 12. Lot 4 : ce qui est fait (26 octobre 2026), 13. Lot 5 : ce qui est fait (26 octobre 2026), 14. Ce qui reste avant de montrer l'anglais aux élèves, 15. Test en vrai, sur un backend local (26 octobre 2026), 1. Ce qui ne va pas aujourd'hui, 2. Sources consultées (+14 more)
 
-### Community 230 - "3. Comment pousser la DA sans la changer"
-Cohesion: 0.08
-Nodes (34): keyboardInset(), layoutViewportHeight(), SceneDock, SceneDockContext, SceneDockPanel(), SceneDockProvider(), useKeyboardInset(), useSceneDock() (+26 more)
+### Community 230 - "offline-session.test.tsx"
+Cohesion: 0.29
+Nodes (8): OfflineSession(), device, door(), modelFor(), noClip, offline, studentActions, voice()
 
 ### Community 231 - "exercise-types.test.tsx"
 Cohesion: 0.11
@@ -1347,36 +1356,36 @@ Cohesion: 0.33
 Nodes (10): IconBase(), IconProps, KidIcon(), LoginTicketIcon(), MasteryGaugeIcon(), ParentHeartIcon(), StreakFlameIcon(), SubjectsIcon() (+2 more)
 
 ### Community 244 - "visualRepair.ts"
-Cohesion: 0.06
-Nodes (45): BODY_AND_SELF, countedEmojis(), COUNTS_WHAT_IS_NOT_THERE, displayedText(), EmojiCountInput, EmojiCountOutcome, findMissingVisual(), findMissingVisualOnScreen() (+37 more)
+Cohesion: 0.11
+Nodes (23): BODY_AND_SELF, WRITTEN_DATA, repairVisualForPaliers, EMOJI_ANY, EMOJI_EACH, EMOJI_RUN, emojiFor(), expectedCount() (+15 more)
 
-### Community 245 - "entryOf"
-Cohesion: 0.67
-Nodes (3): entryOf(), subjectOfKind(), topicOfKind()
+### Community 245 - "eq"
+Cohesion: 0.19
+Nodes (35): checkCare(), checkFauneCover(), checkFauneHabitat(), checkFauneLinks(), checkFauneLives(), checkFauneOdd(), checkFauneSort(), checkMilieuOdd() (+27 more)
 
 ### Community 246 - "games/index.ts"
 Cohesion: 0.01
-Nodes (441): makeIntroduceOrder(), makeMeetingOrder(), CURVED_THINGS, GESTE_SETS, GESTES, LINES, makeLineChoice(), makeLineLinks() (+433 more)
+Nodes (414): makeIntroduceOrder(), makeMeetingOrder(), CURVED_THINGS, GESTE_SETS, GESTES, LINES, makeLineChoice(), makeLineLinks() (+406 more)
 
 ### Community 247 - "cm2MathsProblemesTemplates.test.ts"
 Cohesion: 0.15
 Nodes (28): answerText(), checkBackward(), checkFirst(), checkForward(), checkLinks(), checkOrder(), checkReply(), checkSort() (+20 more)
 
 ### Community 248 - "student/anglais/page.tsx"
-Cohesion: 0.14
-Nodes (21): EnglishCampPage(), speak(), tapPio(), IDLE_POSES, Speaker, TAP_LINES, TAP_POSES, CAMP_SPOTS (+13 more)
+Cohesion: 0.06
+Nodes (56): EnglishJourneyPage(), renderNode(), shake(), LessonCard(), LondonCard(), EnglishCampPage(), speak(), tapPio() (+48 more)
 
 ### Community 249 - "ok"
 Cohesion: 0.31
 Nodes (20): checkDurRead(), checkGeoCount(), checkGeoFigure(), checkGeoLines(), checkGeoTool(), checkMesCompare(), checkMesConvert(), checkMesProblem() (+12 more)
 
 ### Community 250 - "exerciseRules.ts"
-Cohesion: 0.06
-Nodes (56): ExerciseImage(), unluckyId(), DragDropItem, isStringRecord(), key(), MatchPair, parseJson(), sameMultiset() (+48 more)
+Cohesion: 0.04
+Nodes (76): ExerciseImage(), GameScreenType, GamePreview(), unluckyId(), submit, verifyOrder(), verifyQcm(), DragDropItem (+68 more)
 
-### Community 251 - "modeRow"
-Cohesion: 0.25
-Nodes (24): allowedMode(), cap(), conditional(), conditionalSentence(), conditionalSentenceRow(), cycle(), fact(), formRow() (+16 more)
+### Community 251 - "Hors ligne : l'application joue sans réseau"
+Cohesion: 0.15
+Nodes (12): Ce que l'enfant fait sans réseau, Ce que ça change, Ce qui demande le réseau, Comment ça marche, Hors ligne : l'application joue sans réseau, La séance se joue sur l'appareil, La voix de Pio, Le sac de l'appareil (+4 more)
 
 ### Community 252 - "shoot-exercises.mjs"
 Cohesion: 0.18
@@ -1398,13 +1407,13 @@ Nodes (8): cardsOut, cutOut(), itemsOut, rawDir, require, root, sharp, worldOut
 Cohesion: 0.11
 Nodes (19): ar-ce2-hymne : L'hymne national et les chants, ar-ce2-melodies : Les mélodies, ar-ce2-theatre : Jouer une scène, CE2, ci-ce2-communaute : La vie en communauté, ci-ce2-droits : Mes droits et mes devoirs, ci-ce2-paix : Vivre en paix, ci-ce2-valeurs : Les bonnes valeurs (+11 more)
 
-### Community 257 - "calculCe1.ts"
-Cohesion: 0.16
-Nodes (27): ADD_TOP, borrowPairCe1(), borrowsOf(), CALC_STEPS_CE1, carriesOf(), carryPairCe1(), FALLBACK_BORROW, FALLBACK_CARRY (+19 more)
+### Community 257 - "factChoice"
+Cohesion: 0.06
+Nodes (34): makeCe1AuthorityRole(), makeCe1AuthorityWho(), makeCe1CivicSituation(), makeCe1CivicWhy(), makeCe1DiffFact(), makeCe1DiffSituation(), makeCe1SymbolFact(), makeCe1SymbolName() (+26 more)
 
-### Community 258 - "aiGateway/db.ts"
-Cohesion: 0.12
-Nodes (26): addToMonthSpend(), decrementUserDailyQuota, ensureSettings, getMonthSpend, getSettings, getUserDailyQuota, incrementUserDailyQuota, purposeValidator (+18 more)
+### Community 258 - "cm2Vitesse.ts"
+Cohesion: 0.14
+Nodes (31): CITIES, CLOCK_STEP, clockText(), COACH, CYCLIST, departure(), distinctTrips(), drawTrip() (+23 more)
 
 ### Community 259 - "subjectByText"
 Cohesion: 0.17
@@ -1430,9 +1439,9 @@ Nodes (17): DragDropPayload, DragDropPreview(), DragDropPreviewProps, ExercisePr
 Cohesion: 0.18
 Nodes (11): 10. Ce qui ne doit pas changer, 13. Pour un vrai niveau : les recommandations pédagogiques, 1. Le temps passé en anglais compte plus que tout le reste, 2. Comprendre beaucoup, parler tous les jours, 3. Une bibliothèque d'histoires, 4. Les sons des lettres, pas seulement leurs noms, 5. Corriger en reformulant, 6. Revoir un peu chaque jour (+3 more)
 
-### Community 265 - "cm1AnglaisIlYa.ts"
-Cohesion: 0.15
-Nodes (20): EnGap, ARE_TILES, COUNT_CHOICES, countFor(), drawn(), GAPS, hints(), IS_TILES (+12 more)
+### Community 265 - "mesuresCe1.ts"
+Cohesion: 0.06
+Nodes (27): GapFact, COMPARE_HINTS, Conversion, CONVERT_HINTS, EQUALITIES, FAMILIES_BY_LEVEL, Family, FAMILY (+19 more)
 
 ### Community 266 - "checkDurCalendar"
 Cohesion: 0.39
@@ -1446,17 +1455,17 @@ Nodes (11): band2(), checkMonthsBirthday(), checkMonthsGap(), checkMonthsNeighbo
 Cohesion: 0.35
 Nodes (22): checkContourChoice(), checkContourLinks(), checkCryAnimal(), checkCryLinks(), checkFaceEmotion(), checkFaceLinks(), checkFaceWhich(), checkFriseNext() (+14 more)
 
-### Community 269 - "FillBlankExercise.tsx"
-Cohesion: 0.05
-Nodes (70): ColorMixExercise(), isPaint(), Jar(), PaintPot(), PouringPot(), ExercisePrompt(), BrokenExercise(), ExerciseActions() (+62 more)
+### Community 269 - "games/types.ts"
+Cohesion: 0.06
+Nodes (61): ColorMixExercise(), isPaint(), Jar(), PaintPot(), PouringPot(), BrokenExercise(), ExerciseScreenProps, SubmitButton() (+53 more)
 
 ### Community 270 - "ok"
 Cohesion: 0.26
 Nodes (13): blankOf(), checkGap(), checkNorthSouth(), checkPlace(), checkQuestion(), ok(), optionsOf(), placeSubject() (+5 more)
 
 ### Community 271 - "module-arabe-coran.md"
-Cohesion: 0.14
-Nodes (11): FALLBACK, fontSpec(), Ink, inkCache, inkIfFontReady(), measureInk(), useInk(), transcribe() (+3 more)
+Cohesion: 0.15
+Nodes (9): FALLBACK, fontSpec(), Ink, inkCache, inkIfFontReady(), measureInk(), useInk(), ElevenLabs voice: TTS (eleven_multilingual_v2) and STT (scribe_v2), optional but it teaches (+1 more)
 
 ### Community 272 - "checkBeReply"
 Cohesion: 0.29
@@ -1475,20 +1484,20 @@ Cohesion: 0.18
 Nodes (12): apply, byVoice, clips, confirm, deploymentArgs(), done, from, parseResult() (+4 more)
 
 ### Community 276 - "pio-lite.mjs"
-Cohesion: 0.17
+Cohesion: 0.19
 Nodes (9): bleedEdges(), ffmpeg(), out, POSES, root, run(), writeWebp(), BLUE (+1 more)
 
 ### Community 277 - "15. Ce qui est codé (4 décembre 2026)"
-Cohesion: 0.12
-Nodes (16): 15. Ce qui est codé (4 décembre 2026), Ce que les relectures ont corrigé (4 décembre 2026), Ce qui a été vérifié, Ce qui n'est pas vérifié, Ce qui reste, Essai de la vraie voix et de la vraie écoute (4 décembre 2026), Essai du micro par le propriétaire (4 décembre 2026), L'écoute, vérifiée sur tout le programme (4 décembre 2026) (+8 more)
+Cohesion: 0.11
+Nodes (18): 15. Ce qui est codé (4 décembre 2026), Ce que les relectures ont corrigé (4 décembre 2026), Ce qui a été vérifié, Ce qui n'est pas vérifié, Ce qui reste, Essai de la vraie voix et de la vraie écoute (4 décembre 2026), Essai du micro par le propriétaire (4 décembre 2026), L'écoute avec des voix d'enfants simulées (5 décembre 2026) (+10 more)
 
 ### Community 278 - "ok"
-Cohesion: 0.22
-Nodes (11): acceptedOf(), checkLink(), checkOrder(), checkSort(), checkWrite(), itemsOf(), ok(), pairsOf() (+3 more)
+Cohesion: 0.15
+Nodes (15): acceptedOf(), blankOf(), checkGap(), checkLink(), checkOrder(), checkSort(), checkWrite(), itemsOf() (+7 more)
 
 ### Community 279 - "english/matching.ts"
-Cohesion: 0.08
-Nodes (35): COACH, LessonItem, combineHearings(), sttKeyterms(), CHARACTER_NAMES, compareWord(), CONTRACTIONS, ExpectedToken (+27 more)
+Cohesion: 0.07
+Nodes (51): coachText(), isCoachKey(), getLesson(), LessonItem, lessonItem(), combineHearings(), NUMBER_TERMS, PLACE_TERMS (+43 more)
 
 ### Community 280 - "same"
 Cohesion: 0.29
@@ -1506,9 +1515,9 @@ Nodes (9): CoreGraphics, Generated iOS icon and launch screen (pnpm ios:brand), 
 Cohesion: 0.32
 Nodes (12): checkMonChange(), checkMonLinks(), checkMonSum(), checkMonWrite(), checkPurchase(), fmt(), francsOf(), num() (+4 more)
 
-### Community 284 - "hifz.ts"
-Cohesion: 0.19
-Nodes (17): MaskedText(), clampStrength(), firstLetter(), HifzRow, HifzSurahState, linkPointOf(), maskAyah(), MaskDegree (+9 more)
+### Community 284 - "nombresCe2.ts"
+Cohesion: 0.15
+Nodes (28): bracketUnit(), CAP_CE2, digitAt(), distinctInRange(), distinctNumbers(), LOW, makeCe2NbBracket(), makeCe2NbCompare() (+20 more)
 
 ### Community 285 - "levelOf"
 Cohesion: 0.26
@@ -1531,12 +1540,12 @@ Cohesion: 0.67
 Nodes (3): entryOf(), subjectOfKind(), topicOfKind()
 
 ### Community 290 - "record-button.tsx"
-Cohesion: 0.16
-Nodes (17): MIME_CANDIDATES, newAudioContext(), Phase, RecordOutcome, RecordPhase, EnglishMic(), startRecording(), PronunciationVerdict (+9 more)
+Cohesion: 0.21
+Nodes (15): EnglishMic(), startRecording(), browserSay(), urlCache, useEnglishVoice(), VoiceRef, plays, newVoiceOwner() (+7 more)
 
 ### Community 291 - "1. La DA qu'on garde"
-Cohesion: 0.10
-Nodes (19): 1. La DA qu'on garde, 2. Diagnostic : pourquoi les exercices se lisent comme un formulaire, 5. Ce qui a été vérifié, ce qui ne l'est pas, 6. La mise à neuf du 24 novembre 2026, Ce qui a été vérifié, ce qui ne l'est pas, Comment le Monde de Pio habille un écran, La profondeur et les ombres, La séance factice (+11 more)
+Cohesion: 0.17
+Nodes (11): 1. La DA qu'on garde, 2. Diagnostic : pourquoi les exercices se lisent comme un formulaire, 5. Ce qui a été vérifié, ce qui ne l'est pas, Comment le Monde de Pio habille un écran, La profondeur et les ombres, Le ton, Les exercices rejoignent le Monde de Pio : direction de jeu, Les formes (+3 more)
 
 ### Community 292 - "ok"
 Cohesion: 0.27
@@ -1546,9 +1555,9 @@ Nodes (10): acceptedOf(), blankOf(), checkGap(), checkLink(), checkWrite(), fill
 Cohesion: 0.67
 Nodes (3): checkSort(), itemsOf(), zonesOf()
 
-### Community 294 - "cm1AnglaisLoisirs.ts"
-Cohesion: 0.18
-Nodes (18): Bands, Fact, activity(), base(), GAPS, HOBBIES, Hobby, hobbyHints() (+10 more)
+### Community 294 - "scene-dock.test.tsx"
+Cohesion: 0.12
+Nodes (22): keyboardInset(), layoutViewportHeight(), SceneDock, SceneDockContext, SceneDockPanel(), SceneDockProvider(), useKeyboardInset(), useSceneDock() (+14 more)
 
 ### Community 295 - "placeName"
 Cohesion: 0.67
@@ -1562,17 +1571,17 @@ Nodes (16): BadgeShield(), hashString(), ICON_MAP, IconAtSize(), LOCKED_METAL, M
 Cohesion: 0.22
 Nodes (8): ar-cp-roles : Jouer un rôle, CI, ci-cp-genre : Filles et garçons, tous égaux, ci-cp-route : La sécurité sur la route, CP, Fiche de relecture pour un enseignant, fr-cp-lecture : Je lis des syllabes et des mots, ge-ci-reperes : Les repères de mon école
 
-### Community 300 - "phrases.ts"
-Cohesion: 0.20
-Nodes (17): bare(), capitalSecond(), LONG_SENTENCES, lowerFirst(), makeSentenceOrder(), makeWordCount(), makeWordPlace(), makeWrittenSentence() (+9 more)
+### Community 300 - "factGap"
+Cohesion: 0.07
+Nodes (27): makeCe1DrawGap(), makeCe1FoldGap(), makeCe1InstrumentGap(), makeCe1MimeGap(), makeCe1AuthorityGap(), makeCe1CivicGap(), makeCe1DiffGap(), makeCe1SymbolGap() (+19 more)
 
 ### Community 301 - "cm1MathsPerimetresTemplates.test.ts"
 Cohesion: 0.14
 Nodes (27): area(), AROUND, BIG, checkArea(), checkCompare(), checkConversion(), checkLinks(), checkPerimeter() (+19 more)
 
-### Community 302 - "tour.tsx"
-Cohesion: 0.17
-Nodes (13): clamp(), findTarget(), measure(), placePopover(), Rect, SpotlightTour(), PARENT, SCHOOL (+5 more)
+### Community 302 - "mimesCi.ts"
+Cohesion: 0.10
+Nodes (24): Gap, AnimalCry, ASKED, CRY_WINDOWS, cryKey(), EASY_EMOTIONS, EASY_PAIRS, Emotion (+16 more)
 
 ### Community 303 - "levelOf"
 Cohesion: 0.26
@@ -1582,21 +1591,13 @@ Nodes (12): acceptedOf(), checkDurOrder(), checkGeoSteps(), checkMesLinks(), che
 Cohesion: 0.43
 Nodes (7): band4(), checkHomeOrder(), checkHomePhrase(), checkHomeWrite(), parseScene(), sceneBandOk(), sceneEn()
 
-### Community 305 - "gapLine"
-Cohesion: 0.12
-Nodes (16): gapLine(), makeCe1EnAanGap(), makeCe1EnDaysGap(), makeCe1EnLikesGap(), makeCe1EnOrdersGap(), makeCe1EnWhoGap(), makeCe1EnSpellGap(), makeCe1EnPluralGap() (+8 more)
-
-### Community 306 - "pairsOf"
-Cohesion: 0.12
-Nodes (16): makeCe1EnAanLink(), makeCe1EnDaysLink(), makeCe1EnLikesLink(), makeCe1EnWhoLink(), pairsOf(), makeCe1EnSpellLink(), makeCe1EnPluralLink(), makeCe1EnPossLink() (+8 more)
+### Community 305 - "modeRow"
+Cohesion: 0.25
+Nodes (24): allowedMode(), cap(), conditional(), conditionalSentence(), conditionalSentenceRow(), cycle(), fact(), formRow() (+16 more)
 
 ### Community 307 - "checkSort"
 Cohesion: 0.33
 Nodes (6): acceptedOf(), checkSort(), checkWrite(), itemsOf(), sameSeq(), zonesOf()
-
-### Community 308 - "sortTiles"
-Cohesion: 0.12
-Nodes (16): makeCe1EnAanSort(), makeCe1EnDaysSort(), makeCe1EnLikesSort(), makeCe1EnOrdersSort(), makeCe1EnWhoSort(), sortTiles(), makeCe1EnSpellSort(), makeCe1EnPluralSort() (+8 more)
 
 ### Community 309 - "7. Corriger sans décourager"
 Cohesion: 0.22
@@ -1610,9 +1611,9 @@ Nodes (3): entryOf(), subjectOfKind(), topicOfKind()
 Cohesion: 0.29
 Nodes (5): ANDROID_HOME, ANDROID_SDK_ROOT, JAVA_HOME, PATH, native-loop-android.sh script
 
-### Community 313 - "kit/page.tsx"
+### Community 313 - "politesse.ts"
 Cohesion: 0.20
-Nodes (9): ExerciseGalleryClient, ExerciseGalleryPage(), metadata, DEV_PAGES_ENABLED, KitPage(), metadata, FakeSessionClient, FakeSessionPage() (+1 more)
+Nodes (21): choiceHints(), chooseFormulas(), conflicts(), Feeling, feelingTile(), Formula, FormulaId, formulaOf() (+13 more)
 
 ### Community 314 - "checkOrder"
 Cohesion: 0.27
@@ -1622,9 +1623,9 @@ Nodes (6): checkOrder(), checkSort(), itemsOf(), onlyOrder(), sequenceOf(), zone
 Cohesion: 0.60
 Nodes (5): blankOf(), checkDurGap(), checkGeoGap(), checkMesGap(), textOf()
 
-### Community 316 - "numbers.ts"
-Cohesion: 0.27
-Nodes (14): choices(), makeComplement(), makeDoubleHalf(), makeNeighbour(), makeNumberInWords(), makeNumberOrder(), makeTensAndUnits(), makeWrittenCalc() (+6 more)
+### Community 316 - "streak.ts"
+Cohesion: 0.23
+Nodes (18): requireAccess(), markBadgesSeen, dailyStreakRollover, recordKidActivity, RecordKidActivityArgs, recordStreakActivity(), setSoundEnabled, _StudentDoc (+10 more)
 
 ### Community 317 - "byLevel"
 Cohesion: 0.23
@@ -1634,13 +1635,13 @@ Nodes (14): blankOf(), byLevel(), checkContourSort(), checkFaceSort(), checkTein
 Cohesion: 1.00
 Nodes (3): checkPhrase(), optionsOf(), rightOption()
 
-### Community 319 - "formOf"
-Cohesion: 0.31
-Nodes (13): cap(), clause(), cycle(), errorRow(), formOf(), gapRow(), lead(), markerRow() (+5 more)
+### Community 319 - "cm1AnglaisIlYa.ts"
+Cohesion: 0.15
+Nodes (20): Bands, ARE_TILES, COUNT_CHOICES, countFor(), drawn(), GAPS, hints(), IS_TILES (+12 more)
 
-### Community 320 - "LocalSession"
-Cohesion: 0.23
-Nodes (3): SessionGrade, LocalSession, PackExercise
+### Community 320 - "cm1AnglaisLoisirs.ts"
+Cohesion: 0.16
+Nodes (19): EnWrite, activity(), base(), GAPS, HOBBIES, Hobby, hobbyHints(), ING_PAIRS (+11 more)
 
 ### Community 321 - "checkSort"
 Cohesion: 0.25
@@ -1658,9 +1659,9 @@ Nodes (8): checkLink(), checkQuestion(), ok(), optionsOf(), pairsOf(), rightOpti
 Cohesion: 0.50
 Nodes (4): buildPrefixes(), checkOrder(), onlyOrder(), sequenceOf()
 
-### Community 326 - "OfflineSync"
-Cohesion: 0.19
-Nodes (3): OfflineSync, Exercise, syncFor()
+### Community 326 - "pixel-grid-fit.test.ts"
+Cohesion: 0.22
+Nodes (13): cellSize(), CONTROLS_COLUMN, CONTROLS_GAP, CONTROLS_HEIGHT, fitGrid(), FRAME, GRID_GAP, GridFit (+5 more)
 
 ### Community 327 - "La boucle native du jeu : voir un écran dans le vrai webview"
 Cohesion: 0.20
@@ -1670,37 +1671,45 @@ Nodes (9): click(), 0. Le budget de la machine, 1. La galerie et la séance fact
 Cohesion: 0.33
 Nodes (6): 9. Le programme, étape par étape, En tout, Qui commence où, Étape 1 : CI-CP, en Gambie avec Lamin, Étape 2 : CE1-CE2, au Ghana avec Ama, Étape 3 : CM1-CM2, au Nigeria avec Tunde, puis à Londres
 
-### Community 329 - "budget.ts"
-Cohesion: 0.24
-Nodes (7): BudgetContext, BudgetDecision, BudgetTier, GENERATIVE_PURPOSES, KID_INITIATED_PURPOSES, projectMonthEndSpend(), AiPurpose
+### Community 329 - "pairsOf"
+Cohesion: 0.12
+Nodes (16): makeCe1EnAanLink(), makeCe1EnDaysLink(), makeCe1EnLikesLink(), makeCe1EnWhoLink(), pairsOf(), makeCe1EnSpellLink(), makeCe1EnPluralLink(), makeCe1EnPossLink() (+8 more)
 
-### Community 330 - "game-button.tsx"
-Cohesion: 0.33
-Nodes (5): Props, Size, SIZES, Tone, TONES
+### Community 330 - "writeLine"
+Cohesion: 0.12
+Nodes (16): makeCe1EnAanWrite(), makeCe1EnDaysWrite(), writeLine(), makeCe1EnSpellWrite(), makeCe1EnPluralWrite(), makeCe1EnPossWrite(), makeCe2EnBeWrite(), makeCe2EnCanWrite() (+8 more)
 
-### Community 331 - "pixel-grid-fit.test.ts"
-Cohesion: 0.22
-Nodes (13): cellSize(), CONTROLS_COLUMN, CONTROLS_GAP, CONTROLS_HEIGHT, fitGrid(), FRAME, GRID_GAP, GridFit (+5 more)
+### Community 331 - "scripts"
+Cohesion: 0.17
+Nodes (15): Static export packaged by Capacitor (no Next server on device), Arabe & Coran module (off by default, per school), scripts, android:sync, build, dev, ios:open, ios:sync (+7 more)
 
-### Community 332 - "bare"
-Cohesion: 0.40
-Nodes (6): bare(), CRY_OF_TILE, JOB_NAMES, STATE_OF_TILE, tileOf(), YOUNG_OF_TILE
+### Community 332 - "gapLine"
+Cohesion: 0.13
+Nodes (15): gapLine(), makeCe1EnAanGap(), makeCe1EnDaysGap(), makeCe1EnLikesGap(), makeCe1EnOrdersGap(), makeCe1EnWhoGap(), makeCe1EnPluralGap(), makeCe1EnPossGap() (+7 more)
 
-### Community 333 - "countsByZone"
-Cohesion: 0.40
-Nodes (5): countsByZone(), itemsOf(), low(), zonesLow(), zonesOf()
+### Community 333 - "sortTiles"
+Cohesion: 0.13
+Nodes (15): makeCe1EnAanSort(), makeCe1EnDaysSort(), makeCe1EnLikesSort(), makeCe1EnOrdersSort(), makeCe1EnWhoSort(), sortTiles(), makeCe1EnSpellSort(), makeCe1EnPluralSort() (+7 more)
 
 ### Community 334 - "3. Le programme sénégalais"
 Cohesion: 0.50
 Nodes (4): 3. Le programme sénégalais, Ce que disent ces textes, Les sources, Les thèmes, dans l'ordre du ministère
 
-### Community 337 - "checkGap"
-Cohesion: 0.50
-Nodes (4): blankOf(), checkGap(), same(), textOf()
+### Community 337 - "numbers.ts"
+Cohesion: 0.27
+Nodes (14): choices(), makeComplement(), makeDoubleHalf(), makeNeighbour(), makeNumberInWords(), makeNumberOrder(), makeTensAndUnits(), makeWrittenCalc() (+6 more)
+
+### Community 338 - "Notice"
+Cohesion: 0.05
+Nodes (131): AdminBadgesPage(), BadgeCard(), BadgeForm(), BadgeRow, CONDITION_LABELS, CONDITION_OPTIONS, SubjectRow, AdminCouponsPage() (+123 more)
+
+### Community 339 - "formOf"
+Cohesion: 0.31
+Nodes (13): cap(), clause(), cycle(), errorRow(), formOf(), gapRow(), lead(), markerRow() (+5 more)
 
 ### Community 340 - "monde-de-pio.md"
-Cohesion: 0.09
-Nodes (27): clamp(), initialScaleFor(), MapViewport(), beginPan(), beginPinch(), clampAxis(), clampScale(), fitScale() (+19 more)
+Cohesion: 0.21
+Nodes (18): MapViewport(), beginPan(), beginPinch(), clampAxis(), clampScale(), fitScale(), glide(), insets() (+10 more)
 
 ### Community 341 - "checkQuestion"
 Cohesion: 0.83
@@ -1718,17 +1727,33 @@ Nodes (4): blankOf(), checkGap(), same(), textOf()
 Cohesion: 0.67
 Nodes (3): entryOf(), subjectOfKind(), topicOfKind()
 
+### Community 348 - "waitlist.ts"
+Cohesion: 0.29
+Nodes (8): join, list, WaitlistRow, MAX_EMAIL_LENGTH, normalizeWaitlistEmail(), WaitlistAudience, waitlistAudienceValidator, RFC-5321
+
+### Community 349 - "migrations.ts"
+Cohesion: 0.46
+Nodes (7): collectStorageIds(), deleteStoredFiles(), lowercaseAuthAccounts, lowercaseEmails, removalPatch(), stripLegacyMediaFields, stripLegacyPromptAudio
+
+### Community 350 - "drawConversion"
+Cohesion: 0.43
+Nodes (7): drawConversion(), drawMeasures(), familyOf(), makeCe1MesCompare(), makeCe1MesConvert(), makeCe1MesOrder(), show()
+
+### Community 351 - "englishWords"
+Cohesion: 0.29
+Nodes (7): blankOf(), englishWords(), itemsOf(), sequenceOf(), stripEmoji(), textOf(), zonesOf()
+
 ## Ambiguous Edges - Review These
 - `posterFor()` → `Extending the game (subject, palier count, mission type, trail shape, Pio pose, Pio line)`  [AMBIGUOUS]
   docs/monde-de-pio.md · relation: references
+- `MVP final status: 28 routes build, 119 unit tests (9 files), 5 Playwright E2E files` → `Managua MVP implementation plan (6 phases, 60+ items)`  [AMBIGUOUS]
+  tasks/todo.md · relation: conceptually_related_to
 - `Removed profiles.createChildAccount and /parent/children/add` → `createChildProfile`  [AMBIGUOUS]
   docs/comptes-et-acces.md · relation: conceptually_related_to
 - `Android app target (Gradle project in android/, Capacitor 8.5.2, SDK 36, Java 21)` → `Not covered: no native plugins, no App Store publication`  [AMBIGUOUS]
   docs/capacitor-ios.md · relation: conceptually_related_to
 - `Two build targets: website (no student space) vs iOS/Android app` → `motion/README.md`  [AMBIGUOUS]
   README.md · relation: conceptually_related_to
-- `MVP final status: 28 routes build, 119 unit tests (9 files), 5 Playwright E2E files` → `Managua MVP implementation plan (6 phases, 60+ items)`  [AMBIGUOUS]
-  tasks/todo.md · relation: conceptually_related_to
 - `Pio walk: constant speed, 0.45-2.4 s per step, whole-sprite bounce, camera follows` → `Walk speed 90 world-px per second (WALK_SPEED), matched to the clip's steps`  [AMBIGUOUS]
   docs/monde-de-pio.md · relation: conceptually_related_to
 - `badges:normalizeCatalog one-off threshold fix` → `normalizeRarities`  [AMBIGUOUS]
@@ -1737,28 +1762,28 @@ Nodes (3): entryOf(), subjectOfKind(), topicOfKind()
   pnpm-workspace.yaml · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **14 isolated node(s):** `ExercisePlayer orchestrator with QCM, DragDrop, Match, Order, ShortAnswer components`, `Managua: gamified educational web app for CE2-CM2 (8-10 years), francophone/Senegalese focus`, `Dev database content state (2026-09-27): duplicate and level-less topics`, `Focus-mode cream status bar and palier-end frosted override`, `CoreGraphics` (+9 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7639 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **14 isolated node(s):** `ExercisePlayer orchestrator with QCM, DragDrop, Match, Order, ShortAnswer components`, `Managua: gamified educational web app for CE2-CM2 (8-10 years), francophone/Senegalese focus`, `Focus-mode cream status bar and palier-end frosted override`, `Dev database content state (2026-09-27): duplicate and level-less topics`, `CoreGraphics` (+9 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 7644 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **17 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `answerCheck.ts` to `arabe/lecon/page.tsx`, `programme/index.ts`, `convex/access.ts`, `convex`, `ref_generated_datamodel`, `ecoles/detail/page.tsx`, `quartier.ts`, `DragDropExercise.tsx`, `quote-request.tsx`, `cm2Arts.ts`, `mathRepair.ts`, `QcmExercise.tsx`, `tracing-canvas.tsx`, `aiGateway/index.ts`, `shell.tsx`, `game-kit/index.ts`, `economy.ts`, `schema.ts`, `meet-pio.test.tsx`, `MatchExercise.tsx`, `cm1FrancaisGrammaireTemplates.test.ts`, `frenchCiTemplates.test.ts`, `item-pictures.tsx`, `daily-chest.tsx`, `offline-session.tsx`, `ref_generated_datamodel`, `exercise-types.tsx`, `game-map.tsx`, `demo-bank.test.ts`, `model.ts`, `english/lessons.ts`, `levelOf`, `app/page.tsx`, `allProgrammeEntries`, `ce1SciencesTemplates.test.ts`, `english/session.ts`, `ce1MathsTemplates.test.ts`, `useDeviceTier`, `ce2Maths2Templates.test.ts`, `arabic.test.ts`, `Pio`, `billing.ts`, `ce2CiviqueArtsTemplates.test.ts`, `ce2Maths1Templates.test.ts`, `package.json`, `cpSciencesRolesTemplates.test.ts`, `ce2SciencesTemplates.test.ts`, `ce1CiviqueArtsTemplates.test.ts`, `clip-source.ts`, `ce1HistoryGeographyTemplates.test.ts`, `prompts.ts`, `admin/dashboard/page.tsx`, `profiles.ts`, `pixel.ts`, `cpEnglishReadingWritingTemplates.test.ts`, `cm1MathsFractionsTemplates.test.ts`, `english/curriculum.ts`, `ce1FrancaisTemplates.test.ts`, `use-student-data.ts`, `ce2HistoryGeographyTemplates.test.ts`, `ref_react`, `invitations.ts`, `cpFrancaisArtsTemplates.test.ts`, `cm1FrancaisRecitTemplates.test.ts`, `cm2AnglaisTemplates.test.ts`, `ce2FrancaisSuiteTemplates.test.ts`, `ce2AnglaisTemplates.test.ts`, `ce1AnglaisTemplates.test.ts`, `item-images.ts`, `ciEnglishTemplates.test.ts`, `ciArtsTemplates.test.ts`, `cpMathsMeasuresTemplates.test.ts`, `ciSciencesTemplates.test.ts`, `ce1LectureTemplates.test.ts`, `ciCivicsTemplates.test.ts`, `ce1Maths2Templates.test.ts`, `ce2FrancaisTemplates.test.ts`, `framer-motion`, `ceAnglaisLot4Templates.test.ts`, `ceAnglaisLot3Templates.test.ts`, `ce1HomophonesTemplates.test.ts`, `cm1FrancaisConjugaisonTemplates.test.ts`, `cpHistoryGeographyTemplates.test.ts`, `item-pictures.ts`, `cpMathsNumbersTemplates.test.ts`, `coupons.ts`, `historyGeographyTemplates.test.ts`, `cpCiviqueTemplates.test.ts`, `paliers/index.ts`, `problemTemplates.test.ts`, `session-stage.tsx`, `makeContext`, `optionsOf`, `cm1FrancaisHomophonesTemplates.test.ts`, `prompt-reader.tsx`, `textOf`, `cm1MathsMesuresTemplates.test.ts`, `offline-session.tsx`, `wrongOf`, `3. Comment pousser la DA sans la changer`, `exercise-types.test.tsx`, `cm1MathsDecimauxTemplates.test.ts`, `cm1MathsFiguresTemplates.test.ts`, `cpRepetitionsParPalier.test.ts`, `visualRepair.ts`, `student/anglais/page.tsx`, `exerciseRules.ts`, `aiGateway/db.ts`, `cm2MathsDecimauxTemplates.test.ts`, `FillBlankExercise.tsx`, `pio-lite.mjs`, `english/matching.ts`, `record-button.tsx`, `cm1MathsPerimetresTemplates.test.ts`, `adminConsole.ts`, `OfflineSync`, `budget.ts`, `pixel-grid-fit.test.ts`, `teacher/settings/__tests__/page.test.tsx`?**
+- **Why does `vitest` connect `vitest` to `arabe/lecon/page.tsx`, `checkAccess`, `programme/index.ts`, `convex/access.ts`, `parentLink.ts`, `ref_generated_datamodel`, `profiles.ts`, `alphabetEnglishTemplates.test.ts`, `MatchExercise.tsx`, `quote-request.tsx`, `cm2Arts.ts`, `mathRepair.ts`, `ExercisePrompt.tsx`, `tracing-canvas.tsx`, `aiGateway/index.ts`, `game-kit/index.ts`, `economy.ts`, `meet-pio.test.tsx`, `cm1FrancaisGrammaireTemplates.test.ts`, `frenchCiTemplates.test.ts`, `DragDropPictures.test.tsx`, `arabic/voice.ts`, `exercise-types.tsx`, `game-map.tsx`, `demo-bank.test.ts`, `scoring.ts`, `students.ts`, `quests.ts`, `levelOf`, `app/page.tsx`, `allProgrammeEntries`, `palier-result.tsx`, `ce1SciencesTemplates.test.ts`, `context.ts`, `english/session.ts`, `ce1MathsTemplates.test.ts`, `home/page.tsx`, `ce2Maths2Templates.test.ts`, `arabic/curriculum.ts`, `Pio`, `billing.ts`, `ce2CiviqueArtsTemplates.test.ts`, `ce2Maths1Templates.test.ts`, `package.json`, `cpSciencesRolesTemplates.test.ts`, `ce2SciencesTemplates.test.ts`, `ce1CiviqueArtsTemplates.test.ts`, `clip-source.ts`, `ce1HistoryGeographyTemplates.test.ts`, `paliers/index.ts`, `framer-motion`, `profiles.ts`, `pixel.ts`, `cpEnglishReadingWritingTemplates.test.ts`, `convex/curriculum.ts`, `cm1MathsFractionsTemplates.test.ts`, `ce1FrancaisTemplates.test.ts`, `use-student-data.ts`, `ce2HistoryGeographyTemplates.test.ts`, `shared.ts`, `convex/badges.ts`, `ref_react`, `invitations.ts`, `cpFrancaisArtsTemplates.test.ts`, `OfflineEngine`, `exerciseAudit.ts`, `cm1FrancaisRecitTemplates.test.ts`, `cm2AnglaisTemplates.test.ts`, `ce2FrancaisSuiteTemplates.test.ts`, `ce2AnglaisTemplates.test.ts`, `ce1AnglaisTemplates.test.ts`, `post-auth/page.tsx`, `ciEnglishTemplates.test.ts`, `ciArtsTemplates.test.ts`, `cpMathsMeasuresTemplates.test.ts`, `ciSciencesTemplates.test.ts`, `ce1LectureTemplates.test.ts`, `ciCivicsTemplates.test.ts`, `ce1Maths2Templates.test.ts`, `ce2FrancaisTemplates.test.ts`, `world-scenes.ts`, `ceAnglaisLot4Templates.test.ts`, `ceAnglaisLot3Templates.test.ts`, `ce1HomophonesTemplates.test.ts`, `cm1FrancaisConjugaisonTemplates.test.ts`, `cpHistoryGeographyTemplates.test.ts`, `item-pictures.ts`, `cpMathsNumbersTemplates.test.ts`, `coupons.ts`, `historyGeographyTemplates.test.ts`, `cpCiviqueTemplates.test.ts`, `pregen.ts`, `problemTemplates.test.ts`, `session-stage.tsx`, `coupons/page.tsx`, `cinematics.tsx`, `optionsOf`, `cm1FrancaisHomophonesTemplates.test.ts`, `textOf`, `register/__tests__/page.test.tsx`, `cm1MathsMesuresTemplates.test.ts`, `arabic/matching.ts`, `item-images.ts`, `seance.tsx`, `games/words.ts`, `wrongOf`, `offline-session.test.tsx`, `exercise-types.test.tsx`, `cm1MathsDecimauxTemplates.test.ts`, `cm1MathsFiguresTemplates.test.ts`, `cpRepetitionsParPalier.test.ts`, `visualRepair.ts`, `student/anglais/page.tsx`, `exerciseRules.ts`, `cm2MathsDecimauxTemplates.test.ts`, `games/types.ts`, `pio-lite.mjs`, `english/matching.ts`, `record-button.tsx`, `scene-dock.test.tsx`, `cm1MathsPerimetresTemplates.test.ts`, `streak.ts`, `adminConsole.ts`, `pixel-grid-fit.test.ts`, `waitlist.ts`, `teacher/settings/__tests__/page.test.tsx`?**
   _High betweenness centrality (0.204) - this node is a cross-community bridge._
-- **What connects `ExercisePlayer orchestrator with QCM, DragDrop, Match, Order, ShortAnswer components`, `Managua: gamified educational web app for CE2-CM2 (8-10 years), francophone/Senegalese focus`, `Dev database content state (2026-09-27): duplicate and level-less topics` to the rest of the system?**
+- **What connects `ExercisePlayer orchestrator with QCM, DragDrop, Match, Order, ShortAnswer components`, `Managua: gamified educational web app for CE2-CM2 (8-10 years), francophone/Senegalese focus`, `Focus-mode cream status bar and palier-end frosted override` to the rest of the system?**
   _14 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `anglais/lecon/page.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.12588652482269502 - nodes in this community are weakly interconnected._
-- **Why does `convex` connect `convex` to `anglais/lecon/page.tsx`, `use-student-data.ts`, `aiGateway/db.ts`, `checkAccess`, `ref_react`, `invitations.ts`, `convex/access.ts`, `ref_generated_datamodel`, `ecoles/detail/page.tsx`, `quote-request.tsx`, `aiGateway/index.ts`, `dependencies`, `shell.tsx`, `record-button.tsx`, `economy.ts`, `schema.ts`, `lib/offline/sync.ts`, `coupons.ts`, `item-pictures.tsx`, `daily-chest.tsx`, `offline-session.tsx`, `ref_generated_datamodel`, `exercise-types.tsx`, `paliers/index.ts`, `Card`, `cinematics.tsx`, `adminConsole.ts`, `arabe/page.tsx`, `model.ts`, `english/lessons.ts`, `OfflineSync`, `chemin/page.tsx`, `engine.ts`, `context.ts`, `english/session.ts`, `billing.ts`, `package.json`, `clip-source.ts`, `admin/dashboard/page.tsx`, `useIdParam`, `profiles.ts`, `student/anglais/page.tsx`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+  _Cohesion score 0.11183673469387755 - nodes in this community are weakly interconnected._
+- **Why does `convex` connect `ref_react` to `anglais/lecon/page.tsx`, `use-student-data.ts`, `arabe/lecon/page.tsx`, `checkAccess`, `convex/badges.ts`, `programme/index.ts`, `invitations.ts`, `convex/access.ts`, `parentLink.ts`, `ref_generated_datamodel`, `OfflineEngine`, `ecoles/detail/page.tsx`, `profiles.ts`, `quote-request.tsx`, `english/matching.ts`, `post-auth/page.tsx`, `aiGateway/index.ts`, `dependencies`, `record-button.tsx`, `economy.ts`, `waitlist.tsx`, `lib/offline/sync.ts`, `coupons.ts`, `dashboard-tour.tsx`, `offline-session.tsx`, `arabic/voice.ts`, `exercise-types.tsx`, `pregen.ts`, `coupons/page.tsx`, `streak.ts`, `adminConsole.ts`, `scoring.ts`, `students.ts`, `quests.ts`, `vitest`, `Notice`, `context.ts`, `english/session.ts`, `waitlist.ts`, `migrations.ts`, `billing.ts`, `package.json`, `clip-source.ts`, `paliers/index.ts`, `profiles.ts`, `student/anglais/page.tsx`, `convex/curriculum.ts`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `shuffle` be split into smaller, more focused modules?**
-  _Cohesion score 0.01163088636322041 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.011340959670200622 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
 
 - **What is the exact relationship between `posterFor()` and `Extending the game (subject, palier count, mission type, trail shape, Pio pose, Pio line)`?**
   _Edge tagged AMBIGUOUS (relation: references) - confidence is low._
-- **What is the exact relationship between `Removed profiles.createChildAccount and /parent/children/add` and `createChildProfile`?**
+- **What is the exact relationship between `MVP final status: 28 routes build, 119 unit tests (9 files), 5 Playwright E2E files` and `Managua MVP implementation plan (6 phases, 60+ items)`?**
   _Edge tagged AMBIGUOUS (relation: conceptually_related_to) - confidence is low._

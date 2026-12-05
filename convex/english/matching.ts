@@ -257,13 +257,16 @@ function expectedTokens(expected: string, stage: Stage): ExpectedToken[] {
   return tokens;
 }
 
+/** L'âge qu'accepte la case « {age} » : un âge d'enfant (les mots-indices s'y règlent aussi). */
+export const CHILD_AGE = { min: 3, max: 16 } as const;
+
 /** Une case libre prend un ou deux mots entendus ; l'âge doit être un âge d'enfant. */
 function fillSlot(slot: string, heard: readonly string[], from: number): number {
   if (from >= heard.length) return 0;
   if (slot === "age" || slot === "number") {
     for (const size of [2, 1]) {
       const n = wordsToNumber(heard.slice(from, from + size));
-      if (n !== null && (slot === "number" || (n >= 3 && n <= 16))) return size;
+      if (n !== null && (slot === "number" || (n >= CHILD_AGE.min && n <= CHILD_AGE.max))) return size;
     }
     return 0;
   }
@@ -428,10 +431,67 @@ export interface SpellingJudgement {
   letters: LetterMark[];
   /** L'indice de la première lettre à reprendre, `null` si tout est juste. */
   firstWrong: number | null;
-  /** Lettres dites en trop, après le mot. */
+  /**
+   * Lettres dites en trop, où qu'elles soient (`alignLetters`), sauf une lettre
+   * redite tout de suite. Seules en faute, `firstWrong` montre la lettre qui
+   * aurait dû venir à leur place (la longueur du mot si elles sont à la fin).
+   */
   extra: number;
   /** L'enfant a dit le mot au lieu de l'épeler. */
   saidWord: boolean;
+}
+
+/**
+ * LES LETTRES ENTENDUES ALIGNÉES SUR LES LETTRES ATTENDUES (distance
+ * d'édition). Comparées place par place, une lettre perdue au milieu faisait
+ * tomber toute la suite : essai du 5 décembre 2026, « M. O. R. N. I. N. G. »
+ * transcrit « M-O-N-I-N-G » jugé 2 lettres sur 7. Aligné : 6 sur 7, le R
+ * manque. À coût égal, une lettre changée l'emporte sur un trou plus un ajout.
+ *
+ * Une lettre redite tout de suite (« R, R ») est un enfant qui se reprend : elle
+ * ne compte pas en trop (section 7 du programme). `extraAt` : la place, dans le
+ * mot, de la lettre qui aurait dû suivre la première lettre en trop.
+ */
+function alignLetters(
+  expected: readonly string[],
+  heard: readonly string[],
+): { letters: LetterMark[]; extra: number; extraAt: number | null } {
+  const rows = expected.length;
+  const cols = heard.length;
+  const cost: number[][] = Array.from({ length: rows + 1 }, (_, i) =>
+    Array.from({ length: cols + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  );
+  for (let i = 1; i <= rows; i += 1) {
+    for (let j = 1; j <= cols; j += 1) {
+      const change = cost[i - 1][j - 1] + (expected[i - 1] === heard[j - 1] ? 0 : 1);
+      cost[i][j] = Math.min(change, cost[i - 1][j] + 1, cost[i][j - 1] + 1);
+    }
+  }
+
+  const letters: LetterMark[] = new Array(rows);
+  let extra = 0;
+  let extraAt: number | null = null;
+  let i = rows;
+  let j = cols;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 && cost[i][j] === cost[i - 1][j - 1] + (expected[i - 1] === heard[j - 1] ? 0 : 1)) {
+      const got = heard[j - 1];
+      letters[i - 1] = { expected: expected[i - 1], heard: got, status: got === expected[i - 1] ? "ok" : "wrong" };
+      i -= 1;
+      j -= 1;
+    } else if (i > 0 && cost[i][j] === cost[i - 1][j] + 1) {
+      letters[i - 1] = { expected: expected[i - 1], heard: null, status: "missing" };
+      i -= 1;
+    } else {
+      const repeated = heard[j - 1] === heard[j - 2] || heard[j - 1] === heard[j];
+      if (!repeated) {
+        extra += 1;
+        extraAt = i;
+      }
+      j -= 1;
+    }
+  }
+  return { letters, extra, extraAt };
 }
 
 export function judgeSpelling(args: { word: string; transcript: string }): SpellingJudgement {
@@ -446,28 +506,27 @@ export function judgeSpelling(args: { word: string; transcript: string }): Spell
     heard.length <= 1 &&
     (spoken.includes(args.word.toLowerCase()) || (heard.length === 0 && spoken.some((w) => w.length >= 3)));
 
-  const letters: LetterMark[] = expected.map((letter, i) => {
-    const got = saidWord ? undefined : heard[i];
-    if (got === undefined) return { expected: letter, heard: null, status: "missing" };
-    return { expected: letter, heard: got, status: got === letter ? "ok" : "wrong" };
-  });
+  const { letters, extra, extraAt } = saidWord
+    ? { letters: expected.map((letter): LetterMark => ({ expected: letter, heard: null, status: "missing" })), extra: 0, extraAt: null }
+    : alignLetters(expected, heard);
 
   const right = letters.filter((l) => l.status === "ok").length;
-  const extra = saidWord ? 0 : Math.max(0, heard.length - expected.length);
   const firstIndex = letters.findIndex((l) => l.status !== "ok");
   const score = expected.length === 0 ? 0 : right / expected.length;
 
   let verdict: Verdict;
   if (saidWord) verdict = "retry";
   else if (right === expected.length && extra === 0) verdict = "ok";
-  else if (right * 2 >= expected.length) verdict = "close";
+  // « Presque » : la moitié des lettres au moins, et pas noyées dans des lettres
+  // parasites (sinon réciter l'alphabet donnerait « presque » pour BOY).
+  else if (right * 2 >= expected.length && extra * 2 <= expected.length) verdict = "close";
   else verdict = "retry";
 
   return {
     verdict,
     score: extra > 0 ? Math.max(0, score - 0.1) : score,
     letters,
-    firstWrong: firstIndex === -1 ? (extra > 0 ? expected.length : null) : firstIndex,
+    firstWrong: firstIndex !== -1 ? firstIndex : extraAt,
     extra,
     saidWord,
   };

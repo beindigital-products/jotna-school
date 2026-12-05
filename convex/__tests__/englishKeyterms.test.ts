@@ -23,6 +23,36 @@ describe("les mots-indices donnés à la transcription", () => {
     expect(terms.some((term) => term.includes("{"))).toBe(false);
   });
 
+  // Essai du 5 décembre 2026, voix d'enfant francophone simulée : « fifteen »
+  // seul, sans indice, transcrit « Fifth song ». La case libre accepte tout
+  // nombre, donc les nombres en indice ne transforment aucune erreur en réussite.
+  it("donne les nombres quand la réponse est un nombre libre", () => {
+    const lesson = getLesson("en1-2-how-many");
+    expect(lesson).not.toBeNull();
+    if (!lesson) return;
+    const terms = sttKeyterms(lesson, lessonItem(lesson.key, "y:3"));
+    expect(terms).toEqual(expect.arrayContaining(["fifteen", "fifty", "twenty", "hundred"]));
+  });
+
+  it("donne les âges d'enfant, et seulement eux, quand la réponse est un âge", () => {
+    const lesson = getLesson("en1-1-how-old");
+    expect(lesson).not.toBeNull();
+    if (!lesson) return;
+    const terms = sttKeyterms(lesson, lessonItem(lesson.key, "y:3"));
+    expect(terms).toEqual(expect.arrayContaining(["three", "six", "sixteen"]));
+    expect(terms).not.toContain("two");
+    expect(terms).not.toContain("seventeen");
+  });
+
+  it("donne les villes et les pays du voyage quand la réponse nomme un lieu", () => {
+    const lesson = getLesson("en2-1-my-friend");
+    expect(lesson).not.toBeNull();
+    if (!lesson) return;
+    const terms = sttKeyterms(lesson, lessonItem(lesson.key, "y:3"));
+    expect(terms).toEqual(expect.arrayContaining(["live", "thies", "dakar", "ziguinchor"]));
+    expect(terms.length).toBeLessThanOrEqual(50);
+  });
+
   it("ne donne rien pour une épellation : des lettres ne s'indicent pas", () => {
     const lesson = ENGLISH_CURRICULUM.find((l) => l.spell);
     expect(lesson).toBeDefined();

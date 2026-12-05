@@ -16,10 +16,33 @@
  */
 
 import type { EnglishLesson, LessonItem } from "./curriculum";
-import { normalizeEnglish, type SpeechJudgement } from "./matching";
+import { CHILD_AGE, normalizeEnglish, type SpeechJudgement } from "./matching";
 
 const MAX_TERMS = 50;
 const MAX_LENGTH = 20;
+
+/**
+ * LES CASES LIBRES ONT LEURS INDICES. Une réponse « {number} » ou « I live in
+ * {place} » accepte n'importe quel nombre, n'importe quel lieu : les donner en
+ * indice n'ouvre donc aucune erreur. Essai du 5 décembre 2026, voix d'enfant
+ * francophone simulée : « fifteen » seul, sans indice, transcrit « Fifth song ».
+ */
+const NUMBER_TERMS = [
+  "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
+  "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety", "hundred",
+];
+/** Les villes du Sénégal que diront les enfants, et les étapes du voyage de Pio. */
+const PLACE_TERMS = [
+  "dakar", "thies", "saint-louis", "ziguinchor", "kaolack", "touba", "mbour", "rufisque", "louga", "tambacounda",
+  "kolda", "fatick", "diourbel", "matam", "kedougou", "sedhiou", "kaffrine", "pikine", "guediawaye",
+  "senegal", "gambia", "ghana", "nigeria", "london",
+];
+const SLOT_TERMS: Readonly<Record<string, readonly string[]>> = {
+  "{number}": NUMBER_TERMS,
+  "{age}": NUMBER_TERMS.slice(CHILD_AGE.min - 1, CHILD_AGE.max),
+  "{place}": PLACE_TERMS,
+};
 
 export function sttKeyterms(lesson: EnglishLesson, item: LessonItem | null): string[] {
   if (!item || item.kind === "spell" || item.kind === "letter") return [];
@@ -31,7 +54,10 @@ export function sttKeyterms(lesson: EnglishLesson, item: LessonItem | null): str
   };
   // La réponse attendue d'abord : ses mots comptent le plus.
   for (const word of normalizeEnglish(item.expected.replace(/\{\w+\}/g, " "))) add(word);
+  // Le vocabulaire de la leçon passe avant les cases libres : la limite de 50
+  // ne doit jamais en retirer un mot (un autre mot dit doit rester écrit).
   for (const word of lesson.words) add(word.en);
+  for (const slot of item.expected.match(/\{\w+\}/g) ?? []) for (const term of SLOT_TERMS[slot] ?? []) add(term);
   return terms;
 }
 
