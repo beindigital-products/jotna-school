@@ -964,6 +964,17 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   await btn("Carte tourne à droite").click();
   await btn("Carte répète jusqu'à la pile").click();
   await btn("Carte avance").click();
+  await sleep(500);
+  // Programme long, grille au plus petit : la pastille de direction doit
+  // rester petite devant Bitou (sur iPhone, elle le cachait tout entier).
+  const badgeJ = await page.evaluate(() => {
+    const cell = document.querySelector("[data-testid=bitou-cell]")?.parentElement?.getBoundingClientRect();
+    const badge = document.querySelector("[data-testid=bitou-cell] [data-heading]")?.getBoundingClientRect();
+    const robot = document.querySelector("[data-testid=bitou-cell] img")?.getBoundingClientRect();
+    if (!cell || !badge || !robot) return null;
+    return { cell: Math.round(cell.width), badge: Math.round(badge.width), robot: Math.round(robot.height) };
+  });
+  await shot("J1b-grille-petite");
   await btn("Lancer le programme").click();
   await page.waitForSelector("[data-phase=won]", { timeout: 30000 });
   await sleep(400);
@@ -983,7 +994,7 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
   const cityOpen = await page.evaluate(() => document.querySelector("[data-node=n5-l1]")?.dataset.nodeState);
   const storedJ = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), KEY);
   await shot("J4-ville-ouverte");
-  report.J_passerelle = { pathJ, nodes: { p6: nodes["p14-l6"], n5: nodes["n5-l1"] }, rewardJ, repairJ, stageJ, cityOpen, bridgeSeen: storedJ.seen?.bridge5 === true };
+  report.J_passerelle = { pathJ, nodes: { p6: nodes["p14-l6"], n5: nodes["n5-l1"] }, badgeJ, rewardJ, repairJ, stageJ, cityOpen, bridgeSeen: storedJ.seen?.bridge5 === true };
   }
 
   report.frames500ms = await page.evaluate(() => new Promise((r) => { let c = 0; const t0 = performance.now(); const f = () => { c++; if (performance.now() - t0 > 500) r(c); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
@@ -1041,6 +1052,8 @@ const short = (src) => src.replace(/^.*\/(voix-code|sounds\/code|videos\/code)\/
     "station : le Gardien final (trois chemins, puis la liste) est battu, le cœur répare Bitou (état 7), le chef-d'œuvre, puis le diplôme parle": () => r.I_station.guardian6 && r.I_station.coeur && r.I_station.diploma && r.I_station.stage7 === "7" && !r.I_station.boxDiploma.overlap,
     [serial ? "station : sur le téléphone, rien ne passe sous le socle" : "station : sur un écran de 360 × 640, rien ne passe sous le socle"]: () => Object.values(r.I_station.boxes).every((b) => !b.overlap),
     "passerelle : l'élève entré à la ville commence par la passerelle, Pio la présente, la ville attend": () => r.J_passerelle.pathJ,
+    "grille rétrécie : la pastille de direction reste petite et Bitou reste visible dans sa case": () =>
+      !!r.J_passerelle.badgeJ && r.J_passerelle.badgeJ.badge <= r.J_passerelle.badgeJ.cell * 0.45 && r.J_passerelle.badgeJ.robot >= r.J_passerelle.badgeJ.cell * 0.6,
     "passerelle : la dernière étape se gagne, se récolte, puis « Les couleurs » met Bitou à l'état 5 et ouvre la ville": () =>
       r.J_passerelle.rewardJ && r.J_passerelle.repairJ && r.J_passerelle.stageJ === "5" && r.J_passerelle.cityOpen === "current" && r.J_passerelle.bridgeSeen,
     "aucun fichier son ou vidéo en erreur": () => r.mediaErrors.length === 0,

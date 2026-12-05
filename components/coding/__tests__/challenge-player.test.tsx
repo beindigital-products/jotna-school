@@ -3,7 +3,7 @@ import { MotionGlobalConfig } from "framer-motion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChallengePlayer } from "@/components/coding/challenge-player";
 import { CONSIGNES } from "@/lib/coding/consignes";
-import { LEVEL_1, type GridChallenge } from "@/lib/coding/curriculum";
+import { ALL_LESSONS, LEVEL_1, type GridChallenge } from "@/lib/coding/curriculum";
 import { playUrl } from "@/lib/voice-player";
 
 MotionGlobalConfig.skipAnimations = true;
@@ -305,5 +305,19 @@ describe("la fête d'un défi réussi", () => {
 
     expect(coachLine()).toBe("retour.choc");
     expect(burst()).toBeNull();
+  });
+
+  // Vu sur iPhone : la grille rétrécit quand le programme s'allonge, et une
+  // pastille de 24 px fixes couvrait toute la case, Bitou n'était plus visible.
+  it("garde la pastille de direction plus petite que la case, pour que Bitou reste visible", () => {
+    const repeat = ALL_LESSONS.find((l) => l.id === "n4-l2")!.challenges[0] as GridChallenge;
+    mount(repeat);
+
+    const badge = screen.getByRole("img", { name: /Bitou regarde/ });
+    const classes = badge.className.split(/\s+/);
+    expect(classes).not.toContain("size-6");
+    expect(classes).toContain("w-[40%]");
+    expect(classes).toContain("max-w-6");
+    expect(badge.querySelector("svg")?.getAttribute("class")).toContain("size-[70%]");
   });
 });
