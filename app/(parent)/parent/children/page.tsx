@@ -16,6 +16,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import type { VisibleClassName } from "@/convex/curriculum";
 import { CLASS_OPTIONS } from "@/components/dashboard/class-options";
 import { CodeChip } from "@/components/classroom/code-chip";
+import { EnglishLevelPicker } from "@/components/english/level-picker";
 import {
   Avatar,
   Button,
@@ -217,6 +218,10 @@ function ChildCard({ child }: { child: Child }) {
             </Notice>
           )}
         </div>
+      </div>
+
+      <div className="mt-4">
+        <EnglishLevelPicker studentId={child._id} />
       </div>
 
       <dl className="mt-4 space-y-4">

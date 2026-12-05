@@ -113,7 +113,8 @@ export type ItemImageGroup =
   | "lieux"
   | "solides"
   | "moments"
-  | "formes";
+  | "formes"
+  | "famille";
 
 export type ItemImage = {
   /** Minuscules, chiffres et tirets : c'est aussi le nom du fichier. */
@@ -522,6 +523,46 @@ export const ITEM_IMAGES: readonly ItemImage[] = [
   // Les moments de la journée (vague 2)
   { id: "apres-midi", alt: "L'après-midi", group: "moments", words: ["après-midi", "apres-midi"], emoji: [],
     about: "a square scene: a warm golden sun halfway down a bright sky over green fields, a few small white clouds, a lone acacia tree" },
+  // Le module « Anglais », étape 1 (vague 3, 4 décembre 2026) : ce que l'école,
+  // la maison, la famille et les repas nomment au CI-CP (docs/module-anglais.md).
+  { id: "porte", alt: "Une porte", group: "objets", words: ["porte"], english: ["door"], emoji: ["🚪"],
+    about: "a closed wooden door with a round brass doorknob, seen from the front, standing in its simple frame" },
+  { id: "ecole", alt: "Une école", group: "lieux", words: ["école", "ecole"], english: ["school"], emoji: ["🏫"],
+    about: "a small one-storey primary school building in West Africa, ochre walls, blue windows, a wooden door, a tin roof, seen from the front, no flag" },
+  { id: "tableau", alt: "Un tableau noir", group: "objets", words: ["tableau", "tableau noir"], english: ["board", "blackboard"], emoji: [],
+    about: "a dark green classroom chalkboard in a wooden frame, completely blank and empty, with a small ledge holding one stick of white chalk" },
+  { id: "pupitre", alt: "Un pupitre", group: "objets", words: ["pupitre", "table-banc"], english: ["desk"], emoji: [],
+    about: "a wooden school desk with its attached bench, the kind used in African primary schools, seen in three-quarter view" },
+  { id: "chambre", alt: "Une chambre", group: "lieux", words: ["chambre"], english: ["bedroom"], emoji: [],
+    about: "a cosy child's bedroom corner seen from the front: a single bed with a blue blanket and a white pillow, a small window above it, a round rug on the floor" },
+  { id: "cuisine", alt: "Une cuisine", group: "lieux", words: ["cuisine"], english: ["kitchen"], emoji: [],
+    about: "a simple kitchen corner seen from the front: a small cooking stove with a steaming pot on it, a shelf with two plates and a bowl, a small window" },
+  { id: "toilettes", alt: "Des toilettes", group: "lieux", words: ["toilettes", "toilette", "wc"], english: ["toilets", "toilet"], emoji: ["🚽"],
+    about: "a clean white toilet with its lid open and a small toilet paper roll on the wall, seen in three-quarter view" },
+  { id: "salon", alt: "Un salon", group: "lieux", words: ["salon"], english: ["living room"], emoji: ["🛋️"],
+    about: "a living room corner seen from the front: a comfortable orange sofa with two cushions, a low wooden table and a round rug" },
+  { id: "mere", alt: "Une mère", group: "famille", words: ["mère", "maman"], english: ["mother", "mum"], emoji: [],
+    about: "a smiling West African mother wearing a colourful patterned boubou and a matching headscarf, full body, standing, facing the viewer, friendly cartoon" },
+  { id: "pere", alt: "Un père", group: "famille", words: ["père", "papa"], english: ["father", "dad"], emoji: [],
+    about: "a smiling West African father wearing a long light-blue boubou and a small round cap, full body, standing, facing the viewer, friendly cartoon" },
+  { id: "soeur", alt: "Une sœur", group: "famille", words: ["sœur", "soeur"], english: ["sister"], emoji: [],
+    about: "a smiling West African girl about ten years old with braided hair and a yellow dress, full body, standing, facing the viewer, friendly cartoon" },
+  { id: "frere", alt: "Un frère", group: "famille", words: ["frère", "frere"], english: ["brother"], emoji: [],
+    about: "a smiling West African boy about eight years old in a green T-shirt and blue shorts, full body, standing, facing the viewer, friendly cartoon" },
+  // « mais » est aussi la conjonction : l'image ne vient qu'avec l'article (« le maïs »).
+  { id: "mais", alt: "Un épi de maïs", group: "aliments", words: ["maïs"], english: ["corn", "maize"], emoji: ["🌽"], ambiguousBare: true, bareInGroup: "aliments",
+    about: "a single yellow ear of corn (maize) with its green husk leaves partly open" },
+  { id: "couscous", alt: "Un bol de couscous", group: "aliments", words: ["couscous"], emoji: [],
+    about: "a round bowl full of fluffy yellow couscous grains with a wooden spoon" },
+  { id: "jus", alt: "Un verre de jus", group: "aliments", words: ["jus", "jus d'orange"], english: ["juice"], emoji: ["🧃"],
+    about: "a single tall glass of orange juice with a striped straw" },
+  { id: "petit-dejeuner", alt: "Le petit-déjeuner", group: "aliments", words: ["petit-déjeuner", "petit déjeuner"], english: ["breakfast"], emoji: [],
+    about: "a breakfast on a small tray: a bowl of creamy porridge, a piece of bread and a cup of tea, with a small rising sun drawn above to show the morning" },
+  // « déjeuner » et « dîner » sont aussi des verbes : image avec l'article seulement.
+  { id: "dejeuner", alt: "Le déjeuner", group: "aliments", words: ["déjeuner"], english: ["lunch"], emoji: [], ambiguousBare: true, bareInGroup: "aliments",
+    about: "a lunch: a plate of rice with a piece of fish and vegetables, with a bright sun high above to show midday" },
+  { id: "diner", alt: "Le dîner", group: "aliments", words: ["dîner"], english: ["dinner"], emoji: [], ambiguousBare: true, bareInGroup: "aliments",
+    about: "a dinner: a steaming bowl of soup and a piece of bread on a small table, with a crescent moon and two stars above to show the night" },
 ];
 
 /** Où les fichiers sont servis (dossier `public/objets/`). */

@@ -69,6 +69,16 @@ const TAP_POSES: PioState[] = ["hello", "cheer", "amazed", "encourage"];
 const IDLE_POSES: PioState[] = ["idle", "hello", "think", "amazed", "ask"];
 const IDLE_ROTATION_MS = 6000;
 
+/** Le module d'anglais, toujours ouvert : son médaillon (`docs/module-anglais.md`). */
+const ENGLISH_MODULE = {
+  key: "anglais",
+  title: "Pio in English",
+  href: "/student/anglais",
+  color: "#0369a1",
+  image: "/images/anglais/medallion.jpg",
+  enabled: true,
+} as const;
+
 export default function StudentHomePage() {
   // Tout se lit sur l'appareil (`hooks/use-student-data.ts`) : le camp
   // s'ouvre, et le bouton mène quelque part, avec ou sans réseau.
@@ -378,7 +388,10 @@ export default function StudentHomePage() {
  */
 function SideModules({ chest }: { chest: React.ReactNode }) {
   const modules = useStudentModules();
-  const open = (modules ?? []).filter((module_) => module_.enabled);
+  // L'ANGLAIS N'A PAS D'INTERRUPTEUR D'ÉCOLE : il est au programme officiel et
+  // ouvert à tout élève qui a accès à l'espace (`convex/english/access.ts`).
+  // Son médaillon vient donc toujours en premier, à droite de Pio.
+  const open = [ENGLISH_MODULE, ...(modules ?? []).filter((module_) => module_.enabled)];
   if (open.length === 0 && !chest) return null;
 
   const right = open.filter((_, i) => i % 2 === 0);
@@ -412,7 +425,7 @@ function ModuleMedallion({
   module_: { key: string; title: string; href: string; color: string };
   delay: number;
 }) {
-  const image = getModule(module_.key)?.medallion;
+  const image = module_.key === ENGLISH_MODULE.key ? ENGLISH_MODULE.image : getModule(module_.key)?.medallion;
   return (
     <motion.div
       initial={{ scale: 0.4, opacity: 0 }}

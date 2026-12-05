@@ -46,6 +46,7 @@ const GROUPS: readonly ItemImageGroup[] = [
   "solides",
   "moments",
   "formes",
+  "famille",
 ];
 
 const sample: ItemImage[] = [

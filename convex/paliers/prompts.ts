@@ -225,6 +225,7 @@ const ITEM_GROUP_LABELS: Record<string, string> = {
   solides: "solides",
   formes: "formes",
   moments: "moments de la journée",
+  famille: "famille",
 };
 
 export function tilePicturesRule(catalogue: readonly ItemImage[] = ITEM_IMAGES): string {
