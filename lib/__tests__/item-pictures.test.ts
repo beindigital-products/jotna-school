@@ -1212,7 +1212,7 @@ describe("la phrase d'un texte à trous (`sentence`)", () => {
   });
 
   it("une option sans image au milieu des autres les retire toutes (garde-fou d) : « Je dors dans mon ___. »", () => {
-    const result = explainTilePictures(["papa", "lit", "toto"], { prompt: "Complète la phrase.", choice: true, sentence: "Je dors dans mon ___." });
+    const result = explainTilePictures(["tonton", "lit", "toto"], { prompt: "Complète la phrase.", choice: true, sentence: "Je dors dans mon ___." });
     expect(result.recognized.map((picture) => picture?.id ?? null)).toEqual([null, "lit", null]);
     expect(result.guard).toBe("d");
   });

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useAction, useMutation, useQuery } from "convex/react";
 import {
+  Languages,
   Pencil,
   Printer,
   RefreshCw,
@@ -34,6 +35,7 @@ import {
   useAsyncAction,
 } from "@/components/dashboard/ui";
 import { CodeChip } from "./code-chip";
+import { EnglishLevelPicker } from "@/components/english/level-picker";
 
 /**
  * UNE CLASSE ET SES ÉLÈVES — partagé par l'espace professeur et l'espace
@@ -239,6 +241,17 @@ function StudentRow({
         <span className="text-xs text-stone-600">Connexion par e-mail</span>
       )}
       <div className="flex flex-wrap items-center print:hidden">
+        {/* Le niveau du voyage en anglais : le maître et le directeur le
+            choisissent ici, sans ouvrir la fiche (`components/english/level-picker`). */}
+        <FormDialog
+          trigger={<Languages className="h-4 w-4" aria-hidden />}
+          triggerVariant="ghost"
+          triggerLabel={`Niveau d'anglais de ${student.name}`}
+          title="Niveau d'anglais"
+          description={`Le point de départ de ${student.name} dans le voyage de Pio en anglais.`}
+        >
+          {() => <EnglishLevelPicker studentId={student.studentId} explainDenied />}
+        </FormDialog>
         {student.loginCode && (
           <ConfirmAction
             danger={false}

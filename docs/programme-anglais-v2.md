@@ -1,5 +1,9 @@
 # Programme d'anglais du CI au CM2, version 2 (proposition)
 
+Ce document décrit la matière « Anglais » (exercices écrits). Le module oral,
+où l'enfant parle et épelle à voix haute, a son propre programme :
+`docs/module-anglais.md`.
+
 État : proposition validée par le propriétaire le 26 octobre 2026, à faire relire
 par un professeur d'anglais. **Les cinq lots sont faits** (alphabet du CI et du CP,
 voix des lettres ; épellation, pluriel et possessifs du CE1 ; nombres de 20 à

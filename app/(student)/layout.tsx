@@ -73,7 +73,10 @@ function isFocusRoute(pathname: string): boolean {
     /^\/student\/arabe\/lecon/.test(pathname) ||
     // « Code avec Pio » est un jeu plein écran : son socle de cartes tient le
     // bas de l'écran, la barre de navigation passerait dessus.
-    /^\/student\/code/.test(pathname)
+    /^\/student\/code/.test(pathname) ||
+    // Tout le module d'anglais : c'est un monde à part (le voyage de Pio), avec
+    // son propre retour au camp ; la scène, les ballons et le micro prennent l'écran.
+    /^\/student\/anglais/.test(pathname)
   );
 }
 
