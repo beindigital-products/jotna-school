@@ -22,7 +22,8 @@ import { campItemImageSrc } from "@/lib/game-assets";
  */
 export function CampItems({ ownedItemIds }: { ownedItemIds: readonly string[] }) {
   const owned = new Set(ownedItemIds);
-  const items = SHOP_ITEMS.filter((item) => owned.has(item.id));
+  // Les objets de Bitou se posent près de lui, au camp du module de code.
+  const items = SHOP_ITEMS.filter((item) => item.owner === undefined && owned.has(item.id));
   if (items.length === 0) return null;
 
   return (

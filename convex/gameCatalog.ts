@@ -129,8 +129,14 @@ export type ShopItem = {
   rarity: CardRarity;
   /** Ce que l'objet fait au camp, dit à l'enfant. */
   description: string;
-  /** Où l'objet se pose autour de Pio (pourcentages du cadre de Pio). */
+  /**
+   * Où l'objet se pose : autour de Pio (pourcentages du cadre de Pio), ou,
+   * pour un objet de Bitou, au camp de « Code avec Pio » (pourcentages de la
+   * rangée où se tiennent Pio et Bitou, Bitou à droite).
+   */
   spot: { x: number; bottom: number; width: number };
+  /** Un objet pour Bitou : vendu seulement quand l'école a allumé « Code avec Pio ». */
+  owner?: "bitou";
 };
 
 export const SHOP_ITEMS: readonly ShopItem[] = [
@@ -166,8 +172,41 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
     description: "Pour regarder les étoiles, la nuit.",
     spot: { x: 25, bottom: 2, width: 12 },
   },
+  // Les objets de Bitou : posés autour de lui, au camp de « Code avec Pio ».
+  {
+    id: "caisse-outils",
+    name: "Caisse à outils",
+    price: 70,
+    rarity: "common",
+    description: "Les outils de Bitou, posés à ses pieds.",
+    spot: { x: 92, bottom: 0, width: 16 },
+    owner: "bitou",
+  },
+  {
+    id: "panneau-solaire",
+    name: "Panneau solaire",
+    price: 110,
+    rarity: "rare",
+    description: "Il recharge les piles de Bitou au soleil.",
+    spot: { x: 75, bottom: 68, width: 26 },
+    owner: "bitou",
+  },
+  {
+    id: "lanterne-etoile",
+    name: "Lanterne étoile",
+    price: 160,
+    rarity: "rare",
+    description: "Une lumière d'étoile qui veille au-dessus de Bitou.",
+    spot: { x: 92, bottom: 88, width: 14 },
+    owner: "bitou",
+  },
 ];
 
 export function findShopItem(itemId: string): ShopItem | undefined {
   return SHOP_ITEMS.find((item) => item.id === itemId);
+}
+
+/** Les objets que l'étal montre : ceux de Bitou seulement quand l'école a allumé son module. */
+export function shopItemsFor(codingEnabled: boolean): readonly ShopItem[] {
+  return codingEnabled ? SHOP_ITEMS : SHOP_ITEMS.filter((item) => item.owner === undefined);
 }

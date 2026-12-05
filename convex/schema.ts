@@ -1310,6 +1310,38 @@ export default defineSchema({
     // « qui est placé dans cette école ? » — la liste du tableau de bord.
     .index("by_school", ["schoolId"]),
 
+  // « Code avec Pio » : la progression d'un élève, un seul petit document (le
+  // même modèle que le jeu, `lib/coding/progress.ts`). Le serveur en est
+  // l'autorité : il ne l'écrit qu'après avoir rejoué la leçon (`coding/rules.ts`).
+  codingProgress: defineTable({
+    studentId: v.id("profiles"),
+    progress: v.object({
+      v: v.literal(1),
+      seen: v.record(v.string(), v.boolean()),
+      lessons: v.record(v.string(), v.object({ stars: v.number() })),
+      piles: v.number(),
+      energy: v.number(),
+      cauris: v.number(),
+      placed: v.optional(v.number()),
+    }),
+    updatedAt: v.number(),
+    /** La dernière leçon finie (le moment joué, même sans réseau) : elle prépare le coffre du jour. */
+    lastLessonAt: v.optional(v.number()),
+  }).index("by_student", ["studentId"]),
+
+  // Le pays où une école place un élève au code (1 à 6). Sans ligne, le pays de
+  // sa classe. Comme `arabicPlacement` : il appartient à l'école qui l'a posé.
+  codingPlacement: defineTable({
+    studentId: v.id("profiles"),
+    schoolId: v.id("schools"),
+    level: v.number(),
+    /** L'auteur du placement. Copié, jamais relu pour autoriser quoi que ce soit. */
+    updatedBy: v.id("profiles"),
+    updatedAt: v.number(),
+  })
+    .index("by_student_school", ["studentId", "schoolId"])
+    .index("by_school", ["schoolId"]),
+
   // LA MÉMORISATION D'UNE SOURATE — une ligne par (élève, sourate).
   //
   // POURQUOI PAS `arabicLessonProgress`. Une leçon se termine ; une sourate
@@ -1373,6 +1405,7 @@ export default defineSchema({
           v.literal("earn_stars"),
           v.literal("validate_palier"),
           v.literal("play_subject"),
+          v.literal("code_lesson"),
         ),
         label: v.string(),
         target: v.number(),
@@ -1520,6 +1553,10 @@ export default defineSchema({
       v.literal("chest"),
       v.literal("duplicate_card"),
       v.literal("purchase"),
+      // « Code avec Pio » : une leçon finie, rejouée par le serveur (`coding/progress.ts`).
+      v.literal("code"),
+      // Des cauris d'essai sur un déploiement de développement (`testSeedsCoding.ts`).
+      v.literal("seed"),
     ),
     refKey: v.string(),
     at: v.number(),

@@ -16,6 +16,7 @@
  *   useArabicPath         arabic.lessons.getPath
  *   useHifzState          arabic.memorization.getState
  *   useArabicLessonState  arabic.lessons.getLessonState
+ *   useCodingState        coding.progress.getState
  *   useWallet             economy.getMyWallet (en ligne seulement)
  *   useCardAlbum          economy.getMyCards (en ligne seulement)
  *
@@ -36,7 +37,9 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useOffline, useOfflineModel } from "@/components/offline/context";
-import type { OutboxEntry } from "@/lib/offline/types";
+import type { CodingRun, OutboxEntry } from "@/lib/offline/types";
+import { applyCompletion } from "@/convex/coding/rules";
+import { completeLesson as completeCodingLocally, type CodingProgress, type LessonReward, type SeenKey } from "@/lib/coding/progress";
 
 /** Les arguments d'une requête lue sur le web ; dans l'application, `"skip"`. */
 function onWeb<Args>(enabled: boolean, args: Args): Args | "skip" {
@@ -191,6 +194,29 @@ export function useArabicLessonState(lessonKey: string) {
 }
 
 /**
+ * « CODE AVEC PIO », tel que l'appareil le connaît. Allumé par l'école mais pas
+ * encore téléchargé : on attend s'il y a du réseau, on dit « pas disponible » sinon.
+ */
+function useCodingModel() {
+  const model = useOfflineModel();
+  const { connected } = useOffline();
+  if (model === undefined) return undefined;
+  if (!model) return null;
+  if (model.coding) return model.coding;
+  const enabled = model.modules.some((m) => m.key === "code_pio" && m.enabled);
+  return enabled && connected ? undefined : null;
+}
+
+/** L'état du module de code : allumé ou non, et la progression (`undefined` pendant le chargement). */
+export function useCodingState(): { enabled: boolean; progress: CodingProgress; name: string | null } | null | undefined {
+  const { enabled } = useOffline();
+  const coding = useCodingModel();
+  const server = useQuery(api.coding.progress.getState, onWeb(enabled, {}));
+  if (!enabled) return server;
+  return coding;
+}
+
+/**
  * LA BOURSE ET L'ALBUM : EN LIGNE SEULEMENT POUR L'INSTANT, sur le web comme
  * dans l'application (`docs/economie-du-jeu.md`). Le moteur hors ligne ne
  * connaît pas encore les cauris : ces requêtes lisent toujours le serveur.
@@ -262,6 +288,9 @@ export function useStudentActions() {
   const markLevelSeenOnline = useMutation(api.students.markLevelSeen);
   const markBadgesSeenOnline = useMutation(api.badges.markBadgesSeen);
   const recordAttemptOnline = useMutation(api.arabic.lessons.recordAttempt);
+  const completeCodingOnline = useMutation(api.coding.progress.completeLesson);
+  const markCodingSeenOnline = useMutation(api.coding.progress.markSeen);
+  const giveCodingPileOnline = useMutation(api.coding.progress.givePile);
   const completeLessonOnline = useMutation(api.arabic.lessons.completeLesson);
 
   const setSoundEnabled = useCallback(
@@ -337,8 +366,64 @@ export function useStudentActions() {
     [enabled, engine, requestSync, completeLessonOnline],
   );
 
+  /**
+   * « Code avec Pio » : finir une leçon. Sur le web, le serveur la rejoue et rend
+   * la récolte. Dans l'application, l'appareil la compte avec la règle du serveur
+   * (`coding/rules.ts`) et le serveur la rejoue à la synchronisation. Si le
+   * serveur refuse (ce que la règle de l'appareil n'aurait pas laissé passer),
+   * l'enfant voit sa récolte calculée sur place et la leçon reste à refaire.
+   */
+  const completeCodingLesson = useCallback(
+    async (progress: CodingProgress, lessonId: string, stars: number, runs: CodingRun[]): Promise<LessonReward> => {
+      const local = completeCodingLocally(progress, lessonId, stars).reward;
+      if (!enabled) {
+        try {
+          return (await completeCodingOnline({ lessonId, runs })).reward;
+        } catch (error) {
+          console.error("Code avec Pio : leçon refusée par le serveur", error);
+          return local;
+        }
+      }
+      const done = applyCompletion(progress, lessonId, runs);
+      engine?.enqueue({ kind: "codingLesson", lessonId, runs });
+      requestSync();
+      return done.ok ? done.reward : local;
+    },
+    [enabled, engine, requestSync, completeCodingOnline],
+  );
+
+  const markCodingSeen = useCallback(
+    (key: SeenKey) => {
+      if (!enabled) {
+        void markCodingSeenOnline({ key }).catch(() => {});
+        return;
+      }
+      engine?.enqueue({ kind: "codingSeen", key });
+      requestSync();
+    },
+    [enabled, engine, requestSync, markCodingSeenOnline],
+  );
+
+  const giveCodingPile = useCallback(() => {
+    if (!enabled) {
+      void giveCodingPileOnline({}).catch(() => {});
+      return;
+    }
+    engine?.enqueue({ kind: "codingPile" });
+    requestSync();
+  }, [enabled, engine, requestSync, giveCodingPileOnline]);
+
   return useMemo(
-    () => ({ setSoundEnabled, markLevelSeen, markBadgesSeen, recordArabicAttempt, completeArabicLesson }),
-    [setSoundEnabled, markLevelSeen, markBadgesSeen, recordArabicAttempt, completeArabicLesson],
+    () => ({
+      setSoundEnabled,
+      markLevelSeen,
+      markBadgesSeen,
+      recordArabicAttempt,
+      completeArabicLesson,
+      completeCodingLesson,
+      markCodingSeen,
+      giveCodingPile,
+    }),
+    [setSoundEnabled, markLevelSeen, markBadgesSeen, recordArabicAttempt, completeArabicLesson, completeCodingLesson, markCodingSeen, giveCodingPile],
   );
 }

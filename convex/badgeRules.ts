@@ -63,6 +63,10 @@ export type StudentSnapshot = {
   streakLongest: number;
   questsCompletedTotal: number;
   perfectQuestDays: number;
+  /** Étapes finies de « Code avec Pio » (leçons, Gardiens, ateliers, passerelles). */
+  codingLessonsDone: number;
+  /** Gardiens de « Code avec Pio » battus. */
+  codingGuardiansBeaten: number;
 };
 
 export type BadgeParams = Record<string, unknown>;
@@ -278,6 +282,24 @@ const RULES: Record<string, Rule> = {
       return n === 1 ? "Accomplis toutes les missions d'une journée" : `Accomplis toutes les missions de ${n} journées`;
     },
   },
+  coding_lessons_total: {
+    defaults: { count: 1 },
+    label: "Leçons finies avec Bitou",
+    evaluate: (s, p) => ({ value: s.codingLessonsDone, target: num(p, "count", 1) }),
+    text: (p) => {
+      const n = num(p, "count", 1);
+      return n === 1 ? "Finis ta première leçon avec Bitou" : `Finis ${n} leçons avec Bitou`;
+    },
+  },
+  coding_guardians_beaten: {
+    defaults: { count: 1 },
+    label: "Gardiens de Bitou battus",
+    evaluate: (s, p) => ({ value: s.codingGuardiansBeaten, target: num(p, "count", 1) }),
+    text: (p) => {
+      const n = num(p, "count", 1);
+      return n === 1 ? "Bats ton premier Gardien avec Bitou" : n >= 6 ? "Bats les 6 Gardiens de Bitou" : `Bats ${n} Gardiens avec Bitou`;
+    },
+  },
   // Les trois clés de l'ancien moteur, gardées pour les badges créés avec.
   complete_topic: {
     defaults: { count: 1 },
@@ -381,6 +403,9 @@ export type SnapshotInput = {
   streakLongest: number;
   questsCompletedTotal: number;
   perfectQuestDays: number;
+  /** « Code avec Pio » : étapes finies et Gardiens battus (0 sans le module). */
+  codingLessonsDone?: number;
+  codingGuardiansBeaten?: number;
   /** Décalage horaire en heures pour l'heure locale (Dakar : 0). */
   utcOffsetHours?: number;
 };
@@ -468,5 +493,7 @@ export function buildSnapshot(input: SnapshotInput): StudentSnapshot {
     streakLongest: input.streakLongest,
     questsCompletedTotal: input.questsCompletedTotal,
     perfectQuestDays: input.perfectQuestDays,
+    codingLessonsDone: input.codingLessonsDone ?? 0,
+    codingGuardiansBeaten: input.codingGuardiansBeaten ?? 0,
   };
 }

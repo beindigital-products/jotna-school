@@ -49,6 +49,8 @@ import {
 import { buildSnapshot, evaluateBadge } from "@/convex/badgeRules";
 import { badgeSnapshotInput } from "@/convex/badgeSnapshotRules";
 import { lessonScore, starsFor } from "@/convex/arabic/progressRules";
+import { applyCompletion, applySeen, isSeenKey, verifyLesson } from "@/convex/coding/rules";
+import { codingCounts, givePile } from "@/lib/coding/progress";
 import { hifzStates, isDue } from "@/convex/arabic/hifz";
 import { logTimeMs, rowsForExercise } from "./session-rules";
 import type {
@@ -342,6 +344,8 @@ export function buildModel(data: OfflineData, now: number) {
   // --- Les missions du jour ----------------------------------------------------
   const missionsEnabled = snapshot?.flags.missionsEnabled ?? true;
   const playable = content?.playableSubjects ?? [];
+  // Même tirage que le serveur (`quests.ensureRow`) : la mission avec Bitou n'existe qu'avec le module.
+  const codingEnabled = snapshot?.modules.some((m) => m.key === "code_pio" && m.enabled) ?? false;
   const questDays = new Map<string, { quests: Quest[]; baseBonus: number; baseCompleted: number; basePerfect: boolean }>();
   const dayRow = (dayKey: string) => {
     let row = questDays.get(dayKey);
@@ -358,7 +362,7 @@ export function buildModel(data: OfflineData, now: number) {
             subjectId: (q.subjectId as string | null) ?? undefined,
             subjectName: q.subjectName ?? undefined,
           }))
-        : pickDailyQuests({ seed: `${data.profileId}|${dayKey}`, subjects: playable });
+        : pickDailyQuests({ seed: `${data.profileId}|${dayKey}`, subjects: playable, codingEnabled });
       row = {
         quests,
         baseBonus: stored?.bonusStars ?? 0,
@@ -387,6 +391,16 @@ export function buildModel(data: OfflineData, now: number) {
         when,
       ).quests;
     }
+    // Une leçon de « Code avec Pio » jouée sans réseau, que le serveur ne
+    // reflète pas encore, avance la mission avec Bitou de son jour.
+    for (const entry of data.outbox) {
+      if (entry.event.kind !== "codingLesson" || !entryOverlays(entry, data.snapshotReceivedAt, now)) continue;
+      // Une preuve que le serveur refuserait ne compte pas non plus ici.
+      if (!verifyLesson(entry.event.lessonId, entry.event.runs).ok) continue;
+      const when = Math.min(entry.event.at, now);
+      const row = dayRow(timestampToYmd(when));
+      row.quests = applyQuestActivity(row.quests, { exercises: 0, stars: 0, palierValidated: false, codingLessons: 1 }, when).quests;
+    }
     for (const row of questDays.values()) {
       const owed = bonusStarsFor(completedCount(row.quests), row.quests.length);
       questBonusGained += Math.max(0, owed - row.baseBonus);
@@ -413,6 +427,9 @@ export function buildModel(data: OfflineData, now: number) {
         allDone: allQuestsDone(todayRow.quests),
       }
     : null;
+
+  // --- « Code avec Pio » (avant les trophées, qui comptent ses leçons) -----------
+  const coding = buildCoding(data, now);
 
   // --- Les trophées ------------------------------------------------------------
   const badgeCatalog: PackBadge[] = content?.badges ?? [];
@@ -461,6 +478,8 @@ export function buildModel(data: OfflineData, now: number) {
             streakLongest: shownStreak?.longest ?? 0,
             questsCompletedTotal: data.badgeInputs.questsCompletedTotal + questsNewlyCompleted,
             perfectQuestDays: data.badgeInputs.perfectQuestDays + perfectDaysGained,
+            // « Code avec Pio » : la progression de l'appareil, leçons jouées sans réseau comprises.
+            ...(coding?.enabled ? codingCounts(coding.progress) : {}),
           }),
         )
       : null;
@@ -579,6 +598,7 @@ export function buildModel(data: OfflineData, now: number) {
     badgeProgress,
     deservedLocally,
     arabic,
+    coding,
   };
 }
 
@@ -709,4 +729,31 @@ function buildArabic(data: OfflineData, now: number) {
       };
     },
   };
+}
+
+// ===========================================================================
+// « CODE AVEC PIO » — `coding.progress.getState`, avec les leçons, cinématiques
+// et piles jouées sur l'appareil depuis. Les mêmes règles que le serveur
+// (`convex/coding/rules.ts`) : une leçon que le serveur refuserait ne compte pas
+// ici non plus.
+// ===========================================================================
+
+function buildCoding(data: OfflineData, now: number) {
+  const snap = data.coding;
+  if (!snap) return null;
+  let progress = snap.progress;
+  for (const entry of data.outbox) {
+    if (!entryOverlays(entry, data.codingReceivedAt, now)) continue;
+    const event = entry.event;
+    if (event.kind === "codingLesson") {
+      const done = applyCompletion(progress, event.lessonId, event.runs);
+      if (done.ok) progress = done.progress;
+    } else if (event.kind === "codingSeen") {
+      if (isSeenKey(event.key)) progress = applySeen(progress, event.key) ?? progress;
+    } else if (event.kind === "codingPile") {
+      progress = givePile(progress);
+    }
+  }
+  // Un état gardé avant l'ajout du nom n'en a pas : le diplôme s'en passe.
+  return { enabled: snap.enabled, progress, name: snap.name ?? null };
 }
