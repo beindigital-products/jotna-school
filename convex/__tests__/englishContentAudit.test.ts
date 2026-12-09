@@ -129,7 +129,12 @@ describe("audit du contenu : les jeux", () => {
           if (!word) continue;
           expect(word.kind === "action" || word.kind === "thing", `${lesson.key} ${word.key}`).toBe(true);
           expect(round.options.map((option) => option.itemKey), lesson.key).toContain(round.target.itemKey);
-          expect(pioSaysOrder(word, round.trap).startsWith("Pio says") !== round.trap, lesson.key).toBe(true);
+          const order = pioSaysOrder(word, round.trap);
+          expect(order.startsWith("Pio says") !== round.trap, lesson.key).toBe(true);
+          // Un verbe qui demande un complément n'est jamais dit seul (« Open! »).
+          if (["open", "close", "clean", "go", "look"].includes(word.en)) {
+            expect(order.toLowerCase().replace(/^pio says: /, ""), `${lesson.key} ${word.key}`).not.toBe(`${word.en}!`);
+          }
         }
       }
     }
