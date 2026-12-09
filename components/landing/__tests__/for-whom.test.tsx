@@ -38,6 +38,17 @@ describe("« Pour les adultes » : un aperçu interactif par espace", () => {
     expect(within(school).getByLabelText("Professeur de la classe CE1 A")).toBeTruthy();
   });
 
+  it("ouvre les élèves d'une classe de l'école et en ajoute un", () => {
+    render(<ForWhom />);
+    fireEvent.click(screen.getByRole("button", { name: "École" }));
+    const school = preview("école");
+    fireEvent.click(within(school).getByRole("button", { name: "Élèves de la classe CE2 A" }));
+    expect(within(school).getByText(/31 élèves/)).toBeTruthy();
+    fireEvent.click(within(school).getByRole("button", { name: "Ajouter un élève" }));
+    expect(within(school).getByText("Nouvel élève 1")).toBeTruthy();
+    expect(within(school).getByText(/32 élèves/)).toBeTruthy();
+  });
+
   it("dit que l'écran est un exemple", () => {
     render(<ForWhom />);
     expect(screen.getByText("Exemple d'écran")).toBeTruthy();

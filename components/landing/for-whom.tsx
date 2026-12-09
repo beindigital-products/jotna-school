@@ -58,7 +58,7 @@ const SPACES: Space[] = [
       "Chaque classe confiée à un professeur",
       "Des modules à activer, comme Arabe & Coran",
     ],
-    hint: "Confiez la classe de CM2 B à un professeur, invitez-en un autre.",
+    hint: "Confiez la classe de CM2 B à un professeur, ouvrez les élèves d'une classe.",
     Preview: SchoolPreview,
   },
 ];
