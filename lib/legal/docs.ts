@@ -261,6 +261,7 @@ const confidentialite: LegalDoc = {
       title: "La voix des enfants",
       blocks: [
         "Dans le module d'arabe, l'enfant peut appuyer sur un bouton pour répéter un mot. Le micro ne s'ouvre qu'à ce moment, pendant huit secondes au plus. L'enregistrement part vers le service de transcription d'ElevenLabs, qui rend un texte. Jotna ne conserve ni l'enregistrement ni la transcription. Il garde seulement la date, l'exercice et le fait que la réponse était juste ou non.",
+        "Le module d'anglais fonctionne de la même façon : l'enfant appuie sur un bouton pour répéter ou répondre, et le micro s'ouvre six secondes au plus. L'enregistrement part vers ElevenLabs pour être transcrit en anglais. Jotna ne conserve ni l'enregistrement ni la transcription. Il garde seulement la date, l'exercice, le fait que la réponse était juste ou non, et une note de proximité.",
         "La voix de Pio est une voix de synthèse fabriquée à partir des textes du parcours, jamais à partir de données sur un enfant.",
       ],
     },
