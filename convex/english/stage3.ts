@@ -135,8 +135,8 @@ export const STAGE_3: StageSpec = {
             words: ["smartphone", "tablet", "computer"],
             scene: [
               ["F", "Who has got a tablet?", "Qui a une tablette ?"],
-              ["P", "I've got a smartphone!", "J'ai un téléphone !"],
-              ["Y", "I have got a computer.", "J'ai un ordinateur.", "I have got a {word}."],
+              ["P", "I've got a smartphone. And you?", "J'ai un téléphone. Et toi ?"],
+              ["Y", "I have got a tablet.", "J'ai une tablette.", "I have got a {word}."],
             ],
           },
         ],
@@ -200,7 +200,7 @@ export const STAGE_3: StageSpec = {
             scene: [
               ["F", "What's your father's name?", "Comment s'appelle ton père ?"],
               ["P", "My father's name is Ibrahima.", "Mon père s'appelle Ibrahima."],
-              ["F", "How old are you?", "Quel âge as-tu ?"],
+              ["F", "And you? What's your father's name?", "Et toi ? Comment s'appelle ton père ?"],
               ["Y", "My father's name is Moussa.", "Mon père s'appelle Moussa.", "My father's name is {name}."],
             ],
           },
@@ -438,7 +438,7 @@ export const STAGE_3: StageSpec = {
         title: "La carte de membre du club de Tunde",
         scene: [
           ["F", "Your club card! Name, town, age.", "Ta carte du club ! Prénom, ville, âge."],
-          ["P", "Spell your town, please.", "Épelle ta ville, s'il te plaît."],
+          ["P", "What's your name? Where do you live?", "Comment tu t'appelles ? Où habites-tu ?"],
           ["Y", "My name is Awa. I live in Dakar.", "Je m'appelle Awa. J'habite à Dakar.", "My name is {name}. I live in {place}."],
           ["F", "How old are you?", "Quel âge as-tu ?"],
           ["Y", "I'm eleven.", "J'ai onze ans.", "I am {age}."],
