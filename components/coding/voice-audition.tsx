@@ -33,6 +33,10 @@ const GROUPS: readonly { title: string; prefixes: readonly string[] }[] = [
     title: "Les mini-jeux : la routine, l'atelier, la capsule « Citoyen »",
     prefixes: ["routine.", "atelier.", "citoyen", "nombre.", "graine.", "reaction.", "acteur.", "flou.", "event.", "duo.", "chevre.", "catch.", "coord.", "tri.", "score.", "mdp.", "polygone.", "liste.", "devine.", "reseau.", "label.", "train.", "infox.", "texte."],
   },
+  {
+    title: "Les données, les machines et l'IA",
+    prefixes: ["objet.", "choix.", "paquet.", "panier.", "partie.", "geste.", "capteur.", "jour.", "moment.", "question."],
+  },
   { title: "Les retours de Pio", prefixes: ["retour."] },
   { title: "L'aide", prefixes: ["aide."] },
   { title: "La récolte et le diplôme", prefixes: ["recolte.", "diplome"] },

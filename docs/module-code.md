@@ -697,13 +697,16 @@ navigation disparaît pendant la partie, et le bouton de retour du camp ramène
 
 ### La voix : aucun énoncé sans son
 
-Chaque énoncé et chaque retour de Pio est dit. Les 373 phrases sont dans
+Chaque énoncé et chaque retour de Pio est dit. Les 594 phrases sont dans
 `lib/coding/consignes.ts`, et chacune a son fichier dans `public/voix-code/`.
 `lib/__tests__/codingStationLevel.test.ts` casse si un fichier manque, pour
 n'importe quel pays.
 
 - La voix de Pio est celle de l'application : Steve (`jfEwztGDkpbpy89xeku6`),
-  modèle `elevenlabs/eleven-v4`, par le serveur `studio`.
+  modèle `elevenlabs/eleven-v4`, par le serveur `studio` ou par le Vercel AI
+  Gateway de l'équipe be-in-digital (`generateSpeech` du SDK `ai`, clé
+  `AI_GATEWAY_API_KEY`) : les 184 phrases des données, des machines et de l'IA
+  ont été faites ainsi le 9 décembre 2026.
 - Chaque phrase est JOUÉE, pas lue. Le texte envoyé au modèle commence par une
   indication de jeu entre crochets, que le modèle ne prononce pas :
   `[joyeux, fier, chaleureux] Bravo ! Bitou a sa pile.` Sans indication, la
