@@ -21,6 +21,8 @@ télécharge pour jouer sans réseau, et rien ne s'écrit sur l'appareil.
 - Entendre Pio lire les consignes (CI, CP) et toutes les voix du module
   Arabe & Coran.
 - Suivre les leçons d'arabe et l'alphabet.
+- Jouer à « Code avec Pio », quand l'école l'a allumé : leçons, cinématiques,
+  récolte et voix (`docs/module-code.md`, §12).
 - Couper ou remettre les sons.
 
 ## Ce qui demande le réseau
@@ -54,6 +56,8 @@ Quand le réseau est là, l'application remplit l'appareil
   moins une fois par jour ;
 - de quoi calculer les trophées (`offline/pack:badgeInputs`) et, quand l'école
   a allumé le module, le chemin d'arabe (`offline/pack:arabicSnapshot`) ;
+- quand l'école a allumé « Code avec Pio », la progression du module
+  (`coding/progress:getState`, gardée dans `pack/coding.json`) ;
 - la voix de Pio (plus bas) ;
 - les paliers que personne n'a encore ouverts. `offline/prefetch:preparePaliers`
   les génère, trois par appel, par le même chemin qu'une ouverture en ligne
@@ -82,6 +86,7 @@ fonctions pures que le serveur :
 | Missions du jour | `convex/questRules.ts` |
 | Trophées | `convex/badgeRules.ts`, `convex/badgeSnapshotRules.ts` |
 | Arabe | `convex/arabic/progressRules.ts` |
+| Code avec Pio | `convex/coding/rules.ts` |
 
 Une règle changée l'est donc des deux côtés. Les pages lisent par
 `hooks/use-student-data.ts`, jamais Convex directement : le hook prend le
@@ -91,7 +96,9 @@ moteur dans l'application, la requête Convex sur le web.
 
 Chaque geste est écrit dans un fichier de l'appareil : une séance de palier
 (réponses, indices, fin), une tentative d'arabe, une leçon terminée, le
-réglage des sons, un niveau ou des trophées déjà vus. Quand Convex répond et
+réglage des sons, un niveau ou des trophées déjà vus. Pour « Code avec Pio » :
+une leçon finie avec ses programmes, une cinématique vue, une pile donnée à
+Bitou. Quand Convex répond et
 reconnaît l'enfant, l'application envoie chaque entrée à
 `offline/sync:apply`, la plus ancienne d'abord.
 
@@ -104,7 +111,9 @@ Le serveur rejoue tout :
 - un envoi qui repart ne double rien. La séance se retrouve par
   `palierAttempts.clientSessionId` (et `syncedLogLength` pour ce qui en est
   déjà écrit), la tentative d'arabe par `arabicAttempts.clientEventId`, la
-  fin de leçon par `offlineReceipts` ;
+  fin de leçon et les gestes de « Code avec Pio » par `offlineReceipts` ;
+- il rejoue chaque programme de « Code avec Pio » avec le moteur du jeu avant
+  de donner étoiles et cauris ;
 - une entrée de plus de 120 jours est refusée (`MAX_EVENT_AGE_MS`) ;
 - le paywall ne bloque pas l'envoi. Ce qu'un enfant a fait pendant que son
   accès était ouvert s'écrit, même si l'abonnement de l'école a expiré depuis.

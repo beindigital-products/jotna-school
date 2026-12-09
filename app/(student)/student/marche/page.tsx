@@ -4,7 +4,7 @@ import { useState } from "react";
 import { MarketStall } from "@/components/student/game/market-stall";
 import { Pio } from "@/components/student/pio";
 import type { ShopItem } from "@/convex/gameCatalog";
-import { useEconomyActions, useWallet } from "@/hooks/use-student-data";
+import { useEconomyActions, useStudentModules, useWallet } from "@/hooks/use-student-data";
 import { kidMessages } from "@/lib/kidCopy";
 import { pioSays } from "@/lib/pioCopy";
 import { getSoundEnabledLocal, playCorrect } from "@/lib/sounds";
@@ -26,6 +26,8 @@ export default function StudentMarketPage() {
   const { online, buyItem } = useEconomyActions();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // « Code avec Pio » allumé pour l'école : l'étal vend aussi pour Bitou.
+  const codingEnabled = (useStudentModules() ?? []).some((module_) => module_.key === "code_pio" && module_.enabled);
 
   async function buy(item: ShopItem) {
     if (busyId) return;
@@ -33,7 +35,7 @@ export default function StudentMarketPage() {
     setNotice(null);
     try {
       await buyItem(item.id);
-      setNotice(pioSays.marketBought(item.name));
+      setNotice(item.owner === "bitou" ? `${item.name} : posé près de Bitou !` : pioSays.marketBought(item.name));
       if (getSoundEnabledLocal()) void playCorrect();
       try {
         navigator.vibrate?.(12);
@@ -77,6 +79,7 @@ export default function StudentMarketPage() {
         busyId={busyId}
         notice={notice}
         onBuy={buy}
+        codingEnabled={codingEnabled}
       />
     </div>
   );

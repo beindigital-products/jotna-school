@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ACK_GRACE_MS, buildModel, sessionIsDirty } from "../model";
 import { gradeSession, type LocalLogEntry } from "../session-rules";
+import { findLesson as findCodingLesson } from "@/lib/coding/curriculum";
+import { initialProgress as initialCodingProgress, type CodingProgress } from "@/lib/coding/progress";
 import type {
   ArabicSnapshot,
   ContentPack,
@@ -122,6 +124,8 @@ function data(overrides: Partial<OfflineData> = {}): OfflineData {
     badgeInputs: null,
     arabic: null,
     arabicReceivedAt: 0,
+    coding: null,
+    codingReceivedAt: 0,
     sessions: [],
     outbox: [],
     localBadges: [],
@@ -323,5 +327,103 @@ describe("le module d'arabe sans réseau", () => {
     const row = model.arabic!.path.progress.find((p) => p.lessonKey === "alif-ba");
     expect(row).toMatchObject({ status: "completed", stars: 3 });
     expect(model.arabic!.lessonState("alif-ba").mastery).toEqual({ "recognizeName:alif": 1, "write:alif": 0.8 });
+  });
+});
+
+describe("« Code avec Pio » sur l'appareil", () => {
+  const start: CodingProgress = {
+    ...initialCodingProgress,
+    seen: { ...initialCodingProgress.seen, discovery: true, firstPile: true },
+  };
+  const coding = { enabled: true as const, progress: start, name: "Awa Diop" };
+  const honestRuns = findCodingLesson("n1-l1")!.challenges.map((challenge) =>
+    challenge.kind === "grid" ? { attempts: 1, hints: 0, program: challenge.solution } : { attempts: 1, hints: 0 },
+  );
+  const entry = (seq: number, event: OutboxEntry["event"]): OutboxEntry => ({ seq, event });
+
+  it("compte une leçon jouée sans réseau avec la règle du serveur, et une pile donnée", () => {
+    const model = buildModel(
+      data({
+        coding,
+        codingReceivedAt: NOW - DAY,
+        outbox: [
+          entry(1, { kind: "codingLesson", id: "c1", at: NOW - 1000, lessonId: "n1-l1", runs: honestRuns }),
+          entry(2, { kind: "codingPile", id: "c2", at: NOW - 500 }),
+        ],
+      }),
+      NOW,
+    );
+    expect(model.coding?.progress.lessons["n1-l1"]?.stars).toBe(3);
+    // Une pile gagnée par la leçon, puis donnée à Bitou.
+    expect(model.coding?.progress.energy).toBe(start.energy + 1);
+    // Le nom du diplôme voyage avec l'état gardé sur l'appareil.
+    expect(model.coding?.name).toBe("Awa Diop");
+  });
+
+  it("ne compte pas une leçon que le serveur refuserait (programme qui n'arrive pas)", () => {
+    const forged = honestRuns.map((run, rank) => (rank === 0 ? { ...run, program: [] } : run));
+    const model = buildModel(
+      data({
+        coding,
+        codingReceivedAt: NOW - DAY,
+        outbox: [entry(1, { kind: "codingLesson", id: "c1", at: NOW - 1000, lessonId: "n1-l1", runs: forged })],
+      }),
+      NOW,
+    );
+    expect(model.coding?.progress.lessons["n1-l1"]).toBeUndefined();
+  });
+
+  it("sans paquet du module, rien à montrer", () => {
+    expect(buildModel(data(), NOW).coding).toBeNull();
+  });
+
+  it("une leçon jouée sans réseau avance la mission avec Bitou et mérite le trophée de la première leçon", () => {
+    const pack = content();
+    const withCodeBadge = {
+      ...pack,
+      badges: [
+        ...pack.badges,
+        { ...pack.badges[0], _id: "badge-code", name: "Première leçon avec Bitou", condition: "coding_lessons_total", conditionParams: { count: 1 } },
+      ],
+    } as ContentPack;
+    const model = buildModel(
+      data({
+        snapshot: snapshot({
+          modules: [{ key: "code_pio", enabled: true }],
+          missions: [
+            {
+              dayKey: "2026-10-02",
+              bonusStars: 0,
+              quests: [{ key: "q3", type: "code_lesson", label: "Fais une leçon avec Bitou", target: 1, progress: 0 }],
+            },
+          ],
+        } as unknown as Partial<Snapshot>),
+        content: withCodeBadge,
+        coding,
+        codingReceivedAt: NOW - DAY,
+        badgeInputs: { fetchedAt: NOW - DAY, attempts: [], questsCompletedTotal: 0, perfectQuestDays: 0, missionDays: [] },
+        outbox: [entry(1, { kind: "codingLesson", id: "c1", at: NOW - 1000, lessonId: "n1-l1", runs: honestRuns })],
+      }),
+      NOW,
+    );
+    expect(model.daily!.quests[0]).toMatchObject({ type: "code_lesson", progress: 1 });
+    expect(model.deservedLocally).toContain("badge-code");
+  });
+
+  it("une preuve fausse n'avance pas la mission", () => {
+    const forged = honestRuns.map((run, rank) => (rank === 0 ? { ...run, program: [] } : run));
+    const model = buildModel(
+      data({
+        snapshot: snapshot({
+          modules: [{ key: "code_pio", enabled: true }],
+          missions: [{ dayKey: "2026-10-02", bonusStars: 0, quests: [{ key: "q3", type: "code_lesson", label: "", target: 1, progress: 0 }] }],
+        } as unknown as Partial<Snapshot>),
+        coding,
+        codingReceivedAt: NOW - DAY,
+        outbox: [entry(1, { kind: "codingLesson", id: "c1", at: NOW - 1000, lessonId: "n1-l1", runs: forged })],
+      }),
+      NOW,
+    );
+    expect(model.daily!.quests[0].progress).toBe(0);
   });
 });

@@ -136,6 +136,25 @@ export const offlineEventValidator = v.union(
     at: v.number(),
     badgeIds: v.array(v.id("badges")),
   }),
+  // « Code avec Pio » : une leçon finie sur l'appareil, avec ses preuves (les
+  // programmes gagnants). Le serveur la REJOUE à la synchronisation comme en
+  // ligne (`coding/rules.ts`) ; une preuve fausse est refusée pour de bon.
+  v.object({
+    kind: v.literal("codingLesson"),
+    id: v.string(),
+    at: v.number(),
+    lessonId: v.string(),
+    runs: v.array(
+      v.object({
+        attempts: v.number(),
+        hints: v.number(),
+        program: v.optional(v.any()),
+        lines: v.optional(v.any()),
+      }),
+    ),
+  }),
+  v.object({ kind: v.literal("codingSeen"), id: v.string(), at: v.number(), key: v.string() }),
+  v.object({ kind: v.literal("codingPile"), id: v.string(), at: v.number() }),
 );
 
 export type OfflineEvent = Infer<typeof offlineEventValidator>;

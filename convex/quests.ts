@@ -7,6 +7,7 @@ import { isHiddenClass } from "./curriculum";
 import { timestampToYmd, todayYmd } from "./streakRules";
 import { readStudentPreferences, type StudentPreferences } from "./students";
 import { rewardQuests } from "./economy";
+import { moduleAccessForProfile } from "./modules";
 import {
   QUEST_BONUS_CAP,
   allDone,
@@ -81,9 +82,13 @@ async function ensureRow(ctx: MutationCtx, studentId: Id<"profiles">, dayKey: st
   const existing = await todayRow(ctx, studentId, dayKey);
   if (existing) return existing;
 
+  // « Code avec Pio » allumé pour son école : une mission avec Bitou peut tomber.
+  // Un MutationCtx offre toutes les lectures d'un QueryCtx (même conversion que `coding/progress.ts`).
+  const coding = await moduleAccessForProfile(ctx as unknown as QueryCtx, await ctx.db.get(studentId), "code_pio");
   const quests = pickDailyQuests({
     seed: `${studentId}|${dayKey}`,
     subjects: await playableSubjects(ctx),
+    codingEnabled: coding.enabled,
   });
   const id = await ctx.db.insert("dailyMissions", {
     studentId,
@@ -202,6 +207,8 @@ export async function recordQuestActivity(
     stars: number;
     palierValidated: boolean;
     subjectId?: Id<"subjects">;
+    /** Une leçon de « Code avec Pio » finie (`convex/coding/progress.ts`). */
+    codingLessons?: number;
   },
   at: number,
 ) {
@@ -222,6 +229,7 @@ export async function recordQuestActivity(
       stars: activity.stars,
       palierValidated: activity.palierValidated,
       subjectId: activity.subjectId as string | undefined,
+      codingLessons: activity.codingLessons,
     },
     when,
   );
