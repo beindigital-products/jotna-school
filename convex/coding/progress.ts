@@ -34,12 +34,13 @@ import {
   givePile as givePileRule,
   guardianSeenKey,
   initialProgress,
+  recordOf,
   type CodingProgress,
 } from "../../lib/coding/progress";
 import {
   applyCompletion,
   applySeen,
-  caurisTarget,
+  caurisTargetFor,
   isPlacementLevel,
   isSeenKey,
   placementForClass,
@@ -158,12 +159,12 @@ export async function completeLessonFor(
   at: number,
 ) {
   if (runs.length > 12) return { ok: false as const, reason: "too_many_runs" };
-  const done = applyCompletion(await progressOf(ctx, student), lessonId, runs);
+  const done = applyCompletion(await progressOf(ctx, student), lessonId, runs, Math.min(at, Date.now()));
   if (!done.ok) return done;
   await save(ctx, student._id, done.progress);
   await creditCauris(ctx, student._id, {
     refKey: `code:${lessonId}`,
-    target: caurisTarget(done.progress.lessons[lessonId].stars),
+    target: caurisTargetFor(lessonId, recordOf(done.progress, lessonId)?.stars ?? done.stars),
     reason: "code",
     at,
   });

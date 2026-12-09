@@ -17,7 +17,18 @@ import { MotionConfig } from "framer-motion";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import type { CodingRun } from "@/lib/offline/types";
 import { CINEMATICS, type BitouStage, type CinematicId } from "@/lib/coding/assets";
-import { LEVELS, challengeId, findLesson, lessonCountry, levelByNumber, levelOf, lessonLabel, type Lesson } from "@/lib/coding/curriculum";
+import {
+  LEVELS,
+  challengeId,
+  findLesson,
+  lessonCountry,
+  levelByNumber,
+  levelOf,
+  lessonLabel,
+  type GridChallenge,
+  type Lesson,
+} from "@/lib/coding/curriculum";
+import { dailyId, generateChallenge, nextTier, practiceOf, todayKey, type Tier } from "@/lib/coding/generator";
 import {
   bitouStage,
   bridgeRepairPending,
@@ -28,6 +39,7 @@ import {
   givePile,
   guardianSeenKey,
   initialProgress,
+  isDone,
   lessonStars,
   markSeen,
   parseProgress,
@@ -156,13 +168,18 @@ function LessonFlow({
   stage,
   onExit,
   onFinish,
+  showcase: given,
 }: {
   lesson: Lesson;
   stage: BitouStage;
   onExit: () => void;
   onFinish: (stars: number, runs: CodingRun[]) => void;
+  /** « Je montre » : une grille voisine que Pio résout avant la première de la leçon. */
+  showcase?: GridChallenge | null;
 }) {
-  const [step, setStep] = useState<"story" | number>(lesson.story ? "story" : 0);
+  // Gardée à l'entrée : la leçon finie, la progression change, pas la grille montrée.
+  const [showcase] = useState(given);
+  const [step, setStep] = useState<"story" | "show" | number>(lesson.story ? "story" : showcase ? "show" : 0);
   const [stars, setStars] = useState<number[]>([]);
   // Les preuves de chaque défi, que le serveur rejoue : essais, aides, programme gagnant.
   const [runs, setRuns] = useState<CodingRun[]>([]);
@@ -177,18 +194,38 @@ function LessonFlow({
           story={lesson.story}
           stage={stage}
           total={total}
-          onStart={() => setStep(0)}
+          onStart={() => setStep(showcase ? "show" : 0)}
           onExit={onExit}
         />
       </div>
     );
   }
 
-  const rank = step === "story" ? 0 : step;
+  const country = lessonCountry(lesson.id);
+  if (step === "show" && showcase) {
+    return (
+      <div className="min-h-dvh" data-screen="challenge" data-showcase>
+        <ChallengePlayer
+          key={`montre-${showcase.level.id}`}
+          challenge={showcase}
+          showcase
+          country={country}
+          stage={stage}
+          title={lesson.title}
+          label={lessonLabel(lesson)}
+          index={1}
+          total={lesson.challenges.length + 1}
+          onExit={onExit}
+          onDone={() => setStep(0)}
+        />
+      </div>
+    );
+  }
+
+  const rank = typeof step === "number" ? step : 0;
   const challenge = lesson.challenges[rank];
   if (!challenge) return null;
   // En CI, la troisième étoile ne regarde pas le nombre de cartes ; ensuite, si.
-  const country = lessonCountry(lesson.id);
   const done = (run: ChallengeRun) => {
     const next = [...stars, challengeStars(country >= 2 ? run : { attempts: run.attempts, hints: run.hints })];
     const evidence: CodingRun = { attempts: run.attempts, hints: run.hints };
@@ -257,6 +294,51 @@ function LessonFlow({
 }
 
 // ---------------------------------------------------------------------------
+// L'entraînement : des grilles neuves, sans fin
+// ---------------------------------------------------------------------------
+
+/** Les défis d'une manche d'entraînement : la barre du haut se remplit, puis repart. */
+const PRACTICE_ROUND = 5;
+
+/**
+ * L'ENTRAÎNEMENT D'UNE LEÇON FINIE. Chaque grille est neuve (`generateChallenge`),
+ * de la notion de la leçon. Une réussite nette fait monter d'un palier, un
+ * blocage fait redescendre (`nextTier`). Rien n'est noté ni payé : c'est la
+ * pratique, et l'enfant s'arrête quand il veut.
+ */
+function PracticeFlow({ lesson, stage, onExit }: { lesson: Lesson; stage: BitouStage; onExit: () => void }) {
+  const spec = practiceOf(lesson.id);
+  // Une graine par séance : deux séances ne donnent pas les mêmes grilles.
+  const [base] = useState(() => `${lesson.id}-entr-${Date.now().toString(36)}`);
+  const [round, setRound] = useState(0);
+  const [tier, setTier] = useState<Tier>(spec?.tier ?? 0);
+  const challenge = useMemo(
+    () => (spec ? generateChallenge(spec.notion, `${base}-${round}`, tier) : null),
+    [base, round, spec, tier],
+  );
+  if (!challenge) return null;
+  return (
+    <div className="min-h-dvh" data-screen="challenge" data-practice={tier}>
+      <ChallengePlayer
+        key={challenge.level.id}
+        challenge={challenge}
+        country={lessonCountry(lesson.id)}
+        stage={stage}
+        title={lesson.title}
+        label="Entraînement"
+        index={(round % PRACTICE_ROUND) + 1}
+        total={PRACTICE_ROUND + 1}
+        onExit={onExit}
+        onDone={(run) => {
+          setTier((current) => nextTier(current, run));
+          setRound((current) => current + 1);
+        }}
+      />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Le module
 // ---------------------------------------------------------------------------
 
@@ -274,6 +356,7 @@ type Screen =
       bridge?: number;
     }
   | { name: "lesson"; id: string }
+  | { name: "practice"; id: string }
   | { name: "diploma" }
   | {
       name: "reward";
@@ -326,6 +409,9 @@ export function CodeModule({
   const stage = bitouStage(progress);
   const here = currentLevel(progress).number;
   const toPath = (level = here) => setScreen({ name: "path", level });
+  // Le défi du jour du pays où l'enfant joue : le même pour toute sa classe ce jour-là.
+  const today = dailyId(todayKey(), here);
+  const daily = progress.seen.firstPile ? (isDone(progress, today) ? "done" : "open") : null;
   const lastLevel = LEVELS[LEVELS.length - 1];
   const diplomaEarned =
     !!progress.seen[guardianSeenKey(lastLevel.number)] &&
@@ -424,6 +510,7 @@ export function CodeModule({
         onBack={() => setScreen({ name: "camp" })}
         onBitou={() => setScreen({ name: "bitou", from: "path" })}
         onPlay={(id) => setScreen({ name: "lesson", id })}
+        onPractice={(id) => setScreen({ name: "practice", id })}
       />
     );
   } else if (screen.name === "bitou") {
@@ -438,18 +525,30 @@ export function CodeModule({
     );
   } else if (screen.name === "lesson") {
     const lesson = findLesson(screen.id);
+    // « Je montre » : la première fois, Pio résout une grille voisine (pas pour chercher un bug).
+    const practice = lesson && lesson.kind === "lesson" && !isDone(progress, lesson.id) ? practiceOf(lesson.id) : null;
+    const showcase =
+      lesson && practice && practice.notion !== "debug" && lesson.challenges[0]?.kind === "grid"
+        ? generateChallenge(practice.notion, `${lesson.id}-montre`, practice.tier)
+        : null;
     content = lesson ? (
       <LessonFlow
         key={lesson.id}
         lesson={lesson}
         stage={stage}
-        onExit={() => toPath(levelOf(lesson.id)?.number ?? here)}
+        showcase={showcase}
+        onExit={() => (lesson.kind === "daily" ? setScreen({ name: "camp" }) : toPath(levelOf(lesson.id)?.number ?? here))}
         onFinish={(stars, runs) => {
           void store.completeLesson(lesson.id, stars, runs).then((reward) =>
             setScreen({ name: "reward", lesson, stars, reward }),
           );
         }}
       />
+    ) : null;
+  } else if (screen.name === "practice") {
+    const lesson = findLesson(screen.id);
+    content = lesson ? (
+      <PracticeFlow key={lesson.id} lesson={lesson} stage={stage} onExit={() => toPath(levelOf(lesson.id)?.number ?? here)} />
     ) : null;
   } else if (screen.name === "diploma") {
     content = <DiplomaScreen progress={progress} stage={stage} name={store.studentName} onContinue={() => toPath()} />;
@@ -470,6 +569,11 @@ export function CodeModule({
         onMissionCelebrated={setCelebratedMissionAt}
         onTrophySeen={store.markTrophySeen}
         onContinue={() => {
+          if (screen.lesson.kind === "daily") {
+            // Le défi du jour part du camp, et y revient.
+            setScreen({ name: "camp" });
+            return;
+          }
           const level = levelOf(screen.lesson.id);
           // Le chef-d'œuvre du dernier pays, Bitou complet : le voyage finit sur le diplôme (§3).
           if (screen.lesson.kind === "workshop" && level === LEVELS[LEVELS.length - 1] && progress.seen[guardianSeenKey(level.number)]) {
@@ -499,6 +603,8 @@ export function CodeModule({
         onLeave={onLeave}
         ownedItemIds={store.ownedItemIds ?? demoItems}
         walletCauris={store.walletCauris}
+        daily={daily}
+        onDaily={() => setScreen({ name: "lesson", id: today })}
       />
     );
   }
@@ -507,7 +613,7 @@ export function CodeModule({
   // la séance d'exercices (ils portent eux-mêmes l'encoche et leur largeur
   // utile) ; les écrans de scène (camp, histoire, récolte, fiche) restent
   // dans une colonne de téléphone.
-  const wide = screen.name === "path" || screen.name === "world" || screen.name === "lesson";
+  const wide = screen.name === "path" || screen.name === "world" || screen.name === "lesson" || screen.name === "practice";
 
   return (
     <MotionConfig reducedMotion="user">

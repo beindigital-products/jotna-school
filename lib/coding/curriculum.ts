@@ -33,6 +33,7 @@ import { LEVEL_4 } from "./levels/n4";
 import { LEVEL_5 } from "./levels/n5";
 import { LEVEL_6 } from "./levels/n6";
 import { BRIDGES, type BridgeInfo } from "./levels/bridges";
+import { dailyLesson } from "./generator";
 
 export { LEVEL_1, BRIDGES, type BridgeInfo };
 
@@ -367,11 +368,15 @@ export interface Lesson {
    * - `guardian` : le défi de fin de niveau, qui fait réparer Bitou ;
    * - `workshop` : l'atelier libre, sans note ;
    * - `citizen` : la capsule « Citoyen du numérique » ;
-   * - `bridge` : une étape de passerelle, pour un élève placé plus haut (§4).
-   * L'atelier, la capsule et la passerelle ne rapportent pas de boulon.
+   * - `bridge` : une étape de passerelle, pour un élève placé plus haut (§4) ;
+   * - `daily` : le défi du jour, fabriqué par `lib/coding/generator.ts`.
+   * L'atelier, la capsule, la passerelle et le défi du jour ne rapportent pas de boulon.
    */
-  kind: "lesson" | "guardian" | "workshop" | "citizen" | "bridge";
-  /** Une étape de passerelle : le pays dont elle reprend les défis (décor, étoiles). */
+  kind: "lesson" | "guardian" | "workshop" | "citizen" | "bridge" | "daily";
+  /**
+   * Une étape de passerelle : le pays dont elle reprend les défis (décor,
+   * étoiles). Le défi du jour : le pays dont il est fait.
+   */
   from?: number;
   /** L'histoire dite avant le premier défi. */
   story: PioConsigneKey | null;
@@ -383,6 +388,7 @@ export interface Lesson {
 /** Le nom d'une étape, devant le numéro du défi : « Leçon 3 », « Le Gardien »… */
 export function lessonLabel(lesson: Lesson): string {
   if (lesson.kind === "bridge") return `Passerelle ${lesson.number ?? ""}`.trim();
+  if (lesson.kind === "daily") return "Aujourd'hui";
   if (lesson.number) return `Leçon ${lesson.number}`;
   switch (lesson.kind) {
     case "guardian":
@@ -447,9 +453,9 @@ export function lessonCountry(lessonId: string): number {
   return levelOf(lessonId)?.number ?? findLesson(lessonId)?.from ?? 1;
 }
 
-/** La leçon de cet identifiant, ou `null`. */
+/** La leçon de cet identifiant, ou `null`. Le défi du jour se refabrique depuis son identifiant. */
 export function findLesson(id: string): Lesson | null {
-  return ALL_LESSONS.find((lesson) => lesson.id === id) ?? null;
+  return ALL_LESSONS.find((lesson) => lesson.id === id) ?? dailyLesson(id);
 }
 
 /** Le pays d'une leçon. */

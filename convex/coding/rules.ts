@@ -13,6 +13,7 @@
 import { LEVELS, findLesson, lessonCountry, type Challenge } from "../../lib/coding/curriculum";
 import { countBlocks, runProgram, type Block, type Cond, type Level } from "../../lib/coding/engine";
 import {
+  DAILY_BONUS,
   SEEN_KEYS,
   activeBridge,
   challengeStars,
@@ -27,6 +28,7 @@ import {
   type SeenKey,
 } from "../../lib/coding/progress";
 import { linesToBlocks, type CodeLine } from "../../lib/coding/station";
+import { dailyFitsTime } from "../../lib/coding/generator";
 
 // ---------------------------------------------------------------------------
 // Le placement
@@ -244,13 +246,28 @@ export function verifyLesson(lessonId: string, runs: readonly ChallengeEvidence[
 /** Les cauris dus pour une leçon, en tout : un par étoile, plus cinq la première fois (`completeLesson`). */
 export const caurisTarget = (stars: number) => stars + 5;
 
+/** Les cauris dus pour cette étape : un défi du jour paie un par étoile, plus deux. */
+export const caurisTargetFor = (lessonId: string, stars: number) =>
+  findLesson(lessonId)?.kind === "daily" ? stars + DAILY_BONUS : caurisTarget(stars);
+
 export type Completion =
   | { ok: true; progress: CodingProgress; reward: LessonReward; stars: number }
   | { ok: false; reason: string };
 
-/** Finir une leçon : ouverte, rejouée, puis comptée par la règle du jeu. */
-export function applyCompletion(progress: CodingProgress, lessonId: string, runs: readonly ChallengeEvidence[]): Completion {
-  if (!findLesson(lessonId)) return { ok: false, reason: "unknown_lesson" };
+/**
+ * Finir une leçon : ouverte, rejouée, puis comptée par la règle du jeu. `at`
+ * est le moment où l'enfant a joué : un défi du jour n'est compté que ce
+ * jour-là (à un jour près), jamais à l'avance.
+ */
+export function applyCompletion(
+  progress: CodingProgress,
+  lessonId: string,
+  runs: readonly ChallengeEvidence[],
+  at: number = Date.now(),
+): Completion {
+  const lesson = findLesson(lessonId);
+  if (!lesson) return { ok: false, reason: "unknown_lesson" };
+  if (lesson.kind === "daily" && !dailyFitsTime(lessonId, at)) return { ok: false, reason: "wrong_day" };
   if (!isUnlocked(progress, lessonId)) return { ok: false, reason: "locked" };
   const verdict = verifyLesson(lessonId, runs);
   if (!verdict.ok) return verdict;
