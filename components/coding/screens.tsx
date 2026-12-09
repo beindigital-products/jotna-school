@@ -37,7 +37,19 @@ import {
   type PioConsigneKey,
 } from "@/lib/coding/consignes";
 import { typeset } from "@/components/landing/typeset";
-import { boltLessons, bridgeOf, COUNTRIES, lessonLabel, levelOf, LEVELS, type Lesson, type LevelInfo } from "@/lib/coding/curriculum";
+import {
+  boltLessons,
+  bridgeOf,
+  COUNTRIES,
+  lessonCountry,
+  lessonLabel,
+  levelByNumber,
+  levelOf,
+  LEVELS,
+  type Lesson,
+  type LevelInfo,
+} from "@/lib/coding/curriculum";
+import { practiceOf } from "@/lib/coding/generator";
 import {
   MAX_ENERGY,
   boltsCount,
@@ -156,6 +168,18 @@ function BitouItems({ ownedItemIds }: { ownedItemIds: readonly string[] }) {
   );
 }
 
+/** Le calendrier étoilé du défi du jour. */
+function CalendarStarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
+      <rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" />
+      <rect x="3" y="5" width="18" height="5" rx="2" fill="#0369a1" />
+      <path d="M8 3v4M16 3v4" stroke="#0369a1" strokeWidth={2.4} strokeLinecap="round" />
+      <path d="M12 11.5l1.4 2.8 3.1.4-2.2 2.2.5 3-2.8-1.5-2.8 1.5.5-3-2.2-2.2 3.1-.4z" fill="#f59e0b" />
+    </svg>
+  );
+}
+
 export function CampScreen({
   progress,
   stage,
@@ -165,9 +189,17 @@ export function CampScreen({
   onLeave,
   ownedItemIds = [],
   walletCauris = null,
+  daily = null,
+  onDaily,
 }: {
   progress: CodingProgress;
   stage: BitouStage;
+  /**
+   * Le défi du jour (`lib/coding/generator.ts`) : `"open"` à jouer, `"done"`
+   * déjà réussi aujourd'hui, `null` pas encore (Bitou n'est pas rallumé).
+   */
+  daily?: "open" | "done" | null;
+  onDaily?: () => void;
   onRepair: () => void;
   onBitou: () => void;
   onStory: () => void;
@@ -219,6 +251,11 @@ export function CampScreen({
         <GameButton tone="orange" size="lg" onClick={onRepair} icon={<WrenchIcon />}>
           Réparer Bitou
         </GameButton>
+        {daily && onDaily && (
+          <GameButton tone="sky" onClick={onDaily} disabled={daily === "done"} icon={<CalendarStarIcon />}>
+            {daily === "done" ? "Défi du jour réussi" : "Le défi du jour"}
+          </GameButton>
+        )}
         {progress.seen.discovery && (
           <button
             type="button"
@@ -279,6 +316,19 @@ function BitouOnTrail({ index, count, stage }: { index: number; count: number; s
   );
 }
 
+/** L'haltère de l'entraînement. */
+function DumbbellIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
+      <rect x="2" y="9" width="3" height="6" rx="1" fill="#fff" />
+      <rect x="5" y="6.5" width="3.5" height="11" rx="1.2" fill="#fff" />
+      <rect x="8.5" y="11" width="7" height="2" fill="#fff" />
+      <rect x="15.5" y="6.5" width="3.5" height="11" rx="1.2" fill="#fff" />
+      <rect x="19" y="9" width="3" height="6" rx="1" fill="#fff" />
+    </svg>
+  );
+}
+
 export function PathScreen({
   progress,
   level,
@@ -287,12 +337,15 @@ export function PathScreen({
   onBack,
   onBitou,
   onWorld,
+  onPractice,
 }: {
   progress: CodingProgress;
   /** Le pays dont on montre le chemin. */
   level: LevelInfo;
   stage: BitouStage;
   onPlay: (lessonId: string) => void;
+  /** L'entraînement d'une leçon finie : des grilles neuves sans fin (`lib/coding/generator.ts`). */
+  onPractice?: (lessonId: string) => void;
   onBack: () => void;
   onBitou: () => void;
   /** Ouvre la carte des pays. */
@@ -466,7 +519,17 @@ export function PathScreen({
                   </div>
                   <Stars count={progress.lessons[selected.id]?.stars ?? 0} size={26} />
                 </div>
-                {selectedState === "done" || selectedState === "current" ? (
+                {selectedState === "done" && onPractice && practiceOf(selected.id) ? (
+                  // Une leçon finie qui s'entraîne : rejouer, ou des grilles neuves sans fin.
+                  <div className="flex gap-2.5">
+                    <GameButton tone="green" size="lg" className="min-w-0 flex-1 !px-3" onClick={() => onPlay(selected.id)} icon={<PlayIcon />}>
+                      Rejouer
+                    </GameButton>
+                    <GameButton tone="sky" size="lg" className="min-w-0 flex-1 !px-3" onClick={() => onPractice(selected.id)} icon={<DumbbellIcon />}>
+                      S&apos;entraîner
+                    </GameButton>
+                  </div>
+                ) : selectedState === "done" || selectedState === "current" ? (
                   <GameButton tone="green" size="lg" onClick={() => onPlay(selected.id)} icon={<PlayIcon />}>
                     {selectedState === "done" ? "Rejouer" : "Jouer"}
                   </GameButton>
@@ -585,7 +648,10 @@ export function RewardScreen({
   // Une leçon rejouée ne redonne pas de boulon : Pio ne le promet pas.
   // L'atelier et la capsule ne donnent pas de boulon, mais une pile la première fois.
   const extra = lesson.kind === "workshop" || lesson.kind === "citizen" || lesson.kind === "bridge";
-  const line: PioConsigneKey = reward.bolt
+  // Le défi du jour : « Ton programme marche ! », puis le bouton vert.
+  const line: PioConsigneKey = lesson.kind === "daily"
+    ? "retour.bravo.2"
+    : reward.bolt
     ? "recolte.lecon"
     : guardian && reward.pile
       ? "recolte.gardien"
@@ -599,7 +665,7 @@ export function RewardScreen({
   const spoken = useSpoken(line, 0, "bouton.vert");
   // Une passerelle montre ses étapes faites ; un pays, ses boulons.
   const bridge = bridgeOf(lesson.id);
-  const lessonLevel = levelOf(lesson.id) ?? LEVELS[0];
+  const lessonLevel = levelOf(lesson.id) ?? levelByNumber(lessonCountry(lesson.id)) ?? LEVELS[0];
   const bolts = bridge ? bridge.lessons.filter((step) => isDone(progress, step.id)).length : boltsCount(progress, lessonLevel);
   const BOLTS_TOTAL = bridge ? bridge.lessons.length : boltsTotal(lessonLevel);
   const meterLabel = bridge ? `${bolts} étapes de la passerelle sur ${BOLTS_TOTAL}` : `${bolts} boulons sur ${BOLTS_TOTAL}`;

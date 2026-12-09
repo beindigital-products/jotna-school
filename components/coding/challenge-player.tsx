@@ -127,6 +127,7 @@ export function ChallengePlayer({
   country = 1,
   title = "Code avec Pio",
   label = "Leçon",
+  showcase = false,
 }: {
   /** Le nom de la leçon, sur la planche de l'en-tête. */
   title?: string;
@@ -141,6 +142,12 @@ export function ChallengePlayer({
   stepMs?: number;
   /** Le pays (1 à 6) : il choisit l'objet qui ferme une case. */
   country?: number;
+  /**
+   * « JE MONTRE » : Pio joue lui-même la solution de cette grille pendant que
+   * l'enfant regarde, puis lui rend la main sur la vraie grille de la leçon.
+   * Rien ne se note : l'enfant touche « À toi ! » pour continuer.
+   */
+  showcase?: boolean;
 }) {
   const { mode } = challenge;
   const obstacle = COUNTRY_OBSTACLE[country] ?? COUNTRY_OBSTACLE[1];
@@ -168,7 +175,7 @@ export function ChallengePlayer({
   const bolts = useMemo(() => boltsOf(level).map(cellKey), [level]);
   const maxCards = mode === "direct" ? DIRECT_MOVES_MAX : level.maxBlocks;
 
-  const [program, setProgram] = useState<readonly Block[]>(challenge.prefill ?? []);
+  const [program, setProgram] = useState<readonly Block[]>(showcase ? challenge.solution : (challenge.prefill ?? []));
   const startHeading: Dir = level.heading ?? "right";
   const [view, setView] = useState<View>({ pos: start, heading: startHeading, picked: [] });
   // Où ira la prochaine carte (dans une boucle, une branche) : la racine au départ.
@@ -180,10 +187,11 @@ export function ChallengePlayer({
     (cards: readonly Block[]) => runProgram(level, cards, { functions: challenge.functions }),
     [challenge.functions, level],
   );
-  const [phase, setPhase] = useState<Phase>("edit");
+  const [phase, setPhase] = useState<Phase>(showcase ? "running" : "edit");
   const [active, setActive] = useState<number | null>(null);
   const [line, setLine] = useState<{ key: PioConsigneKey; nonce: number }>({
-    key: challenge.consigne,
+    // « Regarde, je te montre le chemin. Ensuite, c'est à toi. »
+    key: showcase ? "aide.3" : challenge.consigne,
     nonce: 0,
   });
   const [pose, setPose] = useState<BitouPose>("idle");
@@ -295,6 +303,16 @@ export function ChallengePlayer({
         win();
         return;
       }
+      if (showcase) {
+        // Pio a montré : Bitou reste sur la pile, et l'enfant prend la main.
+        setPhase("won");
+        setActive(null);
+        setPose("joie");
+        playSfx("reussite");
+        // « Bravo ! Bitou a sa pile. », puis Pio dit le bouton vert.
+        speak("retour.bravo.1");
+        return;
+      }
       if (!demo) {
         speak(
           rank > 0
@@ -316,7 +334,7 @@ export function ChallengePlayer({
         if (demo) setProgram(challenge.prefill ?? []);
       }, demo ? stepMs * 2 : Math.max(900, stepMs * 2));
     },
-    [challenge.prefill, later, resetView, speak, stepMs, win, workshop],
+    [challenge.prefill, later, resetView, showcase, speak, stepMs, win, workshop],
   );
 
   const launch = useCallback(
@@ -364,6 +382,23 @@ export function ChallengePlayer({
     },
     [challenge.consigne, challenge.functions, finish, forests, later, resetView, showStep, speak, stepMs],
   );
+
+  // « Je montre » : Pio annonce, puis joue sa solution une fois. Le minuteur
+  // est le sien : en mode strict, React démonte et remonte, et le nettoyage
+  // général des minuteurs l'aurait effacé sans le relancer.
+  const showcaseStarted = useRef(false);
+  const launchRef = useRef(launch);
+  useEffect(() => {
+    launchRef.current = launch;
+  }, [launch]);
+  useEffect(() => {
+    if (!showcase || showcaseStarted.current) return;
+    const timer = setTimeout(() => {
+      showcaseStarted.current = true;
+      launchRef.current(challenge.solution, true);
+    }, 2600);
+    return () => clearTimeout(timer);
+  }, [challenge.solution, showcase]);
 
   /** « Pas à pas » : un appui, une carte. Pour chercher l'erreur d'un programme. */
   const stepOnce = useCallback(() => {
@@ -548,7 +583,7 @@ export function ChallengePlayer({
       data-challenge={level.id}
       data-phase={phase}
       title={title}
-      subtitle={workshop ? label : `${label} · Défi ${index}/${Math.max(1, total - 1)}`}
+      subtitle={workshop ? label : showcase ? `${label} · Pio te montre` : `${label} · Défi ${index}/${Math.max(1, total - 1)}`}
       index={index - 1}
       total={Math.max(1, total - 1)}
       line={line.key}
@@ -688,7 +723,7 @@ export function ChallengePlayer({
             onClick={() => onDone({ attempts: attempts.current, hints, blocks: countBlocks(program), par: challenge.par, program })}
             icon={<ArrowRight className="h-6 w-6" strokeWidth={3} aria-hidden />}
           >
-            Continuer
+            {showcase ? "À toi !" : "Continuer"}
           </ActionButton3D>
         ) : (
           <>
@@ -795,7 +830,8 @@ export function ChallengePlayer({
 
             {mode === "program" && (
               <div className="flex gap-2.5">
-                {challenge.prefill && (
+                {/* Le pas à pas : pour la leçon « Oups ! », puis pour tout défi dès le fleuve (CE1). */}
+                {(challenge.prefill || country >= 3) && !showcase && (
                   <div className="min-w-0 flex-1">
                     <ActionButton3D
                       tone="white"

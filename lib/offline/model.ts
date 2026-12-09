@@ -746,7 +746,7 @@ function buildCoding(data: OfflineData, now: number) {
     if (!entryOverlays(entry, data.codingReceivedAt, now)) continue;
     const event = entry.event;
     if (event.kind === "codingLesson") {
-      const done = applyCompletion(progress, event.lessonId, event.runs);
+      const done = applyCompletion(progress, event.lessonId, event.runs, Math.min(event.at, now));
       if (done.ok) progress = done.progress;
     } else if (event.kind === "codingSeen") {
       if (isSeenKey(event.key)) progress = applySeen(progress, event.key) ?? progress;

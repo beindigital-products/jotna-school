@@ -73,6 +73,12 @@ export interface CodingProgress {
   seen: Record<SeenKey, boolean>;
   /** Les leçons finies, avec leurs meilleures étoiles (1 à 3). */
   lessons: Record<string, { stars: number }>;
+  /**
+   * Les défis du jour réussis (`jour-2026-12-09-3`), à part des leçons : ils ne
+   * comptent ni dans les étapes du chemin ni dans les trophées. Seuls les
+   * derniers sont gardés (`DAILY_KEPT`).
+   */
+  daily?: Record<string, { stars: number }>;
   /** Les piles en poche, à donner à Bitou. */
   piles: number;
   /** L'énergie de Bitou, de 0 à 5. */
@@ -105,8 +111,16 @@ export const bridgeSeenKey = (level: number) => `bridge${level}` as SeenKey;
 /** Les étapes qui comptent pour ouvrir la suite : les leçons et le Gardien. */
 const required = (lesson: Lesson) => !lesson.soon && (lesson.kind === "lesson" || lesson.kind === "guardian");
 
+/** Les défis du jour gardés dans la progression : deux semaines. */
+export const DAILY_KEPT = 14;
+
+/** Ce qui est gardé d'une étape finie (leçon ou défi du jour), ou `undefined`. */
+export function recordOf(progress: CodingProgress, lessonId: string): { stars: number } | undefined {
+  return progress.lessons[lessonId] ?? progress.daily?.[lessonId];
+}
+
 export function isDone(progress: CodingProgress, lessonId: string): boolean {
-  return progress.lessons[lessonId] !== undefined;
+  return recordOf(progress, lessonId) !== undefined;
 }
 
 /** Un pays est ouvert : le premier, un pays où l'élève est placé, ou après un Gardien battu. */
@@ -161,6 +175,8 @@ export function isUnlocked(progress: CodingProgress, lessonId: string): boolean 
   if (!lesson || lesson.soon) return false;
   // Une étape déjà faite reste rejouable, même si le placement a changé depuis.
   if (isDone(progress, lessonId)) return true;
+  // Le défi du jour d'un pays ouvert. Sa date, le serveur la juge (`dailyFitsTime`).
+  if (lesson.kind === "daily") return isLevelOpen(progress, lesson.from ?? 1);
   const active = activeBridge(progress);
   const bridge = bridgeOf(lessonId);
   if (bridge) {
@@ -280,6 +296,8 @@ export interface LessonReward {
 
 /** Les cauris d'une leçon : un par étoile, plus cinq la première fois. */
 const FIRST_TIME_BONUS = 5;
+/** Le défi du jour : un par étoile, plus deux. Revenir chaque jour paie, sans dépasser une leçon. */
+export const DAILY_BONUS = 2;
 
 export function completeLesson(
   progress: CodingProgress,
@@ -287,16 +305,32 @@ export function completeLesson(
   stars: number,
 ): { progress: CodingProgress; reward: LessonReward } {
   const lesson = findLesson(lessonId);
-  const previous = progress.lessons[lessonId]?.stars ?? 0;
+  const previous = recordOf(progress, lessonId)?.stars ?? 0;
   const first = previous === 0;
   const best = Math.max(previous, stars);
   const starsGained = best - previous;
+  const daily = lesson?.kind === "daily";
   const reward: LessonReward = {
     starsGained,
-    cauris: starsGained + (first ? FIRST_TIME_BONUS : 0),
+    cauris: starsGained + (first ? (daily ? DAILY_BONUS : FIRST_TIME_BONUS) : 0),
     bolt: first && lesson?.kind === "lesson",
     pile: first,
   };
+  if (daily) {
+    // Les plus récents d'abord : l'identifiant commence par la date.
+    const kept = Object.entries({ ...progress.daily, [lessonId]: { stars: best } })
+      .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
+      .slice(0, DAILY_KEPT);
+    return {
+      reward,
+      progress: {
+        ...progress,
+        daily: Object.fromEntries(kept),
+        piles: progress.piles + (reward.pile ? 1 : 0),
+        cauris: progress.cauris + reward.cauris,
+      },
+    };
+  }
   return {
     reward,
     progress: {
@@ -341,6 +375,7 @@ export function parseProgress(raw: string | null): CodingProgress {
       ...data,
       seen: { ...initialProgress.seen, ...data.seen },
       lessons: { ...data.lessons },
+      ...(data.daily && typeof data.daily === "object" ? { daily: { ...data.daily } } : {}),
     };
   } catch {
     return initialProgress;
