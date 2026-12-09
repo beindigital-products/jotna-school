@@ -55,10 +55,25 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// MÉTADONNÉES DU SITE : elles s'adressent aux parents, qui choisissent et
+// paient, pas à l'enfant. Ce sont elles que Google et WhatsApp affichent
+// quand un lien vers le site est partagé.
+const SITE_TITLE = "Jotna School : le programme du CI au CM2 en jeu";
+const SITE_DESCRIPTION =
+  "Votre enfant s'exerce sur le programme officiel sénégalais du CI au CM2 en jouant avec Pio. Vous suivez ses progrès, chapitre par chapitre.";
+
 export const metadata: Metadata = {
-  title: "Jotna School - Apprends en t'amusant",
-  description:
-    "Plateforme educative gamifiee pour apprendre les matieres scolaires avec des exercices interactifs, des badges et un suivi parental.",
+  metadataBase: new URL("https://jotnaschool.com"),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    siteName: "Jotna School",
+    locale: "fr_SN",
+    type: "website",
+  },
 };
 
 export default function RootLayout({
