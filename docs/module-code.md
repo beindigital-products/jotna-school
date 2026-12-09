@@ -1029,6 +1029,33 @@ fait corriger, entre autres :
 - Bitou n'est réparé qu'une fois la cinématique « Debout ! » vue. Un enfant
   qui quitte sur l'écran de récolte la retrouve à son retour.
 
+### Les nouveaux fils : données, machines, IA (étape 2, décembre 2026)
+
+Le programme cible (« Code avec Pio : programme CI–CM2, existant et cible »)
+ajoute trois fils qui reviennent chaque année. Le premier lot couvre le CI, le
+CP et le CE1 : neuf étapes `kind: "strand"`, écrites dans
+`lib/coding/levels/strands.ts` et posées sur le chemin par `weave()` après la
+leçon du trimestre où le programme les place.
+
+| Classe | Données | Machines | IA |
+| --- | --- | --- | --- |
+| CI | Compter au camp | Machine ou pas machine ? | Fais comme la machine |
+| CP | Le tableau du marché | Qui écoute, qui parle ? | La machine à trier |
+| CE1 | Le sondage de la classe | Les sens du téléphone | Règle ou exemples ? |
+
+- Une étape de fil est en plus du chemin, comme la capsule « Citoyen » : elle
+  s'ouvre avec les leçons d'avant, ne bloque rien, donne une pile la première
+  fois et jamais de boulon. Elle n'a pas de numéro de leçon.
+- Deux jeux nouveaux (`components/coding/strand-games.tsx`) : ranger une chose
+  à la fois dans le bon panier (`classify`, avec des `examples` déjà rangés
+  quand la machine apprend d'exemples), et compter puis lire un graphique
+  (`tally`, en `collect` : toucher chaque chose, elle monte dans sa colonne ;
+  en `bars` : monter des barres d'après des votes).
+- En CI, chaque chose à ranger ou à compter est une image du catalogue
+  (`/objets/`) et son nom en est un mot ; `lib/__tests__/codingStrands.test.ts`
+  le vérifie, avec une seule bonne réponse à chaque question de graphique.
+- Restent à faire : le CE2, le CM1 et le CM2 de ces trois fils.
+
 ### Ce qui reste
 
 - Les familles inscrites sans école n'y ont pas accès : un module ne s'allume
