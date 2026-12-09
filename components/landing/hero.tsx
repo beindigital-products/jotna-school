@@ -99,7 +99,7 @@ export function Hero() {
           </span>
 
           <h1 className="mt-5 text-balance font-display text-[40px] font-bold leading-[1.05] text-white [-webkit-text-stroke:2px_#5e3112] [paint-order:stroke_fill] [text-shadow:0_4px_0_#5e3112,0_10px_18px_rgba(43,29,14,0.35)] sm:text-6xl lg:text-[72px]">
-            Apprendre devient <span className="text-savanna-sun">une aventure.</span>
+            L&apos;école devient <span className="text-savanna-sun">une aventure.</span>
           </h1>
 
           <div className="mt-6 max-w-xl rounded-3xl bg-[#fffdf7]/92 p-4 shadow-[0_6px_0_rgba(94,49,18,0.22),0_18px_30px_-14px_rgba(43,29,14,0.45)] sm:p-5">

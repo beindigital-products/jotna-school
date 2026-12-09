@@ -1,7 +1,7 @@
 /**
- * DÉMARRER EN TROIS ÉTAPES, sur une piste : une étape, une phrase. Les deux
- * premières s'adressent aux adultes (vouvoiement), la troisième à l'enfant
- * (tutoiement). Le détail par rôle est dans les questions fréquentes (`faq.tsx`)
+ * DÉMARRER EN TROIS ÉTAPES, sur une piste : une étape, une phrase. Toutes
+ * s'adressent aux adultes (vouvoiement) : ce sont eux qui lisent la page, et
+ * la troisième dit ce que fait l'enfant. Le détail par rôle est dans les questions fréquentes (`faq.tsx`)
  * et sous les boutons de la dernière section (`get-started.tsx`).
  */
 const STEPS = [
@@ -17,8 +17,8 @@ const STEPS = [
   },
   {
     who: "Enfant",
-    title: "Connecte-toi et apprends",
-    text: "Saisis ton code sur le site et fais les exercices de ta classe. Pio t'attend.",
+    title: "Votre enfant joue et apprend",
+    text: "Il saisit son code et fait les exercices de sa classe avec Pio. Vous voyez ses progrès.",
   },
 ];
 
