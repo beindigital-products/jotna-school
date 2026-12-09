@@ -142,3 +142,11 @@ export function extremeColumn(counts: Readonly<Record<string, number>>, which: "
   const at = entries.filter(([, n]) => n === best);
   return at.length === 1 ? at[0][0] : null;
 }
+
+/** Le code de César : chaque lettre avance de `shift` dans l'alphabet (Z repart à A). */
+export function caesar(text: string, shift: number): string {
+  const a = "A".charCodeAt(0);
+  return [...text]
+    .map((char) => (/[A-Z]/.test(char) ? String.fromCharCode(a + ((((char.charCodeAt(0) - a + shift) % 26) + 26) % 26)) : char))
+    .join("");
+}

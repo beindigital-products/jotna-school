@@ -6,6 +6,7 @@
  * - `ClassifyGame` : ranger une chose à la fois dans le bon panier
  *   (machine ou pas, entrées et sorties, les capteurs du téléphone, et les
  *   machines qui apprennent de leurs exemples) ;
+ * - `CipherGame` : déchiffrer un message secret (code de César, CM2) ;
  * - `TallyGame` : compter et faire un graphique (toucher chaque chose, elle
  *   monte dans sa colonne ; ou monter des barres d'après des votes), puis
  *   lire le graphique.
@@ -19,8 +20,8 @@ import { Check, Minus, Plus } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { ActionButton3D, Tile3D } from "@/components/student/game-kit";
 import { consigneText } from "@/lib/coding/consignes";
-import type { ClassifyChallenge, TallyChallenge, Thing } from "@/lib/coding/curriculum";
-import { classifyQueue, tallyCounts, wrongBars } from "@/lib/coding/games";
+import type { CipherChallenge, ClassifyChallenge, TallyChallenge, Thing } from "@/lib/coding/curriculum";
+import { caesar, classifyQueue, tallyCounts, wrongBars } from "@/lib/coding/games";
 import { buzz, playSfx } from "./audio";
 import { CodeDock } from "./stage";
 import { ContinueButton, Frame, useLine, type GameProps } from "./mini-games";
@@ -429,6 +430,141 @@ export function TallyGame({
           </ActionButton3D>
         </CodeDock>
       )}
+      {won && <ContinueButton onPress={() => onDone({ attempts: attempts.current, hints })} />}
+    </Frame>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Le message secret (code de César)
+// ---------------------------------------------------------------------------
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+export function CipherGame({
+  challenge,
+  stage,
+  index,
+  total,
+  title = "Code avec Pio",
+  label = "Leçon",
+  onDone,
+  onExit,
+}: GameProps<CipherChallenge>) {
+  const { line, say, status, replay } = useLine(challenge.consigne);
+  const secret = useMemo(() => caesar(challenge.plain, challenge.shift), [challenge]);
+  const [found, setFound] = useState("");
+  const [wrongKey, setWrongKey] = useState<string | null>(null);
+  const [hints, setHints] = useState(0);
+  const [celebration, setCelebration] = useState<number | null>(null);
+  const attempts = useRef(0);
+  const won = found.length === challenge.plain.length;
+  const want = challenge.plain[found.length] ?? "";
+
+  const press = (letter: string) => {
+    if (won) return;
+    buzz(8);
+    if (letter !== want) {
+      attempts.current++;
+      buzz(40);
+      setWrongKey(letter);
+      say("retour.cesar.non");
+      return;
+    }
+    playSfx("carte");
+    setWrongKey(null);
+    const next = found + letter;
+    setFound(next);
+    if (next.length === challenge.plain.length) {
+      playSfx("reussite");
+      setCelebration((count) => (count ?? 0) + 1);
+      say(challenge.bravo, { then: ["bouton.vert"] });
+    }
+  };
+
+  const hint = () => {
+    if (won) return;
+    setHints((count) => count + 1);
+    say("aide.cesar");
+  };
+  // Après deux aides, la lettre chiffrée et sa lettre en clair s'allument sur la roue.
+  const lit = hints >= 2 && !won ? secret[found.length] : null;
+
+  return (
+    <Frame
+      id={challenge.id}
+      kind="cipher"
+      title={title}
+      label={label}
+      index={index}
+      total={total}
+      line={line.shown}
+      status={status}
+      replay={replay}
+      pio={won ? "cheer" : wrongKey ? "encourage" : "ask"}
+      stage={stage}
+      mood={won ? "joie" : wrongKey ? "curieux" : "idle"}
+      won={won}
+      celebration={celebration}
+      onExit={onExit}
+      onHint={hint}
+    >
+      <div className="flex flex-col gap-3">
+        {/* La roue, dépliée : l'alphabet du message secret, et sous chaque lettre, la vraie. */}
+        <div aria-label={`Chaque lettre a avancé de ${challenge.shift}`} className="rounded-2xl bg-[#5b3516]/35 p-1.5">
+          <div className="grid grid-cols-[repeat(13,minmax(0,1fr))] gap-0.5 font-mono text-[13px] font-bold">
+            {[...ALPHABET].map((plain) => {
+              const code = caesar(plain, challenge.shift);
+              const on = lit === code;
+              return (
+                <span key={plain} className={`flex flex-col items-center rounded ${on ? "bg-amber-300" : "bg-white/85"}`}>
+                  <span className="text-rose-700">{code}</span>
+                  <span className="text-[10px] text-amber-900/60">↓</span>
+                  <span className="text-sky-800">{plain}</span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-1.5" data-secret={secret} data-found={found}>
+          <span className="flex gap-1.5">
+            {[...secret].map((letter, rank) => (
+              <span key={rank} className="flex size-10 items-center justify-center rounded-xl bg-rose-100 font-mono text-xl font-extrabold text-rose-700">
+                {letter}
+              </span>
+            ))}
+          </span>
+          <span className="flex gap-1.5">
+            {[...challenge.plain].map((_, rank) => (
+              <span
+                key={rank}
+                className={`flex size-10 items-center justify-center rounded-xl border-2 font-mono text-xl font-extrabold ${
+                  rank < found.length ? "border-green-500 bg-green-50 text-green-800" : rank === found.length ? "border-sky-400 bg-white" : "border-dashed border-amber-300 bg-white/60"
+                }`}
+              >
+                {found[rank] ?? ""}
+              </span>
+            ))}
+          </span>
+        </div>
+        {!won && (
+          <div role="group" aria-label="Le clavier" className="grid grid-cols-7 gap-1.5">
+            {[...ALPHABET].map((letter) => (
+              <button
+                key={letter}
+                type="button"
+                onClick={() => press(letter)}
+                data-key={letter}
+                className={`gk-focus h-10 rounded-xl border-2 border-white font-mono text-lg font-extrabold shadow-[0_3px_0_#b8862f] ${
+                  wrongKey === letter ? "bg-orange-200 text-orange-900" : "bg-gradient-to-b from-white to-[#fff1cc] text-amber-950"
+                }`}
+              >
+                {letter}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {won && <ContinueButton onPress={() => onDone({ attempts: attempts.current, hints })} />}
     </Frame>
   );

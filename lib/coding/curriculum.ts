@@ -93,7 +93,7 @@ export interface OrderChallenge {
   /** Le bravo de Pio quand tout est rangé (défaut : le matin de Bitou). */
   bravo?: PioConsigneKey;
   /** Les images DANS LE BON ORDRE ; l'écran les mélange. */
-  items: readonly { id: string; image: string; voice: PioConsigneKey }[];
+  items: readonly { id: string; image?: string; label?: string; voice: PioConsigneKey }[];
   /**
    * Des groupes d'images dont l'ordre entre elles est libre : rien, dans la
    * vie, ne dit laquelle vient d'abord (recharger sa pile, se laver). Chaque
@@ -127,6 +127,8 @@ export interface QuizChallenge {
   choices: readonly { id: string; image?: string; label?: string; voice: PioConsigneKey }[];
   /** Un programme à lire, montré au-dessus des choix. */
   program?: readonly Block[];
+  /** Un tableau à deux entrées à lire (le fil « Données », CE2). */
+  table?: { columns: readonly string[]; rows: readonly { thing: Thing; cells: readonly (string | number)[] }[] };
   /** La bonne réponse, ou les bonnes (une question avec « OU »). */
   answer: string | readonly string[];
   /** Ce que Pio dit d'un bon choix, puis d'un autre. */
@@ -288,6 +290,8 @@ export interface TrainChallenge {
   training: readonly { id: string; image: string; features: readonly number[]; label: string; voice: PioConsigneKey }[];
   /** Les photos nouvelles, que la machine range toute seule. */
   tests: readonly { id: string; image: string; features: readonly number[]; label: string; voice: PioConsigneKey }[];
+  /** L'aide de Pio (défaut : « est-ce vraiment un chat ? »). */
+  help?: PioConsigneKey;
 }
 
 /**
@@ -385,7 +389,23 @@ export interface TallyChallenge {
   help: PioConsigneKey;
 }
 
+/**
+ * Le message secret (le fil « Machines », CM2) : un mot chiffré par le code
+ * de César. Chaque lettre a avancé de `shift` dans l'alphabet ; l'enfant
+ * retrouve le mot lettre par lettre, la roue des deux alphabets sous les yeux.
+ */
+export interface CipherChallenge {
+  kind: "cipher";
+  id: string;
+  consigne: PioConsigneKey;
+  /** Le mot en clair, en majuscules sans accent. */
+  plain: string;
+  shift: number;
+  bravo: PioConsigneKey;
+}
+
 export type Challenge =
+  | CipherChallenge
   | ClassifyChallenge
   | TallyChallenge
   | GuessChallenge

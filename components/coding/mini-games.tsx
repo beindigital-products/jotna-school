@@ -263,6 +263,17 @@ export function Frame({
 // Ranger le matin de Bitou
 // ---------------------------------------------------------------------------
 
+/** Une carte écrite à ranger (un paquet de message, CE2) : son numéro en gros, puis son mot. */
+function OrderLabel({ text }: { text: string }) {
+  const [number, ...rest] = text.split(" · ");
+  return (
+    <span className="flex size-full flex-col items-center justify-center gap-0.5 p-1 text-center font-display font-extrabold leading-tight text-amber-950">
+      {rest.length > 0 && <span className="flex size-7 items-center justify-center rounded-full bg-sky-500 text-sm text-white">{number}</span>}
+      <span className="break-words text-[13px]">{rest.length > 0 ? rest.join(" · ") : text}</span>
+    </span>
+  );
+}
+
 export function OrderGame({
   challenge,
   stage,
@@ -410,8 +421,12 @@ export function OrderGame({
                         : "border-white"
                   }`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.image} alt="" className="size-full object-cover" draggable={false} />
+                  {item.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.image} alt="" className="size-full object-cover" draggable={false} />
+                  ) : (
+                    <OrderLabel text={item.label ?? ""} />
+                  )}
                 </button>
               ) : (
                 <div
@@ -451,13 +466,17 @@ export function OrderGame({
                   data-used={used || undefined}
                   className={`${DOCK_TILE} ${used ? "opacity-35" : ""} ${glow === item.id ? "gk-motion animate-[gk-pop_0.9s_ease-in-out_infinite]" : ""}`}
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.image}
-                    alt=""
-                    draggable={false}
-                    className="mx-auto aspect-square w-full max-w-[104px] rounded-xl object-cover [@media(max-height:700px)]:max-w-[64px]"
-                  />
+                  {item.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={item.image}
+                      alt=""
+                      draggable={false}
+                      className="mx-auto aspect-square w-full max-w-[104px] rounded-xl object-cover [@media(max-height:700px)]:max-w-[64px]"
+                    />
+                  ) : (
+                    <OrderLabel text={item.label ?? ""} />
+                  )}
                 </Tile3D>
               );
             })}
@@ -803,6 +822,42 @@ export function QuizGame({
             );
           })}
         </ol>
+      )}
+      {challenge.table && (
+        <table aria-label="Le tableau" className="mb-3 w-full table-fixed border-separate border-spacing-1 text-center font-display text-amber-950">
+          <thead>
+            <tr>
+              <th aria-hidden className="w-[34%]" />
+              {challenge.table.columns.map((column) => (
+                <th key={column} className="rounded-lg bg-sky-100 px-1 py-1 text-[13px] font-extrabold">
+                  {column}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {challenge.table.rows.map((row) => (
+              <tr key={row.thing.id}>
+                <th scope="row" className="rounded-lg bg-white/80 p-1">
+                  <span className="flex items-center gap-1">
+                    {row.thing.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={row.thing.image} alt="" className="size-8 shrink-0 rounded-md object-contain" draggable={false} />
+                    ) : (
+                      <span aria-hidden className="text-xl">{row.thing.emoji}</span>
+                    )}
+                    <span className="text-left text-[11px] font-extrabold leading-tight">{row.thing.name}</span>
+                  </span>
+                </th>
+                {row.cells.map((cell, rank) => (
+                  <td key={rank} className="rounded-lg bg-white/90 py-1.5 text-xl font-extrabold">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
       <div
         role="group"

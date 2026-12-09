@@ -11,6 +11,9 @@
  * | CI | trier et compter | machine ou pas machine | faire comme la machine (exemples) |
  * | CP | le tableau du marché (pictogramme) | entrées et sorties | trier avec une règle |
  * | CE1 | le sondage (diagramme en barres) | les capteurs du téléphone | règle ou exemples |
+ * | CE2 | le tableau à deux entrées | un message en paquets | entraîner une machine |
+ * | CM1 | une image en raccourci (compresser) | routeurs et adresses | une machine injuste (biais) |
+ * | CM2 | enquêter puis décider | le message secret (César) | une IA qui parle |
  *
  * Chaque étape est en plus du chemin, comme la capsule « Citoyen » : elle
  * s'ouvre avec les leçons d'avant, ne bloque rien, donne une pile la première
@@ -411,6 +414,359 @@ export const STRANDS: Readonly<Record<number, readonly StrandStep[]>> = {
             answer: "beaucoup",
             right: "retour.exemples.bon",
             wrong: "retour.exemples.non",
+          },
+        ],
+      },
+    },
+  ],
+
+  // -------------------------------------------------------------------------
+  // CE2 · La forêt
+  // -------------------------------------------------------------------------
+  4: [
+    {
+      after: "n4-l3",
+      lesson: {
+        id: "n4-donnees",
+        number: null,
+        title: "Le tableau des ventes",
+        kind: "strand",
+        strand: "donnees",
+        story: "histoire.fil4.donnees",
+        challenges: (() => {
+          const table = {
+            columns: ["Lundi", "Mardi", "Mercredi"],
+            rows: [
+              { thing: MANGUE, cells: [4, 2, 5] },
+              { thing: BANANE, cells: [3, 6, 1] },
+              { thing: ORANGE, cells: [2, 3, 4] },
+            ],
+          };
+          const right = "retour.tableau.bon" as const;
+          const wrong = "retour.tableau.non" as const;
+          return [
+            {
+              kind: "quiz" as const,
+              id: "n4-donnees-a",
+              consigne: "defi.fil4.tableau1" as const,
+              table,
+              choices: [
+                { id: "5", label: "5", voice: "nombre.5" as const },
+                { id: "2", label: "2", voice: "nombre.2" as const },
+                { id: "6", label: "6", voice: "nombre.6" as const },
+              ],
+              answer: "2",
+              right,
+              wrong,
+            },
+            {
+              kind: "quiz" as const,
+              id: "n4-donnees-b",
+              consigne: "defi.fil4.tableau2" as const,
+              table,
+              choices: [
+                { id: "lundi", label: "Lundi", voice: "jour.lundi" as const },
+                { id: "mardi", label: "Mardi", voice: "jour.mardi" as const },
+                { id: "mercredi", label: "Mercredi", voice: "jour.mercredi" as const },
+              ],
+              answer: "mardi",
+              right,
+              wrong,
+            },
+          ];
+        })(),
+      },
+    },
+    {
+      after: "n4-l6",
+      lesson: {
+        id: "n4-machines",
+        number: null,
+        title: "Un message en morceaux",
+        kind: "strand",
+        strand: "machines",
+        story: "histoire.fil4.machines",
+        challenges: [
+          {
+            kind: "order",
+            id: "n4-machines-a",
+            consigne: "defi.fil4.paquets",
+            bravo: "retour.bravo.paquets",
+            items: [
+              { id: "p1", label: "1 · Pio", voice: "paquet.1a" },
+              { id: "p2", label: "2 · attend", voice: "paquet.2a" },
+              { id: "p3", label: "3 · Bitou", voice: "paquet.3a" },
+              { id: "p4", label: "4 · au marché", voice: "paquet.4a" },
+            ],
+          },
+          {
+            kind: "order",
+            id: "n4-machines-b",
+            consigne: "defi.fil4.paquets",
+            bravo: "retour.bravo.paquets",
+            items: [
+              { id: "p1", label: "1 · Les", voice: "paquet.1b" },
+              { id: "p2", label: "2 · paquets", voice: "paquet.2b" },
+              { id: "p3", label: "3 · ont", voice: "paquet.3b" },
+              { id: "p4", label: "4 · des", voice: "paquet.4b" },
+              { id: "p5", label: "5 · numéros", voice: "paquet.5b" },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      after: "n4-l8",
+      lesson: {
+        id: "n4-ia",
+        number: null,
+        title: "Entraîne la machine du marché",
+        kind: "strand",
+        strand: "ia",
+        story: "histoire.fil4.ia",
+        challenges: [
+          {
+            kind: "train",
+            id: "n4-ia-a",
+            consigne: "defi.fil4.train",
+            help: "aide.fil4.train",
+            labels: [
+              { id: "fruit", name: "fruit", voice: "label.fruit" },
+              { id: "legume", name: "légume", voice: "label.legume" },
+            ],
+            // Ce que la machine voit : sucré, couleur vive, long.
+            training: [
+              { id: "mangue", image: "/objets/mangue.webp", features: [1, 1, 0.3], label: "fruit", voice: "objet.mangue" },
+              { id: "carotte", image: "/objets/carotte.webp", features: [0, 0.9, 0.6], label: "legume", voice: "objet.carotte" },
+              { id: "banane", image: "/objets/banane.webp", features: [1, 0.8, 1], label: "fruit", voice: "objet.banane" },
+              { id: "aubergine", image: "/objets/aubergine.webp", features: [0, 0.3, 0.7], label: "legume", voice: "objet.aubergine" },
+            ],
+            // Chaque photo nouvelle ressemble à un exemple : une étiquette fausse, et la machine se trompe.
+            tests: [
+              { id: "orange", image: "/objets/orange.webp", features: [1, 1, 0.1], label: "fruit", voice: "objet.orange" },
+              { id: "brocoli", image: "/objets/brocoli.webp", features: [0, 0.6, 0.5], label: "legume", voice: "objet.brocoli" },
+              { id: "ananas", image: "/objets/ananas.webp", features: [1, 0.7, 0.8], label: "fruit", voice: "objet.ananas" },
+              { id: "concombre", image: "/objets/concombre.webp", features: [0, 0.2, 0.9], label: "legume", voice: "objet.concombre" },
+            ],
+          },
+        ],
+      },
+    },
+  ],
+
+  // -------------------------------------------------------------------------
+  // CM1 · La ville
+  // -------------------------------------------------------------------------
+  5: [
+    {
+      after: "n5-l5",
+      lesson: {
+        id: "n5-machines",
+        number: null,
+        title: "Routeurs et adresses",
+        kind: "strand",
+        strand: "machines",
+        story: "histoire.fil5.machines",
+        challenges: [
+          {
+            kind: "network",
+            id: "n5-machines-a",
+            consigne: "defi.fil5.routeurs",
+            nodes: [
+              { id: "A", x: 10, y: 35, name: "A" },
+              { id: "B", x: 36, y: 13, name: "B" },
+              { id: "C", x: 36, y: 57, name: "C" },
+              { id: "D", x: 64, y: 13, name: "D" },
+              { id: "F", x: 64, y: 57, name: "F" },
+              { id: "E", x: 90, y: 35, name: "E" },
+            ],
+            roads: [
+              { from: "A", to: "B", length: 2 },
+              { from: "A", to: "C", length: 4 },
+              { from: "B", to: "D", length: 5 },
+              { from: "B", to: "C", length: 1 },
+              { from: "C", to: "F", length: 2 },
+              { from: "F", to: "E", length: 2 },
+              { from: "D", to: "E", length: 2 },
+              { from: "C", to: "D", length: 3 },
+            ],
+            from: "A",
+            to: "E",
+          },
+        ],
+      },
+    },
+    {
+      after: "n5-l8",
+      lesson: {
+        id: "n5-donnees",
+        number: null,
+        title: "Une image en raccourci",
+        kind: "strand",
+        strand: "donnees",
+        story: "histoire.fil5.donnees",
+        challenges: [
+          {
+            kind: "pixel",
+            id: "n5-donnees-a",
+            consigne: "defi.fil5.compresse",
+            mode: "rows",
+            target: ["..##..", ".####.", "######", "######", ".####.", "..##.."],
+          },
+          {
+            kind: "pixel",
+            id: "n5-donnees-b",
+            consigne: "defi.fil5.compresse",
+            mode: "rows",
+            target: ["##....", "####..", "######", "######", "####..", "##...."],
+          },
+        ],
+      },
+    },
+    {
+      after: "n5-l8",
+      lesson: {
+        id: "n5-ia",
+        number: null,
+        title: "Une machine injuste",
+        kind: "strand",
+        strand: "ia",
+        story: "histoire.fil5.ia",
+        challenges: [
+          {
+            kind: "quiz",
+            id: "n5-ia-a",
+            consigne: "defi.fil5.biais1",
+            choices: [
+              { id: "reconnait", label: "Elle la reconnaît", voice: "choix.biais.reconnait" },
+              { id: "trompe", label: "Elle se trompe", voice: "choix.biais.trompe" },
+            ],
+            answer: "trompe",
+            right: "retour.biais1.bon",
+            wrong: "retour.biais1.non",
+          },
+          {
+            kind: "quiz",
+            id: "n5-ia-b",
+            consigne: "defi.fil5.biais2",
+            choices: [
+              { id: "vertes", label: "Plus de mangues vertes", voice: "choix.biais.vertes" },
+              { id: "varies", label: "Des mangues de toutes les couleurs", voice: "choix.biais.varies" },
+              { id: "eteindre", label: "L'éteindre", voice: "choix.biais.eteindre" },
+            ],
+            answer: "varies",
+            right: "retour.biais2.bon",
+            wrong: "retour.biais2.non",
+          },
+        ],
+      },
+    },
+  ],
+
+  // -------------------------------------------------------------------------
+  // CM2 · La station des étoiles
+  // -------------------------------------------------------------------------
+  6: [
+    {
+      after: "n6-l2",
+      lesson: {
+        id: "n6-donnees",
+        number: null,
+        title: "Enquête sur le bruit",
+        kind: "strand",
+        strand: "donnees",
+        story: "histoire.fil6.donnees",
+        challenges: [
+          {
+            kind: "tally",
+            id: "n6-donnees-a",
+            consigne: "defi.fil6.bruit",
+            mode: "bars",
+            categories: [
+              obj("matin", "le matin", "moment.matin"),
+              obj("midi", "midi", "moment.midi"),
+              obj("apres-midi", "l'après-midi", "moment.apresmidi"),
+            ],
+            items: ["midi", "matin", "midi", "apres-midi", "midi", "midi", "matin", "apres-midi", "midi", "apres-midi", "midi"],
+            question: { ...MOST, answer: "midi" },
+            help: "aide.barres",
+          },
+          {
+            kind: "quiz",
+            id: "n6-donnees-b",
+            consigne: "defi.fil6.decision",
+            choices: [
+              { id: "matin", label: "Parler doucement le matin", voice: "choix.bruit.matin" },
+              { id: "midi", label: "Parler doucement à midi", voice: "choix.bruit.midi" },
+              { id: "rien", label: "Ne rien changer", voice: "choix.bruit.rien" },
+            ],
+            answer: "midi",
+            right: "retour.decision.bon",
+            wrong: "retour.decision.non",
+          },
+        ],
+      },
+    },
+    {
+      after: "n6-l4",
+      lesson: {
+        id: "n6-machines",
+        number: null,
+        title: "Le message secret",
+        kind: "strand",
+        strand: "machines",
+        story: "histoire.fil6.machines",
+        challenges: [
+          { kind: "cipher", id: "n6-machines-a", consigne: "defi.fil6.cesar1", plain: "BITOU", shift: 1, bravo: "retour.bravo.cesar1" },
+          { kind: "cipher", id: "n6-machines-b", consigne: "defi.fil6.cesar2", plain: "SALUT", shift: 3, bravo: "retour.bravo.cesar2" },
+        ],
+      },
+    },
+    {
+      after: "n6-l8",
+      lesson: {
+        id: "n6-ia",
+        number: null,
+        title: "Une IA qui parle",
+        kind: "strand",
+        strand: "ia",
+        story: "histoire.fil6.ia",
+        challenges: [
+          {
+            kind: "quiz",
+            id: "n6-ia-a",
+            consigne: "defi.fil6.ia1",
+            choices: [
+              { id: "crois", label: "Je la crois", voice: "choix.ia.crois" },
+              { id: "verifie", label: "Je vérifie", voice: "choix.ia.verifie" },
+            ],
+            answer: "verifie",
+            right: "retour.ia1.bon",
+            wrong: "retour.ia1.non",
+          },
+          {
+            kind: "quiz",
+            id: "n6-ia-b",
+            consigne: "defi.fil6.ia2",
+            choices: [
+              { id: "vague", label: "« Raconte. »", voice: "choix.ia.vague" },
+              { id: "precis", label: "« Une histoire courte de Leuk le lièvre, pour un enfant de 10 ans. »", voice: "choix.ia.precis" },
+            ],
+            answer: "precis",
+            right: "retour.ia2.bon",
+            wrong: "retour.ia2.non",
+          },
+          {
+            kind: "quiz",
+            id: "n6-ia-c",
+            consigne: "defi.fil6.ia3",
+            choices: [
+              { id: "planetes", label: "Une question sur les planètes", voice: "choix.ia.planetes" },
+              { id: "motdepasse", label: "Mon mot de passe", voice: "choix.ia.motdepasse" },
+            ],
+            answer: "motdepasse",
+            right: "retour.ia3.bon",
+            wrong: "retour.ia3.non",
           },
         ],
       },

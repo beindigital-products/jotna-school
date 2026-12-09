@@ -54,7 +54,7 @@ import { OrderGame, PatternGame, PixelGame, QuizGame } from "./mini-games";
 import { CatchGame, DuoGame, EventGame, PredictGame } from "./more-games";
 import { BinaryGame, CoordGame, SortGame, TurtleGame } from "./city-games";
 import { CodeTextGame, GuessGame, ListGame, NetworkGame, TrainGame } from "./station-games";
-import { ClassifyGame, TallyGame } from "./strand-games";
+import { CipherGame, ClassifyGame, TallyGame } from "./strand-games";
 import { WorldScreen } from "./world-screen";
 import {
   BitouScreen,
@@ -291,6 +291,8 @@ function LessonFlow({
         <ClassifyGame key={id} {...shared} challenge={challenge} />
       ) : challenge.kind === "tally" ? (
         <TallyGame key={id} {...shared} challenge={challenge} />
+      ) : challenge.kind === "cipher" ? (
+        <CipherGame key={id} {...shared} challenge={challenge} />
       ) : (
         <QuizGame key={id} {...shared} challenge={challenge} />
       )}
