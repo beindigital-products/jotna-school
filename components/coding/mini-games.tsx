@@ -22,7 +22,7 @@ import type { PioState } from "@/components/student/pio";
 import type { BitouPose, BitouStage, SfxName } from "@/lib/coding/assets";
 import { consigneText, type PioConsigneKey } from "@/lib/coding/consignes";
 import type { OrderChallenge, PatternChallenge, PixelChallenge, QuizChallenge } from "@/lib/coding/curriculum";
-import { BEAD_COLORS, isOrdered, patternAnswerOk, shuffled, type Bead } from "@/lib/coding/games";
+import { BEAD_COLORS, isOrdered, orderTarget, patternAnswerOk, shuffled, type Bead } from "@/lib/coding/games";
 import { pixelDone, pixelKey, pixelTarget, runsOf } from "@/lib/coding/pixel";
 import { toolLabel, toolOf } from "@/lib/coding/tools";
 import { buzz, playNote, playSfx, useSpoken } from "./audio";
@@ -289,16 +289,21 @@ export function OrderGame({
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
 
+  /** Le bon ordre le plus proche de ce qui est posé (un groupe libre suit l'enfant). */
+  const targetFor = (list: readonly string[]) => orderTarget(list, correct, challenge.swappable);
+
   /** Les premières images bien rangées : celles qu'on garde après un essai. */
   const goodPrefix = (list: readonly string[]) => {
+    const target = targetFor(list);
     let rank = 0;
-    while (rank < list.length && list[rank] === correct[rank]) rank++;
+    while (rank < list.length && list[rank] === target[rank]) rank++;
     return list.slice(0, rank);
   };
 
   const check = (list: readonly string[]) => {
     attempts.current++;
-    if (isOrdered(list, correct)) {
+    const target = targetFor(list);
+    if (isOrdered(list, target)) {
       setPhase("won");
       setCelebration((count) => (count ?? 0) + 1);
       playSfx("reussite");
@@ -307,7 +312,7 @@ export function OrderGame({
       return;
     }
     setPhase("check");
-    setWrong(new Set(list.filter((id, rank) => id !== correct[rank])));
+    setWrong(new Set(list.filter((id, rank) => id !== target[rank])));
     buzz(40);
     say("retour.ordre");
     later(() => {
@@ -347,7 +352,7 @@ export function OrderGame({
     setHints((count) => count + 1);
     const kept = goodPrefix(placed);
     setPlaced(kept);
-    setGlow(correct[kept.length] ?? null);
+    setGlow(targetFor(kept)[kept.length] ?? null);
     say("aide.ordre");
   };
 

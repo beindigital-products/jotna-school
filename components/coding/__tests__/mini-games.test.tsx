@@ -41,6 +41,7 @@ vi.mock("@/components/student/pio", () => ({
 
 const lesson = (id: string) => ALL_LESSONS.find((l) => l.id === id)!;
 const order3 = lesson("n1-l4").challenges[0] as OrderChallenge;
+const order4 = lesson("n1-l4").challenges[1] as OrderChallenge;
 const pattern1 = lesson("n1-l8").challenges[0] as PatternChallenge;
 const pattern2holes = lesson("n1-l8").challenges[2] as PatternChallenge;
 const quiz = lesson("n1-citoyen").challenges[0] as QuizChallenge;
@@ -124,10 +125,21 @@ describe("ranger le matin de Bitou", () => {
     expect(onDone).toHaveBeenCalledWith(expect.objectContaining({ attempts: 1, hints: 0 }));
   });
 
-  it("garde le début bien rangé et rend les autres images après un essai faux", () => {
+  it("accepte aussi de se laver avant de recharger sa pile : rien n'impose l'un avant l'autre", async () => {
     mount();
     tap(consigneText("routine.1"));
     tap(consigneText("routine.3"));
+    tap(consigneText("routine.2"));
+    wait(900);
+    await flush();
+
+    expect(said().slice(-2)).toEqual(["retour.bravo.ordre", "bouton.vert"]);
+  });
+
+  it("rend les images mal rangées après un essai faux", () => {
+    mount();
+    tap(consigneText("routine.3"));
+    tap(consigneText("routine.1"));
     tap(consigneText("routine.2"));
     wait(900);
 
@@ -135,9 +147,23 @@ describe("ranger le matin de Bitou", () => {
     expect(document.querySelectorAll("[data-wrong]")).toHaveLength(2);
     expect(pio()).toBe("encourage");
     wait(1400);
+    expect(slot(0)).toBeNull();
+    expect(screen.getByRole("button", { name: consigneText("routine.3") })).toHaveProperty("disabled", false);
+  });
+
+  it("garde le début bien rangé après un essai faux", () => {
+    const onDone = vi.fn();
+    render(<OrderGame challenge={order4} stage={2} index={2} total={3} onDone={onDone} onExit={() => {}} />);
+    tap(consigneText("routine.1"));
+    tap(consigneText("routine.4"));
+    tap(consigneText("routine.2"));
+    tap(consigneText("routine.3"));
+    wait(900);
+
+    expect(said().at(-1)).toBe("retour.ordre");
+    wait(1400);
     expect(slot(0)).toBe("reveil");
     expect(slot(1)).toBeNull();
-    expect(screen.getByRole("button", { name: consigneText("routine.2") })).toHaveProperty("disabled", false);
   });
 
   it("rend une image posée quand on la touche dans sa case", () => {

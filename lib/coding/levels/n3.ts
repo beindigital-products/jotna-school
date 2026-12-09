@@ -53,7 +53,7 @@ export const LEVEL_3: readonly Lesson[] = [
     story: "histoire.n3.l2",
     challenges: [
       { kind: "predict", id: "n3-l2-a", consigne: "defi.predict", rows: ["....", "....", "....", "B..."], program: [FWD, FWD, TL, FWD] },
-      { kind: "predict", id: "n3-l2-b", consigne: "defi.predict", rows: ["....", "..S.", "....", "B..."], program: [TL, FWD, FWD, TR, FWD, FWD, FWD] },
+      { kind: "predict", id: "n3-l2-b", consigne: "defi.predict", rows: ["..S.", "....", "....", "B..."], program: [TL, FWD, FWD, TR, FWD, FWD, FWD] },
       { kind: "predict", id: "n3-l2-c", consigne: "defi.predict", rows: ["....", "....", "....", "B..."], program: [rep(3, FWD, TL)] },
     ],
   },
@@ -259,7 +259,7 @@ export const LEVEL_3: readonly Lesson[] = [
         prefill: [FWD, TR, FWD, TR, FWD, TL, FWD, FWD, TL, FWD],
         pathTools: ["forward", "turn"],
       }),
-      { kind: "predict", id: "n3-l8-c", consigne: "defi.predict", rows: ["S...", "....", "..S.", "B..."], program: [FWD, FWD, TL, FWD, FWD, TL, FWD] },
+      { kind: "predict", id: "n3-l8-c", consigne: "defi.predict", rows: ["S...", "....", "...S", "B..."], program: [FWD, FWD, TL, FWD, FWD, TL, FWD] },
     ],
   },
   {

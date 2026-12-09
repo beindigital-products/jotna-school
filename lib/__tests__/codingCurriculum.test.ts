@@ -82,6 +82,9 @@ describe("les défis de tous les pays", () => {
       if (challenge.kind === "predict") {
         const { steps } = predictRun(challenge.rows, challenge.program, challenge.heading);
         expect(steps.length).toBeGreaterThan(1);
+        // L'enfant suit chaque carte au doigt : aucune ne doit rester sans être jouée
+        // parce que Bitou s'est cogné en route.
+        expect(steps.some((step) => step.kind === "bump"), challenge.id).toBe(false);
       }
       if (challenge.kind === "event") {
         for (const actor of challenge.actors) expect(CONSIGNES[actor.voice]).toBeTruthy();

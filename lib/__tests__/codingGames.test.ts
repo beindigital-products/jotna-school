@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isOrdered, patternAnswerOk, predictRun, shuffled } from "@/lib/coding/games";
+import { isOrdered, orderTarget, patternAnswerOk, predictRun, shuffled } from "@/lib/coding/games";
 
 /** Les mini-jeux sans grille : ranger des images, continuer une frise. */
 
@@ -8,6 +8,26 @@ describe("ranger dans l'ordre", () => {
     expect(isOrdered(["a", "b", "c"], ["a", "b", "c"])).toBe(true);
     expect(isOrdered(["b", "a", "c"], ["a", "b", "c"])).toBe(false);
     expect(isOrdered(["a", "b"], ["a", "b", "c"])).toBe(false);
+  });
+
+  it("dans un groupe libre, accepte chaque ordre des images du groupe, et seulement celles-là", () => {
+    const correct = ["reveil", "pile", "toilette", "depart"];
+    const free = [["pile", "toilette"]];
+    const judge = (placed: string[]) => isOrdered(placed, orderTarget(placed, correct, free));
+    expect(judge(["reveil", "pile", "toilette", "depart"])).toBe(true);
+    expect(judge(["reveil", "toilette", "pile", "depart"])).toBe(true);
+    expect(judge(["pile", "reveil", "toilette", "depart"])).toBe(false);
+    expect(judge(["reveil", "toilette", "depart", "pile"])).toBe(false);
+    // Sans groupe, un seul ordre.
+    const swapped = ["reveil", "toilette", "pile", "depart"];
+    expect(isOrdered(swapped, orderTarget(swapped, correct))).toBe(false);
+  });
+
+  it("le bon ordre suit le début posé par l'enfant, pour l'aide", () => {
+    const correct = ["reveil", "pile", "toilette", "depart"];
+    const free = [["pile", "toilette"]];
+    expect(orderTarget(["reveil", "toilette"], correct, free)).toEqual(["reveil", "toilette", "pile", "depart"]);
+    expect(orderTarget(["reveil"], correct, free)).toEqual(correct);
   });
 
   it("mélange toujours de la même façon pour une même graine, et jamais déjà rangé", () => {
