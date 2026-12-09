@@ -96,8 +96,8 @@ export const STAGE_2: StageSpec = {
             scene: [
               ["P", "What's your name?", "Comment tu t'appelles ?"],
               ["F", "My name is Ama. A, M, A.", "Je m'appelle Ama. A, M, A."],
-              ["P", "Can you spell it?", "Tu peux l'épeler ?"],
-              ["Y", "My name is Awa.", "Je m'appelle Awa.", "My name is {name}."],
+              ["P", "Can you spell Ama?", "Tu peux épeler Ama ?"],
+              ["Y", "A, M, A!", "A, M, A !"],
             ],
           },
         ],
@@ -192,7 +192,7 @@ export const STAGE_2: StageSpec = {
               ["F", "What is number twenty-three?", "Qu'est-ce que le numéro vingt-trois ?"],
               ["P", "It's a book!", "C'est un livre !"],
               ["F", "And number thirty?", "Et le numéro trente ?"],
-              ["Y", "Twenty-eight!", "Vingt-huit !", "{number}"],
+              ["Y", "It's a pencil!", "C'est un crayon !", "It is a {word}!"],
             ],
           },
         ],
@@ -218,7 +218,7 @@ export const STAGE_2: StageSpec = {
             scene: [
               ["F", "How many brothers do you have?", "Combien de frères as-tu ?"],
               ["P", "I have two brothers.", "J'ai deux frères."],
-              ["F", "How old are you?", "Quel âge as-tu ?"],
+              ["F", "How many sisters do you have?", "Combien de sœurs as-tu ?"],
               ["Y", "I have one sister.", "J'ai une sœur.", "I have {number} {word}."],
             ],
           },
@@ -437,7 +437,7 @@ export const STAGE_2: StageSpec = {
             title: "Merci à toi aussi",
             words: ["thank-you", "welcome", "please"],
             scene: [
-              ["F", "Thank you for the mango!", "Merci pour la mangue !"],
+              ["F", "Here is a mango for you. Thank you for the juice!", "Voici une mangue pour toi. Merci pour le jus !"],
               ["P", "Thank you too!", "Merci à toi aussi !"],
               ["F", "Can I have water, please?", "Je peux avoir de l'eau, s'il te plaît ?"],
               ["Y", "No problem!", "Pas de problème !"],
@@ -547,7 +547,7 @@ export const STAGE_2: StageSpec = {
             scene: [
               ["F", "Where are you, Pio?", "Où es-tu, Pio ?"],
               ["P", "I'm in the classroom!", "Je suis dans la classe !"],
-              ["F", "And Awa?", "Et Awa ?"],
+              ["F", "And you?", "Et toi ?"],
               ["Y", "I'm in the schoolyard.", "Je suis dans la cour.", "I am in the {word}."],
             ],
           },
@@ -662,7 +662,7 @@ export const STAGE_2: StageSpec = {
           ["F", "Yesterday it was rainy. Today it's sunny!", "Hier, il pleuvait. Aujourd'hui, il fait beau !"],
           ["P", "It's Saturday. No school! It's the weekend.", "C'est samedi. Pas d'école ! C'est le week-end."],
           ["F", "What day was it yesterday?", "Quel jour étions-nous hier ?"],
-          ["Y", "It was Friday. It was cloudy.", "C'était vendredi. Il faisait nuageux.", "It was {word}. It was {word}."],
+          ["Y", "It was Friday. It was rainy.", "C'était vendredi. Il pleuvait.", "It was {word}. It was {word}."],
         ],
       },
       {
@@ -695,7 +695,7 @@ export const STAGE_2: StageSpec = {
             words: ["sick", "tired", "fine"],
             scene: [
               ["F", "How do you feel today?", "Comment te sens-tu aujourd'hui ?"],
-              ["P", "I'm not fine today. I'm tired.", "Je ne vais pas bien aujourd'hui. Je suis fatigué."],
+              ["P", "I'm not very well today. I'm tired.", "Je ne vais pas très bien aujourd'hui. Je suis fatigué."],
               ["Y", "I'm fine, thank you.", "Je vais bien, merci."],
             ],
           },
@@ -748,8 +748,8 @@ export const STAGE_2: StageSpec = {
             words: ["drink", "juice", "milk"],
             scene: [
               ["F", "What's your favourite drink?", "Quelle est ta boisson préférée ?"],
-              ["P", "I like juice!", "J'aime le jus !"],
-              ["Y", "I like milk.", "J'aime le lait.", "I like {word}."],
+              ["P", "My favourite drink is juice!", "Ma boisson préférée, c'est le jus !"],
+              ["Y", "My favourite drink is milk.", "Ma boisson préférée, c'est le lait.", "My favourite drink is {word}."],
             ],
           },
           {

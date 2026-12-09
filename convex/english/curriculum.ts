@@ -203,20 +203,21 @@ export function buildCurriculum(stages: readonly StageSpec[]): EnglishLesson[] {
   for (const stage of stages) {
     stage.tours.forEach((tour, t) => {
       const tourNo = (t + 1) as 1 | 2;
-      let blockWords: EnglishWord[] = [];
+      let blockWords: EnglishWord[][] = [];
       for (const entry of tour) {
         if ("party" in entry) {
-          // La fête reprend les mots du bloc, huit au plus : les derniers vus,
-          // qui sont les plus fragiles. (Les mots « pas encore » de chaque
-          // enfant reviennent, eux, par la révision espacée de l'album.)
-          const words = dedupe(blockWords).slice(-8);
+          // La fête reprend les mots du bloc, huit au plus, pris à tour de
+          // rôle dans chaque leçon : tout le bloc est révisé, pas seulement
+          // sa dernière leçon. (Les mots « pas encore » de chaque enfant
+          // reviennent, eux, par la révision espacée de l'album.)
+          const words = partyWords(blockWords, 8);
           lessons.push(make(stage, tourNo, "fete", "La fête", entry.slug, entry.title, true, words, [], [], null, null, entry.scene));
           blockWords = [];
           continue;
         }
         for (const spec of entry.lessons) {
           const words = wordsOf(spec.words);
-          blockWords = blockWords.concat(words);
+          blockWords.push(words);
           // À partir de l'étape 2, chaque leçon fait épeler un de ses mots : le
           // premier mot court, sans espace (un nom de lettre par lettre dite).
           const numbers = numbersOf(spec.numbers);
@@ -275,16 +276,28 @@ export function buildCurriculum(stages: readonly StageSpec[]): EnglishLesson[] {
   }
 }
 
-function dedupe(words: readonly EnglishWord[]): EnglishWord[] {
+/**
+ * Les mots d'une fête : un mot de chaque leçon du bloc, puis un deuxième de
+ * chaque leçon, et ainsi de suite jusqu'à `max`, sans doublon. Les premiers
+ * mots (ceux que l'écran de la fête montre d'abord) couvrent donc tout le bloc.
+ * Exporté pour les tests.
+ */
+export function partyWords(lessons: readonly (readonly EnglishWord[])[], max: number): EnglishWord[] {
   const seen = new Set<string>();
   const out: EnglishWord[] = [];
-  for (const word of words) {
-    if (seen.has(word.key)) continue;
-    seen.add(word.key);
-    out.push(word);
+  const longest = Math.max(0, ...lessons.map((words) => words.length));
+  for (let rank = 0; rank < longest && out.length < max; rank++) {
+    for (const words of lessons) {
+      const word = words[rank];
+      if (!word || seen.has(word.key)) continue;
+      seen.add(word.key);
+      out.push(word);
+      if (out.length === max) break;
+    }
   }
   return out;
 }
+
 
 // ---------------------------------------------------------------------------
 // Le programme servi

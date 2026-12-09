@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ENGLISH_CURRICULUM, firstIndexOfStage, getLesson, lessonItem } from "../english/curriculum";
+import { ENGLISH_CURRICULUM, firstIndexOfStage, getLesson, lessonItem, partyWords } from "../english/curriculum";
+import { getWord } from "../english/words";
 import { ITEM_IMAGES } from "../../lib/item-images";
 
 describe("le programme du module d'anglais", () => {
@@ -60,5 +61,27 @@ describe("le programme du module d'anglais", () => {
     expect(lessonItem("en1-1-hello", "w:hello")?.expected).toBe("hello");
     expect(lessonItem("en1-1-hello", "w:pizza")).toBeNull();
     expect(lessonItem("en1-1-hello", "y:3")?.expected).toBe("Goodbye, Lamin!");
+  });
+
+  it("fait réviser à la fête un mot de chaque leçon du bloc, pas seulement de la dernière", () => {
+    const lessonsBefore = (party: number) => {
+      const out = [];
+      for (let i = party - 1; i >= 0 && !ENGLISH_CURRICULUM[i].party && ENGLISH_CURRICULUM[i].tour === ENGLISH_CURRICULUM[party].tour; i--) out.unshift(ENGLISH_CURRICULUM[i]);
+      return out;
+    };
+    for (const party of ENGLISH_CURRICULUM.filter((l) => l.party)) {
+      const keys = new Set(party.words.map((w) => w.key));
+      expect(keys.size, party.key).toBe(party.words.length);
+      for (const lesson of lessonsBefore(party.index)) {
+        if (lesson.words.length === 0) continue;
+        expect(lesson.words.some((w) => keys.has(w.key)), `${party.key} oublie ${lesson.key}`).toBe(true);
+      }
+    }
+  });
+
+  it("prend les mots de fête à tour de rôle dans chaque leçon, huit au plus", () => {
+    const w = (...keys: string[]) => keys.map((k) => getWord(k)!);
+    const picked = partyWords([w("head", "arms", "legs"), w("mother", "father"), w("head", "sister")], 5).map((x) => x.key);
+    expect(picked).toEqual(["head", "mother", "arms", "father", "sister"]);
   });
 });

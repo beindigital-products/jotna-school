@@ -605,7 +605,7 @@ export const STAGE_1: StageSpec = {
         scene: [
           ["F", "This is my brother. He is eight.", "Voici mon frère. Il a huit ans."],
           ["P", "Touch your nose! Twenty, thirty, forty!", "Touche ton nez ! Vingt, trente, quarante !"],
-          ["F", "How old are you, Pio?", "Quel âge as-tu, Pio ?"],
+          ["F", "How old are you?", "Quel âge as-tu ?"],
           ["Y", "I'm seven. My father is Moussa.", "J'ai sept ans. Mon père s'appelle Moussa.", "I am {age}. My father is {name}."],
         ],
       },
@@ -621,7 +621,7 @@ export const STAGE_1: StageSpec = {
               ["F", "What's the day today?", "Quel jour sommes-nous ?"],
               ["P", "It's Saturday!", "C'est samedi !"],
               ["F", "There are seven days in the week.", "Il y a sept jours dans la semaine."],
-              ["Y", "Today is Monday.", "Aujourd'hui, c'est lundi.", "Today is {word}."],
+              ["Y", "Today is Saturday.", "Aujourd'hui, c'est samedi.", "Today is {word}."],
             ],
           },
           {
@@ -713,7 +713,7 @@ export const STAGE_1: StageSpec = {
             scene: [
               ["F", "Water or milk?", "De l'eau ou du lait ?"],
               ["P", "Juice, please!", "Du jus, s'il te plaît !"],
-              ["F", "Coffee? No, thank you!", "Du café ? Non, merci !"],
+              ["F", "And you?", "Et toi ?"],
               ["Y", "Water, please!", "De l'eau, s'il te plaît !", "{word}, please!"],
             ],
           },
