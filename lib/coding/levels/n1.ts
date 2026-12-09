@@ -114,6 +114,8 @@ export const LEVEL_1: readonly Lesson[] = [
         kind: "order",
         id: "n1-l4-a",
         consigne: "defi.ordre",
+        // Recharger sa pile et se laver peuvent se faire dans un sens ou dans l'autre.
+        swappable: [["pile", "toilette"]],
         items: [
           { id: "reveil", image: "/images/code/routine-1.webp", voice: "routine.1" },
           { id: "pile", image: "/images/code/routine-2.webp", voice: "routine.2" },
@@ -124,6 +126,8 @@ export const LEVEL_1: readonly Lesson[] = [
         kind: "order",
         id: "n1-l4-b",
         consigne: "defi.ordre",
+        // Recharger sa pile et se laver peuvent se faire dans un sens ou dans l'autre.
+        swappable: [["pile", "toilette"]],
         items: [
           { id: "reveil", image: "/images/code/routine-1.webp", voice: "routine.1" },
           { id: "pile", image: "/images/code/routine-2.webp", voice: "routine.2" },

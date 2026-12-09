@@ -92,6 +92,12 @@ export interface OrderChallenge {
   bravo?: PioConsigneKey;
   /** Les images DANS LE BON ORDRE ; l'écran les mélange. */
   items: readonly { id: string; image: string; voice: PioConsigneKey }[];
+  /**
+   * Des groupes d'images dont l'ordre entre elles est libre : rien, dans la
+   * vie, ne dit laquelle vient d'abord (recharger sa pile, se laver). Chaque
+   * ordre de ces images est accepté ; le reste de la suite est imposé.
+   */
+  swappable?: readonly (readonly string[])[];
 }
 
 /** Continuer une frise : les perles manquent à la fin. */

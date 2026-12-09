@@ -12,6 +12,32 @@ export function isOrdered(placed: readonly string[], correct: readonly string[])
 }
 
 /**
+ * Le bon ordre qui ressemble le plus à ce que l'enfant a posé. Dans un groupe
+ * libre (`swappable`), une image posée sur une case du groupe y reste ; les
+ * autres images du groupe remplissent les cases restantes dans l'ordre écrit.
+ * Hors des groupes, c'est l'ordre écrit. L'écran compare à ce résultat, pour
+ * juger, garder le début juste et montrer l'image qui vient.
+ */
+export function orderTarget(
+  placed: readonly string[],
+  correct: readonly string[],
+  swappable: readonly (readonly string[])[] = [],
+): string[] {
+  const target = [...correct];
+  for (const group of swappable) {
+    const slots = correct.flatMap((id, rank) => (group.includes(id) ? [rank] : []));
+    const kept = new Map<number, string>();
+    for (const slot of slots) {
+      const id = placed[slot];
+      if (id !== undefined && group.includes(id) && ![...kept.values()].includes(id)) kept.set(slot, id);
+    }
+    const rest = correct.filter((id) => group.includes(id) && ![...kept.values()].includes(id));
+    for (const slot of slots) target[slot] = kept.get(slot) ?? rest.shift() ?? correct[slot];
+  }
+  return target;
+}
+
+/**
  * Un mélange qui dépend d'une graine (le même à chaque partie, pour qu'un
  * test et l'écran voient la même chose), et qui n'est JAMAIS déjà rangé :
  * l'enfant a toujours quelque chose à faire.
