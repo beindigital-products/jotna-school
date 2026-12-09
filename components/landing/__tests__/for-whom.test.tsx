@@ -31,9 +31,11 @@ describe("« Pour les adultes » : un aperçu interactif par espace", () => {
     render(<ForWhom />);
     fireEvent.click(screen.getByRole("button", { name: "École" }));
     const school = preview("école");
-    expect(within(school).getByText("À compléter")).toBeTruthy();
+    expect(within(school).getByText("À compléter :")).toBeTruthy();
     fireEvent.change(within(school).getByLabelText("Professeur de la classe CM2 B"), { target: { value: "t2" } });
     expect(within(school).getByText("Chaque classe a son professeur.")).toBeTruthy();
+    fireEvent.click(within(school).getByRole("button", { name: "Nouvelle classe" }));
+    expect(within(school).getByLabelText("Professeur de la classe CE1 A")).toBeTruthy();
   });
 
   it("dit que l'écran est un exemple", () => {
