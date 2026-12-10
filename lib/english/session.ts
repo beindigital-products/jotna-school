@@ -149,7 +149,7 @@ function distractors(target: Choice, pool: readonly Choice[], rand: () => number
   return out;
 }
 
-function roundsFor(targets: readonly Choice[], pool: readonly Choice[], rand: () => number): BalloonRound[] {
+export function roundsFor(targets: readonly Choice[], pool: readonly Choice[], rand: () => number): BalloonRound[] {
   return targets.map((target) => ({ target, options: shuffle([target, ...distractors(target, pool, rand)], rand) }));
 }
 

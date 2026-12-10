@@ -98,6 +98,7 @@ export function BalloonsStep({
   say,
   record,
   activity,
+  coach,
   onDone,
 }: {
   lesson: EnglishLesson;
@@ -106,6 +107,8 @@ export function BalloonsStep({
   say: Say;
   record: RecordDevice;
   activity: "balloon" | "challenge" | "listen" | "review";
+  /** Une autre consigne d'ouverture que celle du jeu (le défi du jour, l'entraînement). */
+  coach?: CoachKey;
   onDone: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -118,7 +121,8 @@ export function BalloonsStep({
   }, []);
   const round = rounds[index];
   const coachKey: CoachKey =
-    activity === "challenge" ? "challenge" : activity === "listen" ? "listenSpell" : activity === "review" ? "review" : "balloons";
+    coach ??
+    (activity === "challenge" ? "challenge" : activity === "listen" ? "listenSpell" : activity === "review" ? "review" : "balloons");
   // Ce que Pio fait entendre : le mot, ou ses lettres une à une (écoute de l'épellation).
   const prompt = useCallback(
     (target: Choice): Utterance[] =>

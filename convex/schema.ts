@@ -1734,6 +1734,20 @@ export default defineSchema({
     .index("by_student_word", ["studentId", "wordKey"])
     .index("by_student_due", ["studentId", "dueAt"]),
 
+  // Les jours où l'enfant a joué en anglais (`english/dailyRules.ts`) : une
+  // ligne par élève et par jour de Dakar. Elle porte le défi du jour
+  // (`dailyStars`, absent tant qu'il n'est pas joué), et sert au feu de camp
+  // (les jours joués de la semaine) et au coffre du jour (`economy.playedOn`).
+  englishDays: defineTable({
+    studentId: v.id("profiles"),
+    dayKey: v.string(),
+    lessons: v.number(),
+    practices: v.number(),
+    /** 1..3, la meilleure manche du défi du jour. */
+    dailyStars: v.optional(v.number()),
+    updatedAt: v.number(),
+  }).index("by_student_day", ["studentId", "dayKey"]),
+
   // Le garde-fou de dépense de la voix du module, comme `arabicVoiceUsage`
   // (une ligne par élève et par jour UTC) : un compteur à part, pour que
   // l'anglais ne mange pas le quota de l'arabe, ni l'inverse.

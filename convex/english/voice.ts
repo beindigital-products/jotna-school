@@ -25,13 +25,14 @@ import { action } from "../_generated/server";
 import { internal } from "../_generated/api";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import type { Id } from "../_generated/dataModel";
-import { API_BASE, clipCacheKey, synthesize, voiceConfig, voiceFor, type VoiceConfig } from "../voice/elevenlabs";
+import { API_BASE, clipCacheKey, friendVoiceFor, synthesize, voiceConfig, voiceFor, type VoiceConfig } from "../voice/elevenlabs";
 import { LETTER_NAMES } from "../voice/tiles";
 import { getLesson, lessonItem } from "./curriculum";
 import { getWord } from "./words";
 import { coachText, isCoachKey } from "./coach";
 import { pioSaysOrder } from "./pioSays";
 import { chantLine } from "./chants";
+import { friendStageOf } from "./speakers";
 import { combineHearings, sttKeyterms } from "./keyterms";
 import { judgeSpeech, judgeSpelling, type LetterMark, type TipKey, type Verdict, type WordMark } from "./matching";
 
@@ -145,7 +146,9 @@ export const speak = action({
     if (!speech) return { status: "unavailable", reason: "unknown_text" };
     const config = voiceConfig();
     if (!config) return { status: "unavailable", reason: "not_configured" };
-    const voice = voiceFor(config, speech.lang);
+    // L'ami du pays parle avec SA voix (`speakers.ts`) ; tout le reste, avec celle de Pio.
+    const friendStage = speech.lang === "en" ? friendStageOf(args.ref as Ref) : null;
+    const voice = friendStage ? friendVoiceFor(config, friendStage) : voiceFor(config, speech.lang);
     const cacheKey = clipCacheKey(voice.voiceId, voice.modelId, speech.text);
 
     const cached = await ctx.runQuery(internal.arabic.db.findClip, { cacheKey });

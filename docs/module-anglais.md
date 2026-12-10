@@ -973,3 +973,40 @@ diront le vrai taux de réussite.
 - À l'écran : un double toucher ne saute plus d'étape, le micro ne s'ouvre
   qu'une fois et fait taire Pio avant d'écouter, la scène ne joue qu'un
   déroulé à la fois, la révision ne saute plus de mots.
+
+## 16. Revenir chaque jour (10 décembre 2026)
+
+Le propriétaire a demandé que l'enfant ait envie de revenir, d'apprendre et de
+progresser. Le chemin ne suffit pas : une leçon finie n'avait plus rien à
+offrir. Quatre ajouts, autour du chemin, sans le faire avancer
+(`convex/english/dailyRules.ts`) :
+
+- **Le défi du jour.** Au camp, un bouton « Défi du jour » ouvre une courte
+  manche sur les mots de l'album, la même toute la journée (graine du jour).
+  Elle donne des étoiles, et 2 cauris une fois par jour.
+- **S'entraîner.** Le bouton voisin ouvre une manche nouvelle à chaque fois,
+  sans cauris. Les deux manches font rejouer cinq mots (les mots dus à la
+  révision d'abord, et leur réponse fait avancer leur révision), deux mots
+  épelés à partir du CE1, puis une chose à nommer au micro, jugée dans une
+  leçon finie qui la contient (`lib/english/practice.ts`, écran
+  `app/(student)/student/anglais/entrainement/`). Il faut trois mots dans
+  l'album.
+- **Le feu de camp.** Une pastille dans l'en-tête du camp : sept bûches, une
+  par jour de la semaine, et un feu qui grandit avec les jours joués (grand feu
+  à cinq jours sur sept, l'objectif de la section 13). Une leçon, une manche ou
+  le défi allument le jour (table `englishDays`) et font avancer la série de
+  l'espace élève (`streak.ts`), que le parent peut couper. Un jour manqué
+  laisse une bûche éteinte, sans reproche. Une leçon d'anglais finie prépare
+  aussi le coffre du jour (`economy.playedOn`), comme le disait la section 8.
+- **Une voix par ami.** Les répliques de Lamin, Ama et Tunde dans les scènes,
+  et ce qu'ils disent au camp, prennent leur propre voix ElevenLabs :
+  `ELEVENLABS_LAMIN_VOICE_ID`, `ELEVENLABS_AMA_VOICE_ID`,
+  `ELEVENLABS_TUNDE_VOICE_ID` (`convex/english/speakers.ts`). Sans ces
+  variables, l'ami garde la voix de Pio. Sans voix serveur, la voix du
+  navigateur change de hauteur pour l'ami. Les mots et les modèles à répéter
+  restent dits par Pio : l'enfant garde un seul modèle de prononciation.
+
+À faire par le propriétaire : choisir trois voix dans la bibliothèque
+ElevenLabs (idéalement avec l'accent de Gambie, du Ghana et du Nigeria),
+`npx convex run arabic/voice:listVoices` pour leurs identifiants, puis poser les
+trois variables sur le déploiement.

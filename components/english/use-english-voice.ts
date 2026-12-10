@@ -17,6 +17,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAction } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { newVoiceOwner, playUrl, stopPlaying } from "@/lib/voice-player";
+import { browserPitchFor } from "@/convex/english/speakers";
 
 export type VoiceRef =
   | { kind: "item"; lessonKey: string; itemKey: string }
@@ -36,12 +37,14 @@ export interface Utterance {
 
 const urlCache = new Map<string, string | null>();
 
-function browserSay(text: string, lang: "fr" | "en", rate: number): Promise<boolean> {
+function browserSay(text: string, lang: "fr" | "en", rate: number, pitch = 1): Promise<boolean> {
   return new Promise((resolve) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return resolve(false);
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang === "en" ? "en-GB" : "fr-FR";
     utterance.rate = 0.9 * rate;
+    // Un ami (Lamin, Ama, Tunde) ne parle pas avec la voix de Pio, même en secours.
+    utterance.pitch = pitch;
     // Certains navigateurs ne signalent jamais la fin (onglet masqué, pas de
     // voix installée) : on n'attend pas plus que la phrase ne dure, pour que la
     // scène ne reste jamais figée sur une bulle.
@@ -94,7 +97,7 @@ export function useEnglishVoice() {
         for (let i = 0; i < utterances.length; i += 1) {
           if (tokenRef.current !== token) return false;
           const url = urls[i];
-          const finished = url ? await playUrl(url, owner, rate) : await browserSay(utterances[i].text, utterances[i].lang, rate);
+          const finished = url ? await playUrl(url, owner, rate) : await browserSay(utterances[i].text, utterances[i].lang, rate, browserPitchFor(utterances[i].ref));
           if (!finished && tokenRef.current !== token) return false;
         }
         return true;

@@ -68,6 +68,12 @@ export const COACH = {
   welcome_london: { fr: "Bienvenue à Londres !", en: "Welcome to London!" },
   stamp: { fr: "Un nouveau tampon dans ton passeport !", en: "A new stamp in your passport!" },
   goal_london: { fr: "Au bout du voyage, il y a Londres !", en: "London is at the end of the journey!" },
+  // Revenir chaque jour (`dailyRules.ts`) : le défi du jour et l'entraînement.
+  daily_intro: { fr: "Le défi du jour ! Écoute et éclate le bon ballon.", en: "Daily challenge! Listen and pop the right balloon!" },
+  practice_intro: { fr: "On s'entraîne avec tes mots ! Éclate le bon ballon.", en: "Practice time! Pop the right balloon!" },
+  daily_done: { fr: "Défi du jour réussi ! Reviens demain pour un nouveau défi.", en: "Daily challenge done! See you tomorrow!" },
+  practice_done: { fr: "Bravo ! Tes mots restent bien dans ta tête.", en: "Well done! You remember your words!" },
+  camp_fire: { fr: "Chaque jour où tu joues, le feu de camp grandit !", en: "Play every day and the campfire grows!" },
   goal_london_reached: { fr: "Tu es arrivé à Londres ! Bravo, grand voyageur !", en: "You made it to London! Well done!" },
 } as const satisfies Record<string, CoachLine>;
 

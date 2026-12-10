@@ -22,7 +22,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, Map as MapIcon, Play, Signpost, Stamp, Star } from "lucide-react";
+import { ArrowLeft, BookOpen, Dumbbell, Map as MapIcon, Play, Signpost, Stamp, Star, Sun } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { COACH, type CoachKey } from "@/convex/english/coach";
 import { ENGLISH_CURRICULUM } from "@/convex/english/curriculum";
@@ -31,6 +31,8 @@ import { Pio, type PioState } from "@/components/student/pio";
 import { GameButton } from "@/components/student/game/game-button";
 import { SpeechBubble } from "@/components/student/game/speech-bubble";
 import { CampBackdrop, CampSpot, spotPosition } from "@/components/english/camp-scene";
+import { Campfire } from "@/components/english/campfire";
+import { PRACTICE_MIN_WORDS } from "@/convex/english/dailyRules";
 import { coachUtterance } from "@/components/english/coach";
 import { useEnglishVoice } from "@/components/english/use-english-voice";
 import { useFrameSize } from "@/components/student/world/use-frame-size";
@@ -137,6 +139,8 @@ export default function EnglishCampPage() {
   const lessonHref = `/student/anglais/lecon?key=${journey.current.key}`;
   const stageLessons = ENGLISH_CURRICULUM.filter((lesson) => lesson.stage === stage);
   const stageStep = stageLessons.findIndex((lesson) => lesson.key === journey.current.key) + 1;
+  // Le défi du jour et l'entraînement font rejouer l'album : il faut quelques mots.
+  const canPractice = path.isStudent && path.learnedWordKeys.length >= PRACTICE_MIN_WORDS;
 
   return (
     <div ref={frameRef} className="fixed inset-0 overflow-hidden bg-sky-300">
@@ -172,6 +176,11 @@ export default function EnglishCampPage() {
             </p>
           </div>
         </div>
+        {path.days && (
+          <div className="ml-auto">
+            <Campfire week={path.days.week} fire={path.days.fire} streak={path.days.streak} onTap={() => speak("camp_fire", "pio", "cheer")} />
+          </div>
+        )}
       </header>
 
       {/* ── Les lieux du camp, posés sur la peinture ──────────────────── */}
@@ -259,6 +268,26 @@ export default function EnglishCampPage() {
           >
             {journey.done === 0 ? "Commencer le voyage" : journey.allDone ? "Rejouer le voyage" : "Continuer le voyage"}
           </GameButton>
+          {canPractice && path.days && (
+            <div className="flex w-full gap-2">
+              <GameButton
+                href="/student/anglais/entrainement?mode=jour"
+                tone={path.days.dailyStars === null ? "green" : "white"}
+                className="flex-1"
+                icon={<Sun className="h-5 w-5" aria-hidden />}
+              >
+                {path.days.dailyStars === null ? "Défi du jour" : `Défi fait · ${"★".repeat(path.days.dailyStars)}`}
+              </GameButton>
+              <GameButton
+                href="/student/anglais/entrainement?mode=libre"
+                tone="sky"
+                className="flex-1"
+                icon={<Dumbbell className="h-5 w-5" aria-hidden />}
+              >
+                S&apos;entraîner
+              </GameButton>
+            </div>
+          )}
           <Link
             href="/student/anglais/chemin"
             className="text-outline inline-flex items-center gap-1.5 font-display text-sm font-extrabold text-white underline-offset-4 hover:underline"
