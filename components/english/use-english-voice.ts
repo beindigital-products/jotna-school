@@ -26,7 +26,8 @@ export type VoiceRef =
   | { kind: "letter"; letter: string }
   | { kind: "coach"; key: string; lang: "fr" | "en" }
   | { kind: "pioSays"; lessonKey: string; wordKey: string; trap: boolean }
-  | { kind: "chant"; chantKey: string; line: number };
+  | { kind: "chant"; chantKey: string; line: number }
+  | { kind: "story"; storyKey: string; index: number };
 
 /** Un son à dire : la référence du serveur, et le texte de secours du navigateur. */
 export interface Utterance {

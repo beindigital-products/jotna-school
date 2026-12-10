@@ -22,7 +22,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, Dumbbell, Map as MapIcon, Play, Signpost, Stamp, Star, Sun } from "lucide-react";
+import { ArrowLeft, BookOpen, BookOpenText, Dumbbell, Map as MapIcon, Play, Signpost, Stamp, Star, Sun } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { COACH, type CoachKey } from "@/convex/english/coach";
 import { ENGLISH_CURRICULUM } from "@/convex/english/curriculum";
@@ -267,6 +267,14 @@ export default function EnglishCampPage() {
             icon={<Play className="h-6 w-6 fill-current" aria-hidden />}
           >
             {journey.done === 0 ? "Commencer le voyage" : journey.allDone ? "Rejouer le voyage" : "Continuer le voyage"}
+          </GameButton>
+          <GameButton
+            href="/student/anglais/histoires"
+            tone="white"
+            className="w-full"
+            icon={<BookOpenText className="h-5 w-5" aria-hidden />}
+          >
+            <span lang="en">Story time</span> · Histoires
           </GameButton>
           {canPractice && path.days && (
             <div className="flex w-full gap-2">

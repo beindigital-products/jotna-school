@@ -13,13 +13,11 @@
  */
 
 import { getLesson } from "./curriculum";
+import { storyLine } from "./stories";
 import type { Stage } from "./levels";
 
-/** La partie d'une référence de son qui suffit à savoir qui parle. */
-export type SpeakerRef =
-  | { kind: "line"; lessonKey: string; index: number }
-  | { kind: "coach"; key: string }
-  | { kind: string };
+/** Une référence de son (`voice.ts`) : seuls `kind` et quelques champs servent ici. */
+export type SpeakerRef = { kind: string; [field: string]: unknown };
 
 /** Ce que l'ami dit quand on le touche, au camp (`coach.ts`). */
 const FRIEND_COACH_LINES: Readonly<Record<string, Stage>> = {
@@ -36,12 +34,16 @@ export const FRIEND_NAMES: Readonly<Record<Stage, string>> = { 1: "Lamin", 2: "A
  * scène marquée « F » est celle de l'ami du pays de la leçon.
  */
 export function friendStageOf(ref: SpeakerRef): Stage | null {
-  if (ref.kind === "line" && "lessonKey" in ref && "index" in ref) {
+  if (ref.kind === "line" && typeof ref.lessonKey === "string" && typeof ref.index === "number") {
     const lesson = getLesson(ref.lessonKey);
     const line = lesson?.scene[ref.index];
     return lesson && line && line[0] === "F" ? lesson.stage : null;
   }
-  if (ref.kind === "coach" && "key" in ref) return FRIEND_COACH_LINES[ref.key] ?? null;
+  if (ref.kind === "coach" && typeof ref.key === "string") return FRIEND_COACH_LINES[ref.key] ?? null;
+  // Les histoires de la bibliothèque sont celles de la première étape : Lamin.
+  if (ref.kind === "story" && typeof ref.storyKey === "string" && typeof ref.index === "number") {
+    return storyLine(ref.storyKey, ref.index)?.speaker === "F" ? 1 : null;
+  }
   return null;
 }
 

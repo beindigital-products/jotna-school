@@ -1010,3 +1010,28 @@ offrir. Quatre ajouts, autour du chemin, sans le faire avancer
 ElevenLabs (idéalement avec l'accent de Gambie, du Ghana et du Nigeria),
 `npx convex run arabic/voice:listVoices` pour leurs identifiants, puis poser les
 trois variables sur le déploiement.
+
+### Les histoires de Pio (10 décembre 2026)
+
+La bibliothèque de la section 13, point 3, pour la première étape :
+`convex/english/stories.ts`, dix histoires, une par thème du CI-CP qui nomme des
+choses (salutations, consignes, école, maison, corps, famille, temps, couleurs,
+sentiments, nourriture). L'alphabet et les nombres n'en ont pas encore.
+
+- Chaque histoire s'ouvre quand la première leçon de son thème est finie, et se
+  relit autant que l'enfant veut (`/student/anglais/histoires`, bouton « Story
+  time » au camp).
+- Lamin et Pio lisent chacun leurs pages avec leur voix (`speakers.ts`). La
+  phrase s'allume mot après mot, à un rythme estimé (430 ms par mot) : ce n'est
+  pas synchronisé sur le son. Les choses nommées sont en image (dictionnaire),
+  la traduction est à la demande.
+- Une question à la fin, avec trois images. Une erreur fait réentendre la
+  question, jamais « faux ». Finir l'histoire allume le feu de camp du jour,
+  sans cauris.
+- Aucune image neuve : le décor de la Gambie, Pio, Lamin et les images du
+  dictionnaire. `lib/english/__tests__/stories.test.ts` vérifie que chaque mot
+  montré existe, est dit dans la phrase, et que les trois réponses ont trois
+  images différentes.
+
+À faire : faire relire les textes par le professeur d'anglais, puis écrire les
+histoires du Ghana et du Nigeria.

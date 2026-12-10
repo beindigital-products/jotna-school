@@ -33,6 +33,7 @@ import { coachText, isCoachKey } from "./coach";
 import { pioSaysOrder } from "./pioSays";
 import { chantLine } from "./chants";
 import { friendStageOf } from "./speakers";
+import { storyLine } from "./stories";
 import { combineHearings, sttKeyterms } from "./keyterms";
 import { judgeSpeech, judgeSpelling, type LetterMark, type TipKey, type Verdict, type WordMark } from "./matching";
 
@@ -56,6 +57,7 @@ const refValidator = v.union(
   v.object({ kind: v.literal("coach"), key: v.string(), lang: v.union(v.literal("fr"), v.literal("en")) }),
   v.object({ kind: v.literal("pioSays"), lessonKey: v.string(), wordKey: v.string(), trap: v.boolean() }),
   v.object({ kind: v.literal("chant"), chantKey: v.string(), line: v.number() }),
+  v.object({ kind: v.literal("story"), storyKey: v.string(), index: v.number() }),
 );
 
 type Ref =
@@ -65,7 +67,8 @@ type Ref =
   | { kind: "letter"; letter: string }
   | { kind: "coach"; key: string; lang: "fr" | "en" }
   | { kind: "pioSays"; lessonKey: string; wordKey: string; trap: boolean }
-  | { kind: "chant"; chantKey: string; line: number };
+  | { kind: "chant"; chantKey: string; line: number }
+  | { kind: "story"; storyKey: string; index: number };
 
 /** Le nom anglais d'une lettre, tel que la voix le dit bien (réglé pour la matière). */
 function letterSpeech(letter: string): string | null {
@@ -115,6 +118,11 @@ function resolve(ref: Ref): { text: string; lang: "fr" | "en" } | null {
       // Une ligne du catalogue fermé des comptines (`chants.ts`), rien d'autre.
       const text = chantLine(ref.chantKey, ref.line);
       return text ? { text, lang: "en" } : null;
+    }
+    case "story": {
+      // Une page ou la question d'une histoire du catalogue fermé (`stories.ts`).
+      const line = storyLine(ref.storyKey, ref.index);
+      return line ? { text: line.text, lang: "en" } : null;
     }
   }
 }
