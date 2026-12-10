@@ -193,7 +193,14 @@ export function BalloonsStep({
                     ? { x: [0, -8, 8, -4, 0] }
                     : { y: [0, -8, 0], opacity: 1 }
               }
-              transition={isPopped ? { duration: 0.5 } : wrong === choice.itemKey ? { duration: 0.4 } : { duration: 2.6 + i * 0.3, repeat: Infinity, ease: "easeInOut" }}
+              transition={
+                isPopped
+                  ? { duration: 0.5 }
+                  : wrong === choice.itemKey
+                    ? { duration: 0.4 }
+                    : // Only the bob loops: a looping opacity would restart at 0 and make the balloons blink.
+                      { y: { duration: 2.6 + i * 0.3, repeat: Infinity, ease: "easeInOut" }, opacity: { duration: 0.4, delay: i * 0.1 } }
+              }
               className={`relative flex aspect-[4/5] flex-col items-center justify-center gap-1 rounded-[45%] bg-gradient-to-b ${BALLOON_COLORS[i % 3]} p-2 shadow-lg ring-4 ring-white`}
             >
               <span className="flex items-center justify-center rounded-full bg-white/90 p-1">
