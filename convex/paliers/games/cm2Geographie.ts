@@ -234,6 +234,8 @@ const MIL_ORDRE: readonly OrderRow[] = [
 ];
 
 const MIL_RELIER: readonly LinkRow[] = [
+  link("Relie chaque produit à la région qui le fournit.", [["Sel", "Kaolack"], ["Coton", "Tambacounda"], ["Poisson", "Mbour"]]),
+  link("Relie chaque ressource du sous-sol à son lieu.", [["Phosphates", "Taïba"], ["Or", "Sabodala"], ["Pétrole", "Sangomar"]]),
   link("Relie chaque zone à son activité.", [["Vallée du fleuve Sénégal", "Riziculture"], ["Bassin arachidier", "Culture de l'arachide"], ["Côte", "Pêche"]]),
   link("Relie chaque zone à son activité.", [["Ferlo", "Élevage"], ["Casamance", "Culture des fruits"], ["Côte", "Pêche"]]),
   link("Relie chaque activité à ce qu'elle utilise.", [["Pêche", "Pirogue"], ["Riziculture", "Rizière"], ["Élevage", "Troupeau"]]),
@@ -452,6 +454,8 @@ const DEG_ORDRE: readonly OrderRow[] = [
 ];
 
 const DEG_RELIER: readonly LinkRow[] = [
+  link("Relie chaque geste à ce qu'il évite.", [["Foyer amélioré", "Couper trop de bois"], ["Filet à grandes mailles", "Pêcher les petits poissons"], ["Pare-feu", "Feux qui s'étendent"]]),
+  link("Relie chaque lieu à son problème.", [["Saint-Louis", "Érosion côtière"], ["Ferlo", "Avancée du désert"], ["Casamance", "Coupe des forêts"]]),
   link("Relie chaque problème à ce qu'il décrit.", [["Déforestation", "Trop d'arbres coupés"], ["Surpêche", "Trop de poissons pêchés"], ["Érosion côtière", "La mer ronge la plage"], ["Avancée du désert", "Le sable gagne les terres"]]),
   link("Relie chaque problème à une solution.", [["Déforestation", "Replanter des arbres"], ["Surpêche", "Limiter la pêche en mer"], ["Avancée du désert", "Barrer le sable avec des arbres"]]),
   link("Relie chaque solution à ce qu'elle fait.", [["Reboisement", "Planter de jeunes arbres"], ["Grande Muraille verte", "Longue bande d'arbres au Sahel"], ["Aires marines protégées", "Zones de mer où la pêche est limitée"]]),
@@ -741,6 +745,8 @@ const POP_ORDRE: readonly OrderRow[] = [
 ];
 
 const POP_RELIER: readonly LinkRow[] = [
+  link("Relie chaque groupe à sa langue.", [["Wolofs", "Wolof"], ["Peuls", "Pulaar"], ["Sérères", "Sérère"]]),
+  link("Relie chaque ville à son rang.", [["Dakar", "Ville la plus peuplée"], ["Touba", "Deuxième ville du pays"], ["Ziguinchor", "Grande ville du sud"]]),
   link("Relie chaque mot à ce qu'il désigne.", [["Recensement", "Compter les habitants"], ["Densité", "Habitants par kilomètre carré"], ["Pyramide des âges", "Habitants de chaque âge"]]),
   link("Relie chaque nom à ce qu'il décrit.", [["Dakar", "Région la plus peuplée"], ["Ferlo", "Zone peu peuplée"], ["Wolof", "Langue la plus parlée"]]),
   link("Relie chaque langue à son rôle.", [["Français", "Langue officielle"], ["Wolof", "Langue la plus parlée"], ["Diola", "Langue parlée en Casamance"]]),
@@ -965,6 +971,8 @@ const VIL_ORDRE: readonly OrderRow[] = [
 ];
 
 const VIL_RELIER: readonly LinkRow[] = [
+  link("Relie chaque ville à ce qui la fait connaître.", [["Touba", "Grande mosquée"], ["Saint-Louis", "Pont Faidherbe"], ["Dakar", "Port et capitale"]]),
+  link("Relie chaque service de la ville à son rôle.", [["Hôpital", "Soigner"], ["Pompiers", "Éteindre les incendies"], ["Gare routière", "Prendre un car"]]),
   link("Relie chaque habitat à ce qui le décrit.", [["Case", "Banco et paille"], ["Maison en dur", "Ciment et tôle"], ["Immeuble", "Plusieurs étages"]]),
   link("Relie chaque mot à ce qui le décrit.", [["Village", "Champs et troupeaux"], ["Ville", "Rues, marchés et immeubles"], ["Exode rural", "Départ vers la ville"]]),
   link("Relie chaque problème à ce qui le décrit.", [["Embouteillages", "Voitures bloquées"], ["Pollution", "Air et rues sales"], ["Chômage", "Jeunes sans emploi"], ["Manque de logements", "Familles à l'étroit"]]),

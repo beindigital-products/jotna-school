@@ -170,6 +170,8 @@ const PRE_ORDRE: readonly OrderRow[] = [
 ];
 
 const PRE_RELIER: readonly LinkRow[] = [
+  link("Relie chaque matériau à un outil fait avec.", [["Pierre", "Hache"], ["Os", "Aiguille"], ["Fer", "Houe"]]),
+  link("Relie chaque trace ancienne à ce qu'elle montre.", [["Sine Ngayène", "Cercles de pierres"], ["Grotte", "Abri des chasseurs"], ["Amas de coquillages", "Restes de repas"]]),
   link("Relie chaque découverte à son effet.", [["Feu", "Se chauffer et cuire"], ["Agriculture", "Produire sa nourriture"], ["Élevage", "Avoir du lait et de la viande"]]),
   link("Relie chaque âge à son outil.", [["Pierre taillée", "Silex cassé"], ["Pierre polie", "Hache lisse"], ["Métaux", "Outil en fer"]]),
   link("Relie chaque mode de vie à sa nourriture.", [["Chasseur", "Gibier"], ["Cueilleur", "Fruits sauvages"], ["Agriculteur", "Grains récoltés"], ["Éleveur", "Lait des troupeaux"]]),
@@ -299,6 +301,8 @@ const ROY_TROU = gapRows("hi-cm1-royaumes", ROY_POOLS);
 const ROY_ECRIRE = writeRows("hi-cm1-royaumes", ROY_POOLS);
 
 const ROY_RELIER: readonly LinkRow[] = [
+  link("Relie chaque royaume à sa place dans le Sénégal actuel.", [["Cayor", "Entre Dakar et Saint-Louis"], ["Sine", "Région de Fatick"], ["Djolof", "Autour de Linguère"]]),
+  link("Relie chaque mot du royaume à son sens.", [["Royaume", "Territoire dirigé par un roi"], ["Notable", "Conseiller du roi"], ["Tribut", "Impôt payé au roi"]]),
   link("Relie chaque titre à son royaume.", [["Damel", "Cayor"], ["Bourba", "Djolof"], ["Teigne", "Baol"]]),
   link("Relie chaque roi à son royaume.", [["Brak", "Walo"], ["Damel", "Cayor"], ["Bour", "Sine"]]),
   link("Relie chaque titre à son royaume.", [["Teigne", "Baol"], ["Brak", "Walo"], ["Bourba", "Djolof"], ["Bour", "Sine"]]),
@@ -444,6 +448,8 @@ const CON_TROU = gapRows("hi-cm1-contacts", CON_POOLS);
 const CON_ECRIRE = writeRows("hi-cm1-contacts", CON_POOLS);
 
 const CON_ORDRE: readonly OrderRow[] = [
+  order("Range ces voyageurs selon leur arrivée, du plus ancien au plus récent.", ["Marchands arabes", "Navigateurs portugais", "Colons français"], "con-ordre:voyageurs"),
+  order("Range ces lieux de commerce selon leur époque, du plus ancien au plus récent.", ["Routes du Sahara", "Comptoir de Gorée", "Port de Dakar"], "con-ordre:lieux"),
   order("Range ces arrivées du plus ancien au plus récent.", ["Les caravanes du Sahara", "Almoravides", "Portugais"], "con-ordre:arrivees"),
   order("Range ces événements du plus ancien au plus récent.", ["Les Arabes traversent le Sahara", "Les Portugais arrivent par la mer", "Les Européens installent des comptoirs"], "con-ordre:evenements"),
   order("Range ces périodes du plus ancien au plus récent.", ["Almoravides", "Portugais", "La conquête coloniale"], "con-ordre:periodes"),
@@ -453,6 +459,8 @@ const CON_ORDRE: readonly OrderRow[] = [
 ];
 
 const CON_RELIER: readonly LinkRow[] = [
+  link("Relie chaque produit à son origine.", [["Sel", "Sahara"], ["Or", "Bambouk"], ["Tissus", "Europe"]]),
+  link("Relie chaque voyageur à sa route.", [["Marchand arabe", "Route du désert"], ["Marin portugais", "Route de l'océan"], ["Pêcheur du fleuve", "Route du fleuve"]]),
   link("Relie chaque lieu à sa description.", [["Gorée", "Île en face de Dakar"], ["Saint-Louis", "Ville à l'embouchure du fleuve"], ["Comptoir", "Poste de commerce sur la côte"]]),
   link("Relie chaque mot à son sens.", [["Caravane", "Groupe de marchands en voyage"], ["Comptoir", "Poste de commerce européen"], ["Almoravides", "Peuple venu du Sahara"]]),
   link("Relie chaque voyageur à son moyen de transport.", [["Marchand arabe", "Chameau"], ["Marin portugais", "Caravelle"], ["Pêcheur du fleuve", "Pirogue"]]),
@@ -587,6 +595,8 @@ const RES_TROU = gapRows("hi-cm1-resistants", RES_POOLS);
 const RES_ECRIRE = writeRows("hi-cm1-resistants", RES_POOLS);
 
 const RES_RELIER: readonly LinkRow[] = [
+  link("Relie chaque résistant à un lieu de bataille.", [["Lat Dior", "Dékheulé"], ["Maba Diakhou Bâ", "Somb"], ["El Hadji Oumar Tall", "Médine"]]),
+  link("Relie chaque mot de la résistance à son sens.", [["Résistant", "Lutte contre l'occupant"], ["Damel", "Roi du Cayor"], ["Bourba", "Roi du Djolof"]]),
   link("Relie chaque résistant à son royaume ou à sa région.", [["Lat Dior", "Cayor"], ["Alboury Ndiaye", "Djolof"], ["El Hadji Oumar Tall", "Fouta"]]),
   link("Relie chaque résistant à son titre ou à son peuple.", [["Lat Dior", "Damel du Cayor"], ["Alboury Ndiaye", "Bourba du Djolof"], ["El Hadji Oumar Tall", "Chef religieux toucouleur"]]),
   link("Relie chaque résistant à ce qu'il a fait.", [["Lat Dior", "A défendu le Cayor"], ["El Hadji Oumar Tall", "A fondé un empire sur le fleuve"], ["Maba Diakhou Bâ", "A résisté dans le Rip"], ["Alboury Ndiaye", "A dirigé le Djolof"]]),
@@ -750,6 +760,8 @@ const PAI_TROU = gapRows("hi-cm1-paix", PAI_POOLS);
 const PAI_ECRIRE = writeRows("hi-cm1-paix", PAI_POOLS);
 
 const PAI_ORDRE: readonly OrderRow[] = [
+  order("Range ces faits de la vie de Senghor du plus ancien au plus récent.", ["Senghor naît à Joal", "Senghor devient président", "Senghor quitte le pouvoir"], "pai-ordre:senghor"),
+  order("Range ces faits de la vie d'Aline Sitoé Diatta du plus ancien au plus récent.", ["Aline travaille à Dakar", "Aline revient en Casamance", "Aline est arrêtée", "Aline meurt en exil à Tombouctou"], "pai-ordre:aline"),
   order("Range ces événements du plus ancien au plus récent.", ["L'exil de Cheikh Ahmadou Bamba", "L'arrestation d'Aline Sitoé Diatta", "La fête de l'indépendance"], "pai-ordre:evenements"),
   order("Range ces personnes selon le temps de leur action, de la plus ancienne à la plus récente.", ["Cheikh Ahmadou Bamba", "Aline Sitoé Diatta", "Léopold Sédar Senghor"], "pai-ordre:personnes"),
   order("Range ces faits du plus ancien au plus récent.", ["Départ de Bamba pour le Gabon", "Arrestation d'Aline Sitoé Diatta", "Premier président du Sénégal"], "pai-ordre:faits"),
@@ -759,6 +771,8 @@ const PAI_ORDRE: readonly OrderRow[] = [
 ];
 
 const PAI_RELIER: readonly LinkRow[] = [
+  link("Relie chaque personne à son lieu de naissance.", [["Léopold Sédar Senghor", "Joal"], ["Aline Sitoé Diatta", "Kabrousse"], ["Cheikh Ahmadou Bamba", "Mbacké"]]),
+  link("Relie chaque personne à sa façon de lutter.", [["Cheikh Ahmadou Bamba", "Foi et travail"], ["Aline Sitoé Diatta", "Refus de donner le riz"], ["Léopold Sédar Senghor", "Politique et poésie"]]),
   link("Relie chaque personne à ce qui la rappelle.", [["Cheikh Ahmadou Bamba", "Exil au Gabon"], ["Aline Sitoé Diatta", "Résistante de Casamance"], ["Léopold Sédar Senghor", "Premier président"]]),
   link("Relie chaque nom à son lieu.", [["Cheikh Ahmadou Bamba", "Touba"], ["Aline Sitoé Diatta", "Casamance"], ["Léopold Sédar Senghor", "Sénégal"]]),
   link("Relie chaque événement à ce qu'il marque.", [["Le 4 avril", "Indépendance"], ["Le départ pour le Gabon", "L'exil de Bamba"], ["L'arrestation de 1943", "Aline Sitoé Diatta"]]),

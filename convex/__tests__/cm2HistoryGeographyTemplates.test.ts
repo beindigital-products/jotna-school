@@ -400,6 +400,14 @@ const PAIRS: [string, string][] = [
   ["Train", "Aller de Dakar à Saint-Louis"], ["Pirogue à moteur", "Pêcher plus loin"], ["Téléphone portable", "Envoyer de l'argent"],
   ["Téléphone", "Communication"], ["Avion", "Transport"], ["Ordinateur", "Informatique"],
   ["Électricité", "S'éclairer la nuit"], ["Automobile", "Rouler vite sur la route"], ["Ordinateur", "Calculer très vite"],
+  ["Sel", "Kaolack"], ["Coton", "Tambacounda"], ["Poisson", "Mbour"],
+  ["Phosphates", "Taïba"], ["Or", "Sabodala"], ["Pétrole", "Sangomar"],
+  ["Foyer amélioré", "Couper trop de bois"], ["Filet à grandes mailles", "Pêcher les petits poissons"], ["Pare-feu", "Feux qui s'étendent"],
+  ["Saint-Louis", "Érosion côtière"], ["Ferlo", "Avancée du désert"], ["Casamance", "Coupe des forêts"],
+  ["Wolofs", "Wolof"], ["Peuls", "Pulaar"], ["Sérères", "Sérère"],
+  ["Dakar", "Ville la plus peuplée"], ["Touba", "Deuxième ville du pays"], ["Ziguinchor", "Grande ville du sud"],
+  ["Touba", "Grande mosquée"], ["Saint-Louis", "Pont Faidherbe"], ["Dakar", "Port et capitale"],
+  ["Hôpital", "Soigner"], ["Pompiers", "Éteindre les incendies"], ["Gare routière", "Prendre un car"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

@@ -279,6 +279,10 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /plus lent au plus rapide/, chain: ["Messager à cheval", "Lettre par la poste", "Courriel"] },
   { when: /plus lent au plus rapide/, chain: ["Charrette", "Car rapide", "TER"] },
   { when: /moins de passagers/, chain: ["Moto", "Voiture", "Bus", "Train"] },
+  { when: /voyageurs selon leur arrivee/, chain: ["Marchands arabes", "Navigateurs portugais", "Colons français"] },
+  { when: /lieux de commerce/, chain: ["Routes du Sahara", "Comptoir de Gorée", "Port de Dakar"] },
+  { when: /vie de senghor/, chain: ["Senghor naît à Joal", "Senghor devient président", "Senghor quitte le pouvoir"] },
+  { when: /vie d aline/, chain: ["Aline travaille à Dakar", "Aline revient en Casamance", "Aline est arrêtée", "Aline meurt en exil à Tombouctou"] },
 ];
 
 
@@ -333,6 +337,16 @@ const PAIRS: [string, string][] =
   ["Pirogue", "Fleuve"], ["TER", "Rails"], ["Car rapide", "Route"],
   ["Lettre", "Écrire de loin"], ["Internet", "Chercher des informations"], ["Journal", "Lire les nouvelles"],
   ["Charrette", "Force du cheval"], ["Pirogue à rames", "Force des bras"], ["Voiture", "Moteur à essence"],
+  ["Pierre", "Hache"], ["Os", "Aiguille"], ["Fer", "Houe"],
+  ["Sine Ngayène", "Cercles de pierres"], ["Grotte", "Abri des chasseurs"], ["Amas de coquillages", "Restes de repas"],
+  ["Cayor", "Entre Dakar et Saint-Louis"], ["Sine", "Région de Fatick"], ["Djolof", "Autour de Linguère"],
+  ["Royaume", "Territoire dirigé par un roi"], ["Notable", "Conseiller du roi"], ["Tribut", "Impôt payé au roi"],
+  ["Sel", "Sahara"], ["Or", "Bambouk"], ["Tissus", "Europe"],
+  ["Marchand arabe", "Route du désert"], ["Marin portugais", "Route de l'océan"], ["Pêcheur du fleuve", "Route du fleuve"],
+  ["Lat Dior", "Dékheulé"], ["Maba Diakhou Bâ", "Somb"], ["El Hadji Oumar Tall", "Médine"],
+  ["Résistant", "Lutte contre l'occupant"], ["Damel", "Roi du Cayor"], ["Bourba", "Roi du Djolof"],
+  ["Léopold Sédar Senghor", "Joal"], ["Aline Sitoé Diatta", "Kabrousse"], ["Cheikh Ahmadou Bamba", "Mbacké"],
+  ["Cheikh Ahmadou Bamba", "Foi et travail"], ["Aline Sitoé Diatta", "Refus de donner le riz"], ["Léopold Sédar Senghor", "Politique et poésie"],
   ] as [string, string][];
 
 
