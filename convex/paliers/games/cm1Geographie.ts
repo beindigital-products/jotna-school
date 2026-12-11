@@ -300,6 +300,9 @@ const CLI_TROU = gapRows("ge-cm1-climats", CLI_POOLS);
 const CLI_ECRIRE = writeRows("ge-cm1-climats", CLI_POOLS);
 
 const CLI_ORDRE: readonly OrderRow[] = [
+  order("Range ces villes de la plus sèche à la plus pluvieuse.", ["Podor", "Tambacounda", "Ziguinchor"], "cli-ordre:villes", RANK_HINTS),
+  order("Range ces végétations du sud au nord.", ["Forêt", "Savane", "Steppe"], "cli-ordre:sudnord", RANK_HINTS),
+  order("Range ces climats du plus sec au plus humide.", ["Sahélien", "Soudanien", "Guinéen"], "cli-ordre:humide", RANK_HINTS),
   order("Range ces végétations du nord au sud.", ["Steppe", "Savane", "Forêt"], "cli-ordre:vegetations", RANK_HINTS),
   order("Range ces climats du nord au sud.", ["Sahélien", "Soudanien", "Guinéen"], "cli-ordre:climats", RANK_HINTS),
   order("Range ces quantités de pluie de la plus faible à la plus forte.", ["Peu de pluie", "Pluies moyennes", "Beaucoup de pluie"], "cli-ordre:pluies", RANK_HINTS),
@@ -308,6 +311,9 @@ const CLI_ORDRE: readonly OrderRow[] = [
 ];
 
 const CLI_RELIER: readonly LinkRow[] = [
+  link("Relie chaque ville à son climat.", [["Podor", "Sahélien"], ["Tambacounda", "Soudanien"], ["Ziguinchor", "Guinéen"]]),
+  link("Relie chaque végétation à un arbre qu'on y voit.", [["Steppe", "Acacia"], ["Savane", "Baobab"], ["Forêt", "Fromager"]]),
+  link("Relie chaque mot du temps à son sens.", [["Hivernage", "Saison des pluies"], ["Harmattan", "Vent chaud et sec"], ["Alizé", "Vent frais de la mer"]]),
   link("Relie chaque climat à sa végétation.", [["Sahélien", "Steppe"], ["Soudanien", "Savane"], ["Guinéen", "Forêt"]]),
   link("Relie chaque climat à sa zone.", [["Sahélien", "Au nord"], ["Soudanien", "Au centre"], ["Guinéen", "Au sud"]]),
   link("Relie chaque végétation à sa zone.", [["Steppe", "Au nord"], ["Savane", "Au centre"], ["Forêt", "Au sud"]]),
@@ -447,6 +453,9 @@ const DEC_TROU = gapRows("ge-cm1-decoupage", DEC_POOLS);
 const DEC_ECRIRE = writeRows("ge-cm1-decoupage", DEC_POOLS);
 
 const DEC_ORDRE: readonly OrderRow[] = [
+  order("Range ces territoires du plus petit au plus vaste.", ["Commune", "Département", "Région", "Sénégal"], "dec-ordre:territoires", RANK_HINTS),
+  order("Range les étapes d'une élection municipale, de la première à la dernière.", ["Les candidats font campagne", "Les habitants votent", "On compte les voix", "Le conseil municipal élit le maire"], "dec-ordre:election", RANK_HINTS),
+  order("Range les étapes de la déclaration d'une naissance, de la première à la dernière.", ["Le bébé naît", "Le père va à la mairie", "L'officier inscrit le bébé", "La famille reçoit l'acte de naissance"], "dec-ordre:naissance", RANK_HINTS),
   order("Range ces divisions de la plus vaste à la plus petite.", ["Région", "Département", "Arrondissement"], "dec-ordre:divisions", RANK_HINTS),
   order("Range ces chefs de celui qui dirige la plus vaste division à celui qui dirige la plus petite.", ["Gouverneur", "Préfet", "Sous-préfet"], "dec-ordre:chefs", RANK_HINTS),
   order("Range ces lieux du plus vaste au plus petit.", ["Sénégal", "Région", "Département"], "dec-ordre:lieux", RANK_HINTS),
@@ -455,6 +464,9 @@ const DEC_ORDRE: readonly OrderRow[] = [
 ];
 
 const DEC_RELIER: readonly LinkRow[] = [
+  link("Relie chaque région à sa place dans le pays.", [["Saint-Louis", "Au nord"], ["Tambacounda", "À l'est"], ["Ziguinchor", "Au sud"]]),
+  link("Relie chaque lieu à la personne qui y travaille.", [["Mairie", "Maire"], ["Préfecture", "Préfet"], ["Gouvernance", "Gouverneur"]]),
+  link("Relie chaque service à son lieu.", [["Acte de naissance", "Mairie"], ["Vote", "Bureau de vote"], ["Soins", "Poste de santé"]]),
   link("Relie chaque division à son chef.", [["Région", "Gouverneur"], ["Département", "Préfet"], ["Arrondissement", "Sous-préfet"]]),
   link("Relie chaque division à son chef.", [["Commune", "Maire"], ["Région", "Gouverneur"], ["Département", "Préfet"], ["Arrondissement", "Sous-préfet"]]),
   link("Relie chaque chef à sa division.", [["Gouverneur", "Région"], ["Préfet", "Département"], ["Maire", "Commune"]]),
@@ -602,6 +614,9 @@ const ECO_TROU = gapRows("ge-cm1-economie", ECO_POOLS);
 const ECO_ECRIRE = writeRows("ge-cm1-economie", ECO_POOLS);
 
 const ECO_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes de la culture du riz du premier au dernier geste.", ["Préparer la rizière", "Repiquer les plants", "Récolter le riz", "Vendre le riz"], "eco-ordre:riz", RANK_HINTS),
+  order("Range les étapes de la récolte du sel du premier au dernier geste.", ["Plonger dans le lac", "Remplir la pirogue de sel", "Sécher le sel au soleil", "Vendre le sel"], "eco-ordre:sel", RANK_HINTS),
+  order("Range les gestes du tisserand du premier au dernier.", ["Filer le coton", "Tisser les bandes", "Coudre les bandes", "Vendre le pagne"], "eco-ordre:tisserand", RANK_HINTS),
   order("Range les étapes de la culture du mil du premier au dernier geste.", ["Préparer le champ", "Semer le mil", "Récolter le mil", "Vendre le mil au marché"], "eco-ordre:mil", RANK_HINTS),
   order("Range les gestes du pêcheur du premier au dernier.", ["Jeter le filet", "Remonter le filet", "Trier le poisson", "Vendre le poisson"], "eco-ordre:pecheur", RANK_HINTS),
   order("Range les étapes de la mine du premier au dernier geste.", ["Creuser la mine", "Extraire les phosphates", "Charger les camions", "Embarquer au port"], "eco-ordre:mine", RANK_HINTS),
@@ -610,6 +625,9 @@ const ECO_ORDRE: readonly OrderRow[] = [
 ];
 
 const ECO_RELIER: readonly LinkRow[] = [
+  link("Relie chaque produit à sa région.", [["Sel", "Lac Rose"], ["Riz", "Vallée du fleuve"], ["Arachide", "Bassin arachidier"]]),
+  link("Relie chaque métier à son outil.", [["Pêcheur", "Filet"], ["Cultivateur", "Daba"], ["Forgeron", "Enclume"]]),
+  link("Relie chaque lieu à son activité.", [["Taïba", "Mines"], ["Joal", "Pêche"], ["Ferlo", "Élevage"]]),
   link("Relie chaque activité à ce qu'elle produit.", [["Agriculture", "Mil"], ["Pêche", "Poisson"], ["Élevage", "Lait"], ["Mines", "Phosphates"]]),
   link("Relie chaque activité à ce qu'on y utilise.", [["Pêche", "Pirogue"], ["Agriculture", "Daba"], ["Industrie", "Usine"]]),
   link("Relie chaque ressource à son lieu.", [["Phosphates", "Taïba"], ["Or", "Sabodala"], ["Pêche", "Littoral"]]),
@@ -763,6 +781,9 @@ const COM_TROU = gapRows("ge-cm1-communication", COM_POOLS);
 const COM_ECRIRE = writeRows("ge-cm1-communication", COM_POOLS);
 
 const COM_ORDRE: readonly OrderRow[] = [
+  order("Range ces façons d'envoyer une nouvelle du plus lent au plus rapide.", ["Messager à cheval", "Lettre par la poste", "Courriel"], "com-ordre:nouvelle", RANK_HINTS),
+  order("Range ces moyens de transport du plus lent au plus rapide.", ["Charrette", "Car rapide", "TER"], "com-ordre:ter", RANK_HINTS),
+  order("Range ces véhicules de celui qui porte le moins de passagers à celui qui en porte le plus.", ["Moto", "Voiture", "Bus", "Train"], "com-ordre:passagers", RANK_HINTS),
   order("Range ces déplacements du plus lent au plus rapide.", ["À pied", "À vélo", "En voiture", "En avion"], "com-ordre:deplacements", RANK_HINTS),
   order("Range ces moyens de transport du plus lent au plus rapide.", ["Charrette", "Voiture", "Avion"], "com-ordre:transports", RANK_HINTS),
   order("Range ces moyens de voyager du plus lent au plus rapide.", ["Pirogue à rames", "Bateau à moteur", "Avion"], "com-ordre:bateaux", RANK_HINTS),
@@ -772,6 +793,9 @@ const COM_ORDRE: readonly OrderRow[] = [
 ];
 
 const COM_RELIER: readonly LinkRow[] = [
+  link("Relie chaque moyen de transport à sa voie.", [["Pirogue", "Fleuve"], ["TER", "Rails"], ["Car rapide", "Route"]]),
+  link("Relie chaque moyen de communication à son usage.", [["Lettre", "Écrire de loin"], ["Internet", "Chercher des informations"], ["Journal", "Lire les nouvelles"]]),
+  link("Relie chaque véhicule à ce qui le fait avancer.", [["Charrette", "Force du cheval"], ["Pirogue à rames", "Force des bras"], ["Voiture", "Moteur à essence"]]),
   link("Relie chaque moyen de transport à son lieu.", [["Bateau", "Port"], ["Avion", "Aéroport"], ["Train", "Gare"], ["Voiture", "Route"]]),
   link("Relie chaque moyen de communication à ce qu'il fait.", [["Radio", "Fait entendre"], ["Télévision", "Fait voir"], ["Téléphone", "Fait parler"]]),
   link("Relie chaque mot à son sens.", [["Autoroute", "Route à péage"], ["TER", "Train express régional"], ["Port", "Lieu des navires"]]),

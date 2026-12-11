@@ -267,6 +267,18 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /plus lent au plus rapide/, chain: ["Pirogue à rames", "Bateau à moteur", "Avion"] },
   { when: /plus lent au plus rapide/, chain: ["Messager à pied", "Lettre par avion", "Appel au téléphone"] },
   { when: /plus lent au plus rapide/, chain: ["Marcher", "Courir", "Rouler en voiture"] },
+  { when: /villes de la plus seche/, chain: ["Podor", "Tambacounda", "Ziguinchor"] },
+  { when: /vegetations du sud au nord/, chain: ["Forêt", "Savane", "Steppe"] },
+  { when: /climats du plus sec/, chain: ["Sahélien", "Soudanien", "Guinéen"] },
+  { when: /territoires du plus petit/, chain: ["Commune", "Département", "Région", "Sénégal"] },
+  { when: /election municipale/, chain: ["Les candidats font campagne", "Les habitants votent", "On compte les voix", "Le conseil municipal élit le maire"] },
+  { when: /declaration d une naissance/, chain: ["Le bébé naît", "Le père va à la mairie", "L'officier inscrit le bébé", "La famille reçoit l'acte de naissance"] },
+  { when: /culture du riz/, chain: ["Préparer la rizière", "Repiquer les plants", "Récolter le riz", "Vendre le riz"] },
+  { when: /recolte du sel/, chain: ["Plonger dans le lac", "Remplir la pirogue de sel", "Sécher le sel au soleil", "Vendre le sel"] },
+  { when: /tisserand/, chain: ["Filer le coton", "Tisser les bandes", "Coudre les bandes", "Vendre le pagne"] },
+  { when: /plus lent au plus rapide/, chain: ["Messager à cheval", "Lettre par la poste", "Courriel"] },
+  { when: /plus lent au plus rapide/, chain: ["Charrette", "Car rapide", "TER"] },
+  { when: /moins de passagers/, chain: ["Moto", "Voiture", "Bus", "Train"] },
 ];
 
 
@@ -309,6 +321,18 @@ const PAIRS: [string, string][] =
     ["Bateau", "Port"], ["Avion", "Aéroport"], ["Train", "Gare"], ["Voiture", "Route"], ["Radio", "Fait entendre"], ["Télévision", "Fait voir"],
     ["Téléphone", "Fait parler"], ["Autoroute", "Route à péage"], ["TER", "Train express régional"], ["Port", "Lieu des navires"], ["Aéroport", "Des avions"],
     ["Port", "Des navires"], ["Gare", "Des trains"], ["Rails", "Train"], ["Mer", "Navire"], ["Piste d'envol", "Avion"], ["Autoroute", "Voiture"],
+  ["Podor", "Sahélien"], ["Tambacounda", "Soudanien"], ["Ziguinchor", "Guinéen"],
+  ["Steppe", "Acacia"], ["Savane", "Baobab"], ["Forêt", "Fromager"],
+  ["Hivernage", "Saison des pluies"], ["Harmattan", "Vent chaud et sec"], ["Alizé", "Vent frais de la mer"],
+  ["Saint-Louis", "Au nord"], ["Tambacounda", "À l'est"], ["Ziguinchor", "Au sud"],
+  ["Mairie", "Maire"], ["Préfecture", "Préfet"], ["Gouvernance", "Gouverneur"],
+  ["Acte de naissance", "Mairie"], ["Vote", "Bureau de vote"], ["Soins", "Poste de santé"],
+  ["Sel", "Lac Rose"], ["Riz", "Vallée du fleuve"], ["Arachide", "Bassin arachidier"],
+  ["Pêcheur", "Filet"], ["Cultivateur", "Daba"], ["Forgeron", "Enclume"],
+  ["Taïba", "Mines"], ["Joal", "Pêche"], ["Ferlo", "Élevage"],
+  ["Pirogue", "Fleuve"], ["TER", "Rails"], ["Car rapide", "Route"],
+  ["Lettre", "Écrire de loin"], ["Internet", "Chercher des informations"], ["Journal", "Lire les nouvelles"],
+  ["Charrette", "Force du cheval"], ["Pirogue à rames", "Force des bras"], ["Voiture", "Moteur à essence"],
   ] as [string, string][];
 
 

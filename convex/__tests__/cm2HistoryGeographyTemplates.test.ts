@@ -300,6 +300,18 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /nombres d habitants du plus petit/, chain: ["1 million", "8 millions", "18 millions"] },
   { when: /lieux du plus petit au plus grand/, chain: ["Maison", "Quartier", "Ville", "Région"] },
   { when: /depart d un jeune/, chain: ["Il quitte son village", "Il prend la route", "Il arrive en ville", "Il cherche du travail"] },
+  { when: /voyage de mansa moussa/, chain: ["Départ du Mali", "Traversée du Sahara", "Passage au Caire", "Arrivée à La Mecque"] },
+  { when: /faits de l empire du mali/, chain: ["Bataille de Kirina", "Charte du Kouroukan Fouga", "Pèlerinage de Mansa Moussa"] },
+  { when: /vie de soundiata/, chain: ["Enfance difficile au Manding", "Exil loin du Manding", "Victoire de Kirina", "Fondation de l'empire du Mali"] },
+  { when: /vie de lat dior/, chain: ["Lat Dior devient damel du Cayor", "Lat Dior refuse le chemin de fer", "Lat Dior meurt à Dékheulé"] },
+  { when: /vie de cheikh ahmadou bamba/, chain: ["Fondation de Touba", "Exil au Gabon", "Retour au Sénégal"] },
+  { when: /annees de la colonisation/, chain: ["1854", "1886", "1895", "1902"] },
+  { when: /presidents du senegal/, chain: ["Léopold Sédar Senghor", "Abdou Diouf", "Abdoulaye Wade", "Macky Sall"] },
+  { when: /annee 1960/, chain: ["Indépendance de la Fédération du Mali", "Fin de la Fédération du Mali", "Senghor est élu président"] },
+  { when: /etapes vers l independance/, chain: ["Les habitants des colonies deviennent citoyens", "La Fédération du Mali est créée", "Le Sénégal devient indépendant"] },
+  { when: /communication du plus ancien/, chain: ["Lettre", "Téléphone", "Radio", "Internet"] },
+  { when: /transport du plus ancien/, chain: ["Pirogue", "Train à vapeur", "Automobile", "Avion"] },
+  { when: /s eclairer de la plus ancienne/, chain: ["Feu de bois", "Lampe à huile", "Ampoule électrique"] },
 ];
 
 const PAIRS: [string, string][] = [
@@ -364,6 +376,18 @@ const PAIRS: [string, string][] = [
   ["Urbanisation", "Croissance des villes"], ["Village", "Petit groupe d'habitations"],
   ["Champ", "Cultiver"], ["Marché", "Vendre"], ["École", "Apprendre"],
   ["Embouteillages", "Trop de voitures"], ["Manque de logements", "Trop d'arrivants"], ["Villages qui se vident", "Départ des jeunes"],
+  ["Koumbi Saleh", "Empire du Ghana"], ["Niani", "Empire du Mali"], ["Gao", "Empire songhaï"],
+  ["Or", "Échangé contre le sel"], ["Sel", "Venu du Sahara"], ["Caravane", "Traverse le désert"],
+  ["Bataille de Kirina", "1235"], ["Pèlerinage de Mansa Moussa", "1324"], ["Askia Mohammed prend le pouvoir", "1493"],
+  ["Lat Dior", "Cayor"], ["Cheikh Ahmadou Bamba", "Touba"], ["Aline Sitoé Diatta", "Casamance"],
+  ["1854", "Faidherbe devient gouverneur"], ["1886", "Mort de Lat Dior"], ["1902", "Dakar devient capitale"],
+  ["Gouverneur", "Dirige la colonie"], ["Exil", "Envoi loin de son pays"], ["Damel", "Roi du Cayor"],
+  ["Léopold Sédar Senghor", "Premier président"], ["Abdou Diouf", "Deuxième président"], ["Abdoulaye Wade", "Troisième président"],
+  ["Vert, or et rouge", "Couleurs du drapeau"], ["Le Lion rouge", "Hymne national"], ["Un Peuple, un But, une Foi", "Devise du pays"],
+  ["Léopold Sédar Senghor", "Auteur de l'hymne national"], ["Lamine Guèye", "Loi de 1946"], ["Blaise Diagne", "Député en 1914"],
+  ["Train", "Aller de Dakar à Saint-Louis"], ["Pirogue à moteur", "Pêcher plus loin"], ["Téléphone portable", "Envoyer de l'argent"],
+  ["Téléphone", "Communication"], ["Avion", "Transport"], ["Ordinateur", "Informatique"],
+  ["Électricité", "S'éclairer la nuit"], ["Automobile", "Rouler vite sur la route"], ["Ordinateur", "Calculer très vite"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

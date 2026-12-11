@@ -75,6 +75,7 @@ const PIECE_LINK_POOL = [
   { left: "Ampoule", right: "Elle éclaire" },
   { left: "Fils", right: "Ils relient les pièces" },
   { left: "Interrupteur", right: "Il ouvre ou ferme le circuit" },
+  { left: "Douille", right: "Elle tient l'ampoule" },
 ] as const;
 const PIECE_LINK_ROWS: readonly LinkRow[] = combinations(PIECE_LINK_POOL, 3).map((pairs) => ({
   prompt: "Relie chaque pièce à son rôle.",
@@ -150,6 +151,9 @@ const CIRCUIT_ORDER_ROWS: readonly OrderRow[] = inFactOrder(
     ordr("Mets ces événements dans l'ordre du temps.", ["On ouvre l'interrupteur", "Le circuit est ouvert", "L'ampoule s'éteint"], hints("Commence par ce que tu fais avec la main.", "Le chemin est coupé ensuite.", "La lumière disparaît à la fin."), "circuit:ouvert"),
     ordr("Mets ces événements dans l'ordre du temps.", ["La pile donne l'électricité", "L'électricité passe dans les fils", "L'ampoule brille"], hints("Tout commence par la source.", "Ensuite le courant voyage.", "La lumière arrive à la fin."), "circuit:pile"),
     ordr("Mets ces événements dans l'ordre du temps.", ["On coupe un fil", "Le circuit s'ouvre", "L'ampoule s'éteint"], hints("Commence par ce que tu fais avec des ciseaux.", "Le chemin est interrompu ensuite.", "La lumière disparaît à la fin."), "circuit:fils"),
+    ordr("Mets ces événements dans l'ordre du temps.", ["On branche les fils à la pile", "On ferme l'interrupteur", "L'ampoule brille"], hints("Commence par monter le circuit.", "Ensuite tu fais un geste avec le doigt.", "La lumière arrive à la fin."), "circuit:fermé"),
+    ordr("Mets ces événements dans l'ordre du temps.", ["La pile est usée", "Le courant ne circule plus", "L'ampoule ne brille pas"], hints("Commence par la source d'énergie.", "Ensuite rien ne passe dans les fils.", "La lampe reste noire à la fin."), "circuit:pile"),
+    ordr("Mets ces événements dans l'ordre du temps.", ["On dénude le bout des fils", "On les attache à la pile", "On ferme le circuit"], hints("Commence par enlever le plastique.", "Ensuite on relie à la source d'énergie.", "Le chemin est complet à la fin."), "circuit:fils"),
   ],
   CIRCUIT_FACTS,
 );
@@ -274,6 +278,7 @@ const MALARIA_LINK_POOL = [
   { left: "Vider l'eau qui ne bouge pas", right: "Les moustiques n'y pondent plus" },
   { left: "Porter des habits longs", right: "La peau est couverte le soir" },
   { left: "Aller voir un médecin", right: "Le médecin soigne la maladie" },
+  { left: "Fermer les fenêtres le soir", right: "Les moustiques restent dehors" },
 ] as const;
 const MALARIA_LINK_ROWS: readonly LinkRow[] = combinations(MALARIA_LINK_POOL, 3).map((pairs) => ({
   prompt: "Relie chaque geste à ce qu'il apporte.",
@@ -414,6 +419,9 @@ const ENV_ORDER_ROWS: readonly OrderRow[] = inFactOrder(
     ordr("Mets ces gestes dans l'ordre du temps pour jeter des déchets.", ["Ramasser les déchets", "Les mettre dans un sac", "Jeter le sac à la poubelle"], hints("On commence par le sol.", "Il faut tout rassembler avant de transporter.", "Le dernier geste est pour le bon endroit."), "env:déchets:solution"),
     ordr("Mets ces événements dans l'ordre du temps.", ["On coupe beaucoup d'arbres", "Le sol n'est plus protégé", "La pluie emporte la terre"], hints("Tout commence par un geste des hommes.", "Sans racines, le sol se défait.", "Un orage fait le reste."), "env:arbres:cause"),
     ordr("Mets ces événements dans l'ordre du temps.", ["Une étincelle tombe dans l'herbe sèche", "Le feu s'étend", "Les arbres brûlent"], hints("Tout commence par une petite flamme.", "Le feu grandit ensuite.", "Les plantes sont atteintes à la fin."), "env:feu:cause"),
+    ordr("Mets ces gestes dans l'ordre du temps pour faire du compost.", ["Ramasser les épluchures", "Les mettre en tas", "Attendre quelques mois", "Mettre le compost au jardin"], hints("Commence par garder les restes de cuisine.", "On les rassemble dans un coin.", "La terre riche sert à la fin."), "env:déchets:solution"),
+    ordr("Mets ces événements dans l'ordre du temps.", ["Un sachet plastique est jeté par terre", "Le vent l'emporte dans le champ", "Une chèvre l'avale"], hints("Tout commence par un geste sale.", "Ensuite il s'envole.", "Un animal le mange à la fin."), "env:sachet:cause"),
+    ordr("Mets ces gestes dans l'ordre du temps pour se laver les mains sans gaspiller.", ["Ouvrir un peu le robinet", "Mouiller les mains", "Fermer le robinet pour se savonner", "Rincer les mains"], hints("Commence par faire couler un filet d'eau.", "Le savon se met quand l'eau ne coule pas.", "On enlève la mousse à la fin."), "env:eau:solution"),
   ],
   ENV_FACTS,
 );

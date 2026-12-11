@@ -128,6 +128,7 @@ const BONE_ROLE: Record<string, string> = {
   Côtes: "Elles protègent le cœur",
   "Colonne vertébrale": "Elle tient le corps droit",
   Muscles: "Ils font bouger les os",
+  Mâchoire: "Elle aide à mâcher",
 };
 
 // ===== La vie des plantes =====
@@ -140,6 +141,8 @@ const PART_ROLE: Record<string, string> = {
   Fruit: "Il porte les graines",
   Graine: "Elle germe avec de l'eau",
   Racine: "Elle sort la première",
+  Tige: "Elle porte les feuilles",
+  Feuille: "Elle capte la lumière du soleil",
 };
 
 // ===== La vie des animaux =====
@@ -175,6 +178,7 @@ const PIECE_ROLE: Record<string, string> = {
   Ampoule: "Elle éclaire",
   Fils: "Ils relient les pièces",
   Interrupteur: "Il ouvre ou ferme le circuit",
+  Douille: "Elle tient l'ampoule",
 };
 const CONDUCTORS_T = ["Cuivre", "Fer", "Aluminium", "Acier"];
 const INSULATORS_T = ["Plastique", "Bois", "Caoutchouc", "Verre", "Tissu", "Carton"];
@@ -191,6 +195,7 @@ const MALARIA_LINK_T: Record<string, string> = {
   "Vider l'eau qui ne bouge pas": "Les moustiques n'y pondent plus",
   "Porter des habits longs": "La peau est couverte le soir",
   "Aller voir un médecin": "Le médecin soigne la maladie",
+  "Fermer les fenêtres le soir": "Les moustiques restent dehors",
 };
 
 // ===== L'environnement et la population =====
@@ -412,6 +417,9 @@ const CIRCUIT_ORDRE_T: [string, string[]][] = [
   ["Mets ces événements dans l'ordre du temps.", ["On ferme l'interrupteur", "L'électricité circule", "L'ampoule brille"]],
   ["Mets ces événements dans l'ordre du temps.", ["On ouvre l'interrupteur", "Le circuit est ouvert", "L'ampoule s'éteint"]],
   ["Mets ces événements dans l'ordre du temps.", ["On coupe un fil", "Le circuit s'ouvre", "L'ampoule s'éteint"]],
+  ["Mets ces événements dans l'ordre du temps.", ["On branche les fils à la pile", "On ferme l'interrupteur", "L'ampoule brille"]],
+  ["Mets ces événements dans l'ordre du temps.", ["La pile est usée", "Le courant ne circule plus", "L'ampoule ne brille pas"]],
+  ["Mets ces événements dans l'ordre du temps.", ["On dénude le bout des fils", "On les attache à la pile", "On ferme le circuit"]],
 ];
 const CIRCUIT_TROU_T: [string, string, string[]][] = [
   ["L'ampoule ___ quand le circuit est fermé.", "brille", ["grince", "tombe"]],
@@ -506,6 +514,9 @@ const ENV_ORDRE_T: [string, string[]][] = [
   ["Mets ces événements dans l'ordre du temps.", ["On coupe beaucoup d'arbres", "Le sol n'est plus protégé", "La pluie emporte la terre"]],
   ["Mets ces gestes dans l'ordre du temps pour jeter des déchets.", ["Ramasser les déchets", "Les mettre dans un sac", "Jeter le sac à la poubelle"]],
   ["Mets ces événements dans l'ordre du temps.", ["Une étincelle tombe dans l'herbe sèche", "Le feu s'étend", "Les arbres brûlent"]],
+  ["Mets ces gestes dans l'ordre du temps pour faire du compost.", ["Ramasser les épluchures", "Les mettre en tas", "Attendre quelques mois", "Mettre le compost au jardin"]],
+  ["Mets ces événements dans l'ordre du temps.", ["Un sachet plastique est jeté par terre", "Le vent l'emporte dans le champ", "Une chèvre l'avale"]],
+  ["Mets ces gestes dans l'ordre du temps pour se laver les mains sans gaspiller.", ["Ouvrir un peu le robinet", "Mouiller les mains", "Fermer le robinet pour se savonner", "Rincer les mains"]],
 ];
 const ENV_TROU_T: [string, string, string[]][] = [
   ["Un quartier trop ___ manque souvent d'eau.", "peuplé", ["propre", "vert"]],

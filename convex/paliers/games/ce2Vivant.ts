@@ -154,6 +154,7 @@ const BONE_LINK_POOL = [
   { left: "Côtes", right: "Elles protègent le cœur" },
   { left: "Colonne vertébrale", right: "Elle tient le corps droit" },
   { left: "Muscles", right: "Ils font bouger les os" },
+  { left: "Mâchoire", right: "Elle aide à mâcher" },
 ] as const;
 const BONE_LINK_ROWS: readonly LinkRow[] = combinations(BONE_LINK_POOL, 3).map((pairs) => ({
   prompt: "Relie chaque partie du corps à son rôle.",
@@ -358,10 +359,12 @@ const PLANT_LINK_ROWS: readonly LinkRow[] = [
       { left: "Fruit", right: "Il porte les graines" },
       { left: "Graine", right: "Elle germe avec de l'eau" },
       { left: "Racine", right: "Elle sort la première" },
+      { left: "Tige", right: "Elle porte les feuilles" },
+      { left: "Feuille", right: "Elle capte la lumière du soleil" },
     ],
     3,
   )
-    .slice(0, 3)
+    .slice(0, 8)
     .map(
     (pairs): LinkRow => ({
       prompt: "Relie chaque partie à ce qu'elle fait.",
