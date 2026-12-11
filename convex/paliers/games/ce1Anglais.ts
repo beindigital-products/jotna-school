@@ -302,9 +302,18 @@ const DIALOGUE_HINTS: Hints = [
 const dialogue = (...lines: string[]): Steps => ({ prompt: "Remets ce petit dialogue dans l'ordre.", sequence: lines, hints: DIALOGUE_HINTS });
 
 const WHO_DIALOGUES: readonly Steps[] = [
+  // Palier 1 : bonjour, puis une question et sa réponse
   dialogue("Hello.", Q_NAME, NAME("Awa")),
   dialogue("Hello.", Q_FINE, FINE),
+  dialogue("Hello.", Q_NAME, NAME("Moussa")),
+  // Palier 2 : les questions de l'âge et du pays
+  dialogue("Hello.", Q_OLD, OLD("seven")),
+  dialogue("Hello.", Q_FROM, FROM("Senegal")),
+  dialogue(Q_NAME, NAME("Fatou"), "Goodbye."),
+  // Palier 3 : la réponse, puis au revoir
   dialogue(Q_OLD, OLD("eight"), "Goodbye."),
+  dialogue(Q_FROM, FROM("Mali"), "Goodbye."),
+  dialogue(Q_FINE, FINE, "Goodbye."),
 ];
 
 /** Un petit dialogue de trois répliques, dans l'ordre d'une vraie conversation. */
@@ -383,12 +392,16 @@ const week = (...days: string[]): Steps => ({
 const DAYS_ORDERS: readonly Steps[] = [
   // Palier 1 : trois jours
   week(MON, TUE, WED),
+  week(TUE, WED, THU),
   week(WED, THU, FRI),
+  week(THU, FRI, SAT),
   week(FRI, SAT, SUN),
   // Palier 2 : quatre ou cinq jours
   week(MON, TUE, WED, THU),
   week(THU, FRI, SAT, SUN),
   week(TUE, WED, THU, FRI, SAT),
+  week(MON, TUE, WED, THU, FRI),
+  week(WED, THU, FRI, SAT, SUN),
 ];
 
 /** Des jours à remettre dans l'ordre de la semaine : trois au premier palier, quatre ou cinq au second. */
@@ -606,10 +619,7 @@ export function makeCe1EnAanGap(ctx: GameContext): GeneratedGame {
   return gapLine(ctx, "ce1-en-aan-trou", AAN, AAN_GAPS, 3, 2);
 }
 
-const AAN_SENTENCES: readonly Steps[] = AAN_SERIES.flatMap((series) => [
-  sentence(`It is ${aanOf(series[0])} ${series[0]}.`),
-  sentence(`It is ${aanOf(series[1])} ${series[1]}.`),
-]);
+const AAN_SENTENCES: readonly Steps[] = aanRows((word) => sentence(`It is ${aanOf(word)} ${word}.`));
 
 /** « It is an apple. » remis dans l'ordre. */
 export function makeCe1EnAanOrder(ctx: GameContext): GeneratedGame {

@@ -736,10 +736,12 @@ const checkWeatherGap: Check = (exo) => {
 };
 
 const checkWeatherOrder: Check = (exo) => {
-  const m = /^Remets les mots dans l'ordre pour dire « (.+) ».$/.exec(exo.prompt);
-  const weather = WEATHERS.find((entry) => entry[2] === m?.[1]);
-  if (!weather) return `énoncé inconnu : ${exo.prompt}`;
-  return all(ok(weatherBandOk(weather[0], levelOf(exo)), `« ${weather[0]} » au palier ${levelOf(exo)}`), ok(sequenceOf(exo).join(" ") === `It is ${weather[0]}.`, `${exo.prompt} : ${sequenceOf(exo).join(" ")}`));
+  const m = /^(?:Remets les mots dans l'ordre|Range les mots) pour dire « (.+) ».$/.exec(exo.prompt);
+  const found = m ? weatherOfPhrase(m[1]) : null;
+  if (!found) return `énoncé inconnu : ${exo.prompt}`;
+  const { weather, today } = found;
+  const want = `${today ? "Today it" : "It"} is ${weather[0]}.`;
+  return all(ok(weatherBandOk(weather[0], levelOf(exo)), `« ${weather[0]} » au palier ${levelOf(exo)}`), ok(sequenceOf(exo).join(" ") === want, `${exo.prompt} : ${sequenceOf(exo).join(" ")}`));
 };
 
 const checkWeatherLinks: Check = (exo) =>
