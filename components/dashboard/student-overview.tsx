@@ -33,6 +33,7 @@ import {
   formatDayTime,
 } from "./ui";
 import { ReportList, type ReportRow } from "./report-views";
+import { WeeklySummaryView } from "./weekly-summary";
 
 /** « 45 min », « 2 h 05 ». */
 export function formatDuration(ms: number): string {
@@ -57,6 +58,8 @@ export function StudentOverview({
   const reports = useQuery(api.reports.listByStudent, args);
   // « Code avec Pio » : un résumé, seulement si l'élève a commencé le module.
   const coding = useQuery(api.coding.progress.studentSummary, args);
+  // La semaine en une phrase, une frise et une idée pour ce soir.
+  const week = useQuery(api.weekly.childWeek, args);
 
   if (studentId && (stats === undefined || detail === undefined)) {
     return <LoadingBlock />;
@@ -114,6 +117,15 @@ export function StudentOverview({
         <StatCard icon={Clock} label="Temps passé" value={formatDuration(stats.totalTimeMs)} />
         <StatCard icon={Award} label="Badges" value={stats.badgeCount} />
       </section>
+
+      {week && (
+        <section className="space-y-3">
+          <SectionTitle>Cette semaine</SectionTitle>
+          <Card className="p-4">
+            <WeeklySummaryView week={week} />
+          </Card>
+        </section>
+      )}
 
       <section className="space-y-3">
         <SectionTitle>Progression par matière</SectionTitle>

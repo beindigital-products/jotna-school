@@ -328,6 +328,9 @@ import type * as voice_warm from "../voice/warm.js";
 import type * as voice_warmTexts from "../voice/warmTexts.js";
 import type * as waitlist from "../waitlist.js";
 import type * as waitlistRules from "../waitlistRules.js";
+import type * as weekly from "../weekly.js";
+import type * as weeklyEmail from "../weeklyEmail.js";
+import type * as weeklyRules from "../weeklyRules.js";
 import type * as worldRules from "../worldRules.js";
 
 import type {
@@ -657,6 +660,9 @@ declare const fullApi: ApiFromModules<{
   "voice/warmTexts": typeof voice_warmTexts;
   waitlist: typeof waitlist;
   waitlistRules: typeof waitlistRules;
+  weekly: typeof weekly;
+  weeklyEmail: typeof weeklyEmail;
+  weeklyRules: typeof weeklyRules;
   worldRules: typeof worldRules;
 }>;
 
