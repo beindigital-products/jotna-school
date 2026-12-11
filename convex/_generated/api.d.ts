@@ -84,6 +84,7 @@ import type * as exerciseTypes from "../exerciseTypes.js";
 import type * as exercises from "../exercises.js";
 import type * as explainMistake from "../explainMistake.js";
 import type * as family from "../family.js";
+import type * as familyChallenge from "../familyChallenge.js";
 import type * as gameCatalog from "../gameCatalog.js";
 import type * as http from "../http.js";
 import type * as importCodes from "../importCodes.js";
@@ -418,6 +419,7 @@ declare const fullApi: ApiFromModules<{
   exercises: typeof exercises;
   explainMistake: typeof explainMistake;
   family: typeof family;
+  familyChallenge: typeof familyChallenge;
   gameCatalog: typeof gameCatalog;
   http: typeof http;
   importCodes: typeof importCodes;
