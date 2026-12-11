@@ -443,7 +443,8 @@ export interface Lesson {
    * - `citizen` : la capsule « Citoyen du numérique » ;
    * - `bridge` : une étape de passerelle, pour un élève placé plus haut (§4) ;
    * - `daily` : le défi du jour, fabriqué par `lib/coding/generator.ts` ;
-   * - `strand` : une étape d'un nouveau fil (données, machines, IA), en plus du chemin.
+   * - `strand` : une étape d'un fil (données, machines, IA) ou de l'année (algorithmes,
+   *   lire et corriger, citoyen, créer), en plus du chemin.
    * L'atelier, la capsule, la passerelle et le défi du jour ne rapportent pas de boulon.
    */
   kind: "lesson" | "guardian" | "workshop" | "citizen" | "bridge" | "daily" | "strand";
@@ -466,12 +467,21 @@ export interface Lesson {
  * chemin, comme la capsule « Citoyen ». Elles ne bloquent rien, donnent une
  * pile la première fois, jamais de boulon.
  */
-export type Strand = "donnees" | "machines" | "ia";
+/**
+ * Les fils du programme. `donnees`, `machines` et `ia` sont les fils de
+ * l'étape 2 ; `algo`, `lecture`, `citoyen` et `creer` sont les étapes de
+ * l'année (étape 3, `lib/coding/levels/annee/`).
+ */
+export type Strand = "donnees" | "machines" | "ia" | "algo" | "lecture" | "citoyen" | "creer";
 
 export const STRAND_LABELS: Record<Strand, string> = {
   donnees: "Les données",
   machines: "Les machines",
   ia: "L'IA",
+  algo: "Algorithmes",
+  lecture: "Lire et corriger",
+  citoyen: "Citoyen du numérique",
+  creer: "Créer",
 };
 
 /** Le nom d'une étape, devant le numéro du défi : « Leçon 3 », « Le Gardien »… */

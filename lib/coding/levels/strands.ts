@@ -27,6 +27,16 @@
 
 import type { ClassifyChallenge, Lesson, Thing } from "../curriculum";
 import type { PioConsigneKey } from "../consignes";
+import { YEAR_1 } from "./annee/n1";
+import { YEAR_2 } from "./annee/n2";
+import { YEAR_3 } from "./annee/n3";
+import { YEAR_4 } from "./annee/n4";
+import { YEAR_5 } from "./annee/n5";
+import { YEAR_6 } from "./annee/n6";
+import type { YearStep } from "./annee/shared";
+
+/** Les étapes de l'année (étape 3), pays par pays : `lib/coding/levels/annee/`. */
+export const YEAR: Record<number, readonly YearStep[]> = { 1: YEAR_1, 2: YEAR_2, 3: YEAR_3, 4: YEAR_4, 5: YEAR_5, 6: YEAR_6 };
 
 /** Une chose du catalogue d'images : `/objets/<id>.webp`. */
 const obj = (id: string, name: string, voice: PioConsigneKey): Thing => ({ id, name, image: `/objets/${id}.webp`, voice });
@@ -776,7 +786,7 @@ export const STRANDS: Readonly<Record<number, readonly StrandStep[]>> = {
 
 /** Les étapes d'un pays, les fils posés à leur place. */
 export function weave(lessons: readonly Lesson[], level: number): readonly Lesson[] {
-  const steps = STRANDS[level] ?? [];
+  const steps = [...(STRANDS[level] ?? []), ...(YEAR[level] ?? [])];
   const out: Lesson[] = [];
   for (const lesson of lessons) {
     out.push(lesson);
