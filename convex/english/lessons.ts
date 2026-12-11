@@ -511,8 +511,11 @@ export const recordReview = mutation({
  */
 export const finishPractice = mutation({
   args: {
-    /** « story » : une histoire de la bibliothèque lue jusqu'au bout. */
-    mode: v.union(v.literal("practice"), v.literal("daily"), v.literal("story")),
+    /**
+     * « story » : une histoire de la bibliothèque lue jusqu'au bout ; « talk » :
+     * une conversation du CM menée jusqu'au bout. Ni l'une ni l'autre ne paie.
+     */
+    mode: v.union(v.literal("practice"), v.literal("daily"), v.literal("story"), v.literal("talk")),
     /** Le jour du défi (`2026-12-10`), pour le mode « daily ». */
     dayKey: v.optional(v.string()),
     correct: v.number(),
@@ -532,7 +535,7 @@ export const finishPractice = mutation({
     const now = Date.now();
     const stars = practiceStars(args.correct, args.total);
 
-    if (args.mode === "practice" || args.mode === "story") {
+    if (args.mode !== "daily") {
       await markEnglishDay(ctx, student._id, "practice", now);
       return { stars, cauris: 0, dailyStars: null };
     }

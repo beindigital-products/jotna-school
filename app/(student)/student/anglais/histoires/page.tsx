@@ -4,14 +4,15 @@
  * LES HISTOIRES DE PIO — `/student/anglais/histoires` (la bibliothèque) et
  * `/student/anglais/histoires?key=<histoire>` (la lecture).
  *
- * Une histoire par thème de la première étape (`convex/english/stories.ts`),
- * lue page après page par Lamin et Pio, chacun avec sa voix : la phrase
+ * Une histoire par thème et par étape (`convex/english/stories.ts`), lue page
+ * après page par l'ami du pays (Lamin, Ama ou Tunde) et Pio, chacun avec sa voix : la phrase
  * s'allume mot après mot pendant la lecture, les choses nommées sont en image,
  * la traduction est à la demande. Une question à la fin, avec trois images.
  * Comme partout : jamais « faux », on réécoute et on retrouve.
  *
- * Une histoire s'ouvre quand la leçon de son thème est finie ; l'enfant peut la
- * relire autant qu'il veut. La finir allume le feu de camp du jour
+ * Une histoire s'ouvre quand la leçon de son thème est finie, ou quand l'enfant
+ * a commencé plus haut ; il peut la relire autant qu'il veut. La bibliothèque
+ * montre l'étape de l'enfant d'abord, puis celles d'avant (le personnel : tout). La finir allume le feu de camp du jour
  * (`finishPractice`, mode « story »), sans cauris.
  *
  * La clé est un paramètre, pas un segment : l'application est un export
@@ -26,7 +27,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { ArrowLeft, ArrowRight, BookOpen, Ear, Languages, Lock, RotateCcw, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
-import { ENGLISH_STORIES, getStory, storyOpen, type EnglishStory } from "@/convex/english/stories";
+import { getStory, storiesOfStage, storyOpen, type EnglishStory } from "@/convex/english/stories";
+import { stageOfLevel, type Stage } from "@/convex/english/levels";
 import { getLesson } from "@/convex/english/curriculum";
 import { getWord } from "@/convex/english/words";
 import { choiceOfWord, seeded, shuffle, type Choice } from "@/lib/english/session";
@@ -35,6 +37,9 @@ import { GameButton } from "@/components/student/game/game-button";
 import { WordPicture } from "@/components/english/word-picture";
 import { coachUtterance } from "@/components/english/coach";
 import { useEnglishVoice, type Utterance } from "@/components/english/use-english-voice";
+
+/** Où vit l'ami de chaque étape, pour le titre de son rayon. */
+const WHERE: Readonly<Record<Stage, string>> = { 1: "en Gambie", 2: "au Ghana", 3: "au Nigeria" };
 
 /** La lecture d'un mot, à peu près : sert à allumer la phrase mot après mot. */
 const MS_PER_WORD = 430;
@@ -71,18 +76,21 @@ function StoriesScreen() {
   }
   const completed = new Set(path.progress.filter((p) => p.status === "completed").map((p) => p.lessonKey));
   // Le personnel parcourt tout, comme le chemin.
-  const isOpen = (story: EnglishStory) => !path.isStudent || storyOpen(story, completed);
+  const isOpen = (story: EnglishStory) => !path.isStudent || storyOpen(story, completed, path.floor);
   const story = key ? getStory(key) : null;
   if (story && isOpen(story)) return <StoryReader key={story.key} story={story} isStudent={path.isStudent} />;
-  return <Library isOpen={isOpen} />;
+  // L'étape de l'enfant d'abord, puis celles d'avant ; le personnel voit tout.
+  const own = path.isStudent ? stageOfLevel(path.level) : 3;
+  const stages = ([3, 2, 1] as const).filter((s) => s <= own);
+  return <Library isOpen={isOpen} stages={stages} />;
 }
 
 // ---------------------------------------------------------------------------
 // La bibliothèque
 // ---------------------------------------------------------------------------
 
-function Library({ isOpen }: { isOpen: (story: EnglishStory) => boolean }) {
-  const world = WORLD[1];
+function Library({ isOpen, stages }: { isOpen: (story: EnglishStory) => boolean; stages: readonly Stage[] }) {
+  const world = WORLD[stages[0] ?? 1];
   return (
     <div className="relative min-h-dvh overflow-hidden" style={{ background: "#fff7e0" }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- décor plein écran, export statique */}
@@ -94,49 +102,61 @@ function Library({ isOpen }: { isOpen: (story: EnglishStory) => boolean }) {
           </Link>
           <div>
             <h1 className="font-display text-2xl font-black text-amber-950" lang="en">Story time</h1>
-            <p className="text-sm font-semibold text-amber-900">Les histoires de Pio et Lamin</p>
+            <p className="text-sm font-semibold text-amber-900">Les histoires de Pio et de ses amis</p>
           </div>
         </header>
-        <div className="grid grid-cols-2 gap-3">
-          {ENGLISH_STORIES.map((story, i) => {
-            const open = isOpen(story);
-            const cover = getWord(story.question.answer);
-            const lesson = getLesson(story.unlockAfter);
-            const body = (
-              <>
-                <span className="flex h-20 items-center justify-center">
-                  {cover ? <WordPicture choice={choiceOfWord(cover)} size={64} /> : <BookOpen className="h-12 w-12 text-amber-700" />}
-                </span>
-                <span className="font-display text-base font-extrabold leading-tight text-amber-950" lang="en">
-                  {story.title}
-                </span>
-                <span className="text-xs font-semibold text-amber-800">{story.titleFr}</span>
-                {!open && (
-                  <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-900/10 px-2 py-0.5 text-[11px] font-bold text-amber-900">
-                    <Lock className="h-3 w-3" aria-hidden /> Après « {lesson?.title ?? "la leçon"} »
-                  </span>
-                )}
-              </>
-            );
-            return (
-              <motion.div key={story.key} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.04 * i }}>
-                {open ? (
-                  <Link
-                    href={`/student/anglais/histoires?key=${story.key}`}
-                    className="btn-chunky flex h-full flex-col items-center gap-1 rounded-3xl border-4 border-white bg-gradient-to-b from-amber-50 to-amber-100 p-3 text-center shadow-lg"
-                    style={{ "--btn-depth": "#d9b46a" } as React.CSSProperties}
-                  >
-                    {body}
-                  </Link>
-                ) : (
-                  <div aria-disabled className="flex h-full flex-col items-center gap-1 rounded-3xl border-4 border-white/70 bg-white/60 p-3 text-center opacity-75 grayscale">
-                    {body}
-                  </div>
-                )}
-              </motion.div>
-            );
-          })}
-        </div>
+        {stages.map((stage) => (
+          <section key={stage} className="flex flex-col gap-2" aria-label={`Les histoires de ${WORLD[stage].friend}`}>
+            <h2 className="flex items-center gap-2 font-display text-lg font-black text-amber-950">
+              {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
+              <img src={WORLD[stage].friendImage} alt="" className="h-9 w-9 rounded-full border-2 border-white object-cover shadow" />
+              <span>
+                Avec {WORLD[stage].friend}, {WHERE[stage]}
+                <span className="ml-1 text-sm font-bold text-amber-800">· {WORLD[stage].classes}</span>
+              </span>
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              {storiesOfStage(stage).map((story, i) => {
+                const open = isOpen(story);
+                const cover = getWord(story.question.answer);
+                const lesson = getLesson(story.unlockAfter);
+                const body = (
+                  <>
+                    <span className="flex h-20 items-center justify-center">
+                      {cover ? <WordPicture choice={choiceOfWord(cover)} size={64} /> : <BookOpen className="h-12 w-12 text-amber-700" />}
+                    </span>
+                    <span className="font-display text-base font-extrabold leading-tight text-amber-950" lang="en">
+                      {story.title}
+                    </span>
+                    <span className="text-xs font-semibold text-amber-800">{story.titleFr}</span>
+                    {!open && (
+                      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-900/10 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                        <Lock className="h-3 w-3" aria-hidden /> Après « {lesson?.title ?? "la leçon"} »
+                      </span>
+                    )}
+                  </>
+                );
+                return (
+                  <motion.div key={story.key} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.04 * i }}>
+                    {open ? (
+                      <Link
+                        href={`/student/anglais/histoires?key=${story.key}`}
+                        className="btn-chunky flex h-full flex-col items-center gap-1 rounded-3xl border-4 border-white bg-gradient-to-b from-amber-50 to-amber-100 p-3 text-center shadow-lg"
+                        style={{ "--btn-depth": "#d9b46a" } as React.CSSProperties}
+                      >
+                        {body}
+                      </Link>
+                    ) : (
+                      <div aria-disabled className="flex h-full flex-col items-center gap-1 rounded-3xl border-4 border-white/70 bg-white/60 p-3 text-center opacity-75 grayscale">
+                        {body}
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );
@@ -166,7 +186,7 @@ function StoryReader({ story, isStudent }: { story: EnglishStory; isStudent: boo
   const atQuestion = page >= story.pages.length;
   const [done, setDone] = useState(false);
   const runRef = useRef(0);
-  const world = WORLD[1];
+  const world = WORLD[story.stage];
 
   const read = useCallback(
     async (index: number) => {

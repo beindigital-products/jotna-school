@@ -80,6 +80,8 @@ import type * as english_speakers from "../english/speakers.js";
 import type * as english_stage1 from "../english/stage1.js";
 import type * as english_stage2 from "../english/stage2.js";
 import type * as english_stage3 from "../english/stage3.js";
+import type * as english_stories from "../english/stories.js";
+import type * as english_talks from "../english/talks.js";
 import type * as english_voice from "../english/voice.js";
 import type * as english_words from "../english/words.js";
 import type * as exerciseTypes from "../exerciseTypes.js";
@@ -411,6 +413,8 @@ declare const fullApi: ApiFromModules<{
   "english/stage1": typeof english_stage1;
   "english/stage2": typeof english_stage2;
   "english/stage3": typeof english_stage3;
+  "english/stories": typeof english_stories;
+  "english/talks": typeof english_talks;
   "english/voice": typeof english_voice;
   "english/words": typeof english_words;
   exerciseTypes: typeof exerciseTypes;

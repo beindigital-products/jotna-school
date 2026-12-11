@@ -23,7 +23,7 @@ import { motion } from "framer-motion";
 import { Loader2, Mic, Square } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { stopPlaying } from "@/lib/voice-player";
-import type { VerifyResult } from "@/convex/english/voice";
+import type { TalkResult, VerifyResult } from "@/convex/english/voice";
 
 const MAX_MS = 6000;
 const SILENCE_LEVEL = 0.02;
@@ -31,6 +31,7 @@ const MIME_CANDIDATES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "a
 
 export type MicOutcome =
   | { kind: "judged"; result: Extract<VerifyResult, { status: "judged" }> }
+  | { kind: "talk"; result: Extract<TalkResult, { status: "heard" }> }
   | { kind: "practice"; url: string | null }
   | { kind: "silent" }
   | { kind: "blocked"; reason: "denied" | "quota" | "unsupported" };
@@ -38,19 +39,25 @@ export type MicOutcome =
 type Phase = "idle" | "recording" | "sending";
 
 export function EnglishMic({
-  lessonKey,
-  itemKey,
+  lessonKey = "",
+  itemKey = "",
+  talk,
   onOutcome,
   disabled = false,
   label = "Appuie et parle",
 }: {
-  lessonKey: string;
-  itemKey: string;
+  lessonKey?: string;
+  itemKey?: string;
+  /** Une question de « Talk with Pio » : la réponse est écoutée, pas notée (`answerTalk`). */
+  talk?: { talkKey: string; turn: number };
   onOutcome: (outcome: MicOutcome) => void;
   disabled?: boolean;
   label?: string;
 }) {
   const verify = useAction(api.english.voice.verify);
+  const answerTalk = useAction(api.english.voice.answerTalk);
+  const talkKey = talk?.talkKey;
+  const talkTurn = talk?.turn;
   const [phase, setPhase] = useState<Phase>("idle");
   const [level, setLevel] = useState(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -106,6 +113,15 @@ export function EnglishMic({
       silentStreak.current = 0;
       setPhase("sending");
       try {
+        if (talkKey !== undefined && talkTurn !== undefined) {
+          const heard = await answerTalk({ talkKey, turn: talkTurn, audio: await blob.arrayBuffer(), mimeType, peakLevel: peak });
+          if (!mounted.current) return;
+          setPhase("idle");
+          if (heard.status === "heard") onOutcome({ kind: "talk", result: heard });
+          else if (heard.status === "quota_reached") onOutcome({ kind: "blocked", reason: "quota" });
+          else onOutcome({ kind: "practice", url: keepForPractice(blob) });
+          return;
+        }
         const result = await verify({ lessonKey, itemKey, audio: await blob.arrayBuffer(), mimeType, peakLevel: peak });
         if (!mounted.current) return;
         setPhase("idle");
@@ -119,7 +135,7 @@ export function EnglishMic({
         onOutcome({ kind: "practice", url: keepForPractice(blob) });
       }
     },
-    [itemKey, keepForPractice, lessonKey, onOutcome, verify],
+    [answerTalk, itemKey, keepForPractice, lessonKey, onOutcome, talkKey, talkTurn, verify],
   );
 
   const start = useCallback(async () => {

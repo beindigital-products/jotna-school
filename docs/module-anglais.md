@@ -954,9 +954,10 @@ diront le vrai taux de réussite.
 
 ### Ce qui reste
 
-- **La conversation libre du CM** (section 13, point 5) : elle demande un
-  modèle de langue, donc un fournisseur tiers qui reçoit ce que dit l'enfant.
-  C'est une décision du propriétaire.
+- **La conversation libre du CM** (section 13, point 5) : la version en
+  dialogues écrits existe (« Talk with Pio », section 16). Une conversation
+  vraiment libre demande un modèle de langue, donc un fournisseur tiers qui
+  reçoit ce que dit l'enfant : c'est une décision du propriétaire.
 - **Le hors-ligne de l'application** : le module lit Convex en direct.
 - **Des voix d'enfants réels** pour régler le juge, et un essai du micro sur
   un vrai téléphone : ni l'un ni l'autre ne se fait depuis un ordinateur.
@@ -1011,27 +1012,73 @@ ElevenLabs (idéalement avec l'accent de Gambie, du Ghana et du Nigeria),
 `npx convex run arabic/voice:listVoices` pour leurs identifiants, puis poser les
 trois variables sur le déploiement.
 
-### Les histoires de Pio (10 décembre 2026)
+### Les histoires de Pio (10 et 11 décembre 2026)
 
-La bibliothèque de la section 13, point 3, pour la première étape :
-`convex/english/stories.ts`, dix histoires, une par thème du CI-CP qui nomme des
-choses (salutations, consignes, école, maison, corps, famille, temps, couleurs,
-sentiments, nourriture). L'alphabet et les nombres n'en ont pas encore.
+La bibliothèque de la section 13, point 3 : `convex/english/stories.ts`, une
+histoire par thème et par étape, soit 33 histoires.
 
-- Chaque histoire s'ouvre quand la première leçon de son thème est finie, et se
-  relit autant que l'enfant veut (`/student/anglais/histoires`, bouton « Story
-  time » au camp).
-- Lamin et Pio lisent chacun leurs pages avec leur voix (`speakers.ts`). La
-  phrase s'allume mot après mot, à un rythme estimé (430 ms par mot) : ce n'est
-  pas synchronisé sur le son. Les choses nommées sont en image (dictionnaire),
-  la traduction est à la demande.
-- Une question à la fin, avec trois images. Une erreur fait réentendre la
-  question, jamais « faux ». Finir l'histoire allume le feu de camp du jour,
-  sans cauris.
-- Aucune image neuve : le décor de la Gambie, Pio, Lamin et les images du
-  dictionnaire. `lib/english/__tests__/stories.test.ts` vérifie que chaque mot
-  montré existe, est dit dans la phrase, et que les trois réponses ont trois
-  images différentes.
+- **CI-CP, avec Lamin en Gambie** : 12 histoires (salutations, consignes,
+  école, alphabet, nombres, maison, corps, famille, temps, couleurs,
+  sentiments, nourriture). Une phrase courte par page.
+- **CE1-CE2, avec Ama au Ghana** : 11 histoires, une par thème de l'étape 2
+  (contact, courtoisie, épellation, consignes, cadre, nombres de 21 à 30,
+  famille, semaine, sentiments, couleurs, aliments). Des phrases un peu plus
+  longues, deux idées par page au plus.
+- **CM1-CM2, avec Tunde au Nigeria** : 10 histoires, une par thème de l'étape 3
+  (le club d'anglais, l'ordre alphabétique, « Tunde says », la chambre, le
+  marché de Lagos, la famille, la semaine et la météo, les drapeaux, la lettre
+  d'amitié, les trois repas). Des liens (and, but, because), comme en 6e.
 
-À faire : faire relire les textes par le professeur d'anglais, puis écrire les
-histoires du Ghana et du Nigeria.
+Les règles, tenues par `lib/english/__tests__/stories.test.ts` :
+
+- chaque histoire s'ouvre quand la première leçon de son thème (premier tour)
+  est finie, ou d'emblée pour un enfant qui commence à une étape plus haute ;
+- chaque thème du premier tour de chaque étape a son histoire ;
+- l'ami du pays lit ses pages avec SA voix (`speakers.ts`), Pio les siennes ;
+- chaque mot montré en image existe, est dit dans la phrase, et les trois
+  réponses de la question ont trois images différentes ; la bonne réponse est
+  montrée dans l'histoire.
+
+La bibliothèque (`/student/anglais/histoires`) montre l'étape de l'enfant
+d'abord, puis celles d'avant ; le personnel voit tout. La phrase s'allume mot
+après mot à un rythme estimé (430 ms par mot), la traduction est à la demande,
+une erreur à la question la fait réentendre, jamais « faux ». Finir une
+histoire allume le feu de camp du jour, sans cauris. Aucune image neuve : le
+décor du pays, Pio, l'ami et les images du dictionnaire.
+
+À faire : faire relire tous les textes par le professeur d'anglais.
+
+### « Talk with Pio » : la conversation du CM (11 décembre 2026)
+
+La section 13, point 5, en **dialogues écrits à l'avance** :
+`convex/english/talks.ts`, huit conversations de trois ou quatre questions
+(faire connaissance, la famille, les jours et la météo, les repas, les
+couleurs, les sentiments, l'école, les nombres). Le modèle de langage reste une
+décision du propriétaire (section 11, point 8) ; rien ici ne l'exige.
+
+- Pio pose une question sur l'enfant. L'enfant répond au micro comme il veut :
+  « eleven », « I'm 11 », « I am eleven years old »…
+- Chaque question attend UNE information, prise dans un vocabulaire fermé
+  (un nombre dans des bornes, une ville du Sénégal ou de la région, un aliment,
+  une couleur, un jour, un sentiment, la météo, un membre de la famille, oui ou
+  non, un prénom). `hearTalk` la cherche dans la transcription.
+- Trouvée : Pio la REDIT dans une phrase juste (« Oh, you're eleven! Nice! »),
+  et une étiquette montre la phrase complète (« Pio a redit : I'm eleven. »).
+  Si l'enfant l'a déjà dite en entier : « Phrase complète, bravo ! ». Jamais
+  d'erreur signalée : c'est la correction par reformulation du point 5.
+- Pas trouvée : Pio dit « Sorry? You can say: … » et un modèle ; au deuxième
+  essai manqué, il dit le modèle et on continue. Le bouton « Une idée ? »
+  montre le modèle à tout moment.
+- Sans micro ou sans clé : l'enfant entend la question et le modèle, le répète,
+  et passe. Rien n'est noté ; finir allume le feu du jour (`finishPractice`,
+  mode « talk »), sans cauris.
+
+Ce qui garde la voix du serveur fermée : `answerTalk` (`voice.ts`) prend le même
+chemin que `verify` (même quota, même transcription, rien de gardé, une ligne de
+journal sans contenu) ; la réponse de Pio n'insère qu'une valeur du vocabulaire
+de la question (`isTalkValue`), et un prénom n'est jamais dit par la voix,
+seulement écrit sur l'étiquette. `lib/english/__tests__/talks.test.ts` vérifie
+que chaque modèle est entendu comme complet et que rien d'autre ne se dit.
+
+Ouverte aux élèves de l'étape 3 (bouton « Talk with Pio » au camp) et au
+personnel, conversation par conversation après la leçon de son thème.

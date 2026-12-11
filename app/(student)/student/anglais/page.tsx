@@ -22,11 +22,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { motion } from "framer-motion";
-import { ArrowLeft, BookOpen, BookOpenText, Dumbbell, Map as MapIcon, Play, Signpost, Stamp, Star, Sun } from "lucide-react";
+import { ArrowLeft, BookOpen, BookOpenText, Dumbbell, Map as MapIcon, MessagesSquare, Play, Signpost, Stamp, Star, Sun } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { COACH, type CoachKey } from "@/convex/english/coach";
 import { ENGLISH_CURRICULUM } from "@/convex/english/curriculum";
-import { LEVEL_INFO } from "@/convex/english/levels";
+import { LEVEL_INFO, stageOfLevel } from "@/convex/english/levels";
 import { Pio, type PioState } from "@/components/student/pio";
 import { GameButton } from "@/components/student/game/game-button";
 import { SpeechBubble } from "@/components/student/game/speech-bubble";
@@ -141,6 +141,8 @@ export default function EnglishCampPage() {
   const stageStep = stageLessons.findIndex((lesson) => lesson.key === journey.current.key) + 1;
   // Le défi du jour et l'entraînement font rejouer l'album : il faut quelques mots.
   const canPractice = path.isStudent && path.learnedWordKeys.length >= PRACTICE_MIN_WORDS;
+  // La conversation est celle du CM : les élèves de l'étape 3, et le personnel.
+  const canTalk = !path.isStudent || stageOfLevel(path.level) === 3;
 
   return (
     <div ref={frameRef} className="fixed inset-0 overflow-hidden bg-sky-300">
@@ -268,14 +270,36 @@ export default function EnglishCampPage() {
           >
             {journey.done === 0 ? "Commencer le voyage" : journey.allDone ? "Rejouer le voyage" : "Continuer le voyage"}
           </GameButton>
-          <GameButton
-            href="/student/anglais/histoires"
-            tone="white"
-            className="w-full"
-            icon={<BookOpenText className="h-5 w-5" aria-hidden />}
-          >
-            <span lang="en">Story time</span> · Histoires
-          </GameButton>
+          {canTalk ? (
+            // Au CM, la conversation avec Pio rejoint les histoires (`talks.ts`).
+            <div className="flex w-full gap-2">
+              <GameButton
+                href="/student/anglais/histoires"
+                tone="white"
+                className="flex-1"
+                icon={<BookOpenText className="h-5 w-5" aria-hidden />}
+              >
+                Histoires
+              </GameButton>
+              <GameButton
+                href="/student/anglais/conversation"
+                tone="white"
+                className="flex-1"
+                icon={<MessagesSquare className="h-5 w-5" aria-hidden />}
+              >
+                <span lang="en">Talk with Pio</span>
+              </GameButton>
+            </div>
+          ) : (
+            <GameButton
+              href="/student/anglais/histoires"
+              tone="white"
+              className="w-full"
+              icon={<BookOpenText className="h-5 w-5" aria-hidden />}
+            >
+              <span lang="en">Story time</span> · Histoires
+            </GameButton>
+          )}
           {canPractice && path.days && (
             <div className="flex w-full gap-2">
               <GameButton

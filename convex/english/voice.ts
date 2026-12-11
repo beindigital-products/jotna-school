@@ -34,6 +34,7 @@ import { pioSaysOrder } from "./pioSays";
 import { chantLine } from "./chants";
 import { friendStageOf } from "./speakers";
 import { storyLine } from "./stories";
+import { getTalk, hearTalk, talkKeyterms, talkLine, talkTurn } from "./talks";
 import { combineHearings, sttKeyterms } from "./keyterms";
 import { judgeSpeech, judgeSpelling, type LetterMark, type TipKey, type Verdict, type WordMark } from "./matching";
 
@@ -58,6 +59,13 @@ const refValidator = v.union(
   v.object({ kind: v.literal("pioSays"), lessonKey: v.string(), wordKey: v.string(), trap: v.boolean() }),
   v.object({ kind: v.literal("chant"), chantKey: v.string(), line: v.number() }),
   v.object({ kind: v.literal("story"), storyKey: v.string(), index: v.number() }),
+  v.object({
+    kind: v.literal("talk"),
+    talkKey: v.string(),
+    turn: v.number(),
+    part: v.union(v.literal("ask"), v.literal("model"), v.literal("reply")),
+    value: v.optional(v.string()),
+  }),
 );
 
 type Ref =
@@ -68,7 +76,8 @@ type Ref =
   | { kind: "coach"; key: string; lang: "fr" | "en" }
   | { kind: "pioSays"; lessonKey: string; wordKey: string; trap: boolean }
   | { kind: "chant"; chantKey: string; line: number }
-  | { kind: "story"; storyKey: string; index: number };
+  | { kind: "story"; storyKey: string; index: number }
+  | { kind: "talk"; talkKey: string; turn: number; part: "ask" | "model" | "reply"; value?: string };
 
 /** Le nom anglais d'une lettre, tel que la voix le dit bien (réglé pour la matière). */
 function letterSpeech(letter: string): string | null {
@@ -123,6 +132,12 @@ function resolve(ref: Ref): { text: string; lang: "fr" | "en" } | null {
       // Une page ou la question d'une histoire du catalogue fermé (`stories.ts`).
       const line = storyLine(ref.storyKey, ref.index);
       return line ? { text: line.text, lang: "en" } : null;
+    }
+    case "talk": {
+      // La conversation du CM (`talks.ts`) : la réponse de Pio n'insère
+      // qu'une valeur du vocabulaire fermé de la question, jamais un prénom.
+      const text = talkLine(ref);
+      return text ? { text, lang: "en" } : null;
     }
   }
 }
@@ -342,3 +357,88 @@ async function transcribe(
   const payload = (await response.json()) as { text?: unknown };
   return typeof payload.text === "string" ? payload.text : "";
 }
+
+// ---------------------------------------------------------------------------
+// « Talk with Pio » : la conversation du CM
+// ---------------------------------------------------------------------------
+
+export type TalkResult =
+  | {
+      status: "heard";
+      heard: string;
+      /** La valeur reconnue (`talks.ts`), ou `null` : Pio redemande avec un modèle. */
+      value: string | null;
+      /** La phrase complète avec la valeur de l'enfant, pour l'étiquette « Pio a redit ». */
+      sentence: string | null;
+      complete: boolean;
+      remaining: number;
+    }
+  | { status: "quota_reached" }
+  | { status: "unavailable"; reason: "not_configured" | "not_allowed" | "unknown_text" | "provider_error" | "unsupported_format" | "audio_too_large" };
+
+/**
+ * Une réponse libre à une question de Pio. Même chemin que `verify` (même
+ * quota, même transcription, rien de gardé), mais on ne note pas : on cherche
+ * l'information attendue pour que Pio la redise dans une phrase juste.
+ */
+export const answerTalk = action({
+  args: {
+    talkKey: v.string(),
+    turn: v.number(),
+    audio: v.bytes(),
+    mimeType: v.string(),
+    peakLevel: v.optional(v.number()),
+  },
+  handler: async (ctx, args): Promise<TalkResult> => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) return { status: "unavailable", reason: "not_allowed" };
+    const caller = await ctx.runQuery(internal.english.db.callerContext, { userId: userId as string });
+    if (!caller.enabled || !caller.profileId || !caller.isStudent) {
+      return { status: "unavailable", reason: "not_allowed" };
+    }
+
+    const mime = args.mimeType.split(";")[0].trim().toLowerCase();
+    const extension = ALLOWED_MIME[mime];
+    if (!extension) return { status: "unavailable", reason: "unsupported_format" };
+    if (args.audio.byteLength > MAX_AUDIO_BYTES) return { status: "unavailable", reason: "audio_too_large" };
+
+    const talk = getTalk(args.talkKey);
+    const turn = talkTurn(args.talkKey, args.turn);
+    if (!talk || !turn) return { status: "unavailable", reason: "unknown_text" };
+
+    const config = voiceConfig();
+    if (!config) return { status: "unavailable", reason: "not_configured" };
+
+    const open = await ctx.runQuery(internal.english.db.lessonOpen, { studentId: caller.profileId, lessonKey: talk.unlockAfter });
+    if (!open) return { status: "unavailable", reason: "not_allowed" };
+
+    const quota = await ctx.runMutation(internal.english.db.consumeSttQuota, { studentId: caller.profileId });
+    if (!quota.allowed) return { status: "quota_reached" };
+
+    // Deux écoutes, comme `verify` : sans indices, puis avec le vocabulaire
+    // de la question (les noms de villes surtout).
+    let plain: string;
+    let biased: string | null = null;
+    const keyterms = talkKeyterms(turn).slice(0, 50);
+    try {
+      [plain, biased] = await Promise.all([
+        transcribe(args.audio, mime, extension, config, []),
+        keyterms.length > 0 ? transcribe(args.audio, mime, extension, config, keyterms) : Promise.resolve(null),
+      ]);
+    } catch (error) {
+      console.error("[anglais] transcription en échec (conversation)", error);
+      return { status: "unavailable", reason: "provider_error" };
+    }
+    const first = hearTalk(turn, plain);
+    const hearing = first.value === null && biased ? hearTalk(turn, biased) : first;
+    const heard = (first.value === null && biased && hearing.value !== null ? biased : plain).trim().slice(0, 120);
+
+    // Une ligne technique, jamais ce qui a été dit.
+    console.log(
+      `[anglais] conversation ${talk.key}#${args.turn} : ${args.audio.byteLength} o, ${mime}, ` +
+        `${plain.trim().length} caractères, ${hearing.value === null ? "rien reconnu" : "valeur reconnue"}`,
+    );
+
+    return { status: "heard", heard, ...hearing, remaining: quota.remaining };
+  },
+});

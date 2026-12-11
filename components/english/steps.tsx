@@ -452,6 +452,7 @@ export function SpeakTask({
         setVerdict({ kind: "practice", url: outcome.url });
         return;
       }
+      if (outcome.kind === "talk") return; // la conversation a son propre écran
       const r = outcome.result;
       const attempt = tries + 1;
       setTries(attempt);

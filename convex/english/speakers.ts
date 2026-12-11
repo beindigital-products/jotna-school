@@ -13,7 +13,7 @@
  */
 
 import { getLesson } from "./curriculum";
-import { storyLine } from "./stories";
+import { getStory, storyLine } from "./stories";
 import type { Stage } from "./levels";
 
 /** Une référence de son (`voice.ts`) : seuls `kind` et quelques champs servent ici. */
@@ -40,9 +40,10 @@ export function friendStageOf(ref: SpeakerRef): Stage | null {
     return lesson && line && line[0] === "F" ? lesson.stage : null;
   }
   if (ref.kind === "coach" && typeof ref.key === "string") return FRIEND_COACH_LINES[ref.key] ?? null;
-  // Les histoires de la bibliothèque sont celles de la première étape : Lamin.
+  // Une page d'histoire marquée « F » : l'ami de l'étape de l'histoire.
   if (ref.kind === "story" && typeof ref.storyKey === "string" && typeof ref.index === "number") {
-    return storyLine(ref.storyKey, ref.index)?.speaker === "F" ? 1 : null;
+    const story = getStory(ref.storyKey);
+    return story && storyLine(ref.storyKey, ref.index)?.speaker === "F" ? story.stage : null;
   }
   return null;
 }
