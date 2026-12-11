@@ -95,6 +95,8 @@ import type * as linkRules from "../linkRules.js";
 import type * as migrations from "../migrations.js";
 import type * as moduleCatalog from "../moduleCatalog.js";
 import type * as modules from "../modules.js";
+import type * as notebook from "../notebook.js";
+import type * as notebookRules from "../notebookRules.js";
 import type * as offline_contract from "../offline/contract.js";
 import type * as offline_pack from "../offline/pack.js";
 import type * as offline_prefetch from "../offline/prefetch.js";
@@ -427,6 +429,8 @@ declare const fullApi: ApiFromModules<{
   migrations: typeof migrations;
   moduleCatalog: typeof moduleCatalog;
   modules: typeof modules;
+  notebook: typeof notebook;
+  notebookRules: typeof notebookRules;
   "offline/contract": typeof offline_contract;
   "offline/pack": typeof offline_pack;
   "offline/prefetch": typeof offline_prefetch;

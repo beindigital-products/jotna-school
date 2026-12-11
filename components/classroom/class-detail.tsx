@@ -14,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import { ClassBoard } from "@/components/dashboard/notebook";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { VisibleClassName } from "@/convex/curriculum";
 import { CLASS_OPTIONS } from "@/components/dashboard/class-options";
@@ -198,6 +199,8 @@ export function ClassDetail({
           </ul>
         )}
       </Card>
+
+      <ClassBoard schoolClassId={classId} studentHref={studentHref} />
     </div>
   );
 }

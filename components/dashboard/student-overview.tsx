@@ -34,6 +34,7 @@ import {
 } from "./ui";
 import { ReportList, type ReportRow } from "./report-views";
 import { WeeklySummaryView } from "./weekly-summary";
+import { ChildNotebook } from "./notebook";
 
 /** « 45 min », « 2 h 05 ». */
 export function formatDuration(ms: number): string {
@@ -166,6 +167,8 @@ export function StudentOverview({
           </div>
         )}
       </section>
+
+      <ChildNotebook studentId={student._id} />
 
       {coding && (
         <section className="space-y-3" data-coding-summary>
