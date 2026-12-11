@@ -182,6 +182,8 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /election municipale/, chain: ["Les listes font campagne", "Les habitants votent", "On compte les voix", "Le conseil municipal élit le maire"] },
   { when: /nettoyage du quartier/, chain: ["Fixer une date", "Prévenir les habitants", "Ramasser les ordures", "Remettre les sacs au camion"] },
   { when: /tournoi de football/, chain: ["Inscrire les équipes", "Jouer les matchs", "Jouer la finale", "Remettre la coupe"] },
+  { when: /jouer une emotion/, chain: ["Choisir une émotion", "Penser à un souvenir", "Montrer l'émotion avec le visage", "Ajouter la voix et les gestes"] },
+  { when: /preparer un sketch/, chain: ["Trouver une idée drôle", "Écrire les répliques", "Répéter le sketch", "Jouer le sketch"] },
 ];
 
 const PAIRS: readonly (readonly [string, string])[] = [
@@ -252,6 +254,8 @@ const PAIRS: readonly (readonly [string, string])[] = [
   ["Commune", "Plus petite collectivité"], ["Collectivité locale", "Territoire qui gère ses affaires"], ["Budget", "Argent prévu pour l'année"],
   ["Président", "Dirige l'association"], ["Trésorier", "Garde l'argent"], ["Secrétaire", "Écrit les comptes rendus"],
   ["Rues sales", "Set setal"], ["Enfants sans loisirs", "Tournoi de football"], ["Jardin à cultiver", "Groupement de femmes"],
+  ["Visage", "Sourcils froncés"], ["Voix", "Ton fort et sec"], ["Corps", "Poings serrés"],
+  ["Visage", "Yeux grands ouverts"], ["Voix", "Ton tremblant"], ["Corps", "Recul rapide"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

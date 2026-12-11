@@ -184,6 +184,8 @@ const CMD_TROU = gapRows("ar-cm1-comedie", CMD_POOLS).map((row) => {
 const CMD_ECRIRE = writeRows("ar-cm1-comedie", CMD_POOLS);
 
 const CMD_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes pour jouer une émotion, de la première à la dernière.", ["Choisir une émotion", "Penser à un souvenir", "Montrer l'émotion avec le visage", "Ajouter la voix et les gestes"], "cmd-ordre:emotion", RANK_HINTS),
+  order("Range les étapes pour préparer un sketch, de la première à la dernière.", ["Trouver une idée drôle", "Écrire les répliques", "Répéter le sketch", "Jouer le sketch"], "cmd-ordre:sketch", RANK_HINTS),
   order("Range ces étapes d'un jeu de rôle, de la première à la dernière.", ["Choisir la situation", "Répartir les rôles", "Répéter la scène", "Jouer devant les camarades"], "cmd-ordre:jeu", RANK_HINTS),
   order("Range ces étapes d'un jeu de rôle, de la première à la dernière.", ["Choisir la situation", "Répartir les rôles", "Jouer devant les camarades"], "cmd-ordre:haut", RANK_HINTS),
   order("Range ces étapes d'un jeu de rôle, de la première à la dernière.", ["Répartir les rôles", "Répéter la scène", "Jouer devant les camarades"], "cmd-ordre:bas", RANK_HINTS),
@@ -193,6 +195,8 @@ const CMD_ORDRE: readonly OrderRow[] = [
 ];
 
 const CMD_RELIER: readonly LinkRow[] = [
+  link("Relie chaque moyen d'expression à un signe de la colère.", [["Visage", "Sourcils froncés"], ["Voix", "Ton fort et sec"], ["Corps", "Poings serrés"]]),
+  link("Relie chaque moyen d'expression à un signe de la peur.", [["Visage", "Yeux grands ouverts"], ["Voix", "Ton tremblant"], ["Corps", "Recul rapide"]]),
   link("Relie chaque mot à son sens.", [["Comédien", "Joue un rôle"], ["Rôle", "Personnage joué"], ["Imiter", "Reproduire ce qu'on a vu"], ["Jeu de rôle", "Situation jouée à plusieurs"]]),
   link("Relie chaque mot à son sens.", [["Comédien", "Joue un rôle"], ["Imiter", "Reproduire ce qu'on a vu"], ["Jeu de rôle", "Situation jouée à plusieurs"]]),
   link("Relie chaque mot à son sens.", [["Comédien", "Joue un rôle"], ["Rôle", "Personnage joué"], ["Imiter", "Reproduire ce qu'on a vu"]]),
