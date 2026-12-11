@@ -697,7 +697,7 @@ navigation disparaît pendant la partie, et le bouton de retour du camp ramène
 
 ### La voix : aucun énoncé sans son
 
-Chaque énoncé et chaque retour de Pio est dit. Les 594 phrases sont dans
+Chaque énoncé et chaque retour de Pio est dit. Les 821 phrases sont dans
 `lib/coding/consignes.ts`, et chacune a son fichier dans `public/voix-code/`.
 `lib/__tests__/codingStationLevel.test.ts` casse si un fichier manque, pour
 n'importe quel pays.
