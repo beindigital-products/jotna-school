@@ -22,6 +22,9 @@ import { applyCompletion, caurisTargetFor, verifyLesson } from "@/convex/coding/
 const TIERS: readonly Tier[] = [0, 1, 2];
 const SEEDS = Array.from({ length: 60 }, (_, rank) => `graine-${rank}`);
 const LOOPS = new Set(["repeat", "turnsRepeat", "until"]);
+// arrowsPick at tier 2 searches 60 grids for their shortest path: about 2.5 s
+// on a laptop, past vitest's 5 s default on a busy CI runner.
+const SLOW = 30_000;
 
 describe("le générateur de défis", () => {
   it("rend la même suite pour la même graine", () => {
@@ -79,7 +82,7 @@ describe("le générateur de défis", () => {
         }
         // Des grilles variées, pas la grille de secours à chaque fois.
         expect(rows.size).toBeGreaterThan(notion === "until" && tier < 2 ? 4 : 10);
-      });
+      }, SLOW);
     }
   }
 
@@ -90,7 +93,7 @@ describe("le générateur de défis", () => {
         expect(generateChallenge("arrowsPick", seed, tier).level.maxBlocks).toBeLessThanOrEqual(8);
       }
     }
-  });
+  }, SLOW);
 
   it("le plus court programme a la longueur du plus court chemin", () => {
     const level = { id: "t", rows: ["B.S", ".oP", "..."], maxBlocks: 9 };
