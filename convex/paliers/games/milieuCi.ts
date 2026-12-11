@@ -641,22 +641,56 @@ export function makePlanteSort(ctx: GameContext): GeneratedGame {
   );
 }
 
-/** « Mets les parties de la plante dans l'ordre du bas vers le haut. » : la racine, la tige, la feuille. */
+/**
+ * Les suites des plantes : les parties du bas vers le haut, puis la vie d'une plante, de la graine au fruit. Les
+ * suites courtes d'abord (le premier palier prend le début de la liste). Chaque tuile est un nom du catalogue
+ * d'images (`lib/item-images.ts`) : la racine, la tige, la feuille, la fleur, la graine, la plante, le fruit.
+ */
+export const PLANTE_SEQUENCES: readonly { id: string; prompt: string; steps: readonly string[]; hints: readonly [string, string, string] }[] = [
+  {
+    id: "parties-feuille",
+    prompt: "Mets les parties de la plante dans l'ordre du bas vers le haut.",
+    steps: ["la racine", "la tige", "la feuille"],
+    hints: ["Pense à une plante dans la terre.", "Ce qui est dans le sol est tout en bas.", "Les feuilles sont tout en haut, au bout de la tige."],
+  },
+  {
+    id: "parties-fleur",
+    prompt: "Mets les parties de la plante dans l'ordre du bas vers le haut.",
+    steps: ["la racine", "la tige", "la fleur"],
+    hints: ["Pense à une plante dans la terre.", "Ce qui est dans le sol est tout en bas.", "La fleur s'ouvre tout en haut, au bout de la tige."],
+  },
+  {
+    id: "vie-courte",
+    prompt: "Mets ces images dans l'ordre de la vie de la plante.",
+    steps: ["la graine", "la plante", "le fruit"],
+    hints: ["Tout commence par une petite chose qu'on met dans la terre.", "Elle pousse et devient grande.", "Le fruit vient à la fin."],
+  },
+  {
+    id: "vie-longue",
+    prompt: "Mets ces images dans l'ordre de la vie de la plante.",
+    steps: ["la graine", "la plante", "la fleur", "le fruit"],
+    hints: ["Tout commence par une petite chose qu'on met dans la terre.", "La plante fleurit avant de donner un fruit.", "Le fruit vient à la fin."],
+  },
+];
+
+/** « Mets les parties de la plante dans l'ordre du bas vers le haut. », ou la vie de la plante, de la graine au fruit. */
 export function makePlanteOrder(ctx: GameContext): GeneratedGame {
-  return fresh(ctx, "plante-ordre", () => {
-    const sequence = ["la racine", "la tige", "la feuille"];
-    return {
-      type: "order",
-      prompt: "Mets les parties de la plante dans l'ordre du bas vers le haut.",
-      payload: { correctSequence: sequence, game: originOf("plante-ordre", ctx), concept: PLANTE_CONCEPT },
-      answerKey: sequence.join(", "),
-      hints: [
-        "Pense à une plante dans la terre.",
-        "Ce qui est dans le sol est tout en bas.",
-        "Les feuilles sont tout en haut, au bout de la tige.",
-      ],
-    };
-  });
+  return fresh(
+    ctx,
+    "plante-ordre",
+    () => {
+      const row = pickForLevel(ctx, PLANTE_SEQUENCES, (candidate) => `plante-seq:${candidate.id}`);
+      const sequence = [...row.steps];
+      return {
+        type: "order",
+        prompt: row.prompt,
+        payload: { correctSequence: sequence, game: originOf("plante-ordre", ctx), concept: PLANTE_CONCEPT },
+        answerKey: sequence.join(", "),
+        hints: [...row.hints],
+      };
+    },
+    (game) => String(game.answerKey),
+  );
 }
 
 /** Une phrase à trou des plantes, avec ce qu'elle apprend (voir `PartClue`). */

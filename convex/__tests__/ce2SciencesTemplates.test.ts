@@ -328,6 +328,10 @@ const PLANTE_ORDRE_T: [string, string[]][] = [
   ["Mets les étapes de la vie de la plante dans l'ordre du temps.", ["Graine", "Jeune plante", "Fleur", "Fruit"]],
   ["Range ces parties de la plante dans l'ordre de la terre vers le ciel.", ["Racine", "Tige", "Fleur"]],
   ["Mets ces étapes dans l'ordre du temps, après la fleur.", ["Fruit", "Graines", "Jeune plante"]],
+  ["Mets ces étapes de la vie du manguier dans l'ordre du temps.", ["Noyau semé", "Jeune manguier", "Fleurs", "Mangues"]],
+  ["Range les étapes du champ d'arachide, du début à la fin.", ["On sème les graines", "Les plants poussent", "Les fleurs s'enfoncent dans la terre", "On récolte les gousses"]],
+  ["Mets ces étapes du champ de mil dans l'ordre du temps.", ["Les pluies arrivent", "On sème le mil", "Les épis mûrissent", "On récolte les épis"]],
+  ["Range ces parties du manguier dans l'ordre de la terre vers le ciel.", ["Racines", "Tronc", "Branches"]],
 ];
 const ANIMAL_DEFINITION_T: [string, string, string[]][] = [
   ["Comment naissent les petits de la chèvre ?", "Ils sortent du ventre de leur mère", ["Ils sortent d'un œuf", "Ils sortent d'une coquille"]],

@@ -449,12 +449,21 @@ function checkPlantSort(exo: Exo): string[] {
   ];
 }
 
+/** Les suites des plantes, recopiées à la main : du bas vers le haut, puis la vie de la plante. */
+const PLANT_ORDER_ROWS: { prompt: string; steps: string[] }[] = [
+  { prompt: "Mets les parties de la plante dans l'ordre du bas vers le haut.", steps: ["la racine", "la tige", "la feuille"] },
+  { prompt: "Mets les parties de la plante dans l'ordre du bas vers le haut.", steps: ["la racine", "la tige", "la fleur"] },
+  { prompt: "Mets ces images dans l'ordre de la vie de la plante.", steps: ["la graine", "la plante", "le fruit"] },
+  { prompt: "Mets ces images dans l'ordre de la vie de la plante.", steps: ["la graine", "la plante", "la fleur", "le fruit"] },
+];
+
 function checkPlantOrder(exo: Exo): string[] {
-  return [
-    ...eq("type", exo.type, "order"),
-    ...eq("l'énoncé", exo.prompt, "Mets les parties de la plante dans l'ordre du bas vers le haut."),
-    ...eq("l'ordre", sequenceOf(exo), ["la racine", "la tige", "la feuille"]),
-  ];
+  const steps = sequenceOf(exo);
+  const row = PLANT_ORDER_ROWS.find(
+    (candidate) => candidate.prompt === exo.prompt && candidate.steps.length === steps.length && candidate.steps.every((step) => steps.includes(step)),
+  );
+  if (!row) return [`suite inconnue : « ${exo.prompt} » ${steps.join(", ")}`];
+  return [...eq("type", exo.type, "order"), ...eq("l'ordre", steps, row.steps)];
 }
 
 function checkSense(exo: Exo): string[] {

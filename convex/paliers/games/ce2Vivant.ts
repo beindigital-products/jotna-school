@@ -333,6 +333,10 @@ const PLANT_ORDER_ROWS: readonly OrderRow[] = inFactOrder(
     ordr("Mets ces étapes de la germination dans l'ordre du temps.", ["La graine est semée", "La graine boit l'eau", "La racine sort", "La tige pousse"], hints("Pense à ce qui se passe dans la terre.", "Le liquide arrive avant la partie qui descend.", "La partie qui monte vers le ciel vient en dernier."), "plante:germination"),
     ordr("Range ces parties de la plante dans l'ordre de la terre vers le ciel.", ["Racine", "Tige", "Fleur"], hints("Imagine une plante entière.", "Une partie est cachée sous la terre.", "La partie colorée est tout en haut."), "plante:parties"),
     ordr("Mets ces étapes dans l'ordre du temps, après la fleur.", ["Fruit", "Graines", "Jeune plante"], hints("La liste commence par ce qu'on cueille.", "On sème ensuite ce qu'il contient.", "La dernière étape est toute petite et verte."), "plante:cycle"),
+    ordr("Mets ces étapes de la vie du manguier dans l'ordre du temps.", ["Noyau semé", "Jeune manguier", "Fleurs", "Mangues"], hints("Tout commence par ce qu'on met en terre.", "L'arbre grandit pendant des années.", "On cueille à la fin ce qui se mange."), "plante:mangue"),
+    ordr("Range les étapes du champ d'arachide, du début à la fin.", ["On sème les graines", "Les plants poussent", "Les fleurs s'enfoncent dans la terre", "On récolte les gousses"], hints("Pense au paysan au début des pluies.", "La plante doit d'abord sortir du sol.", "On arrache la plante à la toute fin."), "plante:arachide"),
+    ordr("Mets ces étapes du champ de mil dans l'ordre du temps.", ["Les pluies arrivent", "On sème le mil", "Les épis mûrissent", "On récolte les épis"], hints("Pense à la saison qui mouille la terre.", "Le grain doit aller dans le sol avant tout.", "La dernière étape remplit les greniers."), "plante:mil"),
+    ordr("Range ces parties du manguier dans l'ordre de la terre vers le ciel.", ["Racines", "Tronc", "Branches"], hints("Imagine un grand arbre entier.", "Une partie est cachée sous la terre.", "Les parties qui s'écartent sont tout en haut."), "plante:parties"),
   ],
   PLANT_FACTS,
 );

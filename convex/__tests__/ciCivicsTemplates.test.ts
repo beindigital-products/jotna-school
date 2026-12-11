@@ -167,7 +167,14 @@ const SEQUENCE_ROWS: SequenceRow[] = [
   { id: "sq-en3", topic: "entraide", prompt: "Mets ces gestes dans l'ordre du jeu.", steps: ["Nous choisissons un jeu", "Nous jouons ensemble", "Nous rangeons le jeu"] },
   { id: "sq-ro1", topic: "route", prompt: "Mets ces gestes dans l'ordre de la traversée.", steps: ["Je m'arrête au bord du trottoir", "Je regarde à gauche", "Je regarde à droite", "Je traverse sur le passage piéton"] },
   { id: "sq-ro2", topic: "route", prompt: "Mets ces moments dans l'ordre du feu.", steps: ["Le feu est rouge", "Je m'arrête", "Le feu devient vert", "Je regarde et je traverse"] },
-  { id: "sq-ro3", topic: "route", prompt: "Mets ces gestes dans l'ordre de la traversée.", steps: ["Je m'arrête au bord du trottoir", "Je regarde à gauche puis à droite", "Je traverse sur le passage piéton"] },
+  { id: "sq-ro3", topic: "route", prompt: "Mets ces gestes dans l'ordre de la traversée.", steps: ["Je m'arrête au bord du trottoir", "Je regarde à gauche puis à droite", "Je traverse sur le passage piéton"] },  { id: "sq-po4", topic: "politesse", prompt: "Mets ces gestes dans l'ordre du soir.", steps: ["Je dîne", "Je me lave les dents", "Je me couche"] },
+  { id: "sq-po5", topic: "politesse", prompt: "Mets ces gestes dans l'ordre de la visite.", steps: ["Je frappe à la porte", "Je dis bonjour", "J'entre quand on m'invite"] },
+  { id: "sq-ec4", topic: "ecole", prompt: "Mets ces gestes dans l'ordre du dessin.", steps: ["Je sors mes crayons", "Je dessine", "Je range mes crayons"] },
+  { id: "sq-ec5", topic: "ecole", prompt: "Mets ces moments dans l'ordre de la sortie.", steps: ["La cloche sonne", "Je me mets en rang", "Je sors de la classe"] },
+  { id: "sq-en4", topic: "entraide", prompt: "Mets ces moments dans l'ordre de la scène.", steps: ["Ma camarade pleure", "Je la console", "Elle sourit"] },
+  { id: "sq-en5", topic: "entraide", prompt: "Mets ces gestes dans l'ordre du prêt.", steps: ["Mon voisin n'a pas de crayon", "Je lui prête mon crayon", "Il me le rend après"] },
+  { id: "sq-ro4", topic: "route", prompt: "Mets ces gestes dans l'ordre du trajet en car.", steps: ["J'attends le car", "Je m'assois", "Je descends quand le car est arrêté"] },
+  { id: "sq-ro5", topic: "route", prompt: "Mets ces moments dans l'ordre du feu des voitures.", steps: ["Le feu est vert", "Les voitures roulent", "Le feu devient rouge", "Les voitures s'arrêtent"] },
 ];
 
 /** Les phrases à trou : un trou, un mot juste, deux mots qui ne vont pas. */
