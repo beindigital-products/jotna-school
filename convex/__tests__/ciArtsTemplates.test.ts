@@ -13,7 +13,7 @@ import {
   SHAPE_TILES,
 } from "../paliers/games/plastiqueCi";
 import { ANIMAL_CRIES, EMOTION_GAPS, EMOTION_NAMES, EMOTION_THE, FACES, GESTURES, SITUATIONS } from "../paliers/games/mimesCi";
-import { makeContext, type GameLevel } from "../paliers/games/shared";
+import { makeContext, variantsForLevel, type GameLevel } from "../paliers/games/shared";
 import { topicUsesModel } from "../paliers/pregen";
 import { PALIER_SIZE } from "../paliers/scoring";
 import { allProgrammeEntries } from "../programme";
@@ -75,10 +75,18 @@ const SORT_COLOURS: [ColourName, ColourName][] = [
   ["jaune", "vert"],
   ["vert", "blanc"],
 ];
+const RAINBOW_3 = "Mets ces trois couleurs de l'arc-en-ciel en partant du haut.";
+const RAINBOW_4 = "Mets ces quatre couleurs de l'arc-en-ciel en partant du haut.";
 const ORDER_ROWS: [string, ColourName[]][] = [
   ["Mets les couleurs du drapeau du Sénégal dans l'ordre, de gauche à droite.", ["vert", "jaune", "rouge"]],
   ["Mets dans l'ordre les lumières du feu, de haut en bas.", ["rouge", "jaune", "vert"]],
-  ["Mets ces couleurs de l'arc-en-ciel en partant du haut.", ["rouge", "orange", "jaune", "vert"]],
+  ["Mets dans l'ordre les lumières du feu, de bas en haut.", ["vert", "jaune", "rouge"]],
+  [RAINBOW_3, ["rouge", "orange", "jaune"]],
+  [RAINBOW_3, ["orange", "jaune", "vert"]],
+  [RAINBOW_3, ["jaune", "vert", "bleu"]],
+  [RAINBOW_4, ["rouge", "orange", "jaune", "vert"]],
+  [RAINBOW_4, ["orange", "jaune", "vert", "bleu"]],
+  [RAINBOW_4, ["jaune", "vert", "bleu", "violet"]],
 ];
 
 type ShapeName = "rond" | "carré" | "triangle" | "rectangle" | "étoile" | "cœur";
@@ -311,8 +319,12 @@ function checkTeinteSort(exo: Exo): string[] {
 
 /** « Mets les couleurs du drapeau dans l'ordre. » : une suite par niveau. */
 function checkTeinteOrder(exo: Exo): string[] {
-  const [prompt, steps] = byLevel(levelOf(exo), ORDER_ROWS[0], ORDER_ROWS[1], ORDER_ROWS[2]);
-  return [...eq("type", exo.type, "order"), ...eq("l'énoncé", exo.prompt, prompt), ...eq("l'ordre", sequenceOf(exo), steps.map(colourTile))];
+  // Trois suites par palier, dans l'ordre du tableau : la suite juste est celle de son palier dont la première couleur est la première tuile juste.
+  const own = variantsForLevel(ORDER_ROWS, levelOf(exo)).filter(([prompt]) => prompt === exo.prompt);
+  if (own.length === 0) return [`énoncé hors du palier ${levelOf(exo)} : ${exo.prompt}`];
+  const sequence = sequenceOf(exo);
+  const steps = own.find(([, candidate]) => candidate.map(colourTile)[0] === sequence[0] && candidate.length === sequence.length)?.[1] ?? own[0][1];
+  return [...eq("type", exo.type, "order"), ...eq("l'ordre", sequence, steps.map(colourTile))];
 }
 
 /** « Quelle forme a l'assiette ? » : la forme de l'objet parmi trois formes. */

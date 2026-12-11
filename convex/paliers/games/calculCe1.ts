@@ -19,7 +19,7 @@
  */
 import { fresh, originOf, pick, pickFresh, randomInt, shuffle, type GameContext, type GameLevel, type GeneratedGame } from "./shared";
 import { CHILDREN, hasHe, pronoun } from "./stories";
-import { cap, choiceGame, gapGame, linkGame, sequenceGame, sortGame } from "./tableaux";
+import { cap, choiceGame, gapGame, linkGame, pickPreferred, sequenceGame, sortGame } from "./tableaux";
 import { formatNumber } from "./patterns";
 import { wrongNumbersCe1 } from "./nombresCe1";
 
@@ -275,12 +275,30 @@ export const CALC_STEPS_CE1: readonly { prompt: string; steps: readonly string[]
       "J'enlève les centaines.",
     ],
   },
+  // Une deuxième suite par palier, dans le même ordre : calcul en ligne, preuve par la soustraction, soustraction en ligne, preuve par l'addition.
+  {
+    prompt: "Mets dans le bon ordre les étapes pour calculer une addition en ligne.",
+    steps: ["J'ajoute les dizaines.", "J'ajoute les unités.", "J'additionne les deux résultats."],
+  },
+  {
+    prompt: "Mets dans le bon ordre les étapes pour vérifier une addition.",
+    steps: ["J'écris le résultat de l'addition.", "J'enlève un des deux nombres.", "Je regarde si je trouve l'autre nombre."],
+  },
+  {
+    prompt: "Mets dans le bon ordre les étapes pour calculer une soustraction en ligne.",
+    steps: ["J'enlève les dizaines.", "J'enlève les unités.", "J'écris le résultat."],
+  },
+  {
+    prompt: "Mets dans le bon ordre les étapes pour vérifier une soustraction.",
+    steps: ["J'écris le résultat de la soustraction.", "J'ajoute le nombre que j'ai enlevé.", "Je regarde si je retrouve le grand nombre."],
+  },
 ];
 
-/** « Mets dans le bon ordre les étapes d'une addition avec retenue. » : chaque palier a sa suite d'étapes. */
+/** « Mets dans le bon ordre les étapes d'une addition avec retenue. » : chaque palier a ses deux suites d'étapes, la n-ième et la (n + 4)-ième. */
 export function makeCe1CalcSteps(ctx: GameContext): GeneratedGame {
   return sequenceGame(ctx, "ce1-calc-ordre", "remettre dans l'ordre les étapes d'un calcul", () => {
-    const entry = CALC_STEPS_CE1[ctx.level - 1];
+    const own = [CALC_STEPS_CE1[ctx.level - 1], CALC_STEPS_CE1[ctx.level + 3]];
+    const entry = pickPreferred(ctx, CALC_STEPS_CE1, own, (candidate) => `ce1-calc-ordre:${candidate.prompt}`);
     return {
       prompt: entry.prompt,
       sequence: entry.steps,

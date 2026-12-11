@@ -644,7 +644,8 @@ export function makePlanteSort(ctx: GameContext): GeneratedGame {
 /**
  * Les suites des plantes : les parties du bas vers le haut, puis la vie d'une plante, de la graine au fruit. Les
  * suites courtes d'abord (le premier palier prend le début de la liste). Chaque tuile est un nom du catalogue
- * d'images (`lib/item-images.ts`) : la racine, la tige, la feuille, la fleur, la graine, la plante, le fruit.
+ * d'images (`lib/item-images.ts`) : la racine, la tige, la feuille, la fleur, la graine, la plante, le fruit, l'arbre,
+ * l'arachidier, l'arachide, le manguier, la mangue.
  */
 export const PLANTE_SEQUENCES: readonly { id: string; prompt: string; steps: readonly string[]; hints: readonly [string, string, string] }[] = [
   {
@@ -660,16 +661,46 @@ export const PLANTE_SEQUENCES: readonly { id: string; prompt: string; steps: rea
     hints: ["Pense à une plante dans la terre.", "Ce qui est dans le sol est tout en bas.", "La fleur s'ouvre tout en haut, au bout de la tige."],
   },
   {
+    id: "arbre-court",
+    prompt: "Mets ces images en ordre, de la graine au grand arbre.",
+    steps: ["la graine", "la plante", "l'arbre"],
+    hints: ["Tout commence par une petite chose qu'on met dans la terre.", "Elle pousse et devient une petite plante.", "Après beaucoup d'années, elle est très grande."],
+  },
+  {
     id: "vie-courte",
     prompt: "Mets ces images dans l'ordre de la vie de la plante.",
     steps: ["la graine", "la plante", "le fruit"],
     hints: ["Tout commence par une petite chose qu'on met dans la terre.", "Elle pousse et devient grande.", "Le fruit vient à la fin."],
   },
   {
+    id: "vie-fleur",
+    prompt: "Mets ces images dans l'ordre de la vie de la plante.",
+    steps: ["la graine", "la plante", "la fleur"],
+    hints: ["Tout commence par une petite chose qu'on met dans la terre.", "Elle pousse et devient grande.", "La fleur s'ouvre à la fin."],
+  },
+  {
+    id: "arachide",
+    prompt: "Mets ces images en ordre, de la graine à l'arachide.",
+    steps: ["la graine", "l'arachidier", "l'arachide"],
+    hints: ["Tout commence par une petite chose qu'on met dans la terre.", "Elle pousse et devient une plante basse.", "On récolte ce qu'on mange à la fin."],
+  },
+  {
     id: "vie-longue",
     prompt: "Mets ces images dans l'ordre de la vie de la plante.",
     steps: ["la graine", "la plante", "la fleur", "le fruit"],
     hints: ["Tout commence par une petite chose qu'on met dans la terre.", "La plante fleurit avant de donner un fruit.", "Le fruit vient à la fin."],
+  },
+  {
+    id: "arbre-long",
+    prompt: "Mets ces images en ordre, de la graine au fruit de l'arbre.",
+    steps: ["la graine", "la plante", "l'arbre", "le fruit"],
+    hints: ["Tout commence par une petite chose qu'on met dans la terre.", "La petite plante grandit pendant des années.", "Le fruit vient à la fin, sur le grand arbre."],
+  },
+  {
+    id: "manguier",
+    prompt: "Mets ces images dans l'ordre de la vie du manguier.",
+    steps: ["la graine", "la plante", "le manguier", "la mangue"],
+    hints: ["Tout commence par un gros noyau qu'on met dans la terre.", "La petite plante grandit pendant des années.", "On cueille le fruit sucré à la fin."],
   },
 ];
 

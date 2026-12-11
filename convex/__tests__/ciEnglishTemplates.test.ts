@@ -510,8 +510,12 @@ const CHECKS: Record<string, Check> = {
   },
   "salut-rencontre": (exo) => {
     const tiles = sequenceOf(exo);
-    const name = /^I am (\w+)\.$/.exec(tiles[1])?.[1] ?? "";
-    return [...eq("ordre", [tiles[0], tiles[2]], ["Hello!", "Goodbye!"]), ...isTrue(`prénom inconnu ${name}`, NAMES.includes(name))];
+    const name = /^(?:I am|My name is) (\w+)\.$/.exec(tiles[1])?.[1] ?? "";
+    return [
+      ...isTrue(`salut ${tiles[0]}`, ["Hello!", "Hi!"].includes(tiles[0])),
+      ...isTrue(`adieu ${tiles[2]}`, ["Goodbye!", "Bye!"].includes(tiles[2])),
+      ...isTrue(`prénom inconnu ${name}`, NAMES.includes(name)),
+    ];
   },
 };
 

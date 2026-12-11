@@ -174,6 +174,9 @@ const SEQ_ROWS: SeqRow[] = [
   { bank: "outil", prompt: "Mets les gestes dans l'ordre pour utiliser le balai.", steps: ["Je prends le balai", "Je balaie la cour", "Je range le balai"] },
   { bank: "outil", prompt: "Mets les gestes dans l'ordre pour arroser les plantes.", steps: ["Je remplis l'arrosoir d'eau", "J'arrose les plantes", "Je range l'arrosoir"] },
   { bank: "outil", prompt: "Mets les gestes dans l'ordre pour piler le mil.", steps: ["Je mets le mil dans le mortier", "Je pile le mil avec le pilon", "Je lave le mortier et le pilon"] },
+  { bank: "outil", prompt: "Mets les gestes dans l'ordre pour remplir le seau.", steps: ["Je remplis le seau au robinet", "Je porte le seau à deux mains", "Je verse l'eau dans la bassine"] },
+  { bank: "outil", prompt: "Mets les gestes dans l'ordre pour donner les ciseaux à un ami.", steps: ["Je ferme bien les ciseaux", "Je tiens les lames dans ma main", "Je tends la poignée à mon ami"] },
+  { bank: "outil", prompt: "Mets les gestes dans l'ordre pour ramasser la poussière.", steps: ["Je balaie la poussière en tas", "Je pousse le tas sur la pelle", "Je vide la pelle dans la poubelle"] },
 ];
 
 /** Les émojis de tout le module, chacun d'Unicode 11 au plus et sans sélecteur de variation. */
@@ -455,6 +458,11 @@ const PLANT_ORDER_ROWS: { prompt: string; steps: string[] }[] = [
   { prompt: "Mets les parties de la plante dans l'ordre du bas vers le haut.", steps: ["la racine", "la tige", "la fleur"] },
   { prompt: "Mets ces images dans l'ordre de la vie de la plante.", steps: ["la graine", "la plante", "le fruit"] },
   { prompt: "Mets ces images dans l'ordre de la vie de la plante.", steps: ["la graine", "la plante", "la fleur", "le fruit"] },
+  { prompt: "Mets ces images dans l'ordre de la vie de la plante.", steps: ["la graine", "la plante", "la fleur"] },
+  { prompt: "Mets ces images en ordre, de la graine au grand arbre.", steps: ["la graine", "la plante", "l'arbre"] },
+  { prompt: "Mets ces images en ordre, de la graine au fruit de l'arbre.", steps: ["la graine", "la plante", "l'arbre", "le fruit"] },
+  { prompt: "Mets ces images en ordre, de la graine à l'arachide.", steps: ["la graine", "l'arachidier", "l'arachide"] },
+  { prompt: "Mets ces images dans l'ordre de la vie du manguier.", steps: ["la graine", "la plante", "le manguier", "la mangue"] },
 ];
 
 function checkPlantOrder(exo: Exo): string[] {

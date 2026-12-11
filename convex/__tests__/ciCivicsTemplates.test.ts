@@ -175,6 +175,12 @@ const SEQUENCE_ROWS: SequenceRow[] = [
   { id: "sq-en5", topic: "entraide", prompt: "Mets ces gestes dans l'ordre du prêt.", steps: ["Mon voisin n'a pas de crayon", "Je lui prête mon crayon", "Il me le rend après"] },
   { id: "sq-ro4", topic: "route", prompt: "Mets ces gestes dans l'ordre du trajet en car.", steps: ["J'attends le car", "Je m'assois", "Je descends quand le car est arrêté"] },
   { id: "sq-ro5", topic: "route", prompt: "Mets ces moments dans l'ordre du feu des voitures.", steps: ["Le feu est vert", "Les voitures roulent", "Le feu devient rouge", "Les voitures s'arrêtent"] },
+  { id: "sq-po6", topic: "politesse", prompt: "Mets ces moments dans l'ordre du cadeau.", steps: ["Grand-mère me tend un cadeau", "Je prends le cadeau", "Je dis merci"] },
+  { id: "sq-po7", topic: "politesse", prompt: "Mets ces gestes dans l'ordre du départ.", steps: ["Je prends mon cartable", "Je dis au revoir", "Je ferme la porte"] },
+  { id: "sq-ec6", topic: "ecole", prompt: "Mets ces gestes dans l'ordre de la lecture.", steps: ["Je prends mon livre", "J'ouvre mon livre", "Je lis la page"] },
+  { id: "sq-ec7", topic: "ecole", prompt: "Mets ces moments dans l'ordre de la récréation.", steps: ["La cloche sonne", "Je joue dans la cour", "Je reviens en rang"] },
+  { id: "sq-ro6", topic: "route", prompt: "Mets ces gestes dans l'ordre de la descente du car.", steps: ["J'attends que le car s'arrête", "Je descends du car", "Je regarde avant de traverser"] },
+  { id: "sq-ro7", topic: "route", prompt: "Mets ces gestes dans l'ordre du taxi.", steps: ["Le taxi s'arrête au bord", "J'ouvre la porte côté trottoir", "Je m'assois et j'attache ma ceinture"] },
 ];
 
 /** Les phrases à trou : un trou, un mot juste, deux mots qui ne vont pas. */

@@ -533,10 +533,15 @@ const STEPS_BY_LEVEL: readonly { prompt: string; steps: readonly string[] }[] = 
       "J'enlève les centaines.",
     ],
   },
+  { prompt: "Mets dans le bon ordre les étapes pour calculer une addition en ligne.", steps: ["J'ajoute les dizaines.", "J'ajoute les unités.", "J'additionne les deux résultats."] },
+  { prompt: "Mets dans le bon ordre les étapes pour vérifier une addition.", steps: ["J'écris le résultat de l'addition.", "J'enlève un des deux nombres.", "Je regarde si je trouve l'autre nombre."] },
+  { prompt: "Mets dans le bon ordre les étapes pour calculer une soustraction en ligne.", steps: ["J'enlève les dizaines.", "J'enlève les unités.", "J'écris le résultat."] },
+  { prompt: "Mets dans le bon ordre les étapes pour vérifier une soustraction.", steps: ["J'écris le résultat de la soustraction.", "J'ajoute le nombre que j'ai enlevé.", "Je regarde si je retrouve le grand nombre."] },
 ];
 const checkCalcSteps: Check = (exo) => {
   const { level } = metaOf(exo);
-  const expected = STEPS_BY_LEVEL[level - 1];
+  const expected = [STEPS_BY_LEVEL[level - 1], STEPS_BY_LEVEL[level + 3]].find((entry) => entry.prompt === exo.prompt);
+  if (!expected) return `étapes hors du palier ${level} : ${exo.prompt}`;
   return all(ok(exo.prompt === expected.prompt, exo.prompt), ok(JSON.stringify(sequenceOf(exo)) === JSON.stringify(expected.steps), sequenceOf(exo).join(" ")));
 };
 

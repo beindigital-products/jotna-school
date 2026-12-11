@@ -796,7 +796,8 @@ export function makeMeetingOrder(ctx: GameContext): GeneratedGame {
     "salut-rencontre",
     () => {
       const name = pickFresh(ctx, NAMES, (n) => `prenom:${n}`);
-      const sequence = ["Hello!", `I am ${name}.`, "Goodbye!"];
+      // Le salut, la présentation et l'adieu changent : « Hello! » ou « Hi! », « I am… » ou « My name is… », « Goodbye! » ou « Bye! ».
+      const sequence = [pick(ctx.rng, ["Hello!", "Hi!"]), pick(ctx.rng, [`I am ${name}.`, `My name is ${name}.`]), pick(ctx.rng, ["Goodbye!", "Bye!"])];
       return {
         type: "order",
         prompt: "Mets les paroles dans l'ordre de la rencontre.",
