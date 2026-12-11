@@ -123,6 +123,11 @@ export interface VoiceConfig {
   enVoiceId: string;
   /** Le modèle des mots d'anglais : multilingue, distinct de celui du français (clé de cache à part). */
   enTtsModel: string;
+  /**
+   * La voix de chaque ami du module d'anglais (Lamin, Ama, Tunde), par étape.
+   * Absente : l'ami parle avec la voix anglaise de Pio (`enVoiceId`).
+   */
+  friendVoiceIds: Partial<Record<1 | 2 | 3, string>>;
   /** Le modèle de l'arabe du parcours, qui garde les voyelles brèves. */
   ttsModel: string;
   /** Le modèle des phrases en français, plus naturel. */
@@ -155,6 +160,7 @@ export function voiceConfig(): VoiceConfig | null {
     frVoiceId: process.env.ELEVENLABS_FR_VOICE_ID ?? voiceId,
     enVoiceId: process.env.ELEVENLABS_EN_VOICE_ID ?? process.env.ELEVENLABS_FR_VOICE_ID ?? voiceId,
     enTtsModel: process.env.ELEVENLABS_EN_MODEL_ID ?? DEFAULT_EN_TTS_MODEL,
+    friendVoiceIds: friendVoicesFromEnv(),
     ttsModel: process.env.ELEVENLABS_MODEL_ID ?? DEFAULT_TTS_MODEL,
     frTtsModel: process.env.ELEVENLABS_FR_MODEL_ID ?? DEFAULT_FR_TTS_MODEL,
     sttModel: process.env.ELEVENLABS_STT_MODEL_ID ?? DEFAULT_STT_MODEL,
@@ -177,6 +183,33 @@ export function voiceConfig(): VoiceConfig | null {
  */
 export function clipCacheKey(voiceId: string, modelId: string, text: string): string {
   return `${voiceId}|${modelId}|${text}`;
+}
+
+/**
+ * LES VOIX DES AMIS DU MODULE D'ANGLAIS : `ELEVENLABS_LAMIN_VOICE_ID`,
+ * `ELEVENLABS_AMA_VOICE_ID`, `ELEVENLABS_TUNDE_VOICE_ID`. Chacune est une voix
+ * de la bibliothèque du compte ElevenLabs (`npx convex run arabic/voice:listVoices`),
+ * idéalement avec l'accent du pays de l'ami. Une variable vide ou absente laisse
+ * l'ami parler avec la voix de Pio : rien ne casse.
+ */
+function friendVoicesFromEnv(): Partial<Record<1 | 2 | 3, string>> {
+  const out: Partial<Record<1 | 2 | 3, string>> = {};
+  const lamin = process.env.ELEVENLABS_LAMIN_VOICE_ID?.trim();
+  const ama = process.env.ELEVENLABS_AMA_VOICE_ID?.trim();
+  const tunde = process.env.ELEVENLABS_TUNDE_VOICE_ID?.trim();
+  if (lamin) out[1] = lamin;
+  if (ama) out[2] = ama;
+  if (tunde) out[3] = tunde;
+  return out;
+}
+
+/**
+ * La voix de l'ami d'une étape du module d'anglais : sa voix réglée, sinon
+ * celle de Pio en anglais. Même modèle que l'anglais de Pio, donc une clé de
+ * cache à part dès que la voix diffère.
+ */
+export function friendVoiceFor(config: VoiceConfig, stage: 1 | 2 | 3): Voice {
+  return { lang: "en", voiceId: config.friendVoiceIds[stage] ?? config.enVoiceId, modelId: config.enTtsModel };
 }
 
 /**

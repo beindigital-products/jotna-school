@@ -68,6 +68,17 @@ export const COACH = {
   welcome_london: { fr: "Bienvenue à Londres !", en: "Welcome to London!" },
   stamp: { fr: "Un nouveau tampon dans ton passeport !", en: "A new stamp in your passport!" },
   goal_london: { fr: "Au bout du voyage, il y a Londres !", en: "London is at the end of the journey!" },
+  // Revenir chaque jour (`dailyRules.ts`) : le défi du jour et l'entraînement.
+  daily_intro: { fr: "Le défi du jour ! Écoute et éclate le bon ballon.", en: "Daily challenge! Listen and pop the right balloon!" },
+  practice_intro: { fr: "On s'entraîne avec tes mots ! Éclate le bon ballon.", en: "Practice time! Pop the right balloon!" },
+  daily_done: { fr: "Défi du jour réussi ! Reviens demain pour un nouveau défi.", en: "Daily challenge done! See you tomorrow!" },
+  practice_done: { fr: "Bravo ! Tes mots restent bien dans ta tête.", en: "Well done! You remember your words!" },
+  camp_fire: { fr: "Chaque jour où tu joues, le feu de camp grandit !", en: "Play every day and the campfire grows!" },
+  // « Talk with Pio » (`talks.ts`) : la conversation du CM.
+  talk_intro: { fr: "Parlons ensemble ! Je pose une question, tu réponds comme tu veux.", en: "Let's talk! I ask a question, you answer." },
+  talk_sorry: { fr: "Pardon ? Tu peux dire, par exemple :", en: "Sorry? You can say:" },
+  talk_next: { fr: "Pas grave, on continue !", en: "That's okay, let's go on!" },
+  talk_done: { fr: "Super conversation ! Ton anglais grandit.", en: "Great talk! Your English is growing!" },
   goal_london_reached: { fr: "Tu es arrivé à Londres ! Bravo, grand voyageur !", en: "You made it to London! Well done!" },
 } as const satisfies Record<string, CoachLine>;
 

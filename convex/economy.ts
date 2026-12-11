@@ -181,8 +181,8 @@ export async function rewardBadge(
 }
 
 /**
- * L'enfant a-t-il fini un palier, ou une leçon de « Code avec Pio », le jour
- * `dayKey` ? C'est ce qui prépare le coffre.
+ * L'enfant a-t-il fini un palier, une leçon de « Code avec Pio » ou une leçon
+ * d'anglais, le jour `dayKey` ? C'est ce qui prépare le coffre.
  */
 async function playedOn(ctx: QueryCtx | MutationCtx, studentId: Id<"profiles">, dayKey: string) {
   const recent = await ctx.db
@@ -197,7 +197,14 @@ async function playedOn(ctx: QueryCtx | MutationCtx, studentId: Id<"profiles">, 
     .query("codingProgress")
     .withIndex("by_student", (q) => q.eq("studentId", studentId))
     .unique();
-  return coding?.lastLessonAt !== undefined && timestampToYmd(coding.lastLessonAt) === dayKey;
+  if (coding?.lastLessonAt !== undefined && timestampToYmd(coding.lastLessonAt) === dayKey) return true;
+  // Une leçon d'anglais finie ce jour-là (docs/module-anglais.md, section 8).
+  // L'entraînement et le défi du jour, eux, n'ouvrent pas le coffre.
+  const english = await ctx.db
+    .query("englishDays")
+    .withIndex("by_student_day", (q) => q.eq("studentId", studentId).eq("dayKey", dayKey))
+    .unique();
+  return english !== null && english.lessons > 0;
 }
 
 async function chestOf(ctx: QueryCtx | MutationCtx, studentId: Id<"profiles">, dayKey: string) {

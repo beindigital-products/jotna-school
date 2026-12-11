@@ -18,6 +18,7 @@ const config: VoiceConfig = {
   frVoiceId: "voix-fr",
   enVoiceId: "voix-en",
   enTtsModel: "modele-en",
+  friendVoiceIds: {},
   ttsModel: "modele",
   frTtsModel: "modele-fr",
   sttModel: "stt",

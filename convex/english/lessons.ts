@@ -23,6 +23,20 @@ import { chosenLevelFor } from "./level";
 import { effectiveLevel, stageOfLevel, type EnglishLevel } from "./levels";
 import { LESSON_ORDER, firstIndexOfStage, getLesson, lessonItem, type EnglishLesson } from "./curriculum";
 import { isLessonUnlocked, nextReview } from "./progressRules";
+import { recordStreakActivity } from "../streak";
+import { timestampToYmd } from "../streakRules";
+import { readStudentPreferences } from "../students";
+import {
+  DAILY_CAURIS,
+  PRACTICE_MIN_WORDS,
+  WEEK_DAYS,
+  dailyFitsDay,
+  dailyIdOf,
+  fireSize,
+  practiceStars,
+  weekOf,
+  type PlayKind,
+} from "./dailyRules";
 
 /** 165 leçons : 200 laisse de la marge sans lecture sans fin. */
 const PROGRESS_LIMIT = 200;
@@ -130,6 +144,91 @@ export async function insertAttempt(
   }
 }
 
+
+// ---------------------------------------------------------------------------
+// Les jours joués (le feu de camp, le défi du jour, le coffre)
+// ---------------------------------------------------------------------------
+
+/**
+ * Note qu'un élève a joué en anglais à l'instant `at` : la ligne du jour
+ * (`englishDays`), et la série de l'espace élève (`streak.ts`, que le parent
+ * peut couper). Rend la ligne du jour, à jour.
+ */
+export async function markEnglishDay(
+  ctx: MutationCtx,
+  studentId: Id<"profiles">,
+  kind: PlayKind,
+  at: number,
+  dailyStars?: number,
+): Promise<{ firstDaily: boolean; dailyStars: number | null }> {
+  // Jamais dans le futur : une horloge en avance ne crée pas de jour joué.
+  const when = Math.min(at, Date.now());
+  const dayKey = timestampToYmd(when);
+  const row = await ctx.db
+    .query("englishDays")
+    .withIndex("by_student_day", (q) => q.eq("studentId", studentId).eq("dayKey", dayKey))
+    .unique();
+  const lessons = kind === "lesson" ? 1 : 0;
+  const practices = kind === "lesson" ? 0 : 1;
+  let firstDaily = false;
+  let best: number | null = null;
+  if (!row) {
+    firstDaily = kind === "daily";
+    best = kind === "daily" && dailyStars !== undefined ? dailyStars : null;
+    await ctx.db.insert("englishDays", {
+      studentId,
+      dayKey,
+      lessons,
+      practices,
+      ...(best !== null ? { dailyStars: best } : {}),
+      updatedAt: when,
+    });
+  } else {
+    firstDaily = kind === "daily" && row.dailyStars === undefined;
+    best = kind === "daily" && dailyStars !== undefined ? Math.max(row.dailyStars ?? 0, dailyStars) : (row.dailyStars ?? null);
+    await ctx.db.patch(row._id, {
+      lessons: row.lessons + lessons,
+      practices: row.practices + practices,
+      ...(best !== null ? { dailyStars: best } : {}),
+      updatedAt: when,
+    });
+  }
+  await recordStreakActivity(ctx, studentId, when);
+  return { firstDaily, dailyStars: best };
+}
+
+/** Les jours joués de la semaine, et le défi du jour : ce que montre le camp. */
+async function weekState(ctx: QueryCtx, student: Doc<"profiles">, now: number) {
+  const today = timestampToYmd(now);
+  const rows = await ctx.db
+    .query("englishDays")
+    .withIndex("by_student_day", (q) => q.eq("studentId", student._id))
+    .order("desc")
+    .take(WEEK_DAYS);
+  const week = weekOf(
+    rows.map((r) => r.dayKey),
+    today,
+  );
+  const todayRow = rows.find((r) => r.dayKey === today);
+
+  // La série de l'espace élève, sauf si un parent l'a coupée (D7, `students.getMyStats`).
+  const parentSettings = await ctx.db
+    .query("parentSettings")
+    .withIndex("by_kid", (q) => q.eq("kidId", student._id))
+    .take(10);
+  const streakEnabled = !parentSettings.some((s) => s.streaksEnabled === false);
+  const streak = readStudentPreferences(student).streak;
+  return {
+    today,
+    dailyId: dailyIdOf(today),
+    dailyStars: todayRow?.dailyStars ?? null,
+    playedToday: todayRow !== undefined,
+    week,
+    fire: fireSize(week),
+    streak: streakEnabled ? { enabled: true, current: streak?.current ?? 0 } : { enabled: false, current: 0 },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Requêtes
 // ---------------------------------------------------------------------------
@@ -153,6 +252,9 @@ export const getPath = query({
       wordsGolden: 0,
       wordsDue: 0,
       dueWordKeys: [] as string[],
+      /** Tous les mots de l'album : ce que l'entraînement et le défi du jour font rejouer. */
+      learnedWordKeys: [] as string[],
+      days: null as Awaited<ReturnType<typeof weekState>> | null,
     };
     if (!access.enabled || !profile) return empty;
     if (profile.role !== "student") {
@@ -186,6 +288,8 @@ export const getPath = query({
         .sort((a, b) => a.dueAt - b.dueAt)
         .slice(0, 8)
         .map((w) => w.wordKey),
+      learnedWordKeys: words.map((w) => w.wordKey),
+      days: await weekState(ctx, profile, now),
     };
   },
 });
@@ -360,6 +464,9 @@ export const completeLesson = mutation({
       }
     }
 
+    // Une leçon finie allume le feu de camp du jour et fait avancer la série.
+    await markEnglishDay(ctx, student._id, "lesson", now);
+
     const cauris = await creditCauris(ctx, student._id, {
       refKey: `english:${args.lessonKey}`,
       target: caurisForPalier({ stars, validated: true }),
@@ -390,5 +497,60 @@ export const recordReview = mutation({
     const next = nextReview({ strength: row.strength, verdict: args.correct ? "ok" : "retry", now });
     await ctx.db.patch(row._id, { ...next, updatedAt: now });
     return next;
+  },
+});
+
+/**
+ * La fin d'une manche d'entraînement ou du défi du jour.
+ *
+ * L'entraînement ne paie pas : il allume le feu du jour et fait avancer la
+ * série. Le défi du jour donne des étoiles et, une fois par jour, quelques
+ * cauris (`DAILY_CAURIS`). Le nombre de bonnes réponses vient de l'écran :
+ * le défi ne rapporte au plus que ces deux cauris par jour, ce qui ne vaut
+ * pas une vérification au serveur.
+ */
+export const finishPractice = mutation({
+  args: {
+    /**
+     * « story » : une histoire de la bibliothèque lue jusqu'au bout ; « talk » :
+     * une conversation du CM menée jusqu'au bout. Ni l'une ni l'autre ne paie.
+     */
+    mode: v.union(v.literal("practice"), v.literal("daily"), v.literal("story"), v.literal("talk")),
+    /** Le jour du défi (`2026-12-10`), pour le mode « daily ». */
+    dayKey: v.optional(v.string()),
+    correct: v.number(),
+    total: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const student = await writingStudent(ctx);
+    if (!student) throw new ConvexError("Module non disponible");
+    if (args.total <= 0 || args.total > 50) throw new ConvexError("Manche invalide");
+    const words = await ctx.db
+      .query("englishWords")
+      .withIndex("by_student_due", (q) => q.eq("studentId", student._id))
+      .take(PRACTICE_MIN_WORDS);
+    if (words.length < PRACTICE_MIN_WORDS) {
+      throw new ConvexError("Finis d'abord une leçon : ton album a besoin de mots.");
+    }
+    const now = Date.now();
+    const stars = practiceStars(args.correct, args.total);
+
+    if (args.mode !== "daily") {
+      await markEnglishDay(ctx, student._id, "practice", now);
+      return { stars, cauris: 0, dailyStars: null };
+    }
+
+    const today = timestampToYmd(now);
+    const dayKey = args.dayKey ?? today;
+    if (!dailyFitsDay(dayKey, today)) throw new ConvexError("Ce défi n'est plus celui du jour.");
+    const day = await markEnglishDay(ctx, student._id, "daily", now, stars);
+    const cauris = await creditCauris(ctx, student._id, {
+      refKey: `english:${dailyIdOf(dayKey)}`,
+      target: DAILY_CAURIS,
+      reason: "palier",
+      at: now,
+      dailyCap: DAILY_PALIER_CAP,
+    });
+    return { stars, cauris, dailyStars: day.dailyStars };
   },
 });
