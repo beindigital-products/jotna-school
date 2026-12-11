@@ -245,6 +245,9 @@ const CIVIC_WRITE_T: readonly WRow[] = [
   ["Où jette-t-on un papier dans la rue ? Écris le mot.", "poubelle", ["poubelle", "la poubelle", "une poubelle"]],
   ["Que fait-on pour donner à boire à un arbre ? Écris le verbe.", "arroser", ["arroser", "l'arroser", "arrose"]],
   ["Quel objet éteint-on en sortant d'une classe vide ? Écris le mot.", "lumière", ["lumière", "la lumière", "une lumière", "lampe", "ampoule"]],
+  ["Que plante-t-on pour donner de l'ombre au quartier ? Écris le mot.", "arbre", ["arbre", "un arbre", "l'arbre", "des arbres", "arbres"]],
+  ["Que garde-t-on en fermant bien le robinet ? Écris le mot.", "eau", ["eau", "l'eau", "de l'eau"]],
+  ["Où marche-t-on au bord de la route ? Écris le mot.", "trottoir", ["trottoir", "le trottoir", "un trottoir", "sur le trottoir"]],
 ];
 
 // ===========================================================================
@@ -313,6 +316,9 @@ const AUTHORITY_WRITE_T: readonly WRow[] = [
   ["Qui éteint les incendies ? Écris le mot.", "pompier", ["pompier", "sapeur-pompier", "un pompier", "le pompier", "le sapeur-pompier"]],
   ["Qui dirige l'école ? Écris le mot.", "directeur", ["directeur", "le directeur", "la directrice", "directrice"]],
   ["Qui dirige un village ? Écris le mot.", "chef", ["chef", "le chef", "chef de village", "le chef de village"]],
+  ["Qui règle la circulation au carrefour ? Écris le mot.", "policier", ["policier", "le policier", "un policier", "policière", "la policière", "agent", "agent de police"]],
+  ["Qui dirige le pays ? Écris le mot.", "président", ["président", "le président", "présidente", "la présidente", "président de la république", "le président de la république"]],
+  ["Qui dirige la classe ? Écris le mot.", "maître", ["maître", "le maître", "maitre", "maîtresse", "la maîtresse", "maitresse", "instituteur", "enseignant", "professeur"]],
 ];
 
 // ===========================================================================
@@ -386,6 +392,9 @@ const DIFF_WRITE_T: readonly WRow[] = [
   ["Au Sénégal, on parle plusieurs, quoi ? Écris le mot.", "langues", ["langues", "les langues"]],
   ["Quel mot dit que chaque enfant n'est pas pareil ? Écris le mot.", "différent", ["différent", "différente", "différents"]],
   ["Comment s'appelle ce qui rapproche des familles par le rire ? Écris le mot.", "cousinage", ["cousinage", "le cousinage", "cousinage à plaisanterie", "le cousinage à plaisanterie"]],
+  ["Quel mot veut dire accepter les autres comme ils sont ? Écris le mot.", "tolérance", ["tolérance", "la tolérance", "tolerance"]],
+  ["Quelle langue parle-t-on le plus au Sénégal, avec le français ? Écris le mot.", "wolof", ["wolof", "le wolof", "ouolof"]],
+  ["Comment appelle-t-on une personne qui vient d'un autre pays ? Écris le mot.", "étranger", ["étranger", "un étranger", "étrangère", "une étrangère", "etranger"]],
 ];
 
 // ===========================================================================
