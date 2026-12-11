@@ -326,6 +326,10 @@ const REGION_WRITE_T: [string, string[]][] = [
   ["Quelle région est la plus grande du pays ? Écris le mot.", ["Tambacounda"]],
   ["Quelle région est la plus petite du pays ? Écris le mot.", ["Dakar"]],
   ["Combien de régions compte le Sénégal ? Écris le nombre.", ["14", "quatorze"]],
+  ["Quel grand fleuve coule au nord du pays, vers Saint-Louis ? Écris le mot.", ["Sénégal", "le Sénégal", "fleuve Sénégal", "le fleuve Sénégal", "Senegal"]],
+  ["Comment s'appelle la grande région verte du sud du pays ? Écris le mot.", ["Casamance", "la Casamance"]],
+  ["Quelle ville du nord fut la première capitale du Sénégal ? Écris le mot.", ["Saint-Louis", "Saint Louis", "St-Louis", "Saint-louis"]],
+  ["Quel océan borde le Sénégal à l'ouest ? Écris le mot.", ["Atlantique", "l'Atlantique", "océan Atlantique", "l'océan Atlantique"]],
 ];
 
 // ===== Les activités =====
