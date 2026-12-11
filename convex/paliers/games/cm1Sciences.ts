@@ -134,6 +134,8 @@ const DIG_TROU = withUsefulLetter(gapRows("sc-cm1-digestion", DIG_POOLS), false)
 const DIG_ECRIRE = writeRows("sc-cm1-digestion", DIG_POOLS);
 
 const DIG_ORDRE: readonly OrderRow[] = [
+  order("Range les gestes d'un bon repas, du premier au dernier.", ["Se laver les mains", "Bien mâcher", "Avaler doucement", "Se rincer la bouche"], "dig-ordre:repas", RANK_HINTS),
+  order("Range ce que devient une bouchée de pain, du premier au dernier moment.", ["Les dents la broient", "L'œsophage la conduit", "L'estomac la brasse", "Les intestins l'absorbent"], "dig-ordre:bouchee", RANK_HINTS),
   order("Range les organes du trajet des aliments, du premier au dernier.", ["Bouche", "Œsophage", "Estomac", "Intestins"], "dig-ordre:trajet", RANK_HINTS),
   order("Range ces étapes de la digestion, de la première à la dernière.", ["Mâcher les aliments", "Avaler", "Brasser dans l'estomac", "Absorber dans les intestins"], "dig-ordre:etapes", RANK_HINTS),
   order("Range ces organes selon le trajet des aliments, du premier au dernier.", ["Bouche", "Estomac", "Intestins"], "dig-ordre:trois", RANK_HINTS),
@@ -143,6 +145,8 @@ const DIG_ORDRE: readonly OrderRow[] = [
 ];
 
 const DIG_RELIER: readonly LinkRow[] = [
+  link("Relie chaque type de dent à son rôle.", [["Incisives", "Coupent"], ["Canines", "Déchirent"], ["Molaires", "Écrasent"]]),
+  link("Relie chaque aliment à ce qu'il apporte surtout.", [["Riz", "Énergie"], ["Poisson", "Protéines"], ["Mangue", "Vitamines"]]),
   link("Relie chaque organe à son rôle.", [["Bouche", "Broie les aliments"], ["Œsophage", "Conduit les aliments"], ["Estomac", "Brasse les aliments"], ["Intestins", "Absorbent les nutriments"]]),
   link("Relie chaque organe à sa place dans le trajet.", [["Bouche", "Début du trajet"], ["Intestins", "Fin du trajet"], ["Estomac", "Poche musclée"]]),
   link("Relie chaque partie de la bouche à son rôle.", [["Dents", "Broient les aliments"], ["Langue", "Remue les aliments"], ["Salive", "Mouille les aliments"]]),
@@ -311,6 +315,8 @@ const RSP_TROU = withUsefulLetter(gapRows("sc-cm1-respiration", RSP_POOLS), fals
 const RSP_ECRIRE = writeRows("sc-cm1-respiration", RSP_POOLS);
 
 const RSP_ORDRE: readonly OrderRow[] = [
+  order("Range les gestes pour bien se moucher, du premier au dernier.", ["Prendre un mouchoir", "Souffler par le nez", "Jeter le mouchoir", "Se laver les mains"], "rsp-ordre:moucher", RANK_HINTS),
+  order("Range ce qui arrive quand on court longtemps, du premier au dernier moment.", ["On court vite", "On manque d'air", "On respire plus vite", "On reprend son souffle"], "rsp-ordre:course", RANK_HINTS),
   order("Range le trajet de l'air inspiré, du premier organe au dernier.", ["Nez", "Trachée", "Bronches", "Poumons"], "rsp-ordre:inspire", RANK_HINTS),
   order("Range le trajet de l'air expiré, du premier organe au dernier.", ["Poumons", "Bronches", "Trachée", "Nez"], "rsp-ordre:expire", RANK_HINTS),
   order("Range ces organes selon le trajet de l'air inspiré, du premier au dernier.", ["Nez", "Trachée", "Poumons"], "rsp-ordre:trois", RANK_HINTS),
@@ -320,6 +326,8 @@ const RSP_ORDRE: readonly OrderRow[] = [
 ];
 
 const RSP_RELIER: readonly LinkRow[] = [
+  link("Relie chaque lieu à la qualité de son air.", [["Forêt", "Air pur"], ["Cuisine enfumée", "Air chargé de fumée"], ["Route poussiéreuse", "Air plein de poussière"]]),
+  link("Relie chaque geste à ce qu'il protège.", [["Ne pas fumer", "Poumons"], ["Tousser dans son coude", "Autres personnes"], ["Ouvrir les fenêtres", "Air de la classe"]]),
   link("Relie chaque organe à son rôle.", [["Nez", "Filtre et réchauffe l'air"], ["Trachée", "Tube de la gorge"], ["Poumons", "Échangent l'oxygène"]]),
   link("Relie chaque maladie à son signe.", [["Rhume", "Nez qui coule"], ["Asthme", "Manque d'air par crises"], ["Toux", "Dégage la gorge"], ["Tuberculose", "Maladie des poumons due à un microbe"]]),
   link("Relie chaque geste à son effet.", [["Aérer", "Renouveler l'air"], ["Éviter la fumée", "Protéger les poumons"], ["Se couvrir le nez", "Éviter la poussière"]]),
@@ -457,6 +465,8 @@ const CIR_TROU = withUsefulLetter(gapRows("sc-cm1-circulation", CIR_POOLS), fals
 const CIR_ECRIRE = writeRows("sc-cm1-circulation", CIR_POOLS);
 
 const CIR_ORDRE: readonly OrderRow[] = [
+  order("Range ce qui arrive au cœur pendant une course, du premier au dernier moment.", ["On se met à courir", "Le cœur bat plus vite", "On s'arrête", "Le cœur ralentit"], "cir-ordre:course", RANK_HINTS),
+  order("Range les gestes pour soigner une petite coupure, du premier au dernier.", ["Se laver les mains", "Nettoyer la plaie", "Mettre un pansement"], "cir-ordre:coupure", RANK_HINTS),
   order("Range le voyage du sang qui part du cœur, du premier au dernier.", ["Cœur", "Artères", "Organes", "Veines"], "cir-ordre:cycle", RANK_HINTS),
   order("Range le voyage du sang qui part du cœur, du premier au dernier.", ["Cœur", "Artères", "Organes"], "cir-ordre:aller", RANK_HINTS),
   order("Range le voyage du sang qui revient au cœur, du premier au dernier.", ["Organes", "Veines", "Cœur"], "cir-ordre:retour", RANK_HINTS),
@@ -466,6 +476,8 @@ const CIR_ORDRE: readonly OrderRow[] = [
 ];
 
 const CIR_RELIER: readonly LinkRow[] = [
+  link("Relie chaque activité à la vitesse du cœur.", [["Dormir", "Lent"], ["Marcher", "Moyen"], ["Courir", "Rapide"]]),
+  link("Relie chaque geste à son bienfait pour le cœur.", [["Faire du sport", "Muscle le cœur"], ["Manger moins salé", "Protège les vaisseaux"], ["Dormir assez", "Repose le cœur"]]),
   link("Relie chaque partie à son rôle.", [["Cœur", "Pompe le sang"], ["Artères", "Emportent le sang"], ["Veines", "Ramènent le sang"]]),
   link("Relie chaque organe à ce qu'il donne au sang.", [["Poumons", "Donnent l'oxygène"], ["Intestins", "Donnent les aliments"], ["Cœur", "Envoie le sang"]]),
   link("Relie chaque mot à son sens.", [["Pouls", "Battements du cœur"], ["Poignet", "Où l'on sent le pouls"], ["Sang", "Transporte l'oxygène"]]),
@@ -611,6 +623,8 @@ const PHE_TROU = withUsefulLetter(gapRows("sc-cm1-phenomenes", PHE_POOLS), false
 const PHE_ECRIRE = writeRows("sc-cm1-phenomenes", PHE_POOLS);
 
 const PHE_ORDRE: readonly OrderRow[] = [
+  order("Range ce qui arrive à une casserole d'eau sur le feu, du premier au dernier moment.", ["L'eau chauffe", "L'eau bout", "La vapeur s'échappe", "Il reste moins d'eau"], "phe-ordre:casserole", RANK_HINTS),
+  order("Range les étapes de la pluie, de la première à la dernière.", ["L'eau de la mer s'évapore", "La vapeur monte et refroidit", "Les nuages se forment", "La pluie tombe"], "phe-ordre:pluie", RANK_HINTS),
   order("Range les états de l'eau chauffée, du premier au dernier.", ["Glace", "Eau liquide", "Vapeur"], "phe-ordre:chauffe", RANK_HINTS),
   order("Range les états de l'eau refroidie, du premier au dernier.", ["Vapeur", "Eau liquide", "Glace"], "phe-ordre:froid", RANK_HINTS),
   order("Range ce que devient un glaçon que l'on chauffe, du premier au dernier état.", ["Solide", "Liquide", "Gaz"], "phe-ordre:glacon", RANK_HINTS),
@@ -620,6 +634,8 @@ const PHE_ORDRE: readonly OrderRow[] = [
 ];
 
 const PHE_RELIER: readonly LinkRow[] = [
+  link("Relie chaque objet à ce qu'il devient au soleil.", [["Glaçon", "Il fond"], ["Flaque d'eau", "Elle s'évapore"], ["Beurre", "Il ramollit"]]),
+  link("Relie chaque état à un exemple.", [["Solide", "Glace"], ["Liquide", "Eau du puits"], ["Gaz", "Vapeur"]]),
   link("Relie chaque phénomène à son changement.", [["Évaporation", "Du liquide au gaz"], ["Condensation", "Du gaz au liquide"], ["Fusion", "Du solide au liquide"], ["Solidification", "Du liquide au solide"]]),
   link("Relie chaque scène à son phénomène.", [["Glaçon qui fond", "Fusion"], ["Linge qui sèche", "Évaporation"], ["Buée sur un verre", "Condensation"]]),
   link("Relie chaque scène à son phénomène.", [["Eau qui gèle", "Solidification"], ["Bois qui brûle", "Combustion"], ["Clou orange", "Rouille"]]),
@@ -824,6 +840,8 @@ const OBJ_TROU = withUsefulLetter(gapRows("sc-cm1-objets", OBJ_POOLS), false);
 const OBJ_ECRIRE = writeRows("sc-cm1-objets", OBJ_POOLS);
 
 const OBJ_ORDRE: readonly OrderRow[] = [
+  order("Range les gestes pour réparer une chaise qui branle, du premier au dernier.", ["Retourner la chaise", "Trouver la vis desserrée", "Serrer la vis", "Remettre la chaise debout"], "obj-ordre:chaise", RANK_HINTS),
+  order("Range les gestes pour coudre un bouton, du premier au dernier.", ["Enfiler l'aiguille", "Placer le bouton", "Coudre plusieurs fois", "Faire un nœud"], "obj-ordre:bouton", RANK_HINTS),
   order("Range les gestes pour changer la pile d'une lampe torche, du premier au dernier.", ["Éteindre la lampe", "Ouvrir le boîtier", "Retirer la vieille pile", "Poser la nouvelle pile", "Refermer le boîtier"], "obj-ordre:pile", RANK_HINTS),
   order("Range les gestes pour changer le joint d'un robinet, du premier au dernier.", ["Fermer l'arrivée d'eau", "Démonter la manette", "Changer le joint", "Remonter la manette", "Rouvrir l'eau"], "obj-ordre:joint", RANK_HINTS),
   order("Range les gestes pour réparer une crevaison, du premier au dernier.", ["Retirer la roue", "Sortir la chambre à air", "Boucher le trou", "Remettre la chambre à air", "Regonfler le pneu"], "obj-ordre:crevaison", RANK_HINTS),
@@ -833,6 +851,8 @@ const OBJ_ORDRE: readonly OrderRow[] = [
 ];
 
 const OBJ_RELIER: readonly LinkRow[] = [
+  link("Relie chaque outil à son usage.", [["Tournevis", "Serrer une vis"], ["Marteau", "Enfoncer un clou"], ["Pince", "Tenir un fil"]]),
+  link("Relie chaque pièce de la chaise à son rôle.", [["Pieds", "Tiennent la chaise"], ["Dossier", "Soutient le dos"], ["Assise", "Sert à s'asseoir"]]),
   link("Relie chaque pièce du vélo à son rôle.", [["Guidon", "Diriger"], ["Freins", "Ralentir"], ["Chaîne", "Transmettre le mouvement"], ["Selle", "S'asseoir"]]),
   link("Relie chaque pièce de la lampe torche à son rôle.", [["Pile", "Fournit l'énergie"], ["Ampoule", "Éclaire"], ["Interrupteur", "Allume et éteint"]]),
   link("Relie chaque pièce du robinet à son rôle.", [["Manette", "Ouvre et ferme l'eau"], ["Joint", "Empêche les fuites"], ["Bec", "Laisse couler l'eau"]]),
@@ -997,6 +1017,8 @@ const HYG_TROU = withUsefulLetter(gapRows("sc-cm1-hygiene", HYG_POOLS), false);
 const HYG_ECRIRE = writeRows("sc-cm1-hygiene", HYG_POOLS);
 
 const HYG_ORDRE: readonly OrderRow[] = [
+  order("Range les gestes pour laver un fruit, du premier au dernier.", ["Remplir une bassine d'eau propre", "Tremper le fruit", "Frotter le fruit", "Rincer le fruit"], "hyg-ordre:fruit", RANK_HINTS),
+  order("Range les gestes pour garder l'eau de boisson propre, du premier au dernier.", ["Laver le canari", "Remplir avec de l'eau propre", "Fermer avec un couvercle", "Puiser avec un gobelet propre"], "hyg-ordre:canari", RANK_HINTS),
   order("Range les gestes pour se laver les mains, du premier au dernier.", ["Mouiller les mains", "Frotter avec du savon", "Rincer à l'eau propre", "Sécher les mains"], "hyg-ordre:mains", RANK_HINTS),
   order("Range le parcours d'un sac de déchets, du premier au dernier moment.", ["Remplir le sac", "Fermer le sac", "Le déposer au point de collecte", "Le camion l'emporte"], "hyg-ordre:sac", RANK_HINTS),
   order("Range ce qui arrive quand les ordures s'entassent, du premier au dernier fait.", ["Les ordures s'entassent", "Les mouches et les rats arrivent", "Les maladies se répandent"], "hyg-ordre:ordures", RANK_HINTS),
@@ -1006,6 +1028,8 @@ const HYG_ORDRE: readonly OrderRow[] = [
 ];
 
 const HYG_RELIER: readonly LinkRow[] = [
+  link("Relie chaque objet de toilette à son usage.", [["Peigne", "Coiffer ses cheveux"], ["Coupe-ongles", "Couper ses ongles"], ["Serviette", "Se sécher"]]),
+  link("Relie chaque lieu à un geste de propreté.", [["Cuisine", "Couvrir les plats"], ["Toilettes", "Tirer la chasse"], ["Cour", "Balayer"]]),
   link("Relie chaque mot à son sens.", [["Insalubrité", "Un endroit malsain"], ["Promiscuité", "Trop de monde serré"], ["Hygiène individuelle", "Propreté de son corps"], ["Hygiène collective", "Propreté du quartier"]]),
   link("Relie chaque maladie à son signe.", [["Gale", "Peau qui démange"], ["Teigne", "Plaques dans les cheveux"], ["Rhume", "Nez qui coule"]]),
   link("Relie chaque objet à son usage.", [["Savon", "Laver les mains"], ["Poubelle", "Jeter les ordures"], ["Brosse à dents", "Protéger la bouche"]]),

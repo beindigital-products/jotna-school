@@ -43,6 +43,9 @@ transaction qui existe déjà :
   l'application : les deux chemins paient.
 - `quests.recordQuestActivity` appelle `rewardQuests`.
 - `badges.checkAndAward` appelle `rewardBadge`.
+- `familyChallenge.markDone` verse 30 cauris (raison `family`, clé
+  `family-<lundi>`) quand un parent coche le défi famille de la semaine
+  (`lib/family-challenges.ts`). Une fois par semaine au plus.
 
 ### Rien n'est payé deux fois
 

@@ -1419,6 +1419,17 @@ export default defineSchema({
     createdAt: v.number(),
   }).index("by_student_day", ["studentId", "dayKey"]),
 
+  // Le défi famille de la semaine (`familyChallenge.ts`, `lib/family-challenges.ts`) :
+  // une ligne quand un parent touche « Fait ensemble ». Le défi lui-même n'est
+  // pas stocké : il se recalcule (élève + semaine). `weekKey` est le lundi.
+  familyChallengeDone: defineTable({
+    studentId: v.id("profiles"),
+    weekKey: v.string(),
+    challengeKey: v.string(),
+    doneBy: v.id("profiles"),
+    doneAt: v.number(),
+  }).index("by_student_week", ["studentId", "weekKey"]),
+
   // ---------------------------------------------------------------------------
   // offlineReceipts — ce que la synchronisation a déjà appliqué.
   //
@@ -1557,6 +1568,8 @@ export default defineSchema({
       v.literal("code"),
       // Des cauris d'essai sur un déploiement de développement (`testSeedsCoding.ts`).
       v.literal("seed"),
+      // Un défi famille fait avec un adulte (`familyChallenge.ts`).
+      v.literal("family"),
     ),
     refKey: v.string(),
     at: v.number(),

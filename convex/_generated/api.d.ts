@@ -84,6 +84,7 @@ import type * as exerciseTypes from "../exerciseTypes.js";
 import type * as exercises from "../exercises.js";
 import type * as explainMistake from "../explainMistake.js";
 import type * as family from "../family.js";
+import type * as familyChallenge from "../familyChallenge.js";
 import type * as gameCatalog from "../gameCatalog.js";
 import type * as http from "../http.js";
 import type * as importCodes from "../importCodes.js";
@@ -95,6 +96,8 @@ import type * as linkRules from "../linkRules.js";
 import type * as migrations from "../migrations.js";
 import type * as moduleCatalog from "../moduleCatalog.js";
 import type * as modules from "../modules.js";
+import type * as notebook from "../notebook.js";
+import type * as notebookRules from "../notebookRules.js";
 import type * as offline_contract from "../offline/contract.js";
 import type * as offline_pack from "../offline/pack.js";
 import type * as offline_prefetch from "../offline/prefetch.js";
@@ -328,6 +331,9 @@ import type * as voice_warm from "../voice/warm.js";
 import type * as voice_warmTexts from "../voice/warmTexts.js";
 import type * as waitlist from "../waitlist.js";
 import type * as waitlistRules from "../waitlistRules.js";
+import type * as weekly from "../weekly.js";
+import type * as weeklyEmail from "../weeklyEmail.js";
+import type * as weeklyRules from "../weeklyRules.js";
 import type * as worldRules from "../worldRules.js";
 
 import type {
@@ -413,6 +419,7 @@ declare const fullApi: ApiFromModules<{
   exercises: typeof exercises;
   explainMistake: typeof explainMistake;
   family: typeof family;
+  familyChallenge: typeof familyChallenge;
   gameCatalog: typeof gameCatalog;
   http: typeof http;
   importCodes: typeof importCodes;
@@ -424,6 +431,8 @@ declare const fullApi: ApiFromModules<{
   migrations: typeof migrations;
   moduleCatalog: typeof moduleCatalog;
   modules: typeof modules;
+  notebook: typeof notebook;
+  notebookRules: typeof notebookRules;
   "offline/contract": typeof offline_contract;
   "offline/pack": typeof offline_pack;
   "offline/prefetch": typeof offline_prefetch;
@@ -657,6 +666,9 @@ declare const fullApi: ApiFromModules<{
   "voice/warmTexts": typeof voice_warmTexts;
   waitlist: typeof waitlist;
   waitlistRules: typeof waitlistRules;
+  weekly: typeof weekly;
+  weeklyEmail: typeof weeklyEmail;
+  weeklyRules: typeof weeklyRules;
   worldRules: typeof worldRules;
 }>;
 

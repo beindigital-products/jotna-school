@@ -159,6 +159,8 @@ const REP_TROU = gapRows("ci-cm2-republique", REP_POOLS);
 const REP_ECRIRE = writeRows("ci-cm2-republique", REP_POOLS);
 
 const REP_ORDRE: readonly OrderRow[] = [
+  order("Range les couleurs du drapeau selon leur place, en partant du mât.", ["Vert", "Jaune", "Rouge"], "rep-ordre:drapeau", RANK_HINTS),
+  order("Range ces jours de fête, du premier au dernier de l'année.", ["1er janvier", "4 avril", "1er mai"], "rep-ordre:fetes", RANK_HINTS),
   order("Range les trois mots de la devise, du premier au dernier.", ["Peuple", "But", "Foi"], "rep-ordre:devise", RANK_HINTS),
   order("Range les trois mots de la devise, du dernier au premier.", ["Foi", "But", "Peuple"], "rep-ordre:devise-envers", RANK_HINTS),
   order("Range ces niveaux du pays, du plus petit au plus grand.", ["Commune", "Département", "Région", "Pays"], "rep-ordre:petit", RANK_HINTS),
@@ -168,6 +170,9 @@ const REP_ORDRE: readonly OrderRow[] = [
 ];
 
 const REP_RELIER: readonly LinkRow[] = [
+  link("Relie chaque institution à son rôle.", [["Président de la République", "Chef de l'État"], ["Assemblée nationale", "Vote les lois"], ["Gouvernement", "Applique les lois"]]),
+  link("Relie chaque fête à sa date.", [["Fête de l'indépendance", "4 avril"], ["Fête du travail", "1er mai"], ["Nouvel an", "1er janvier"]]),
+  link("Relie chaque citoyen à un devoir.", [["Électeur", "Voter"], ["Élève", "Respecter l'école"], ["Conducteur", "Respecter le code de la route"]]),
   link("Relie chaque symbole à son rôle.", [["Drapeau", "Flotte aux cérémonies"], ["Hymne national", "Se chante debout"], ["Devise", "Résume l'idéal du pays"], ["Sceau", "Marque les actes officiels"]]),
   link("Relie chaque symbole à son rôle.", [["Drapeau", "Flotte aux cérémonies"], ["Devise", "Résume l'idéal du pays"], ["Sceau", "Marque les actes officiels"]]),
   link("Relie chaque symbole à son rôle.", [["Hymne national", "Se chante debout"], ["Devise", "Résume l'idéal du pays"], ["Sceau", "Marque les actes officiels"]]),
@@ -335,6 +340,8 @@ const INS_TROU = gapRows("ci-cm2-institutions", INS_POOLS);
 const INS_ECRIRE = writeRows("ci-cm2-institutions", INS_POOLS);
 
 const INS_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes pour voter, de la première à la dernière.", ["Présenter sa carte d'électeur", "Prendre les bulletins", "Passer dans l'isoloir", "Glisser l'enveloppe dans l'urne"], "ins-ordre:voter"),
+  order("Range les étapes d'une loi, de la première à la dernière.", ["Un projet de loi est écrit", "Les députés le discutent", "Les députés le votent", "Le Président promulgue la loi"], "ins-ordre:loi"),
   order("Range ces étapes d'une élection, de la première à la dernière.", ["Faire campagne", "Voter", "Compter les voix", "Proclamer le résultat"], "ins-ordre:election"),
   order("Range ces étapes d'une élection, de la première à la dernière.", ["Faire campagne", "Voter", "Proclamer le résultat"], "ins-ordre:sans-compte"),
   order("Range ces étapes d'une élection, de la première à la dernière.", ["Faire campagne", "Compter les voix", "Proclamer le résultat"], "ins-ordre:sans-vote"),
@@ -344,6 +351,8 @@ const INS_ORDRE: readonly OrderRow[] = [
 ];
 
 const INS_RELIER: readonly LinkRow[] = [
+  link("Relie chaque élection à ce qu'elle choisit.", [["Présidentielle", "Président de la République"], ["Législatives", "Députés"], ["Municipales", "Conseillers municipaux"]]),
+  link("Relie chaque pouvoir à son institution.", [["Pouvoir exécutif", "Gouvernement"], ["Pouvoir législatif", "Assemblée nationale"], ["Pouvoir judiciaire", "Cours et tribunaux"]]),
   link("Relie chaque institution à son rôle.", [["Président de la République", "Chef de l'État élu"], ["Gouvernement", "Premier ministre et ministres"], ["Assemblée nationale", "Députés qui votent les lois"], ["Cours et tribunaux", "Juges qui rendent la justice"]]),
   link("Relie chaque institution à son rôle.", [["Président de la République", "Chef de l'État élu"], ["Assemblée nationale", "Députés qui votent les lois"], ["Cours et tribunaux", "Juges qui rendent la justice"]]),
   link("Relie chaque institution à son rôle.", [["Gouvernement", "Premier ministre et ministres"], ["Assemblée nationale", "Députés qui votent les lois"], ["Cours et tribunaux", "Juges qui rendent la justice"]]),
@@ -512,6 +521,8 @@ const AFR_TROU = gapRows("ci-cm2-afrique", AFR_POOLS);
 const AFR_ECRIRE = writeRows("ci-cm2-afrique", AFR_POOLS);
 
 const AFR_ORDRE: readonly OrderRow[] = [
+  order("Range ces pays du nord au sud.", ["Mauritanie", "Sénégal", "Guinée"], "afr-ordre:pays", RANK_HINTS),
+  order("Range ces fleuves du nord au sud.", ["Fleuve Sénégal", "Fleuve Gambie", "Fleuve Casamance"], "afr-ordre:fleuves", RANK_HINTS),
   order("Range ces ensembles, du plus petit au plus grand.", ["Sénégal", "Afrique de l'Ouest", "Afrique", "Monde"], "afr-ordre:petit", RANK_HINTS),
   order("Range ces ensembles, du plus petit au plus grand.", ["Sénégal", "Afrique de l'Ouest", "Afrique"], "afr-ordre:sans-monde", RANK_HINTS),
   order("Range ces ensembles, du plus petit au plus grand.", ["Sénégal", "Afrique", "Monde"], "afr-ordre:sans-ouest", RANK_HINTS),
@@ -521,6 +532,9 @@ const AFR_ORDRE: readonly OrderRow[] = [
 ];
 
 const AFR_RELIER: readonly LinkRow[] = [
+  link("Relie chaque organisation à sa ville siège.", [["Union africaine", "Addis-Abeba"], ["BCEAO", "Dakar"], ["CEDEAO", "Abuja"]]),
+  link("Relie chaque sigle à son nom.", [["UA", "Union africaine"], ["BAD", "Banque africaine de développement"], ["CAF", "Confédération africaine de football"]]),
+  link("Relie chaque organisation à son domaine.", [["CAF", "Sport"], ["BCEAO", "Monnaie"], ["OMVS", "Eau du fleuve"]]),
   link("Relie chaque organisation à ce qu'elle fait.", [["OMVS", "Fleuve Sénégal"], ["OMVG", "Fleuve Gambie"], ["CILSS", "Lutte contre la sécheresse"]]),
   link("Relie chaque organisation à ce qu'elle fait.", [["BCEAO", "Banque centrale à Dakar"], ["Union africaine", "Siège à Addis-Abeba"], ["CAF", "Football africain"]]),
   link("Relie chaque organisation à ce qu'elle fait.", [["CEDEAO", "Coopération ouest-africaine"], ["OMVS", "Fleuve Sénégal"], ["CILSS", "Lutte contre la sécheresse"]]),
@@ -722,6 +736,8 @@ const MON_TROU = gapRows("ci-cm2-monde", MON_POOLS);
 const MON_ECRIRE = writeRows("ci-cm2-monde", MON_POOLS);
 
 const MON_ORDRE: readonly OrderRow[] = [
+  order("Range ces continents du plus petit au plus grand.", ["Océanie", "Europe", "Afrique", "Asie"], "mon-ordre:continents", RANK_HINTS),
+  order("Range ces océans du plus petit au plus grand.", ["Océan Indien", "Océan Atlantique", "Océan Pacifique"], "mon-ordre:oceans", RANK_HINTS),
   order("Range ces échelons, du plus petit au plus grand.", ["Quartier", "Ville", "Pays", "Monde"], "mon-ordre:petit", RANK_HINTS),
   order("Range ces échelons, du plus petit au plus grand.", ["Quartier", "Ville", "Pays"], "mon-ordre:sans-monde", RANK_HINTS),
   order("Range ces échelons, du plus petit au plus grand.", ["Quartier", "Ville", "Monde"], "mon-ordre:sans-pays", RANK_HINTS),
@@ -731,6 +747,8 @@ const MON_ORDRE: readonly OrderRow[] = [
 ];
 
 const MON_RELIER: readonly LinkRow[] = [
+  link("Relie chaque organisation à sa ville siège.", [["ONU", "New York"], ["UNESCO", "Paris"], ["FAO", "Rome"]]),
+  link("Relie chaque continent à un de ses pays.", [["Afrique", "Sénégal"], ["Europe", "France"], ["Asie", "Chine"]]),
   link("Relie chaque agence à son domaine.", [["UNICEF", "Enfants"], ["OMS", "Santé"], ["FAO", "Alimentation"], ["HCR", "Réfugiés"]]),
   link("Relie chaque agence à son domaine.", [["OIT", "Travail"], ["OMC", "Commerce"], ["FNUAP", "Population"], ["UNESCO", "Éducation et culture"]]),
   link("Relie chaque agence à son domaine.", [["UNICEF", "Enfants"], ["UNESCO", "Éducation et culture"], ["OMS", "Santé"]]),

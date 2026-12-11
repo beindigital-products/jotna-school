@@ -230,6 +230,9 @@ const PEACE_ORDER_ROWS: readonly OrderRow[] = [
   ordr("Mets ces étapes dans l'ordre du temps pour faire la paix.", ["On dit qu'on regrette", "On demande pardon", "On se serre la main"], hints("Il faut d'abord reconnaître sa faute.", "Ensuite on prononce le mot qui répare.", "Le geste final montre la paix."), "paix:pardon"),
   ordr("Mets ces événements dans l'ordre du temps.", ["Deux amis se disputent", "Un camarade vient les écouter", "Les deux amis font la paix"], hints("Tout commence par un désaccord.", "Quelqu'un intervient ensuite.", "Tout se termine bien."), "paix:médiation"),
   ordr("Mets ces événements dans l'ordre du temps.", ["Un enfant se moque d'un autre", "Un camarade lui dit d'arrêter", "Il présente ses excuses"], hints("Tout commence par une faute.", "Quelqu'un réagit calmement.", "La réparation arrive à la fin."), "paix:moquerie"),
+  ordr("Mets ces étapes dans l'ordre du temps pour partager un jouet.", ["Deux enfants veulent le même jouet", "Ils décident de jouer chacun à son tour", "Ils jouent ensemble sans se fâcher"], hints("Tout commence par un désir commun.", "Ils trouvent une solution juste.", "La fin est joyeuse."), "paix:partage"),
+  ordr("Mets ces événements dans l'ordre du temps.", ["Un ballon casse une vitre", "Le joueur va voir le voisin", "Il propose de réparer"], hints("Tout commence par un accident.", "Le coupable ne se cache pas.", "La fin répare le dommage."), "paix:réparer"),
+  ordr("Mets ces étapes dans l'ordre du temps pour régler un désaccord en classe.", ["Chacun explique son avis", "Le maître écoute les deux", "On choisit ensemble"], hints("Tout commence par la parole des élèves.", "Un adulte prête attention à tous.", "La décision se prend à plusieurs."), "paix:classe"),
 ];
 
 const PEACE_GAP_ROWS: readonly GapRow[] = inFactOrder(
@@ -365,6 +368,9 @@ const VALUE_ORDER_ROWS: readonly OrderRow[] = [
   ordr("Mets ces étapes dans l'ordre du temps.", ["On fait une promesse", "On pense à la tenir", "On fait ce qu'on a promis"], hints("Tout commence par un engagement.", "Il faut ensuite s'en souvenir.", "La dernière étape est l'action."), "val:parole"),
   ordr("Mets ces gestes dans l'ordre du temps pour rendre un objet trouvé.", ["On trouve un objet", "On cherche à qui il est", "On le rend à son propriétaire"], hints("Tout commence par une découverte.", "Il faut savoir qui l'a perdu.", "La remise vient à la fin."), "val:honnêteté"),
   ordr("Mets ces étapes dans l'ordre du temps pour aider un voisin.", ["On apprend que le voisin est malade", "On va chez lui", "On l'aide"], hints("Il faut d'abord savoir ce qui se passe.", "Ensuite on se déplace.", "Le coup de main vient à la fin."), "val:solidarité"),
+  ordr("Mets ces étapes dans l'ordre du temps après une bêtise.", ["On casse un verre", "On le dit à maman", "On ramasse les morceaux avec elle"], hints("Tout commence par un accident.", "On ne cache pas la vérité.", "On répare ensemble à la fin."), "val:honnêteté"),
+  ordr("Mets ces gestes dans l'ordre du temps pour partager le repas.", ["On se lave les mains", "On s'assoit autour du bol", "On mange devant soi"], hints("Pense à la propreté avant tout.", "Toute la famille prend place.", "Chacun se sert de son côté du plat."), "val:teranga"),
+  ordr("Mets ces étapes dans l'ordre du temps pour finir un travail.", ["On reçoit un devoir", "On travaille avec soin", "On le rend à l'heure"], hints("Tout commence par une consigne.", "Il faut s'appliquer.", "La remise se fait sans retard."), "val:parole"),
 ];
 
 const VALUE_GAP_ROWS: readonly GapRow[] = inFactOrder(
@@ -506,6 +512,9 @@ const COMMUNITY_ORDER_ROWS: readonly OrderRow[] = [
   ordr("Mets ces gestes dans l'ordre du temps pour nettoyer le puits.", ["On prend des seaux et des balais", "On enlève les déchets", "On rince le bord du puits"], hints("Il faut d'abord préparer le matériel.", "On commence par le plus gros.", "Le rinçage vient à la fin."), "comm:puits"),
   ordr("Mets ces gestes dans l'ordre du temps pour bien utiliser le terrain de sport.", ["On attend son tour", "On joue", "On range le ballon"], hints("Il faut d'abord patienter.", "Le jeu vient ensuite.", "On ne laisse rien en désordre."), "comm:terrain"),
   ordr("Mets ces événements dans l'ordre du temps.", ["Un nouvel habitant arrive", "On lui explique les règles", "Il les respecte avec les autres"], hints("Tout commence par une arrivée.", "On le renseigne ensuite.", "Il vit comme tout le monde."), "comm:nouveau"),
+  ordr("Mets ces gestes dans l'ordre du temps pour planter un arbre au quartier.", ["On creuse un trou", "On met le jeune arbre", "On arrose chaque jour"], hints("Il faut d'abord préparer le sol.", "La plante va dans la terre.", "Elle a besoin d'eau ensuite."), "comm:arbre"),
+  ordr("Mets ces gestes dans l'ordre du temps pour la journée de nettoyage.", ["On se retrouve sur la place", "On ramasse les déchets", "On les met dans la charrette"], hints("Tout commence par un rendez-vous.", "Chacun prend ce qui traîne.", "Tout part ensuite vers la décharge."), "comm:propreté"),
+  ordr("Mets ces événements dans l'ordre du temps.", ["Le chef de quartier appelle une réunion", "Les habitants donnent leur avis", "On décide ensemble"], hints("Tout commence par une invitation.", "Chacun peut parler.", "La décision est commune."), "comm:réunion"),
 ];
 
 const COMMUNITY_GAP_ROWS: readonly GapRow[] = inFactOrder(

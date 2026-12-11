@@ -161,6 +161,18 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /moments de la vie d un enfant/, chain: ["Naissance", "Premier anniversaire", "Entrée à l'école"] },
   { when: /visite de vaccination/, chain: ["Aller au centre de santé", "Montrer le carnet", "Recevoir le vaccin", "Noter le vaccin dans le carnet"] },
   { when: /gestes d une consultation prenatale/, chain: ["Prendre le carnet de santé", "Arriver au centre de santé", "Être examinée par la sage-femme", "Prendre le prochain rendez-vous"] },
+  { when: /ranger un fer/, chain: ["Débrancher le fer", "Laisser refroidir le fer", "Enrouler le fil", "Poser le fer à sa place"] },
+  { when: /utiliser un ventilateur/, chain: ["Brancher le ventilateur", "Allumer le ventilateur", "Éteindre le ventilateur", "Débrancher le ventilateur"] },
+  { when: /reste de repas au frais/, chain: ["Laisser refroidir le plat", "Couvrir le plat", "Mettre le plat au réfrigérateur", "Fermer la porte du réfrigérateur"] },
+  { when: /trajet d un aliment/, chain: ["Mâcher dans la bouche", "Avaler", "Passer dans l'estomac", "Passer dans l'intestin"] },
+  { when: /preparer un jus/, chain: ["Se laver les mains", "Laver les fruits", "Presser les fruits", "Servir le jus"] },
+  { when: /hygiene du repas/, chain: ["Se laver les mains", "Manger le repas", "Se brosser les dents"] },
+  { when: /etapes du compost/, chain: ["Ramasser les épluchures", "Les mettre en tas", "Laisser pourrir quelques mois", "Mettre le compost au champ"] },
+  { when: /garder l eau de pluie/, chain: ["Poser un bidon sous le toit", "La pluie remplit le bidon", "Couvrir le bidon", "Arroser le jardin avec cette eau"] },
+  { when: /recyclage d une bouteille/, chain: ["Jeter la bouteille dans le bon bac", "Ramasser les bouteilles", "Fondre le plastique à l'usine", "Fabriquer un nouvel objet"] },
+  { when: /solution de rehydratation/, chain: ["Se laver les mains", "Verser un litre d'eau potable", "Ajouter le sachet", "Mélanger puis donner"] },
+  { when: /paludisme le soir/, chain: ["Fermer les fenêtres", "Installer la moustiquaire", "Se coucher sous la moustiquaire"] },
+  { when: /croissance d un enfant/, chain: ["Lait maternel seul", "Premières bouillies", "Repas de la famille"] },
 ];
 
 const PAIRS: [string, string][] = [
@@ -194,6 +206,21 @@ const PAIRS: [string, string][] = [
   ["VIH", "Virus"], ["Sida", "Maladie"], ["Vaccin", "Protection"],
   ["Sage-femme", "Suit la grossesse"], ["Infirmier", "Vaccine l'enfant"], ["Mère", "Allaite son bébé"],
   ["Femme enceinte", "Consultation prénatale"], ["Bébé", "Lait maternel"], ["Personne séropositive", "Traitement chaque jour"],
+  ["Poisson", "Il nage"], ["Oiseau", "Il vole"], ["Chèvre", "Elle marche"],
+  ["Nénuphar", "Étang"], ["Baobab", "Savane"], ["Palétuvier", "Mangrove"],
+  ["Crevette", "Dans l'eau"], ["Lion", "Sur la terre ferme"], ["Oiseau", "Dans les airs et les arbres"],
+  ["Ventilateur", "Pales"], ["Fer à repasser", "Semelle chaude"], ["Téléphone portable", "Batterie"],
+  ["Appareil qui fume", "Appeler un adulte"], ["Fil abîmé", "Ne plus l'utiliser"], ["Mains mouillées", "Les sécher pour brancher"],
+  ["Réfrigérateur", "Fermer vite la porte"], ["Ventilateur", "L'éteindre en sortant"], ["Chargeur", "Le débrancher après la charge"],
+  ["Mil", "Énergétique"], ["Œuf", "Construction"], ["Carotte", "Protection"],
+  ["Riz", "Énergie"], ["Poisson", "Protéines"], ["Mangue", "Vitamines"],
+  ["Obésité", "Manger moins de sucre"], ["Carie dentaire", "Se brosser les dents"], ["Diarrhée", "Boire de l'eau propre"],
+  ["Eau", "Boire et cultiver"], ["Bois", "Cuire les repas"], ["Sol", "Faire pousser les plantes"],
+  ["Foyer amélioré", "Bois"], ["Compost", "Sol"], ["Filet à grandes mailles", "Poissons"],
+  ["Épluchures", "Compost"], ["Bouteille en plastique", "Recyclage"], ["Pile usée", "Bac spécial"],
+  ["De 0 à 6 mois", "Lait maternel seul"], ["Vers 6 mois", "Premières bouillies"], ["Vers 1 an", "Repas de la famille"],
+  ["Paludisme", "Moustiquaire"], ["Rougeole", "Vaccin"], ["Diarrhée", "Eau potable"],
+  ["Carnet de vaccination", "Garder la trace des vaccins"], ["Maternité", "Lieu de l'accouchement"], ["Pharmacie", "Vendre les médicaments"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

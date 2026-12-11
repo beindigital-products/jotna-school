@@ -12,8 +12,11 @@ import {
   UserMinus,
   UserPlus,
   Users,
+  MonitorSmartphone,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
+import { ClassBoard } from "@/components/dashboard/notebook";
+import { ClassModeSetup } from "./class-mode-setup";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { VisibleClassName } from "@/convex/curriculum";
 import { CLASS_OPTIONS } from "@/components/dashboard/class-options";
@@ -130,6 +133,28 @@ export function ClassDetail({
                 )}
               </FormDialog>
             )}
+            {detail.students.some((s) => s.loginCode) && (
+              <FormDialog
+                triggerVariant="secondary"
+                trigger={
+                  <>
+                    <MonitorSmartphone className="h-4 w-4" aria-hidden />
+                    Mode classe
+                  </>
+                }
+                title="Mode classe"
+                description={`Une tablette pour toute la classe ${detail.class} ${detail.label}.`}
+              >
+                {(close) => (
+                  <ClassModeSetup
+                    classId={classId}
+                    title={`${detail.class} ${detail.label}`}
+                    students={detail.students}
+                    close={close}
+                  />
+                )}
+              </FormDialog>
+            )}
             {detail.students.length > 0 && (
               <Button variant="secondary" onClick={() => window.print()}>
                 <Printer className="h-4 w-4" aria-hidden />
@@ -198,6 +223,8 @@ export function ClassDetail({
           </ul>
         )}
       </Card>
+
+      <ClassBoard schoolClassId={classId} studentHref={studentHref} />
     </div>
   );
 }

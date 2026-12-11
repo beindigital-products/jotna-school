@@ -552,20 +552,29 @@ describe("heure-relier : les trois horloges du palier, jamais les mêmes dans de
   });
 });
 
-/** Les étapes d'un calcul posé, écrites ici : une suite par palier (niveaux 1, 2 et 4). */
-const CALC_STEPS_OF_LEVEL: Record<number, { prompt: string; steps: string[] }> = {
-  1: {
-    prompt: "Mets dans le bon ordre les étapes pour poser une addition.",
-    steps: ["J'écris un nombre en haut.", "J'écris l'autre nombre en dessous, unités sous unités.", "Je trace un trait sous les nombres.", "J'additionne en commençant par les unités."],
-  },
-  2: {
-    prompt: "Mets dans le bon ordre les étapes d'une addition avec retenue.",
-    steps: ["J'additionne les unités.", "J'écris les unités et je retiens une dizaine.", "J'additionne les dizaines avec la retenue."],
-  },
-  4: {
-    prompt: "Mets dans le bon ordre les étapes d'une soustraction avec emprunt.",
-    steps: ["Je regarde les unités.", "J'emprunte une dizaine pour avoir plus d'unités.", "J'enlève les unités.", "J'enlève les dizaines qui restent."],
-  },
+/** Les étapes d'un calcul posé, écrites ici : deux suites par palier (niveaux 1, 2 et 4), jamais celles d'un autre palier. */
+const CALC_STEPS_OF_LEVEL: Record<number, { prompt: string; steps: string[] }[]> = {
+  1: [
+    {
+      prompt: "Mets dans le bon ordre les étapes pour poser une addition.",
+      steps: ["J'écris un nombre en haut.", "J'écris l'autre nombre en dessous, unités sous unités.", "Je trace un trait sous les nombres.", "J'additionne en commençant par les unités."],
+    },
+    { prompt: "Mets dans le bon ordre les étapes pour vérifier une addition.", steps: ["Je relis le calcul.", "Je refais le calcul.", "Je compare les deux résultats."] },
+  ],
+  2: [
+    {
+      prompt: "Mets dans le bon ordre les étapes d'une addition avec retenue.",
+      steps: ["J'additionne les unités.", "J'écris les unités et je retiens une dizaine.", "J'additionne les dizaines avec la retenue."],
+    },
+    { prompt: "Mets dans le bon ordre les étapes pour poser une soustraction.", steps: ["J'écris le plus grand nombre en haut.", "J'écris le plus petit nombre en dessous.", "Je trace un trait sous les nombres.", "J'enlève en commençant par les unités."] },
+  ],
+  4: [
+    {
+      prompt: "Mets dans le bon ordre les étapes d'une soustraction avec emprunt.",
+      steps: ["Je regarde les unités.", "J'emprunte une dizaine pour avoir plus d'unités.", "J'enlève les unités.", "J'enlève les dizaines qui restent."],
+    },
+    { prompt: "Mets dans le bon ordre les étapes pour ajouter trois nombres.", steps: ["J'additionne deux des nombres.", "J'ajoute le dernier nombre.", "J'écris le résultat."] },
+  ],
 };
 
 describe("calc-ordre : une suite d'étapes par palier", () => {
@@ -574,8 +583,9 @@ describe("calc-ordre : une suite d'étapes par palier", () => {
       const prompts: string[] = [];
       for (const palier of paliers("CP", 3, "calc-ordre", 1, seed)) {
         const [exo] = palier.games;
-        const expected = CALC_STEPS_OF_LEVEL[palier.level];
-        expect(exo.prompt, `${seed} niveau ${palier.level}`).toBe(expected.prompt);
+        const expected = CALC_STEPS_OF_LEVEL[palier.level].find((entry) => entry.prompt === exo.prompt);
+        expect(expected, `${seed} niveau ${palier.level} : ${exo.prompt}`).toBeDefined();
+        if (!expected) continue;
         expect(exo.payload.correctSequence, exo.prompt).toEqual(expected.steps);
         expect(exo.answerKey, exo.prompt).toBe(expected.steps.join(" "));
         prompts.push(exo.prompt);

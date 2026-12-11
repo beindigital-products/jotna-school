@@ -35,7 +35,7 @@ export function AccountSettings({
 }: {
   description: string;
   /** Les champs propres à l'espace, envoyés avec le nom. */
-  extraPatch?: { receiveReports?: boolean };
+  extraPatch?: { receiveReports?: boolean; receiveWeeklySummary?: boolean };
   /** Des réglages de plus, dans le formulaire. */
   children?: React.ReactNode;
   /** Des cartes de plus, sous le formulaire. */

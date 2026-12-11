@@ -174,6 +174,16 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /etapes d un jeu de role/, chain: ["Choisir la situation", "Répartir les rôles", "Répéter la scène", "Jouer devant les camarades"] },
   { when: /imiter un comedien/, chain: ["Observer le comédien", "Retenir ses gestes", "Imiter ses gestes"] },
   { when: /moments d une scene/, chain: ["Entrer en scène", "Jouer son rôle", "Saluer le public"] },
+  { when: /s excuser apres une dispute/, chain: ["Reconnaître son erreur", "Aller voir l'autre", "Dire pardon", "Se serrer la main"] },
+  { when: /mediation entre deux eleves/, chain: ["Le médiateur écoute le premier élève", "Il écoute le second élève", "Les deux proposent des idées", "Ils font la paix"] },
+  { when: /chef de classe/, chain: ["Les candidats se présentent", "Chaque élève vote en secret", "On compte les bulletins", "Le chef de classe est annoncé"] },
+  { when: /vente de la cooperative/, chain: ["Fabriquer des objets", "Fixer les prix", "Vendre à la kermesse", "Déposer l'argent dans la caisse"] },
+  { when: /extrait de naissance/, chain: ["Aller à la mairie", "Donner son nom et sa date de naissance", "Attendre la recherche", "Recevoir l'extrait"] },
+  { when: /election municipale/, chain: ["Les listes font campagne", "Les habitants votent", "On compte les voix", "Le conseil municipal élit le maire"] },
+  { when: /nettoyage du quartier/, chain: ["Fixer une date", "Prévenir les habitants", "Ramasser les ordures", "Remettre les sacs au camion"] },
+  { when: /tournoi de football/, chain: ["Inscrire les équipes", "Jouer les matchs", "Jouer la finale", "Remettre la coupe"] },
+  { when: /jouer une emotion/, chain: ["Choisir une émotion", "Penser à un souvenir", "Montrer l'émotion avec le visage", "Ajouter la voix et les gestes"] },
+  { when: /preparer un sketch/, chain: ["Trouver une idée drôle", "Écrire les répliques", "Répéter le sketch", "Jouer le sketch"] },
 ];
 
 const PAIRS: readonly (readonly [string, string])[] = [
@@ -236,6 +246,16 @@ const PAIRS: readonly (readonly [string, string])[] = [
   ["Scène", "Lieu où l'on joue"],
   ["Répétition", "Entraînement pour jouer"],
   ["Public", "Ceux qui regardent"],
+  ["Pardon", "Regret"], ["Merci", "Reconnaissance"], ["Je t'écoute", "Attention"],
+  ["Un ami se moque", "Lui dire calmement ce qu'on ressent"], ["Deux amis se battent", "Appeler un adulte"], ["On s'est trompé", "Demander pardon"],
+  ["Urne", "Reçoit les bulletins"], ["Isoloir", "Permet de voter en secret"], ["Carte d'électeur", "Prouve qu'on peut voter"],
+  ["Ministre de la propreté", "Veille à une école propre"], ["Ministre de la santé", "Surveille la trousse de secours"], ["Ministre des sports", "Organise les jeux"],
+  ["Marché", "Commerce du quartier"], ["Mairie", "Services aux habitants"], ["Poste de santé", "Soins de base"],
+  ["Commune", "Plus petite collectivité"], ["Collectivité locale", "Territoire qui gère ses affaires"], ["Budget", "Argent prévu pour l'année"],
+  ["Président", "Dirige l'association"], ["Trésorier", "Garde l'argent"], ["Secrétaire", "Écrit les comptes rendus"],
+  ["Rues sales", "Set setal"], ["Enfants sans loisirs", "Tournoi de football"], ["Jardin à cultiver", "Groupement de femmes"],
+  ["Visage", "Sourcils froncés"], ["Voix", "Ton fort et sec"], ["Corps", "Poings serrés"],
+  ["Visage", "Yeux grands ouverts"], ["Voix", "Ton tremblant"], ["Corps", "Recul rapide"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

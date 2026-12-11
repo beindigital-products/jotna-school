@@ -234,6 +234,9 @@ const EMP_TROU = gapRows("hi-cm2-empires", EMP_POOLS);
 const EMP_ECRIRE = writeRows("hi-cm2-empires", EMP_POOLS);
 
 const EMP_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes du voyage de Mansa Moussa, de la première à la dernière.", ["Départ du Mali", "Traversée du Sahara", "Passage au Caire", "Arrivée à La Mecque"], "emp-ordre:voyage"),
+  order("Range ces faits de l'empire du Mali du plus ancien au plus récent.", ["Bataille de Kirina", "Charte du Kouroukan Fouga", "Pèlerinage de Mansa Moussa"], "emp-ordre:mali"),
+  order("Range les étapes de la vie de Soundiata Keïta, de la première à la dernière.", ["Enfance difficile au Manding", "Exil loin du Manding", "Victoire de Kirina", "Fondation de l'empire du Mali"], "emp-ordre:soundiata"),
   order("Range ces empires du plus ancien au plus récent.", ["Empire du Ghana", "Empire du Mali", "Empire songhaï"], "emp-ordre:empires"),
   order("Range ces souverains du plus ancien au plus récent.", ["Soundiata Keïta", "Mansa Moussa", "Sonni Ali Ber", "Askia Mohammed"], "emp-ordre:souverains"),
   order("Range ces souverains du plus ancien au plus récent.", ["Soundiata Keïta", "Mansa Moussa", "Askia Mohammed"], "emp-ordre:trois"),
@@ -242,6 +245,9 @@ const EMP_ORDRE: readonly OrderRow[] = [
 ];
 
 const EMP_RELIER: readonly LinkRow[] = [
+  link("Relie chaque ville à l'empire où elle se trouvait.", [["Koumbi Saleh", "Empire du Ghana"], ["Niani", "Empire du Mali"], ["Gao", "Empire songhaï"]]),
+  link("Relie chaque mot au commerce de l'or.", [["Or", "Échangé contre le sel"], ["Sel", "Venu du Sahara"], ["Caravane", "Traverse le désert"]]),
+  link("Relie chaque événement à son année.", [["Bataille de Kirina", "1235"], ["Pèlerinage de Mansa Moussa", "1324"], ["Askia Mohammed prend le pouvoir", "1493"]]),
   link("Relie chaque empire à ce qui le fait connaître.", [["Empire du Ghana", "Koumbi Saleh"], ["Empire du Mali", "Soundiata Keïta"], ["Empire songhaï", "Gao"]]),
   link("Relie chaque souverain à ce qu'il a fait.", [["Soundiata Keïta", "Fonde l'empire du Mali"], ["Mansa Moussa", "Part pour La Mecque"], ["Askia Mohammed", "Prend le pouvoir à Gao"]]),
   link("Relie chaque nom à son rôle.", [["Koumbi Saleh", "Capitale du Ghana"], ["Gao", "Capitale de l'empire songhaï"], ["Mansa Moussa", "Souverain du Mali"]]),
@@ -665,6 +671,9 @@ const COL_TROU = gapRows("hi-cm2-colonisation", COL_POOLS);
 const COL_ECRIRE = writeRows("hi-cm2-colonisation", COL_POOLS);
 
 const COL_ORDRE: readonly OrderRow[] = [
+  order("Range ces faits de la vie de Lat Dior du plus ancien au plus récent.", ["Lat Dior devient damel du Cayor", "Lat Dior refuse le chemin de fer", "Lat Dior meurt à Dékheulé"], "col-ordre:latdior"),
+  order("Range ces faits de la vie de Cheikh Ahmadou Bamba du plus ancien au plus récent.", ["Fondation de Touba", "Exil au Gabon", "Retour au Sénégal"], "col-ordre:bamba"),
+  order("Range ces années de la colonisation de la plus ancienne à la plus récente.", ["1854", "1886", "1895", "1902"], "col-ordre:annees"),
   order("Range ces événements du plus ancien au plus récent.", ["Faidherbe devient gouverneur du Sénégal", "L'AOF est créée", "Dakar devient la capitale de l'AOF"], "col-ordre:evenements"),
   order("Range ces événements du plus ancien au plus récent.", ["La conquête coloniale du Sénégal", "La création de l'AOF", "L'indépendance du Sénégal"], "col-ordre:conquete"),
   order("Range ces événements du plus ancien au plus récent.", ["La création de l'AOF", "Dakar devient capitale", "Le Sénégal devient indépendant"], "col-ordre:capitale"),
@@ -673,6 +682,9 @@ const COL_ORDRE: readonly OrderRow[] = [
 ];
 
 const COL_RELIER: readonly LinkRow[] = [
+  link("Relie chaque résistant à son lieu.", [["Lat Dior", "Cayor"], ["Cheikh Ahmadou Bamba", "Touba"], ["Aline Sitoé Diatta", "Casamance"]]),
+  link("Relie chaque année à ce qu'elle rappelle.", [["1854", "Faidherbe devient gouverneur"], ["1886", "Mort de Lat Dior"], ["1902", "Dakar devient capitale"]]),
+  link("Relie chaque mot à son sens.", [["Gouverneur", "Dirige la colonie"], ["Exil", "Envoi loin de son pays"], ["Damel", "Roi du Cayor"]]),
   link("Relie chaque nom à son rôle.", [["Faidherbe", "Gouverneur du Sénégal"], ["Lat Dior", "Résiste avec les armes"], ["Cheikh Ahmadou Bamba", "Résiste sans les armes"]]),
   link("Relie chaque ville à son rôle.", [["Saint-Louis", "Première capitale de l'AOF"], ["Dakar", "Capitale de l'AOF depuis 1902"], ["Gorée", "Île en face de Dakar"]]),
   link("Relie chaque mot à son sens.", [["Colonie", "Pays dirigé de loin"], ["Conquête", "Prise par la force"], ["Résistance", "Lutte contre l'occupant"]]),
@@ -827,6 +839,9 @@ const IND_TROU = gapRows("hi-cm2-independance", IND_POOLS);
 const IND_ECRIRE = writeRows("hi-cm2-independance", IND_POOLS);
 
 const IND_ORDRE: readonly OrderRow[] = [
+  order("Range ces présidents du Sénégal du premier au plus récent.", ["Léopold Sédar Senghor", "Abdou Diouf", "Abdoulaye Wade", "Macky Sall"], "ind-ordre:presidents"),
+  order("Range ces faits de l'année 1960 du plus ancien au plus récent.", ["Indépendance de la Fédération du Mali", "Fin de la Fédération du Mali", "Senghor est élu président"], "ind-ordre:1960"),
+  order("Range ces étapes vers l'indépendance, de la première à la dernière.", ["Les habitants des colonies deviennent citoyens", "La Fédération du Mali est créée", "Le Sénégal devient indépendant"], "ind-ordre:etapes"),
   order("Range ces événements du plus ancien au plus récent.", ["Blaise Diagne devient député", "La Fédération du Mali naît", "Le Sénégal fête son indépendance"], "ind-ordre:evenements"),
   order("Range ces événements du plus ancien au plus récent.", ["Blaise Diagne devient député", "La loi Lamine Guèye est votée", "La Fédération du Mali est créée", "Le Sénégal devient indépendant"], "ind-ordre:quatre"),
   order("Range ces dates du plus ancien au plus récent.", ["Élection de Blaise Diagne", "Loi Lamine Guèye", "Naissance de la Fédération du Mali"], "ind-ordre:dates"),
@@ -835,6 +850,9 @@ const IND_ORDRE: readonly OrderRow[] = [
 ];
 
 const IND_RELIER: readonly LinkRow[] = [
+  link("Relie chaque président à son rang.", [["Léopold Sédar Senghor", "Premier président"], ["Abdou Diouf", "Deuxième président"], ["Abdoulaye Wade", "Troisième président"]]),
+  link("Relie chaque symbole du Sénégal à ce qu'il est.", [["Vert, or et rouge", "Couleurs du drapeau"], ["Le Lion rouge", "Hymne national"], ["Un Peuple, un But, une Foi", "Devise du pays"]]),
+  link("Relie chaque homme à ce qu'il rappelle.", [["Léopold Sédar Senghor", "Auteur de l'hymne national"], ["Lamine Guèye", "Loi de 1946"], ["Blaise Diagne", "Député en 1914"]]),
   link("Relie chaque nom à son rôle.", [["Blaise Diagne", "Premier député africain"], ["Léopold Sédar Senghor", "Premier président du Sénégal"], ["Lamine Guèye", "Loi de 1946 sur la citoyenneté"]]),
   link("Relie chaque date à ce qu'elle rappelle.", [["1914", "Diagne devient député"], ["1959", "Naissance de la Fédération du Mali"], ["1960", "Indépendance du Sénégal"]]),
   link("Relie chaque mot à ce qu'il désigne.", [["Fédération du Mali", "Union avec le Soudan français"], ["4 avril", "Fête de l'indépendance"], ["Assemblée française", "Lieu où siège Diagne"]]),
@@ -1041,6 +1059,9 @@ const PRO_TROU = gapRows("hi-cm2-progres", PRO_POOLS);
 const PRO_ECRIRE = writeRows("hi-cm2-progres", [PRO_INVENT, PRO_ORDI]);
 
 const PRO_ORDRE: readonly OrderRow[] = [
+  order("Range ces moyens de communication du plus ancien au plus récent.", ["Lettre", "Téléphone", "Radio", "Internet"], "pro-ordre:communication"),
+  order("Range ces moyens de transport du plus ancien au plus récent.", ["Pirogue", "Train à vapeur", "Automobile", "Avion"], "pro-ordre:transport"),
+  order("Range ces façons de s'éclairer de la plus ancienne à la plus récente.", ["Feu de bois", "Lampe à huile", "Ampoule électrique"], "pro-ordre:lumiere"),
   order("Range ces inventions de la plus ancienne à la plus récente.", ["Machine à vapeur", "Téléphone", "Avion", "Ordinateur"], "pro-ordre:quatre"),
   order("Range ces inventions de la plus ancienne à la plus récente.", ["Machine à vapeur", "Automobile", "Avion"], "pro-ordre:transports"),
   order("Range ces inventions de la plus ancienne à la plus récente.", ["Téléphone", "Automobile", "Ordinateur"], "pro-ordre:trois"),
@@ -1049,6 +1070,9 @@ const PRO_ORDRE: readonly OrderRow[] = [
 ];
 
 const PRO_RELIER: readonly LinkRow[] = [
+  link("Relie chaque invention à son usage au Sénégal.", [["Train", "Aller de Dakar à Saint-Louis"], ["Pirogue à moteur", "Pêcher plus loin"], ["Téléphone portable", "Envoyer de l'argent"]]),
+  link("Relie chaque invention à son domaine.", [["Téléphone", "Communication"], ["Avion", "Transport"], ["Ordinateur", "Informatique"]]),
+  link("Relie chaque invention à ce qu'elle a changé.", [["Électricité", "S'éclairer la nuit"], ["Automobile", "Rouler vite sur la route"], ["Ordinateur", "Calculer très vite"]]),
   link("Relie chaque invention à ce qu'elle fait.", [["Machine à vapeur", "Fait avancer les trains"], ["Électricité", "Éclaire les maisons"], ["Téléphone", "Transmet la voix"]]),
   link("Relie chaque invention à ce qu'elle fait.", [["Avion", "Vole dans le ciel"], ["Automobile", "Roule sur la route"], ["Radio", "Fait entendre des nouvelles"]]),
   link("Relie chaque invention à ce qu'elle fait.", [["Vaccins", "Protègent des maladies"], ["Ordinateur", "Calcule et classe des informations"], ["Électricité", "Fait briller une ampoule"]]),
