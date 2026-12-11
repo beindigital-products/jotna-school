@@ -511,7 +511,7 @@ export function PathScreen({
                           ? "Le défi de fin de niveau"
                           : selected.kind === "workshop"
                             ? "L'atelier libre"
-                            : "Citoyen du numérique"}
+                            : lessonLabel(selected)}
                     </p>
                     <h2 className="truncate font-display text-xl font-extrabold leading-tight text-amber-950">
                       {selected.title}
@@ -647,7 +647,7 @@ export function RewardScreen({
   const guardian = lesson.kind === "guardian";
   // Une leçon rejouée ne redonne pas de boulon : Pio ne le promet pas.
   // L'atelier et la capsule ne donnent pas de boulon, mais une pile la première fois.
-  const extra = lesson.kind === "workshop" || lesson.kind === "citizen" || lesson.kind === "bridge";
+  const extra = lesson.kind === "workshop" || lesson.kind === "citizen" || lesson.kind === "bridge" || lesson.kind === "strand";
   // Le défi du jour : « Ton programme marche ! », puis le bouton vert.
   const line: PioConsigneKey = lesson.kind === "daily"
     ? "retour.bravo.2"
@@ -660,7 +660,9 @@ export function RewardScreen({
           ? "recolte.atelier"
           : lesson.kind === "bridge"
             ? "recolte.passerelle"
-            : "recolte.citoyen"
+            : lesson.kind === "strand"
+              ? "recolte.fil"
+              : "recolte.citoyen"
         : "recolte.rejoue";
   const spoken = useSpoken(line, 0, "bouton.vert");
   // Une passerelle montre ses étapes faites ; un pays, ses boulons.
