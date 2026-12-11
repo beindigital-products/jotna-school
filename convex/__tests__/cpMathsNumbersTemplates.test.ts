@@ -95,6 +95,9 @@ const STEPS: [string, string[]][] = [
   ["Mets dans le bon ordre les étapes pour poser une addition.", ["J'écris un nombre en haut.", "J'écris l'autre nombre en dessous, unités sous unités.", "Je trace un trait sous les nombres.", "J'additionne en commençant par les unités."]],
   ["Mets dans le bon ordre les étapes d'une addition avec retenue.", ["J'additionne les unités.", "J'écris les unités et je retiens une dizaine.", "J'additionne les dizaines avec la retenue."]],
   ["Mets dans le bon ordre les étapes d'une soustraction avec emprunt.", ["Je regarde les unités.", "J'emprunte une dizaine pour avoir plus d'unités.", "J'enlève les unités.", "J'enlève les dizaines qui restent."]],
+  ["Mets dans le bon ordre les étapes pour vérifier une addition.", ["Je relis le calcul.", "Je refais le calcul.", "Je compare les deux résultats."]],
+  ["Mets dans le bon ordre les étapes pour poser une soustraction.", ["J'écris le plus grand nombre en haut.", "J'écris le plus petit nombre en dessous.", "Je trace un trait sous les nombres.", "J'enlève en commençant par les unités."]],
+  ["Mets dans le bon ordre les étapes pour ajouter trois nombres.", ["J'additionne deux des nombres.", "J'ajoute le dernier nombre.", "J'écris le résultat."]],
 ];
 
 const units = (n: number) => n % 10;
