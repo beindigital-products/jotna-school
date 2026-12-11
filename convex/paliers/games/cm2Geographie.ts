@@ -223,6 +223,9 @@ const MIL_TROU = gapRows("ge-cm2-milieu-activites", MIL_POOLS);
 const MIL_ECRIRE = writeRows("ge-cm2-milieu-activites", MIL_POOLS);
 
 const MIL_ORDRE: readonly OrderRow[] = [
+  order("Range ces régions naturelles selon leur place, de la côte vers l'est.", ["Presqu'île du Cap-Vert", "Bassin arachidier", "Sénégal oriental"], "mil-ordre:ouest-est"),
+  order("Range les gestes de l'éleveur peul, du premier au dernier.", ["Mener le troupeau au pâturage", "Faire boire les bêtes au forage", "Ramener le troupeau au campement"], "mil-ordre:eleveur"),
+  order("Range les étapes de la récolte du sel au lac Rose, de la première à la dernière.", ["Plonger pour casser le sel", "Remplir la pirogue", "Sécher le sel sur la rive", "Vendre le sel"], "mil-ordre:sel"),
   order("Range ces régions naturelles du nord au sud.", ["Vallée du fleuve Sénégal", "Bassin arachidier", "Casamance"], "mil-ordre:nord-sud"),
   order("Range ces régions naturelles du nord au sud.", ["Ferlo", "Bassin arachidier", "Casamance"], "mil-ordre:ferlo"),
   order("Range les étapes de la culture du riz, de la première à la dernière.", ["Préparer la rizière", "Repiquer les plants", "Récolter le riz", "Vendre le riz"], "mil-ordre:riz"),
@@ -438,6 +441,9 @@ const DEG_TROU = gapRows("ge-cm2-degradation", DEG_POOLS);
 const DEG_ECRIRE = writeRows("ge-cm2-degradation", [DEG_PROBLEME, DEG_SOLUTION]);
 
 const DEG_ORDRE: readonly OrderRow[] = [
+  order("Range les effets de la coupe des arbres, du premier au dernier.", ["On coupe trop d'arbres", "Le sol devient fragile", "Le vent emporte la terre", "Le désert avance"], "deg-ordre:coupe"),
+  order("Range les effets d'un feu de brousse, du premier au dernier.", ["L'herbe sèche prend feu", "Le feu s'étend dans la brousse", "Les arbres et les animaux disparaissent", "Le sol reste nu"], "deg-ordre:feu"),
+  order("Range les effets des sachets plastiques, du premier au dernier.", ["Les sachets sont jetés par terre", "Le vent les emporte", "Les animaux les avalent", "Les animaux tombent malades"], "deg-ordre:sachets"),
   order("Range les étapes pour replanter des arbres, de la première à la dernière.", ["Préparer des plants en pépinière", "Creuser les trous", "Planter les jeunes arbres", "Arroser et protéger les arbres"], "deg-ordre:planter"),
   order("Range les étapes de la protection d'un espace marin, de la première à la dernière.", ["La zone de mer est choisie", "La pêche y est limitée", "Les poissons se reproduisent", "La pêche devient meilleure autour"], "deg-ordre:aire"),
   order("Range les gestes pour planter un arbre, du premier au dernier.", ["Creuser le trou", "Poser le jeune plant", "Reboucher avec de la terre", "Arroser le plant"], "deg-ordre:arbre"),
@@ -724,6 +730,9 @@ const POP_TROU = gapRows("ge-cm2-population", POP_POOLS);
 const POP_ECRIRE = writeRows("ge-cm2-population", [POP_ANNEE, POP_TERME, POP_DENSITE, POP_LANGUE, POP_NATIONALE, POP_OFFICIELLE, POP_DIVERSITE]);
 
 const POP_ORDRE: readonly OrderRow[] = [
+  order("Range ces villes de la plus peuplée à la moins peuplée.", ["Dakar", "Touba", "Saint-Louis"], "pop-ordre:villes"),
+  order("Range ces années de recensement de la plus ancienne à la plus récente.", ["1988", "2002", "2013", "2023"], "pop-ordre:recensements"),
+  order("Range ces régions de la moins dense à la plus dense.", ["Tambacounda", "Thiès", "Dakar"], "pop-ordre:moins-dense"),
   order("Range ces régions de la plus dense à la moins dense.", ["Dakar", "Thiès", "Tambacounda"], "pop-ordre:densite"),
   order("Range les étapes d'un recensement, de la première à la dernière.", ["Préparer le questionnaire", "Visiter chaque maison", "Noter les habitants", "Compter le total"], "pop-ordre:recensement"),
   order("Range ces nombres d'habitants du plus petit au plus grand.", ["1 million", "8 millions", "18 millions"], "pop-ordre:nombres"),
@@ -945,6 +954,9 @@ const VIL_ECRIRE = writeRows("ge-cm2-villes", VIL_POOLS);
 const DEPART_HINTS = hints("Lis toutes les étapes avant de les ranger.", "Commence par ce qui se passe au début du départ.", "Ce qui se passe à la fin se range en dernier.");
 
 const VIL_ORDRE: readonly OrderRow[] = [
+  order("Range ces villes du nord au sud.", ["Saint-Louis", "Dakar", "Ziguinchor"], "vil-ordre:nord-sud"),
+  order("Range les étapes de la construction d'une maison, de la première à la dernière.", ["Creuser les fondations", "Monter les murs", "Poser le toit", "Peindre les murs"], "vil-ordre:maison"),
+  order("Range ces moyens de transport en ville du plus petit au plus grand.", ["Moto", "Taxi", "Car rapide", "TER"], "vil-ordre:transport"),
   order("Range ces lieux du plus petit au plus grand.", ["Maison", "Quartier", "Ville"], "vil-ordre:lieux"),
   order("Range ces lieux du plus petit au plus grand.", ["Quartier", "Ville", "Région"], "vil-ordre:region"),
   order("Range ces lieux du plus petit au plus grand.", ["Maison", "Quartier", "Ville", "Région"], "vil-ordre:quatre"),

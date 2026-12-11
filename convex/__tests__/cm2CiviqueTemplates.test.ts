@@ -130,6 +130,12 @@ const PAIRS: [string, string][] = [
   ["UNICEF", "Enfants"], ["OMS", "Santé"], ["FAO", "Alimentation"], ["HCR", "Réfugiés"],
   ["OIT", "Travail"], ["OMC", "Commerce"], ["FNUAP", "Population"], ["UNESCO", "Éducation et culture"],
   ["CIO", "Jeux olympiques"], ["FIFA", "Football mondial"], ["CICR", "Croix-Rouge"],
+  ["Président de la République", "Chef de l'État"], ["Assemblée nationale", "Vote les lois"], ["Gouvernement", "Applique les lois"],
+  ["Fête de l'indépendance", "4 avril"], ["Fête du travail", "1er mai"], ["Nouvel an", "1er janvier"],
+  ["Électeur", "Voter"], ["Élève", "Respecter l'école"], ["Conducteur", "Respecter le code de la route"],
+  ["Union africaine", "Addis-Abeba"], ["BCEAO", "Dakar"], ["CEDEAO", "Abuja"],
+  ["UA", "Union africaine"], ["BAD", "Banque africaine de développement"], ["CAF", "Confédération africaine de football"],
+  ["CAF", "Sport"], ["BCEAO", "Monnaie"], ["OMVS", "Eau du fleuve"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

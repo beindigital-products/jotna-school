@@ -312,6 +312,18 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /communication du plus ancien/, chain: ["Lettre", "Téléphone", "Radio", "Internet"] },
   { when: /transport du plus ancien/, chain: ["Pirogue", "Train à vapeur", "Automobile", "Avion"] },
   { when: /s eclairer de la plus ancienne/, chain: ["Feu de bois", "Lampe à huile", "Ampoule électrique"] },
+  { when: /de la cote vers l est/, chain: ["Presqu'île du Cap-Vert", "Bassin arachidier", "Sénégal oriental"] },
+  { when: /eleveur peul/, chain: ["Mener le troupeau au pâturage", "Faire boire les bêtes au forage", "Ramener le troupeau au campement"] },
+  { when: /sel au lac rose/, chain: ["Plonger pour casser le sel", "Remplir la pirogue", "Sécher le sel sur la rive", "Vendre le sel"] },
+  { when: /coupe des arbres/, chain: ["On coupe trop d'arbres", "Le sol devient fragile", "Le vent emporte la terre", "Le désert avance"] },
+  { when: /feu de brousse/, chain: ["L'herbe sèche prend feu", "Le feu s'étend dans la brousse", "Les arbres et les animaux disparaissent", "Le sol reste nu"] },
+  { when: /sachets plastiques/, chain: ["Les sachets sont jetés par terre", "Le vent les emporte", "Les animaux les avalent", "Les animaux tombent malades"] },
+  { when: /villes de la plus peuplee/, chain: ["Dakar", "Touba", "Saint-Louis"] },
+  { when: /annees de recensement/, chain: ["1988", "2002", "2013", "2023"] },
+  { when: /moins dense a la plus dense/, chain: ["Tambacounda", "Thiès", "Dakar"] },
+  { when: /villes du nord au sud/, chain: ["Saint-Louis", "Dakar", "Ziguinchor"] },
+  { when: /construction d une maison/, chain: ["Creuser les fondations", "Monter les murs", "Poser le toit", "Peindre les murs"] },
+  { when: /transport en ville/, chain: ["Moto", "Taxi", "Car rapide", "TER"] },
 ];
 
 const PAIRS: [string, string][] = [

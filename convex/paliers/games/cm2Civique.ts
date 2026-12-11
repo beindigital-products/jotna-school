@@ -168,6 +168,9 @@ const REP_ORDRE: readonly OrderRow[] = [
 ];
 
 const REP_RELIER: readonly LinkRow[] = [
+  link("Relie chaque institution à son rôle.", [["Président de la République", "Chef de l'État"], ["Assemblée nationale", "Vote les lois"], ["Gouvernement", "Applique les lois"]]),
+  link("Relie chaque fête à sa date.", [["Fête de l'indépendance", "4 avril"], ["Fête du travail", "1er mai"], ["Nouvel an", "1er janvier"]]),
+  link("Relie chaque citoyen à un devoir.", [["Électeur", "Voter"], ["Élève", "Respecter l'école"], ["Conducteur", "Respecter le code de la route"]]),
   link("Relie chaque symbole à son rôle.", [["Drapeau", "Flotte aux cérémonies"], ["Hymne national", "Se chante debout"], ["Devise", "Résume l'idéal du pays"], ["Sceau", "Marque les actes officiels"]]),
   link("Relie chaque symbole à son rôle.", [["Drapeau", "Flotte aux cérémonies"], ["Devise", "Résume l'idéal du pays"], ["Sceau", "Marque les actes officiels"]]),
   link("Relie chaque symbole à son rôle.", [["Hymne national", "Se chante debout"], ["Devise", "Résume l'idéal du pays"], ["Sceau", "Marque les actes officiels"]]),
@@ -521,6 +524,9 @@ const AFR_ORDRE: readonly OrderRow[] = [
 ];
 
 const AFR_RELIER: readonly LinkRow[] = [
+  link("Relie chaque organisation à sa ville siège.", [["Union africaine", "Addis-Abeba"], ["BCEAO", "Dakar"], ["CEDEAO", "Abuja"]]),
+  link("Relie chaque sigle à son nom.", [["UA", "Union africaine"], ["BAD", "Banque africaine de développement"], ["CAF", "Confédération africaine de football"]]),
+  link("Relie chaque organisation à son domaine.", [["CAF", "Sport"], ["BCEAO", "Monnaie"], ["OMVS", "Eau du fleuve"]]),
   link("Relie chaque organisation à ce qu'elle fait.", [["OMVS", "Fleuve Sénégal"], ["OMVG", "Fleuve Gambie"], ["CILSS", "Lutte contre la sécheresse"]]),
   link("Relie chaque organisation à ce qu'elle fait.", [["BCEAO", "Banque centrale à Dakar"], ["Union africaine", "Siège à Addis-Abeba"], ["CAF", "Football africain"]]),
   link("Relie chaque organisation à ce qu'elle fait.", [["CEDEAO", "Coopération ouest-africaine"], ["OMVS", "Fleuve Sénégal"], ["CILSS", "Lutte contre la sécheresse"]]),
