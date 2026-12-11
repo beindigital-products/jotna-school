@@ -492,6 +492,8 @@ const HYMNE_ORDRE_T: [string, string[]][] = [
   ["Mets ces gestes dans l'ordre du temps au lever des couleurs.", ["Les élèves se rangent", "On se tient droit", "On chante l'hymne"]],
   ["Mets ces étapes dans l'ordre du temps pour accompagner un chant.", ["On apprend le chant", "On choisit des gestes et un instrument", "On répète ensemble", "On chante avec l'accompagnement"]],
   ["Mets ces étapes dans l'ordre du temps pour apprendre un chant.", ["On écoute le chant", "On le chante phrase par phrase", "On le chante en entier"]],
+  ["Mets ces étapes dans l'ordre du temps pour fabriquer un tam-tam.", ["Trouver un tronc creux", "Tendre une peau dessus", "Attacher la peau avec des cordes", "Jouer un rythme"]],
+  ["Mets ces gestes dans l'ordre du temps pour chanter en groupe.", ["Se mettre en rang", "Écouter la note de départ", "Chanter ensemble", "Saluer à la fin"]],
 ];
 const HYMNE_TROU_T: [string, string, string[]][] = [
   ["On peut accompagner un chant avec des gestes et des ___.", "instruments", ["cahiers", "cailloux"]],
@@ -556,6 +558,8 @@ const THEATRE_ORDRE_T: [string, string[]][] = [
   ["Mets ces événements dans l'ordre du temps.", ["Le vendeur installe ses mangues", "Le client demande le prix", "Ils discutent et se mettent d'accord", "Le client paie et repart"]],
   ["Mets ces événements dans l'ordre du temps.", ["Un malade arrive", "L'infirmière l'examine", "Elle lui donne un médicament"]],
   ["Mets ces étapes dans l'ordre du temps pour préparer une saynète.", ["Choisir le sujet", "Écrire les répliques", "Répéter la scène", "Jouer devant le public"]],
+  ["Mets ces étapes dans l'ordre du temps pour fabriquer un masque.", ["Découper un carton", "Percer les trous des yeux", "Peindre le masque", "Attacher un élastique"]],
+  ["Mets ces événements dans l'ordre du temps.", ["Le maître appelle les élèves", "Les élèves répondent présent", "La leçon commence"]],
 ];
 const THEATRE_TROU_T: [string, string, string[]][] = [
   ["Avant le spectacle, on doit ___ la scène.", "répéter", ["oublier", "vendre"]],

@@ -575,8 +575,8 @@ export function makeCe2ProductQuestion(ctx: GameContext): GeneratedGame {
 }
 
 /** Les lieux et leur activité : deux lieux de pêche, deux lieux de tourisme, les Niayes pour les légumes. */
-const PLACE_LINK_ROWS: readonly LinkRow[] = ["Kayar", "Joal"].flatMap((fishing) =>
-  ["Saly", "Cap Skirring"].map(
+const PLACE_LINK_ROWS: readonly LinkRow[] = ["Kayar", "Joal", "Mbour"].flatMap((fishing) =>
+  ["Saly", "Cap Skirring", "Somone"].map(
     (tourism): LinkRow => ({
       prompt: "Relie chaque lieu à ce qu'on y fait le plus.",
       pairs: [
