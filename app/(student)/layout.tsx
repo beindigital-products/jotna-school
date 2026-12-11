@@ -10,6 +10,7 @@ import { CauriIcon, caurisLabel } from "@/components/student/game/cauri";
 import { useStudentStats, useWallet } from "@/hooks/use-student-data";
 import { MotionConfig } from "framer-motion";
 import { DashboardTour } from "@/components/onboarding/dashboard-tour";
+import { ClassModeBanner } from "@/components/student/class-mode-banner";
 
 /**
  * LA COQUILLE DU JEU — ce qui entoure chaque écran de l'espace élève.
@@ -153,6 +154,7 @@ export default function StudentLayout({
                 <ProfileAvatarLink className="hidden sm:flex" />
               </div>
             </div>
+            <ClassModeBanner />
           </header>
         )}
 

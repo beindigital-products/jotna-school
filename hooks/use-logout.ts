@@ -30,7 +30,7 @@ const SIGN_OUT_TIMEOUT_MS = 5000;
  * (la promesse resterait pendante jusqu'au retour du réseau), on efface les
  * jetons de l'appareil et on part.
  */
-export function useLogout(): () => Promise<void> {
+export function useLogout(destination = "/login"): () => Promise<void> {
   const { signOut } = useAuthActions();
   const offline = useOffline();
 
@@ -49,7 +49,7 @@ export function useLogout(): () => Promise<void> {
     clearConvexAuthTokens();
     // La règle de Next propose `router.push`, qui garderait l'état en mémoire
     // de l'utilisateur sortant.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- rechargement complet voulu, voir plus haut
-    window.location.href = "/login";
-  }, [signOut, offline]);
+    // Rechargement complet voulu, voir plus haut.
+    window.location.href = destination;
+  }, [signOut, offline, destination]);
 }

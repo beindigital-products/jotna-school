@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuthActions } from "@convex-dev/auth/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
@@ -9,6 +9,7 @@ import { SignupLink } from "@/components/launch/signup-gate";
 import { useBrowserOnline } from "@/components/offline/use-browser-online";
 import { useIsNativeApp } from "@/hooks/use-native-app";
 import { kidMessages } from "@/lib/kidCopy";
+import { readClassMode } from "@/lib/class-mode";
 
 export default function LoginPage() {
   const { signIn } = useAuthActions();
@@ -23,6 +24,14 @@ export default function LoginPage() {
   // n'existe que dans l'application iOS/Android (`docs/hors-ligne.md`).
   const online = useBrowserOnline();
   const native = useIsNativeApp();
+
+  // UNE TABLETTE EN MODE CLASSE ne s'ouvre pas sur la connexion mais sur la
+  // grille des prénoms (`lib/class-mode.ts`). Dans l'application, toute
+  // déconnexion recharge la racine puis arrive ici : c'est ce renvoi qui
+  // ramène la tablette au suivant. On sort du mode classe depuis `/classe`.
+  useEffect(() => {
+    if (readClassMode()) router.replace("/classe");
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
