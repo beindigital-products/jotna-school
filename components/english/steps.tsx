@@ -98,6 +98,7 @@ export function BalloonsStep({
   say,
   record,
   activity,
+  coach,
   onDone,
 }: {
   lesson: EnglishLesson;
@@ -106,6 +107,8 @@ export function BalloonsStep({
   say: Say;
   record: RecordDevice;
   activity: "balloon" | "challenge" | "listen" | "review";
+  /** Une autre consigne d'ouverture que celle du jeu (le défi du jour, l'entraînement). */
+  coach?: CoachKey;
   onDone: () => void;
 }) {
   const [index, setIndex] = useState(0);
@@ -118,7 +121,8 @@ export function BalloonsStep({
   }, []);
   const round = rounds[index];
   const coachKey: CoachKey =
-    activity === "challenge" ? "challenge" : activity === "listen" ? "listenSpell" : activity === "review" ? "review" : "balloons";
+    coach ??
+    (activity === "challenge" ? "challenge" : activity === "listen" ? "listenSpell" : activity === "review" ? "review" : "balloons");
   // Ce que Pio fait entendre : le mot, ou ses lettres une à une (écoute de l'épellation).
   const prompt = useCallback(
     (target: Choice): Utterance[] =>
@@ -189,7 +193,14 @@ export function BalloonsStep({
                     ? { x: [0, -8, 8, -4, 0] }
                     : { y: [0, -8, 0], opacity: 1 }
               }
-              transition={isPopped ? { duration: 0.5 } : wrong === choice.itemKey ? { duration: 0.4 } : { duration: 2.6 + i * 0.3, repeat: Infinity, ease: "easeInOut" }}
+              transition={
+                isPopped
+                  ? { duration: 0.5 }
+                  : wrong === choice.itemKey
+                    ? { duration: 0.4 }
+                    : // Only the bob loops: a looping opacity would restart at 0 and make the balloons blink.
+                      { y: { duration: 2.6 + i * 0.3, repeat: Infinity, ease: "easeInOut" }, opacity: { duration: 0.4, delay: i * 0.1 } }
+              }
               className={`relative flex aspect-[4/5] flex-col items-center justify-center gap-1 rounded-[45%] bg-gradient-to-b ${BALLOON_COLORS[i % 3]} p-2 shadow-lg ring-4 ring-white`}
             >
               <span className="flex items-center justify-center rounded-full bg-white/90 p-1">
@@ -441,6 +452,7 @@ export function SpeakTask({
         setVerdict({ kind: "practice", url: outcome.url });
         return;
       }
+      if (outcome.kind === "talk") return; // la conversation a son propre écran
       const r = outcome.result;
       const attempt = tries + 1;
       setTries(attempt);
