@@ -37,6 +37,10 @@ const GROUPS: readonly { title: string; prefixes: readonly string[] }[] = [
     title: "Les données, les machines et l'IA",
     prefixes: ["objet.", "choix.", "paquet.", "panier.", "partie.", "geste.", "capteur.", "jour.", "moment.", "question."],
   },
+  {
+    title: "Les jeux de logique",
+    prefixes: ["deduce.", "boxes.", "colors.", "plan.", "crane.", "valves.", "hanoi.", "sortnet.", "automaton.", "rhythm.", "parity."],
+  },
   { title: "Les retours de Pio", prefixes: ["retour."] },
   { title: "L'aide", prefixes: ["aide."] },
   { title: "La récolte et le diplôme", prefixes: ["recolte.", "diplome"] },
