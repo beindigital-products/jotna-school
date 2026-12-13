@@ -697,7 +697,7 @@ navigation disparaît pendant la partie, et le bouton de retour du camp ramène
 
 ### La voix : aucun énoncé sans son
 
-Chaque énoncé et chaque retour de Pio est dit. Les 594 phrases sont dans
+Chaque énoncé et chaque retour de Pio est dit. Les 821 phrases sont dans
 `lib/coding/consignes.ts`, et chacune a son fichier dans `public/voix-code/`.
 `lib/__tests__/codingStationLevel.test.ts` casse si un fichier manque, pour
 n'importe quel pays.
@@ -1067,6 +1067,49 @@ leçon du trimestre où le programme les place.
 - Les sons du micro et les capteurs vrais du téléphone ne servent pas encore :
   l'enquête du CM2 donne ses données, et « Les sens du téléphone » se joue en
   rangeant des gestes (la permission du micro reste une décision ouverte).
+
+### L'année complète : 13 à 14 étapes de plus par classe (étape 3, décembre 2026)
+
+Demande du propriétaire (11 décembre 2026) : « beaucoup, beaucoup plus de
+leçons », pour que le module tienne une année. Chaque pays passe de 8 leçons
+et 3 étapes de fil à 8 leçons et 16 ou 17 étapes de fil, soit au moins 24
+étapes d'apprentissage par classe, sans compter le Gardien, l'atelier et la
+capsule.
+
+Les nouvelles étapes sont dans `lib/coding/levels/annee/` (un fichier par
+pays) et passent par `weave` comme les fils de l'étape 2 : `kind: "strand"`,
+posées après une leçon (`after`), elles ne bloquent rien, donnent une pile la
+première fois et jamais de boulon. Quatre nouveaux fils :
+
+| Fil | Étiquette | Par classe | Ce qu'on y fait |
+| --- | --- | --- | --- |
+| `algo` | Algorithmes | 6 ou 7 | des grilles de plus pour chaque notion, et les mini-jeux de la classe avec d'autres données (ordre, frise, dessin secret, prédiction, et/ou/pas, tortue, binaire, tri, listes, devinette, réseau, texte) |
+| `lecture` | Lire et corriger | 3 | des programmes à corriger, des prédictions, « combien de fois Bitou avance-t-il ? » |
+| `citoyen` | Citoyen du numérique | 2 | deux quiz par étape : le soir et l'écran, le dire à un adulte (CI) ; ce qu'on garde pour soi, la gentillesse (CP) ; le temps de jeu, les publicités (CE1) ; les moqueries, ce qu'on publie (CE2) ; les données, le truqué (CM1) ; le mot de passe et l'hameçonnage, l'IA (CM2) |
+| `creer` | Créer | 2 | les projets du trimestre, en plus de l'atelier : une grille libre, une musique ou une scène |
+
+Les grilles des leçons de CI, CP, CE1 et CE2 viennent du générateur
+(`lib/coding/generator.ts`), FIGÉES dans le fichier du pays : elles ne
+changent plus si le générateur change, et le serveur les rejoue comme les
+autres. Celles de CE2, CM1 et CM2 qui demandent une condition, une boîte à
+nombre ou un bloc nommé sont écrites à la main.
+
+Les énoncés réutilisent ceux des leçons quand ils disent exactement ce que le
+défi demande (`defi.programme`, `defi.bug`, `defi.predict`, `defi.tri`…).
+L'étape a ajouté 227 phrases : les histoires des 79 étapes, les quiz, quelques
+noms d'objets et d'énoncés. En CI, chaque image d'un ordre ou d'un quiz garde
+son nom écrit dessous (`PictureName`, `components/coding/mini-games.tsx`).
+
+Décisions prises sans attendre (à revoir si le propriétaire le souhaite) :
+l'IA de CM2 reste simulée ; ni micro ni capteur ; les projets « inventions de
+Bitou » sont des créations libres, pas encore des machines posées dans le camp.
+
+`lib/__tests__/codingYear.test.ts` vérifie : 24 étapes au moins par classe et
+les quatre fils partout ; chaque étape posée après une leçon de son pays ;
+chaque phrase au catalogue ; les images et les noms du catalogue en CI ; la
+bonne réponse d'un quiz qui change de place ; les pas comptés ; les dessins
+fermés ; un seul plus court chemin par réseau ; les listes en `bestOps` ;
+chaque programme écrit qui mène à la pile ; les projets libres.
 
 ### Ce qui reste
 

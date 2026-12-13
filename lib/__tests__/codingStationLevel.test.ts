@@ -15,6 +15,7 @@ import {
   type TurtleChallenge,
 } from "@/lib/coding/curriculum";
 import { drawTurtle } from "@/lib/coding/city";
+import { YEAR } from "@/lib/coding/levels/strands";
 import { runProgram } from "@/lib/coding/engine";
 import { bitouStage, completeLesson, initialProgress, markSeen, repairPending, guardianSeenKey } from "@/lib/coding/progress";
 import { applyListOp, halvingBound, linesToBlocks, nearestLabel, sameList, shortestDistance, type ListOp } from "@/lib/coding/station";
@@ -22,7 +23,9 @@ import { applyListOp, halvingBound, linesToBlocks, nearestLabel, sameList, short
 /** Le niveau 6, « La station des étoiles » (CM2) : chaque défi se gagne, et se gagne pour la bonne raison. */
 
 const station = levelByNumber(6)!;
-const all: Challenge[] = station.lessons.flatMap((lesson) => [...lesson.challenges]);
+// Les étapes de l'année (`lib/coding/levels/annee/`) ont leurs propres tests : `codingYear.test.ts`.
+const yearIds = new Set(YEAR[6].map((step) => step.lesson.id));
+const all: Challenge[] = station.lessons.filter((lesson) => !yearIds.has(lesson.id)).flatMap((lesson) => [...lesson.challenges]);
 const ofKind = <K extends Challenge["kind"]>(kind: K) => all.filter((challenge): challenge is Extract<Challenge, { kind: K }> => challenge.kind === kind);
 
 describe("la station des étoiles", () => {

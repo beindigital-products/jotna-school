@@ -274,6 +274,15 @@ function OrderLabel({ text }: { text: string }) {
   );
 }
 
+/**
+ * Le nom écrit sous une image (règle permanente des tuiles de CI : une chose
+ * nommée montre son image ET garde son nom écrit).
+ */
+function PictureName({ text }: { text?: string }) {
+  if (!text) return null;
+  return <span className="mt-0.5 block truncate text-center font-display text-[12px] font-extrabold leading-tight text-amber-950">{text}</span>;
+}
+
 export function OrderGame({
   challenge,
   stage,
@@ -422,8 +431,16 @@ export function OrderGame({
                   }`}
                 >
                   {item.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.image} alt="" className="size-full object-cover" draggable={false} />
+                    item.label ? (
+                      <span className="flex size-full flex-col items-center justify-center p-0.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={item.image} alt="" className="min-h-0 w-full flex-1 rounded-xl object-cover" draggable={false} />
+                        <PictureName text={item.label} />
+                      </span>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.image} alt="" className="size-full object-cover" draggable={false} />
+                    )
                   ) : (
                     <OrderLabel text={item.label ?? ""} />
                   )}
@@ -467,13 +484,16 @@ export function OrderGame({
                   className={`${DOCK_TILE} ${used ? "opacity-35" : ""} ${glow === item.id ? "gk-motion animate-[gk-pop_0.9s_ease-in-out_infinite]" : ""}`}
                 >
                   {item.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.image}
-                      alt=""
-                      draggable={false}
-                      className="mx-auto aspect-square w-full max-w-[104px] rounded-xl object-cover [@media(max-height:700px)]:max-w-[64px]"
-                    />
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.image}
+                        alt=""
+                        draggable={false}
+                        className="mx-auto aspect-square w-full max-w-[104px] rounded-xl object-cover [@media(max-height:700px)]:max-w-[64px]"
+                      />
+                      <PictureName text={item.label} />
+                    </>
                   ) : (
                     <OrderLabel text={item.label ?? ""} />
                   )}
@@ -881,13 +901,16 @@ export function QuizGame({
               className="[&_.gk-face-light]:!p-1.5"
             >
               {choice.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={choice.image}
-                  alt=""
-                  draggable={false}
-                  className="mx-auto aspect-square w-full max-w-[220px] rounded-xl object-cover [@media(max-height:700px)]:max-w-[140px]"
-                />
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={choice.image}
+                    alt=""
+                    draggable={false}
+                    className="mx-auto aspect-square w-full max-w-[220px] rounded-xl object-cover [@media(max-height:700px)]:max-w-[140px]"
+                  />
+                  <PictureName text={choice.label} />
+                </>
               ) : (
                 <span
                   className={`block text-center font-display font-extrabold ${
