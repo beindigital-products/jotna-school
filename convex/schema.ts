@@ -1342,6 +1342,19 @@ export default defineSchema({
     .index("by_student_school", ["studentId", "schoolId"])
     .index("by_school", ["schoolId"]),
 
+  // Le niveau de robotique d'un enfant (1 à 6), choisi par l'adulte qui gère son
+  // compte (`robotics/placement.ts`). Sans ligne, le niveau 1 : la classe ne fait
+  // que conseiller. Une ligne par enfant, qui le suit d'une école à l'autre.
+  roboticsPlacement: defineTable({
+    studentId: v.id("profiles"),
+    level: v.number(),
+    /** L'école de l'enfant au moment du choix, s'il en avait une. Copiée, jamais relue pour autoriser. */
+    schoolId: v.optional(v.id("schools")),
+    /** L'auteur du choix. Copié, jamais relu pour autoriser quoi que ce soit. */
+    updatedBy: v.id("profiles"),
+    updatedAt: v.number(),
+  }).index("by_student", ["studentId"]),
+
   // LA MÉMORISATION D'UNE SOURATE — une ligne par (élève, sourate).
   //
   // POURQUOI PAS `arabicLessonProgress`. Une leçon se termine ; une sourate

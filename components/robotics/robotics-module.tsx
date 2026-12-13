@@ -24,6 +24,7 @@ import { CHANTIERS, CI_PATH, PREVIEWS, type Mission, type Slot } from "@/lib/rob
 import { stateAt } from "@/lib/robotics/playback";
 import { loadProgress, saveProgress, withStars, type RoboticsProgress } from "@/lib/robotics/progress";
 import { starsFor, unlockedIds } from "@/lib/robotics/score";
+import { levelOfChantier } from "@/lib/robotics/levels";
 import { COMMON_LINES, lineSrc, type CommonLine } from "@/lib/robotics/voice";
 import { newVoiceOwner, onNextGesture, playUrl, stopPlaying } from "@/lib/voice-player";
 import { CardGlyph, PART_LABEL, PartIcon } from "./part-icons";
@@ -140,16 +141,22 @@ function CardTile({
 function Workshop({
   progress,
   unlockAll,
+  level,
   onOpen,
   onBack,
 }: {
   progress: RoboticsProgress;
   unlockAll: boolean;
+  /** Le niveau choisi par l'adulte (1 à 6) : les niveaux d'avant sont ouverts en entier. */
+  level: number;
   onOpen: (mission: Mission) => void;
   onBack?: () => void;
 }) {
   const say = useVoice();
-  const open = useMemo(() => unlockedIds(CI_PATH, progress.stars), [progress]);
+  const open = useMemo(
+    () => (level > 1 ? new Set(CI_PATH.map((m) => m.id)) : unlockedIds(CI_PATH, progress.stars)),
+    [progress, level],
+  );
   const ciDone = (progress.stars["ci-3-7"] ?? 0) > 0;
   const total = CI_PATH.reduce((sum, m) => sum + (progress.stars[m.id] ?? 0), 0);
 
@@ -170,7 +177,7 @@ function Workshop({
       <section className="mx-4 mt-4 flex items-center gap-3 rounded-3xl border-2 border-amber-200 bg-[#fff8e6] p-3 shadow-lg">
         <img src={BITOU_SRC} alt="Bitou" className="h-28 w-auto shrink-0" />
         <div className="flex-1">
-          <p className="font-display text-lg font-extrabold text-amber-950">Chantier du CI : {CHANTIERS.ci.title}</p>
+          <p className="font-display text-lg font-extrabold text-amber-950">Niveau 1 : {levelOfChantier("ci").title}</p>
           <p className="mt-1 text-sm text-[#3d4a63]">{COMMON_LINES.bienvenue}</p>
           <button
             type="button"
@@ -219,9 +226,9 @@ function Workshop({
       })}
 
       <section className="mx-4 mt-8">
-        <h2 className="font-display text-lg font-extrabold text-amber-950">Les prochains chantiers</h2>
+        <h2 className="font-display text-lg font-extrabold text-amber-950">Les prochains niveaux</h2>
         <p className="text-sm text-[#3d4a63]">
-          {ciDone || unlockAll ? "Un avant-goût de ce qui t'attend !" : "Finis le jardin de Mame pour essayer un avant-goût."}
+          {ciDone || unlockAll ? "Un avant-goût de ce qui t'attend !" : "Finis le niveau 1 pour essayer un avant-goût."}
         </p>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {PREVIEWS.map((m) => {
@@ -236,7 +243,7 @@ function Workshop({
                 className={`flex flex-col items-start rounded-2xl border-2 border-b-4 border-amber-300 bg-[#fff7e0] p-3 text-left shadow-md ${unlocked ? "" : "opacity-50"}`}
               >
                 <span className="font-display text-xs font-extrabold uppercase text-amber-700">
-                  {m.chantier.toUpperCase()} · {chantier.title}
+                  Niveau {levelOfChantier(m.chantier).number} · {chantier.title}
                 </span>
                 <span className="mt-1 font-display text-base font-extrabold text-amber-950">{m.title}</span>
                 <span className="mt-2">{unlocked ? <Stars count={progress.stars[m.id] ?? 0} size="size-4" /> : <Lock className="size-4" />}</span>
@@ -755,7 +762,7 @@ function ResultPanel({
 
 // ── Le module entier ────────────────────────────────────────────────────────
 
-export function RoboticsModule({ unlockAll = false, onBack }: { unlockAll?: boolean; onBack?: () => void }) {
+export function RoboticsModule({ unlockAll = false, level = 1, onBack }: { unlockAll?: boolean; level?: number; onBack?: () => void }) {
   // Le module est rendu côté client seulement (`ssr: false`) : l'appareil se lit dès le premier rendu.
   const [progress, setProgress] = useState<RoboticsProgress>(() => loadProgress());
   const [current, setCurrent] = useState<Mission | null>(null);
@@ -797,5 +804,5 @@ export function RoboticsModule({ unlockAll = false, onBack }: { unlockAll?: bool
     );
   }
 
-  return <Workshop progress={progress} unlockAll={unlockAll} onOpen={setCurrent} onBack={onBack} />;
+  return <Workshop progress={progress} unlockAll={unlockAll} level={level} onOpen={setCurrent} onBack={onBack} />;
 }

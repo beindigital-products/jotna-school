@@ -166,6 +166,28 @@ Robot : un robot autonome qui suit une ligne et trie les déchets.
 
 ---
 
+### Six niveaux qui ne dépendent pas de la classe
+
+Demande du propriétaire (13 décembre 2026) : un enfant de CM2 qui découvre la
+robotique doit pouvoir commencer au début. Chaque chantier est donc aussi un
+**niveau** (1 : le jardin de Mame … 6 : mission recyclage), et c'est le niveau,
+pas la classe, qui ouvre les missions.
+
+- **Sans choix, niveau 1** pour tout le monde. La classe ne fait que conseiller
+  (« conseillé pour sa classe » sur l'écran de choix).
+- **Qui choisit** (`lib/robotics/levels.ts`, `mayChooseLevel`) : pour un enfant
+  inscrit dans une école, l'école (directeur, professeur de l'enfant) ; le parent
+  voit le niveau sans le changer. Pour un enfant sans école, sa famille (parent,
+  tuteur ou professeur rattaché). L'admin peut toujours.
+- **Où** : `/parent/children/robotique?id=` (le parent), la page Élèves du
+  professeur, les réglages de l'école. Chaque niveau y montre son programme
+  complet : ce que l'enfant apprend, les trois étapes, le robot, ce qu'il faut
+  savoir avant, les robots de classe avec lesquels refaire les missions.
+- **Serveur** : table `roboticsPlacement` (une ligne par enfant, qui le suit
+  d'une école à l'autre), `convex/robotics/placement.ts`. Un niveau dont les 21
+  missions ne sont pas construites est décrit mais pas choisissable.
+- Aperçu sans compte : `/dev/robotique-niveaux`.
+
 ## 5. Pourquoi l'enfant veut revenir (sans piège)
 
 - **Le garage.** Chaque robot réussi y reste. L'enfant le peint et lui colle des

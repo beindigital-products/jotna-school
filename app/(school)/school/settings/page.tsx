@@ -17,6 +17,7 @@ import {
 import { useServerFormSync } from "@/hooks/use-server-form-sync";
 import { Switch } from "@/components/ui/switch";
 import { CODING_PLACEMENT_NOTICE, CodingPlacementList } from "@/components/coding/placement-list";
+import { RoboticsLevelRoster } from "@/components/robotics/level-roster";
 import type { Id } from "@/convex/_generated/dataModel";
 
 export default function SchoolSettingsPage() {
@@ -152,6 +153,7 @@ function SchoolModulesCard() {
       </ul>
       {error && <Notice tone="error">{error}</Notice>}
       {codingOn && <SchoolCodingPlacement schoolId={schoolId} />}
+      <SchoolRoboticsLevels schoolId={schoolId} />
     </Card>
   );
 }
@@ -168,3 +170,13 @@ function SchoolCodingPlacement({ schoolId }: { schoolId: Id<"schools"> }) {
   );
 }
 
+/** Robotique : le niveau de chaque élève de l'école (1 à 6), qui ne dépend pas de la classe. */
+function SchoolRoboticsLevels({ schoolId }: { schoolId: Id<"schools"> }) {
+  const roster = useQuery(api.robotics.placement.listForSchool, { schoolId });
+  return (
+    <div className="space-y-3 border-t border-stone-100 pt-4">
+      <p className="font-medium text-stone-900">Robotique : le niveau de chaque élève</p>
+      {roster === undefined ? null : <RoboticsLevelRoster students={roster.students} truncated={roster.truncated} />}
+    </div>
+  );
+}
