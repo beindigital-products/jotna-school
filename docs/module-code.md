@@ -697,13 +697,16 @@ navigation disparaît pendant la partie, et le bouton de retour du camp ramène
 
 ### La voix : aucun énoncé sans son
 
-Chaque énoncé et chaque retour de Pio est dit. Les 373 phrases sont dans
+Chaque énoncé et chaque retour de Pio est dit. Les 594 phrases sont dans
 `lib/coding/consignes.ts`, et chacune a son fichier dans `public/voix-code/`.
 `lib/__tests__/codingStationLevel.test.ts` casse si un fichier manque, pour
 n'importe quel pays.
 
 - La voix de Pio est celle de l'application : Steve (`jfEwztGDkpbpy89xeku6`),
-  modèle `elevenlabs/eleven-v4`, par le serveur `studio`.
+  modèle `elevenlabs/eleven-v4`, par le serveur `studio` ou par le Vercel AI
+  Gateway de l'équipe be-in-digital (`generateSpeech` du SDK `ai`, clé
+  `AI_GATEWAY_API_KEY`) : les 184 phrases des données, des machines et de l'IA
+  ont été faites ainsi le 9 décembre 2026.
 - Chaque phrase est JOUÉE, pas lue. Le texte envoyé au modèle commence par une
   indication de jeu entre crochets, que le modèle ne prononce pas :
   `[joyeux, fier, chaleureux] Bravo ! Bitou a sa pile.` Sans indication, la
@@ -1028,6 +1031,42 @@ fait corriger, entre autres :
 - les animations se coupent en « mouvement réduit » (`gk-motion`) ;
 - Bitou n'est réparé qu'une fois la cinématique « Debout ! » vue. Un enfant
   qui quitte sur l'écran de récolte la retrouve à son retour.
+
+### Les nouveaux fils : données, machines, IA (étape 2, décembre 2026)
+
+Le programme cible (« Code avec Pio : programme CI–CM2, existant et cible »)
+ajoute trois fils qui reviennent chaque année, du CI au CM2 : dix-huit étapes `kind: "strand"`, écrites dans
+`lib/coding/levels/strands.ts` et posées sur le chemin par `weave()` après la
+leçon du trimestre où le programme les place.
+
+| Classe | Données | Machines | IA |
+| --- | --- | --- | --- |
+| CI | Compter au camp | Machine ou pas machine ? | Fais comme la machine |
+| CP | Le tableau du marché | Qui écoute, qui parle ? | La machine à trier |
+| CE1 | Le sondage de la classe | Les sens du téléphone | Règle ou exemples ? |
+| CE2 | Le tableau des ventes | Un message en morceaux | Entraîne la machine du marché |
+| CM1 | Une image en raccourci | Routeurs et adresses | Une machine injuste |
+| CM2 | Enquête sur le bruit | Le message secret | Une IA qui parle |
+
+- Une étape de fil est en plus du chemin, comme la capsule « Citoyen » : elle
+  s'ouvre avec les leçons d'avant, ne bloque rien, donne une pile la première
+  fois et jamais de boulon. Elle n'a pas de numéro de leçon.
+- Trois jeux nouveaux (`components/coding/strand-games.tsx`) : ranger une chose
+  à la fois dans le bon panier (`classify`, avec des `examples` déjà rangés
+  quand la machine apprend d'exemples), et compter puis lire un graphique
+  (`tally`, en `collect` : toucher chaque chose, elle monte dans sa colonne ;
+  en `bars` : monter des barres d'après des votes), et le message secret
+  (`cipher`, code de César, la roue des deux alphabets sous les yeux). Le quiz
+  sait montrer un tableau à deux entrées (`table`), le rangement des cartes
+  écrites (`label`, les paquets numérotés), et « Apprendre à une machine » prend
+  son aide (`help`). Le reste réutilise les jeux du CM2 (`train`, `network`) et
+  les dessins en raccourci (`pixel`, `rows`).
+- En CI, chaque chose à ranger ou à compter est une image du catalogue
+  (`/objets/`) et son nom en est un mot ; `lib/__tests__/codingStrands.test.ts`
+  le vérifie, avec une seule bonne réponse à chaque question de graphique.
+- Les sons du micro et les capteurs vrais du téléphone ne servent pas encore :
+  l'enquête du CM2 donne ses données, et « Les sens du téléphone » se joue en
+  rangeant des gestes (la permission du micro reste une décision ouverte).
 
 ### Ce qui reste
 

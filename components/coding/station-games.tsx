@@ -500,7 +500,7 @@ export function TrainGame({ challenge, stage, index, total, title = "Code avec P
     setHints((count) => count + 1);
     const bad = challenge.training.find((example) => labels[example.id] && labels[example.id] !== example.label);
     if (bad) setSelected(bad.id);
-    say("aide.train");
+    say(challenge.help ?? "aide.train");
   };
 
   const won = phase === "won";

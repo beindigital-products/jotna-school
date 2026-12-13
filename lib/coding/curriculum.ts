@@ -32,6 +32,7 @@ import { LEVEL_3 } from "./levels/n3";
 import { LEVEL_4 } from "./levels/n4";
 import { LEVEL_5 } from "./levels/n5";
 import { LEVEL_6 } from "./levels/n6";
+import { weave } from "./levels/strands";
 import { BRIDGES, type BridgeInfo } from "./levels/bridges";
 import { dailyLesson } from "./generator";
 
@@ -92,7 +93,7 @@ export interface OrderChallenge {
   /** Le bravo de Pio quand tout est rangé (défaut : le matin de Bitou). */
   bravo?: PioConsigneKey;
   /** Les images DANS LE BON ORDRE ; l'écran les mélange. */
-  items: readonly { id: string; image: string; voice: PioConsigneKey }[];
+  items: readonly { id: string; image?: string; label?: string; voice: PioConsigneKey }[];
   /**
    * Des groupes d'images dont l'ordre entre elles est libre : rien, dans la
    * vie, ne dit laquelle vient d'abord (recharger sa pile, se laver). Chaque
@@ -126,6 +127,8 @@ export interface QuizChallenge {
   choices: readonly { id: string; image?: string; label?: string; voice: PioConsigneKey }[];
   /** Un programme à lire, montré au-dessus des choix. */
   program?: readonly Block[];
+  /** Un tableau à deux entrées à lire (le fil « Données », CE2). */
+  table?: { columns: readonly string[]; rows: readonly { thing: Thing; cells: readonly (string | number)[] }[] };
   /** La bonne réponse, ou les bonnes (une question avec « OU »). */
   answer: string | readonly string[];
   /** Ce que Pio dit d'un bon choix, puis d'un autre. */
@@ -287,6 +290,8 @@ export interface TrainChallenge {
   training: readonly { id: string; image: string; features: readonly number[]; label: string; voice: PioConsigneKey }[];
   /** Les photos nouvelles, que la machine range toute seule. */
   tests: readonly { id: string; image: string; features: readonly number[]; label: string; voice: PioConsigneKey }[];
+  /** L'aide de Pio (défaut : « est-ce vraiment un chat ? »). */
+  help?: PioConsigneKey;
 }
 
 /**
@@ -334,7 +339,75 @@ export interface SortChallenge {
   weights: readonly number[];
 }
 
+/**
+ * UNE CHOSE MONTRÉE SUR UNE TUILE DES NOUVEAUX FILS : son image (le catalogue
+ * `/objets/`, obligatoire en CI) ou un émoji (dès le CP), son nom écrit, et sa
+ * phrase dite au toucher.
+ */
+export interface Thing {
+  id: string;
+  name: string;
+  image?: string;
+  emoji?: string;
+  voice: PioConsigneKey;
+}
+
+/**
+ * Ranger dans des paniers (les fils « Machines » et « IA ») : une chose à la
+ * fois, l'enfant touche le panier où elle va. `examples` : des choses déjà
+ * rangées par la machine ; l'enfant trouve sa règle et range le reste comme
+ * elle (apprendre par des exemples).
+ */
+export interface ClassifyChallenge {
+  kind: "classify";
+  id: string;
+  consigne: PioConsigneKey;
+  bins: readonly Thing[];
+  /** Chaque chose et son panier, dans l'ordre où elles arrivent. */
+  items: readonly (Thing & { bin: string })[];
+  examples?: readonly string[];
+  /** Le bravo de la fin, puis l'aide. */
+  bravo: PioConsigneKey;
+  help: PioConsigneKey;
+}
+
+/**
+ * Compter et faire un graphique (le fil « Données »).
+ * - `collect` : toucher chaque chose de la scène, elle monte dans sa colonne ;
+ * - `bars` : lire la liste des votes et monter chaque barre au bon nombre.
+ * Puis une question sur le graphique : toucher la bonne colonne.
+ */
+export interface TallyChallenge {
+  kind: "tally";
+  id: string;
+  consigne: PioConsigneKey;
+  mode: "collect" | "bars";
+  categories: readonly Thing[];
+  /** Ce qu'on voit, dans l'ordre de la scène : l'identifiant de sa colonne. */
+  items: readonly string[];
+  question: { consigne: PioConsigneKey; answer: string; right: PioConsigneKey; wrong: PioConsigneKey };
+  help: PioConsigneKey;
+}
+
+/**
+ * Le message secret (le fil « Machines », CM2) : un mot chiffré par le code
+ * de César. Chaque lettre a avancé de `shift` dans l'alphabet ; l'enfant
+ * retrouve le mot lettre par lettre, la roue des deux alphabets sous les yeux.
+ */
+export interface CipherChallenge {
+  kind: "cipher";
+  id: string;
+  consigne: PioConsigneKey;
+  /** Le mot en clair, en majuscules sans accent. */
+  plain: string;
+  shift: number;
+  bravo: PioConsigneKey;
+}
+
 export type Challenge =
+  | CipherChallenge
+  | ClassifyChallenge
+  | TallyChallenge
   | GuessChallenge
   | NetworkChallenge
   | ListChallenge
@@ -369,10 +442,13 @@ export interface Lesson {
    * - `workshop` : l'atelier libre, sans note ;
    * - `citizen` : la capsule « Citoyen du numérique » ;
    * - `bridge` : une étape de passerelle, pour un élève placé plus haut (§4) ;
-   * - `daily` : le défi du jour, fabriqué par `lib/coding/generator.ts`.
+   * - `daily` : le défi du jour, fabriqué par `lib/coding/generator.ts` ;
+   * - `strand` : une étape d'un nouveau fil (données, machines, IA), en plus du chemin.
    * L'atelier, la capsule, la passerelle et le défi du jour ne rapportent pas de boulon.
    */
-  kind: "lesson" | "guardian" | "workshop" | "citizen" | "bridge" | "daily";
+  kind: "lesson" | "guardian" | "workshop" | "citizen" | "bridge" | "daily" | "strand";
+  /** Une étape `strand` : le fil qu'elle travaille. */
+  strand?: Strand;
   /**
    * Une étape de passerelle : le pays dont elle reprend les défis (décor,
    * étoiles). Le défi du jour : le pays dont il est fait.
@@ -384,6 +460,19 @@ export interface Lesson {
   /** Pas encore jouable : l'étape se passe sans se jouer. */
   soon?: boolean;
 }
+
+/**
+ * LES NOUVEAUX FILS (programme CI–CM2, étape 2) : des étapes en plus sur le
+ * chemin, comme la capsule « Citoyen ». Elles ne bloquent rien, donnent une
+ * pile la première fois, jamais de boulon.
+ */
+export type Strand = "donnees" | "machines" | "ia";
+
+export const STRAND_LABELS: Record<Strand, string> = {
+  donnees: "Les données",
+  machines: "Les machines",
+  ia: "L'IA",
+};
 
 /** Le nom d'une étape, devant le numéro du défi : « Leçon 3 », « Le Gardien »… */
 export function lessonLabel(lesson: Lesson): string {
@@ -397,6 +486,8 @@ export function lessonLabel(lesson: Lesson): string {
       return "L'atelier";
     case "citizen":
       return "Citoyen du numérique";
+    case "strand":
+      return STRAND_LABELS[lesson.strand ?? "donnees"];
     default:
       return "Leçon";
   }
@@ -426,12 +517,12 @@ export const COUNTRIES: readonly Pick<LevelInfo, "number" | "title" | "place" | 
 ];
 
 export const LEVELS: readonly LevelInfo[] = [
-  { number: 1, title: "Bitou se réveille", place: "Le camp", grade: "CI", repair: "debout", lessons: LEVEL_1 },
-  { number: 2, title: "Le marché de Bitou", place: "Le marché", grade: "CP", repair: "bras", lessons: LEVEL_2 },
-  { number: 3, title: "Le fleuve", place: "Le fleuve", grade: "CE1", repair: "bosse", lessons: LEVEL_3 },
-  { number: 4, title: "La forêt des baobabs", place: "La forêt", grade: "CE2", repair: "couleurs", lessons: LEVEL_4 },
-  { number: 5, title: "La ville", place: "La ville", grade: "CM1", repair: "decollage", lessons: LEVEL_5 },
-  { number: 6, title: "La station des étoiles", place: "La station", grade: "CM2", repair: "coeur", lessons: LEVEL_6 },
+  { number: 1, title: "Bitou se réveille", place: "Le camp", grade: "CI", repair: "debout", lessons: weave(LEVEL_1, 1) },
+  { number: 2, title: "Le marché de Bitou", place: "Le marché", grade: "CP", repair: "bras", lessons: weave(LEVEL_2, 2) },
+  { number: 3, title: "Le fleuve", place: "Le fleuve", grade: "CE1", repair: "bosse", lessons: weave(LEVEL_3, 3) },
+  { number: 4, title: "La forêt des baobabs", place: "La forêt", grade: "CE2", repair: "couleurs", lessons: weave(LEVEL_4, 4) },
+  { number: 5, title: "La ville", place: "La ville", grade: "CM1", repair: "decollage", lessons: weave(LEVEL_5, 5) },
+  { number: 6, title: "La station des étoiles", place: "La station", grade: "CM2", repair: "coeur", lessons: weave(LEVEL_6, 6) },
 ];
 
 /** Toutes les étapes : celles des pays dans l'ordre du voyage, puis celles des passerelles. */
