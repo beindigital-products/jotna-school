@@ -465,6 +465,16 @@ const ROLE_LINK_ROWS: readonly LinkRow[] = [
     ["Conseillers", "Ils préparent ses choix"],
     ["Villages", "Les paysans y habitent"],
   ],
+  [
+    ["Roi", "Il rend la justice"],
+    ["Conseillers", "Ils parlent au nom du peuple"],
+    ["Villages", "Ils cultivent les champs"],
+  ],
+  [
+    ["Roi", "Il protège le royaume"],
+    ["Conseillers", "Ils connaissent les coutumes"],
+    ["Villages", "Ils paient le tribut"],
+  ],
 ].map((pairs): LinkRow => ({ prompt: "Relie chaque mot à ce qu'il veut dire.", pairs: pairs.map(([left, right]) => ({ left, right })), hints: ROLE_LINK_HINTS }));
 
 export function makeCe2RoleLinks(ctx: GameContext): GeneratedGame {

@@ -189,6 +189,18 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /ordures s entassent/, chain: ["Les ordures s'entassent", "Les mouches et les rats arrivent", "Les maladies se répandent"] },
   { when: /retour d une promenade/, chain: ["Enlever ses chaussures", "Se laver les pieds", "Se sécher", "Mettre des vêtements propres"] },
   { when: /nettoyer la cour/, chain: ["Prendre un balai", "Balayer la cour", "Ramasser les déchets", "Les jeter dans la poubelle"] },
+  { when: /bon repas/, chain: ["Se laver les mains", "Bien mâcher", "Avaler doucement", "Se rincer la bouche"] },
+  { when: /bouchee de pain/, chain: ["Les dents la broient", "L'œsophage la conduit", "L'estomac la brasse", "Les intestins l'absorbent"] },
+  { when: /se moucher/, chain: ["Prendre un mouchoir", "Souffler par le nez", "Jeter le mouchoir", "Se laver les mains"] },
+  { when: /court longtemps/, chain: ["On court vite", "On manque d'air", "On respire plus vite", "On reprend son souffle"] },
+  { when: /pendant une course/, chain: ["On se met à courir", "Le cœur bat plus vite", "On s'arrête", "Le cœur ralentit"] },
+  { when: /petite coupure/, chain: ["Se laver les mains", "Nettoyer la plaie", "Mettre un pansement"] },
+  { when: /casserole d eau/, chain: ["L'eau chauffe", "L'eau bout", "La vapeur s'échappe", "Il reste moins d'eau"] },
+  { when: /etapes de la pluie/, chain: ["L'eau de la mer s'évapore", "La vapeur monte et refroidit", "Les nuages se forment", "La pluie tombe"] },
+  { when: /chaise qui branle/, chain: ["Retourner la chaise", "Trouver la vis desserrée", "Serrer la vis", "Remettre la chaise debout"] },
+  { when: /coudre un bouton/, chain: ["Enfiler l'aiguille", "Placer le bouton", "Coudre plusieurs fois", "Faire un nœud"] },
+  { when: /laver un fruit/, chain: ["Remplir une bassine d'eau propre", "Tremper le fruit", "Frotter le fruit", "Rincer le fruit"] },
+  { when: /eau de boisson/, chain: ["Laver le canari", "Remplir avec de l'eau propre", "Fermer avec un couvercle", "Puiser avec un gobelet propre"] },
 ];
 
 const PAIRS: [string, string][] = [
@@ -304,6 +316,18 @@ const PAIRS: [string, string][] = [
   ["Insalubrité", "Ordures et eaux sales partout"],
   ["Propreté", "Protège la santé"],
   ["Promiscuité", "Trop de monde dans un petit espace"],
+  ["Incisives", "Coupent"], ["Canines", "Déchirent"], ["Molaires", "Écrasent"],
+  ["Riz", "Énergie"], ["Poisson", "Protéines"], ["Mangue", "Vitamines"],
+  ["Forêt", "Air pur"], ["Cuisine enfumée", "Air chargé de fumée"], ["Route poussiéreuse", "Air plein de poussière"],
+  ["Ne pas fumer", "Poumons"], ["Tousser dans son coude", "Autres personnes"], ["Ouvrir les fenêtres", "Air de la classe"],
+  ["Dormir", "Lent"], ["Marcher", "Moyen"], ["Courir", "Rapide"],
+  ["Faire du sport", "Muscle le cœur"], ["Manger moins salé", "Protège les vaisseaux"], ["Dormir assez", "Repose le cœur"],
+  ["Glaçon", "Il fond"], ["Flaque d'eau", "Elle s'évapore"], ["Beurre", "Il ramollit"],
+  ["Solide", "Glace"], ["Liquide", "Eau du puits"], ["Gaz", "Vapeur"],
+  ["Tournevis", "Serrer une vis"], ["Marteau", "Enfoncer un clou"], ["Pince", "Tenir un fil"],
+  ["Pieds", "Tiennent la chaise"], ["Dossier", "Soutient le dos"], ["Assise", "Sert à s'asseoir"],
+  ["Peigne", "Coiffer ses cheveux"], ["Coupe-ongles", "Couper ses ongles"], ["Serviette", "Se sécher"],
+  ["Cuisine", "Couvrir les plats"], ["Toilettes", "Tirer la chasse"], ["Cour", "Balayer"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

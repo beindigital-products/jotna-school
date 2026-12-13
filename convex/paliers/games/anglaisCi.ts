@@ -796,6 +796,7 @@ export function makeMeetingOrder(ctx: GameContext): GeneratedGame {
     "salut-rencontre",
     () => {
       const name = pickFresh(ctx, NAMES, (n) => `prenom:${n}`);
+      // Les paroles restent celles des sons embarqués (`lib/voice-static/manifest.ts`) : seul le prénom change.
       const sequence = ["Hello!", `I am ${name}.`, "Goodbye!"];
       return {
         type: "order",

@@ -471,11 +471,14 @@ export function makeCe2EnWeatherGap(ctx: GameContext): GeneratedGame {
   return gapLine(ctx, "ce2-en-weather-trou", WEATHER_CONCEPT, WEATHER_GAPS, 2, 2);
 }
 
-const WEATHER_ORDERS: readonly Steps[] = WEATHERS.map((item) => ({
-  prompt: `Remets les mots dans l'ordre pour dire « ${item.phrase} ».`,
-  sequence: ["It", "is", `${item.en}.`],
-  hints: ["Une phrase commence par une majuscule.", "Dis la phrase en français, puis cherche chaque mot anglais.", "Le dernier mot finit la phrase."],
-}));
+const WEATHER_ORDER_HINTS: Hints = ["Une phrase commence par une majuscule.", "Dis la phrase en français, puis cherche chaque mot anglais.", "Le dernier mot finit la phrase."];
+/** Pour chaque temps : « It is hot. », puis « Today it is hot. » ; les trois premiers temps au premier palier, les trois autres au second. */
+const WEATHER_ORDERS: readonly Steps[] = [0, 1].flatMap((band) =>
+  WEATHERS.slice(band * 3, band * 3 + 3).flatMap((item) => [
+    { prompt: `Remets les mots dans l'ordre pour dire « ${item.phrase} ».`, sequence: ["It", "is", `${item.en}.`], hints: WEATHER_ORDER_HINTS },
+    { prompt: `Range les mots pour dire « ${item.phrase.slice(0, -1)} aujourd'hui. ».`, sequence: ["Today", "it", "is", `${item.en}.`], hints: WEATHER_ORDER_HINTS },
+  ]),
+);
 
 /** « Remets les mots dans l'ordre pour dire « Il fait chaud. ». » : It is hot. */
 export function makeCe2EnWeatherOrder(ctx: GameContext): GeneratedGame {

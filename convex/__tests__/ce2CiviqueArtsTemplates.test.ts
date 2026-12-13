@@ -283,6 +283,9 @@ const PAIX_ORDRE_T: [string, string[]][] = [
   ["Mets ces étapes dans l'ordre du temps pour faire la paix.", ["On dit qu'on regrette", "On demande pardon", "On se serre la main"]],
   ["Mets ces événements dans l'ordre du temps.", ["Deux amis se disputent", "Un camarade vient les écouter", "Les deux amis font la paix"]],
   ["Mets ces événements dans l'ordre du temps.", ["Un enfant se moque d'un autre", "Un camarade lui dit d'arrêter", "Il présente ses excuses"]],
+  ["Mets ces étapes dans l'ordre du temps pour partager un jouet.", ["Deux enfants veulent le même jouet", "Ils décident de jouer chacun à son tour", "Ils jouent ensemble sans se fâcher"]],
+  ["Mets ces événements dans l'ordre du temps.", ["Un ballon casse une vitre", "Le joueur va voir le voisin", "Il propose de réparer"]],
+  ["Mets ces étapes dans l'ordre du temps pour régler un désaccord en classe.", ["Chacun explique son avis", "Le maître écoute les deux", "On choisit ensemble"]],
 ];
 const PAIX_TROU_T: [string, string, string[]][] = [
   ["Le dialogue, c'est se ___ pour se comprendre.", "parler", ["battre", "cacher"]],
@@ -335,6 +338,9 @@ const VALEUR_DEFINITION_T: [string, string, string[]][] = [
 const VALEUR_ORDRE_T: [string, string[]][] = [
   ["Mets ces gestes dans l'ordre du temps pour rendre un objet trouvé.", ["On trouve un objet", "On cherche à qui il est", "On le rend à son propriétaire"]],
   ["Mets ces étapes dans l'ordre du temps pour aider un voisin.", ["On apprend que le voisin est malade", "On va chez lui", "On l'aide"]],
+  ["Mets ces étapes dans l'ordre du temps après une bêtise.", ["On casse un verre", "On le dit à maman", "On ramasse les morceaux avec elle"]],
+  ["Mets ces gestes dans l'ordre du temps pour partager le repas.", ["On se lave les mains", "On s'assoit autour du bol", "On mange devant soi"]],
+  ["Mets ces étapes dans l'ordre du temps pour finir un travail.", ["On reçoit un devoir", "On travaille avec soin", "On le rend à l'heure"]],
   ["Mets ces gestes dans l'ordre du temps pour accueillir un invité.", ["On salue l'invité", "On lui offre à boire", "On partage le repas"]],
   ["Mets ces étapes dans l'ordre du temps.", ["On fait une promesse", "On pense à la tenir", "On fait ce qu'on a promis"]],
 ];
@@ -401,6 +407,9 @@ const COMMUN_ORDRE_T: [string, string[]][] = [
   ["Mets ces gestes dans l'ordre du temps pour nettoyer le puits.", ["On prend des seaux et des balais", "On enlève les déchets", "On rince le bord du puits"]],
   ["Mets ces gestes dans l'ordre du temps pour bien utiliser le terrain de sport.", ["On attend son tour", "On joue", "On range le ballon"]],
   ["Mets ces événements dans l'ordre du temps.", ["Un nouvel habitant arrive", "On lui explique les règles", "Il les respecte avec les autres"]],
+  ["Mets ces gestes dans l'ordre du temps pour planter un arbre au quartier.", ["On creuse un trou", "On met le jeune arbre", "On arrose chaque jour"]],
+  ["Mets ces gestes dans l'ordre du temps pour la journée de nettoyage.", ["On se retrouve sur la place", "On ramasse les déchets", "On les met dans la charrette"]],
+  ["Mets ces événements dans l'ordre du temps.", ["Le chef de quartier appelle une réunion", "Les habitants donnent leur avis", "On décide ensemble"]],
 ];
 const COMMUN_TROU_T: [string, string, string[]][] = [
   ["Sur le terrain de sport, on joue chacun son ___.", "tour", ["champ", "prix"]],
@@ -483,6 +492,8 @@ const HYMNE_ORDRE_T: [string, string[]][] = [
   ["Mets ces gestes dans l'ordre du temps au lever des couleurs.", ["Les élèves se rangent", "On se tient droit", "On chante l'hymne"]],
   ["Mets ces étapes dans l'ordre du temps pour accompagner un chant.", ["On apprend le chant", "On choisit des gestes et un instrument", "On répète ensemble", "On chante avec l'accompagnement"]],
   ["Mets ces étapes dans l'ordre du temps pour apprendre un chant.", ["On écoute le chant", "On le chante phrase par phrase", "On le chante en entier"]],
+  ["Mets ces étapes dans l'ordre du temps pour fabriquer un tam-tam.", ["Trouver un tronc creux", "Tendre une peau dessus", "Attacher la peau avec des cordes", "Jouer un rythme"]],
+  ["Mets ces gestes dans l'ordre du temps pour chanter en groupe.", ["Se mettre en rang", "Écouter la note de départ", "Chanter ensemble", "Saluer à la fin"]],
 ];
 const HYMNE_TROU_T: [string, string, string[]][] = [
   ["On peut accompagner un chant avec des gestes et des ___.", "instruments", ["cahiers", "cailloux"]],
@@ -547,6 +558,8 @@ const THEATRE_ORDRE_T: [string, string[]][] = [
   ["Mets ces événements dans l'ordre du temps.", ["Le vendeur installe ses mangues", "Le client demande le prix", "Ils discutent et se mettent d'accord", "Le client paie et repart"]],
   ["Mets ces événements dans l'ordre du temps.", ["Un malade arrive", "L'infirmière l'examine", "Elle lui donne un médicament"]],
   ["Mets ces étapes dans l'ordre du temps pour préparer une saynète.", ["Choisir le sujet", "Écrire les répliques", "Répéter la scène", "Jouer devant le public"]],
+  ["Mets ces étapes dans l'ordre du temps pour fabriquer un masque.", ["Découper un carton", "Percer les trous des yeux", "Peindre le masque", "Attacher un élastique"]],
+  ["Mets ces événements dans l'ordre du temps.", ["Le maître appelle les élèves", "Les élèves répondent présent", "La leçon commence"]],
 ];
 const THEATRE_TROU_T: [string, string, string[]][] = [
   ["Avant le spectacle, on doit ___ la scène.", "répéter", ["oublier", "vendre"]],
