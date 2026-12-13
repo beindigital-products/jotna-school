@@ -182,7 +182,7 @@ export function makeCalcGap(ctx: GameContext): GeneratedGame {
 
 /**
  * Les étapes d'un calcul posé, chacune dans un seul ordre : poser une addition, l'addition avec retenue, la soustraction avec emprunt. Il y en a
- * trois parce que le CP a trois paliers : chacun prend la sienne (`pickForLevel`, un tiers de la liste). Avec deux suites seulement, le dernier
+ * six parce que le CP a trois paliers : chacun prend deux suites (`pickForLevel`, un tiers de la liste). Avec deux suites seulement, le dernier
  * palier reprenait celle d'un autre à chaque fois.
  */
 export const CALC_STEPS: readonly { prompt: string; steps: readonly string[] }[] = [
@@ -196,12 +196,24 @@ export const CALC_STEPS: readonly { prompt: string; steps: readonly string[] }[]
     ],
   },
   {
+    prompt: "Mets dans le bon ordre les étapes pour vérifier une addition.",
+    steps: ["Je relis le calcul.", "Je refais le calcul.", "Je compare les deux résultats."],
+  },
+  {
     prompt: "Mets dans le bon ordre les étapes d'une addition avec retenue.",
     steps: ["J'additionne les unités.", "J'écris les unités et je retiens une dizaine.", "J'additionne les dizaines avec la retenue."],
   },
   {
+    prompt: "Mets dans le bon ordre les étapes pour poser une soustraction.",
+    steps: ["J'écris le plus grand nombre en haut.", "J'écris le plus petit nombre en dessous.", "Je trace un trait sous les nombres.", "J'enlève en commençant par les unités."],
+  },
+  {
     prompt: "Mets dans le bon ordre les étapes d'une soustraction avec emprunt.",
     steps: ["Je regarde les unités.", "J'emprunte une dizaine pour avoir plus d'unités.", "J'enlève les unités.", "J'enlève les dizaines qui restent."],
+  },
+  {
+    prompt: "Mets dans le bon ordre les étapes pour ajouter trois nombres.",
+    steps: ["J'additionne deux des nombres.", "J'ajoute le dernier nombre.", "J'écris le résultat."],
   },
 ];
 

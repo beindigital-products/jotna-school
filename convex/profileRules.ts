@@ -21,6 +21,8 @@ export type ProfileUpdateFields = {
   name?: string;
   avatar?: string;
   receiveReports?: boolean;
+  /** Le résumé du dimanche (`weeklyRules.wantsWeeklySummary`). */
+  receiveWeeklySummary?: boolean;
   /** Visite guidée terminée OU passée : elle ne revient plus. */
   dashboardTourDone?: boolean;
 };
@@ -84,12 +86,16 @@ export function decideProfileUpdate(
 
   if (
     fields.receiveReports !== undefined ||
+    fields.receiveWeeklySummary !== undefined ||
     fields.dashboardTourDone !== undefined
   ) {
     patch.preferences = {
       ...objectPreferences(currentPreferences),
       ...(fields.receiveReports !== undefined
         ? { receiveReports: fields.receiveReports }
+        : {}),
+      ...(fields.receiveWeeklySummary !== undefined
+        ? { receiveWeeklySummary: fields.receiveWeeklySummary }
         : {}),
       ...(fields.dashboardTourDone !== undefined
         ? { dashboardTourDone: fields.dashboardTourDone }

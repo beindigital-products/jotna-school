@@ -38,7 +38,9 @@ describe("les paramètres du parent", () => {
     rerender(<ParentSettingsPage />);
 
     expect((screen.getByLabelText(/nom/i) as HTMLInputElement).value).toBe("Awa Diallo");
-    expect(screen.getByRole("switch").getAttribute("aria-checked")).toBe("false");
+    const [weekly, reports] = screen.getAllByRole("switch");
+    expect(weekly.getAttribute("aria-checked")).toBe("true");
+    expect(reports.getAttribute("aria-checked")).toBe("false");
   });
 
   it("reprennent aussi un profil déjà en cache", () => {

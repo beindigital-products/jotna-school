@@ -77,6 +77,8 @@ const ROS_QCM = questionRows("ar-cm2-rosaces", [ROS_MOTS]);
 const ROS_ECRIRE = writeRows("ar-cm2-rosaces", [ROS_MOTS]);
 
 const ROS_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes pour faire un motif de tissu, de la première à la dernière.", ["Choisir un motif", "Le dessiner sur un papier", "Le reproduire sur le tissu", "Peindre le motif"], "ros-ordre:tissu"),
+  order("Range les étapes pour tracer un cercle au compas, de la première à la dernière.", ["Écarter le compas", "Piquer la pointe", "Tourner le compas", "Lever le compas"], "ros-ordre:cercle"),
   order("Range les étapes pour tracer une rosace au compas, de la première à la dernière.", ["Tracer un cercle au compas", "Piquer sur le cercle et tracer un arc", "Recommencer tout autour du cercle", "Colorier les pétales"], "ros-ordre:compas"),
   order("Range les étapes pour tracer une rosace au compas, de la première à la dernière.", ["Tracer un cercle au compas", "Piquer sur le cercle et tracer un arc", "Recommencer tout autour du cercle"], "ros-ordre:sans-couleur"),
   order("Range les étapes pour tracer une rosace au compas, de la première à la dernière.", ["Tracer un cercle au compas", "Piquer sur le cercle et tracer un arc", "Colorier les pétales"], "ros-ordre:sans-tour"),
@@ -190,6 +192,8 @@ const OBS_QCM = questionRows("ar-cm2-observer", [OBS_MOTS, OBS_IMAGE]);
 const OBS_TROU = gapRows("ar-cm2-observer", [OBS_MOTS]);
 
 const OBS_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes pour peindre un paysage, de la première à la dernière.", ["Observer le paysage", "Dessiner au crayon", "Peindre le ciel", "Peindre les détails"], "obs-ordre:paysage"),
+  order("Range les étapes pour faire un portrait, de la première à la dernière.", ["Faire asseoir le modèle", "Tracer la forme du visage", "Placer les yeux et la bouche", "Colorier le portrait"], "obs-ordre:portrait"),
   order("Range les étapes pour dessiner un objet réel, de la première à la dernière.", ["Observer le modèle", "Tracer les grandes formes", "Ajouter les détails", "Colorier le dessin"], "obs-ordre:observation"),
   order("Range les étapes pour dessiner un objet réel, de la première à la dernière.", ["Observer le modèle", "Tracer les grandes formes", "Ajouter les détails"], "obs-ordre:sans-couleur"),
   order("Range les étapes pour dessiner un objet réel, de la première à la dernière.", ["Observer le modèle", "Tracer les grandes formes", "Colorier le dessin"], "obs-ordre:sans-details"),
@@ -199,6 +203,8 @@ const OBS_ORDRE: readonly OrderRow[] = [
 ];
 
 const OBS_RELIER: readonly LinkRow[] = [
+  link("Relie chaque outil à son usage.", [["Crayon", "Tracer"], ["Gomme", "Effacer"], ["Pinceau", "Peindre"]]),
+  link("Relie chaque couleur à son mélange.", [["Vert", "Bleu et jaune"], ["Orange", "Rouge et jaune"], ["Violet", "Rouge et bleu"]]),
   link("Relie chaque mot à son sens.", [["Dessin d'observation", "Regarder un objet réel"], ["Dessin d'imitation", "Copier un dessin"], ["Illustration", "Image d'un texte"], ["Illustrateur", "Dessine les images d'un livre"]]),
   link("Relie chaque mot à son sens.", [["Dessin d'observation", "Regarder un objet réel"], ["Dessin d'imitation", "Copier un dessin"], ["Illustration", "Image d'un texte"]]),
   link("Relie chaque mot à son sens.", [["Dessin d'imitation", "Copier un dessin"], ["Illustration", "Image d'un texte"], ["Illustrateur", "Dessine les images d'un livre"]]),
@@ -337,6 +343,8 @@ const VEN_TROU = gapRows("ar-cm2-vent", VEN_POOLS);
 const VEN_ECRIRE = writeRows("ar-cm2-vent", VEN_POOLS);
 
 const VEN_RELIER: readonly LinkRow[] = [
+  link("Relie chaque instrument à sa façon de jouer.", [["Kora", "On pince les cordes"], ["Djembé", "On frappe la peau"], ["Flûte", "On souffle"]]),
+  link("Relie chaque instrument à sa matière.", [["Kora", "Calebasse"], ["Balafon", "Lames de bois"], ["Djembé", "Peau de chèvre"]]),
   link("Relie chaque instrument à ce qui le distingue.", [["Flûte peule", "Instrument des bergers peuls"], ["Trompette", "Trois pistons"], ["Saxophone", "Une anche qui vibre"], ["Clairon", "Appels militaires"]]),
   link("Relie chaque instrument à sa famille.", [["Kora", "Instrument à cordes"], ["Djembé", "Instrument à percussion"], ["Flûte peule", "Instrument à vent"]]),
   link("Relie chaque instrument à sa famille.", [["Trompette", "Instrument à vent"], ["Xalam", "Instrument à cordes"], ["Tama", "Instrument à percussion"]]),
@@ -420,6 +428,8 @@ const CHA_QCM = questionRows("ar-cm2-chanter", [CHA_MOTS]);
 const CHA_TROU = gapRows("ar-cm2-chanter", [CHA_MOTS]);
 
 const CHA_RELIER: readonly LinkRow[] = [
+  link("Relie chaque nuance à sa façon de chanter.", [["Forte", "Chanter fort"], ["Piano", "Chanter doucement"], ["Crescendo", "Chanter de plus en plus fort"]]),
+  link("Relie chaque chant à son occasion.", [["Hymne national", "Lever des couleurs"], ["Berceuse", "Endormir un bébé"], ["Chant de lutte", "Encourager les lutteurs"]]),
   link("Relie chaque mot à son sens.", [["Nuance", "Fort ou doux"], ["Rythme", "Sons longs et courts"], ["Mélodie", "Suite de notes"], ["Accompagnement", "Soutient le chant"]]),
   link("Relie chaque mot à son sens.", [["Nuance", "Fort ou doux"], ["Rythme", "Sons longs et courts"], ["Mélodie", "Suite de notes"]]),
   link("Relie chaque mot à son sens.", [["Rythme", "Sons longs et courts"], ["Mélodie", "Suite de notes"], ["Accompagnement", "Soutient le chant"]]),
@@ -562,6 +572,8 @@ const MES_TROU = gapRows("ar-cm2-mise-en-scene", MES_POOLS);
 const MES_ECRIRE = writeRows("ar-cm2-mise-en-scene", MES_POOLS);
 
 const MES_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes pour fabriquer un costume, de la première à la dernière.", ["Choisir le personnage", "Trouver les tissus", "Coudre le costume", "Essayer le costume"], "mes-ordre:costume"),
+  order("Range les étapes pour monter un décor, de la première à la dernière.", ["Lire la pièce", "Dessiner le décor", "Peindre les panneaux", "Installer le décor sur scène"], "mes-ordre:decor"),
   order("Range les étapes pour préparer un spectacle, de la première à la dernière.", ["Choisir l'histoire", "Distribuer les rôles", "Répéter la pièce", "Jouer devant le public"], "mes-ordre:spectacle"),
   order("Range les étapes pour préparer un spectacle, de la première à la dernière.", ["Distribuer les rôles", "Répéter la pièce", "Jouer devant le public"], "mes-ordre:sans-histoire"),
   order("Range les étapes pour préparer un spectacle, de la première à la dernière.", ["Choisir l'histoire", "Répéter la pièce", "Jouer devant le public"], "mes-ordre:sans-roles"),
@@ -571,6 +583,8 @@ const MES_ORDRE: readonly OrderRow[] = [
 ];
 
 const MES_RELIER: readonly LinkRow[] = [
+  link("Relie chaque lieu du théâtre à son rôle.", [["Scène", "Les comédiens jouent"], ["Coulisses", "Les comédiens attendent"], ["Salle", "Le public regarde"]]),
+  link("Relie chaque métier du spectacle à sa tâche.", [["Costumier", "Fabrique les costumes"], ["Éclairagiste", "Règle les lumières"], ["Souffleur", "Aide à retrouver le texte"]]),
   link("Relie chaque mot à son sens.", [["Décor", "Montre le lieu de l'histoire"], ["Costume", "Vêtement du personnage"], ["Metteur en scène", "Dirige les comédiens"], ["Comédien", "Joue un personnage"]]),
   link("Relie chaque mot à son sens.", [["Décor", "Montre le lieu de l'histoire"], ["Costume", "Vêtement du personnage"], ["Spectateur", "Regarde le spectacle"]]),
   link("Relie chaque mot à son sens.", [["Metteur en scène", "Dirige les comédiens"], ["Comédien", "Joue un personnage"], ["Spectateur", "Regarde le spectacle"]]),

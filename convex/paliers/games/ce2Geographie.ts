@@ -483,9 +483,13 @@ const REGION_WRITE_ROWS: readonly WriteRow[] = [
   { prompt: "Quelle région est la plus grande du pays ? Écris le mot.", accepted: ["Tambacounda"], hints: hints("Lis bien la question.", "Elle est à l'est, loin de l'océan.", "Le mot commence par la lettre T.") },
   { prompt: "Quelle région est la plus petite du pays ? Écris le mot.", accepted: ["Dakar"], hints: hints("Lis bien la question.", "Elle est au bord de l'océan, sur une presqu'île.", "Le mot commence par la lettre D.") },
   { prompt: "Combien de régions compte le Sénégal ? Écris le nombre.", accepted: ["14", "quatorze"], hints: hints("Lis bien la question.", "Compte les régions de la carte, une par une.", "C'est un nombre entre dix et vingt.") },
+  { prompt: "Quel grand fleuve coule au nord du pays, vers Saint-Louis ? Écris le mot.", accepted: ["Sénégal", "le Sénégal", "fleuve Sénégal", "le fleuve Sénégal", "Senegal"], hints: hints("Lis bien la question.", "Il marque la frontière avec la Mauritanie.", "Il porte le même nom que notre pays.") },
+  { prompt: "Comment s'appelle la grande région verte du sud du pays ? Écris le mot.", accepted: ["Casamance", "la Casamance"], hints: hints("Lis bien la question.", "Il y pleut beaucoup et on y cultive le riz.", "Le mot commence par la lettre C.") },
+  { prompt: "Quelle ville du nord fut la première capitale du Sénégal ? Écris le mot.", accepted: ["Saint-Louis", "Saint Louis", "St-Louis", "Saint-louis"], hints: hints("Lis bien la question.", "Elle est au bord du fleuve, près de l'océan.", "Le mot commence par la lettre S.") },
+  { prompt: "Quel océan borde le Sénégal à l'ouest ? Écris le mot.", accepted: ["Atlantique", "l'Atlantique", "océan Atlantique", "l'océan Atlantique"], hints: hints("Lis bien la question.", "Il s'étend jusqu'à l'Amérique.", "Le mot commence par la lettre A.") },
 ];
 
-tag(REGION_WRITE_ROWS, (_, index) => ["region:Dakar", "region:Tambacounda", "region:Dakar", undefined][index]);
+tag(REGION_WRITE_ROWS, (_, index) => ["region:Dakar", "region:Tambacounda", "region:Dakar", undefined, undefined, undefined, undefined, undefined][index]);
 
 export function makeCe2RegionWrite(ctx: GameContext): GeneratedGame {
   return ce2Write(ctx, "ce2-region-ecrire", "écrire un fait sur les régions du Sénégal", REGION_WRITE_ROWS);
@@ -571,8 +575,8 @@ export function makeCe2ProductQuestion(ctx: GameContext): GeneratedGame {
 }
 
 /** Les lieux et leur activité : deux lieux de pêche, deux lieux de tourisme, les Niayes pour les légumes. */
-const PLACE_LINK_ROWS: readonly LinkRow[] = ["Kayar", "Joal"].flatMap((fishing) =>
-  ["Saly", "Cap Skirring"].map(
+const PLACE_LINK_ROWS: readonly LinkRow[] = ["Kayar", "Joal", "Mbour"].flatMap((fishing) =>
+  ["Saly", "Cap Skirring", "Somone"].map(
     (tourism): LinkRow => ({
       prompt: "Relie chaque lieu à ce qu'on y fait le plus.",
       pairs: [

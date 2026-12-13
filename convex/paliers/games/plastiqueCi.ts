@@ -43,7 +43,7 @@
 import { fresh, pickFresh, randomInt, shuffle, takeFresh, type GameContext, type GeneratedGame } from "./shared";
 import { linkKey } from "./anglais";
 import { byLevel, choiceGame, gapGame, itemsKey, linkGame, orderGame, sortGame, type Gap } from "./ciTiles";
-import { variantsForLevel } from "./tableaux";
+import { pickForLevel, variantsForLevel } from "./tableaux";
 
 // ===========================================================================
 // LES COULEURS (ar-ci-couleurs)
@@ -214,47 +214,50 @@ export function makeTeinteSort(ctx: GameContext): GeneratedGame {
 /** Un ordre de couleurs qui n'a qu'une suite juste. */
 export type ColourOrder = { prompt: string; steps: readonly Colour[]; hints: [string, string, string] };
 
-/** Un ordre par niveau : le drapeau du Sénégal, le feu, l'arc-en-ciel. */
-export const COLOUR_ORDERS: readonly [ColourOrder, ColourOrder, ColourOrder] = [
-  {
-    prompt: "Mets les couleurs du drapeau du Sénégal dans l'ordre, de gauche à droite.",
-    steps: ["vert", "jaune", "rouge"],
-    hints: [
-      "Pense au drapeau du Sénégal, celui de l'école.",
-      "La bande de gauche a la couleur des feuilles.",
-      "La bande du milieu a la couleur du soleil, celle de droite la couleur de la tomate.",
-    ],
-  },
-  {
-    prompt: "Mets dans l'ordre les lumières du feu, de haut en bas.",
-    steps: ["rouge", "jaune", "vert"],
-    hints: [
-      "Pense à un feu que tu vois dans la rue.",
-      "La lumière du haut dit aux voitures de s'arrêter.",
-      "La lumière du bas dit aux voitures de passer, celle du milieu leur dit d'attendre.",
-    ],
-  },
-  {
-    prompt: "Mets ces couleurs de l'arc-en-ciel en partant du haut.",
-    steps: ["rouge", "orange", "jaune", "vert"],
-    hints: [
-      "Pense à un arc-en-ciel après la pluie.",
-      "Tout en haut, la bande a la couleur de la tomate, puis vient celle de la carotte.",
-      "Ensuite viennent la bande du soleil, puis celle des feuilles.",
-    ],
-  },
+const FLAG_HINTS: [string, string, string] = [
+  "Pense au drapeau du Sénégal, celui de l'école.",
+  "La bande de gauche a la couleur des feuilles.",
+  "La bande du milieu a la couleur du soleil, celle de droite la couleur de la tomate.",
+];
+const LIGHT_HINTS: [string, string, string] = [
+  "Pense à un feu que tu vois dans la rue.",
+  "La lumière du haut dit aux voitures de s'arrêter.",
+  "La lumière du bas dit aux voitures de passer, celle du milieu leur dit d'attendre.",
+];
+const RAINBOW_HINTS: [string, string, string] = [
+  "Pense à un arc-en-ciel après la pluie.",
+  "Tout en haut, la bande a la couleur de la tomate, puis vient celle de la carotte, puis celle du soleil.",
+  "Après le soleil viennent les feuilles, puis le ciel, puis le violet tout en bas.",
+];
+const RAINBOW_3 = "Mets ces trois couleurs de l'arc-en-ciel en partant du haut.";
+const RAINBOW_4 = "Mets ces quatre couleurs de l'arc-en-ciel en partant du haut.";
+
+/**
+ * Trois ordres par niveau, chaque tiers pour son palier : au premier le drapeau et le feu, au deuxième trois bandes de l'arc-en-ciel,
+ * au troisième quatre bandes.
+ */
+export const COLOUR_ORDERS: readonly ColourOrder[] = [
+  { prompt: "Mets les couleurs du drapeau du Sénégal dans l'ordre, de gauche à droite.", steps: ["vert", "jaune", "rouge"], hints: FLAG_HINTS },
+  { prompt: "Mets dans l'ordre les lumières du feu, de haut en bas.", steps: ["rouge", "jaune", "vert"], hints: LIGHT_HINTS },
+  { prompt: "Mets dans l'ordre les lumières du feu, de bas en haut.", steps: ["vert", "jaune", "rouge"], hints: LIGHT_HINTS },
+  { prompt: RAINBOW_3, steps: ["rouge", "orange", "jaune"], hints: RAINBOW_HINTS },
+  { prompt: RAINBOW_3, steps: ["orange", "jaune", "vert"], hints: RAINBOW_HINTS },
+  { prompt: RAINBOW_3, steps: ["jaune", "vert", "bleu"], hints: RAINBOW_HINTS },
+  { prompt: RAINBOW_4, steps: ["rouge", "orange", "jaune", "vert"], hints: RAINBOW_HINTS },
+  { prompt: RAINBOW_4, steps: ["orange", "jaune", "vert", "bleu"], hints: RAINBOW_HINTS },
+  { prompt: RAINBOW_4, steps: ["jaune", "vert", "bleu", "violet"], hints: RAINBOW_HINTS },
 ];
 
-/** « Mets les couleurs du drapeau dans l'ordre. » : une suite par niveau, trois ou quatre couleurs. */
+/** « Mets les couleurs du drapeau dans l'ordre. » : trois suites par niveau, trois ou quatre couleurs. */
 export function makeTeinteOrder(ctx: GameContext): GeneratedGame {
   return fresh(
     ctx,
     "teinte-ordre",
     () => {
-      const order = byLevel(ctx.level, COLOUR_ORDERS[0], COLOUR_ORDERS[1], COLOUR_ORDERS[2]);
+      const order = pickForLevel(ctx, COLOUR_ORDERS, (row) => `teinte-ordre:${row.prompt}:${row.steps.join(",")}`);
       return orderGame("teinte-ordre", ctx, order.prompt, order.steps.map((colour) => COLOUR_TILES[colour]), COULEURS_CONCEPT, [...order.hints]);
     },
-    (game) => String(game.prompt),
+    (game) => `${game.prompt}|${String(game.answerKey)}`,
   );
 }
 

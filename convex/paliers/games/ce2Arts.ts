@@ -304,6 +304,8 @@ const ANTHEM_ORDER_ROWS: readonly OrderRow[] = [
   ordr("Mets ces gestes dans l'ordre du temps au lever des couleurs.", ["Les élèves se rangent", "On se tient droit", "On chante l'hymne"], hints("Il faut d'abord se mettre en place.", "Ensuite on adopte une bonne posture.", "Le chant vient à la fin."), "hymne:quand"),
   ordr("Mets ces étapes dans l'ordre du temps pour accompagner un chant.", ["On apprend le chant", "On choisit des gestes et un instrument", "On répète ensemble", "On chante avec l'accompagnement"], hints("Il faut d'abord se familiariser un peu.", "Ensuite on prépare de quoi embellir.", "Le résultat se montre à la fin."), "hymne:accompagner"),
   ordr("Mets ces étapes dans l'ordre du temps pour apprendre un chant.", ["On écoute le chant", "On le chante phrase par phrase", "On le chante en entier"], hints("Il faut d'abord l'entendre.", "On avance par petits morceaux.", "Le résultat final vient à la fin."), "hymne:chanter"),
+  ordr("Mets ces étapes dans l'ordre du temps pour fabriquer un tam-tam.", ["Trouver un tronc creux", "Tendre une peau dessus", "Attacher la peau avec des cordes", "Jouer un rythme"], hints("Tout commence par le corps de l'instrument.", "Ensuite on couvre l'ouverture.", "La musique vient à la fin."), "hymne:chanter"),
+  ordr("Mets ces gestes dans l'ordre du temps pour chanter en groupe.", ["Se mettre en rang", "Écouter la note de départ", "Chanter ensemble", "Saluer à la fin"], hints("On se place d'abord.", "Le maître donne le ton.", "On remercie le public en dernier."), "hymne:chanter"),
 ];
 
 const ANTHEM_GAP_ROWS: readonly GapRow[] = inFactOrder(
@@ -441,6 +443,8 @@ const STAGE_ORDER_ROWS: readonly OrderRow[] = [
   ordr("Mets ces étapes dans l'ordre du temps.", ["Distribuer les rôles", "Apprendre ses répliques", "Répéter ensemble", "Jouer la saynète"], hints("Chacun reçoit d'abord son personnage.", "Il faut connaître ses mots.", "Le spectacle vient après l'entraînement."), "mot:répéter"),
   ordr("Mets ces événements dans l'ordre du temps.", ["Le vendeur installe ses mangues", "Le client demande le prix", "Ils discutent et se mettent d'accord", "Le client paie et repart"], hints("Tout commence par l'installation de l'étal.", "L'acheteur pose une question.", "La vente se termine par un paiement."), "scène:marché"),
   ordr("Mets ces événements dans l'ordre du temps.", ["Un malade arrive", "L'infirmière l'examine", "Elle lui donne un médicament"], hints("Tout commence par l'arrivée de quelqu'un.", "L'examen vient avant les soins.", "Les soins se terminent par un remède."), "scène:dispensaire"),
+  ordr("Mets ces étapes dans l'ordre du temps pour fabriquer un masque.", ["Découper un carton", "Percer les trous des yeux", "Peindre le masque", "Attacher un élastique"], hints("Tout commence par la forme.", "Il faut pouvoir voir à travers.", "On le décore avant de le porter."), "mot:saynète"),
+  ordr("Mets ces événements dans l'ordre du temps.", ["Le maître appelle les élèves", "Les élèves répondent présent", "La leçon commence"], hints("Tout débute par un nom dit à voix haute.", "Chacun signale qu'il est là.", "Le travail démarre ensuite."), "mot:répéter"),
 ];
 
 const STAGE_GAP_ROWS: readonly GapRow[] = inFactOrder(
