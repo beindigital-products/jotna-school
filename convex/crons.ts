@@ -110,4 +110,13 @@ crons.cron(
   {},
 );
 
+// Le résumé de la semaine aux parents, le dimanche à 18 h UTC (18 h à Dakar) :
+// l'heure où une famille regarde sa semaine et prépare la suivante.
+crons.cron(
+  "weekly parent summary",
+  "0 18 * * 0",
+  internal.weeklyEmail.start,
+  {},
+);
+
 export default crons;

@@ -808,6 +808,36 @@ export const TOOL_SEQUENCES: readonly Sequence[] = [
       ["💦", "Je lave le mortier et le pilon"],
     ],
   },
+  {
+    id: "sq-ou-seau",
+    fact: "seau",
+    prompt: "Mets les gestes dans l'ordre pour remplir le seau.",
+    steps: [
+      ["🚰", "Je remplis le seau au robinet"],
+      ["💪", "Je porte le seau à deux mains"],
+      ["💧", "Je verse l'eau dans la bassine"],
+    ],
+  },
+  {
+    id: "sq-ou-donner-ciseaux",
+    fact: "ciseaux",
+    prompt: "Mets les gestes dans l'ordre pour donner les ciseaux à un ami.",
+    steps: [
+      ["🤲", "Je ferme bien les ciseaux"],
+      ["👉", "Je tiens les lames dans ma main"],
+      ["🤝", "Je tends la poignée à mon ami"],
+    ],
+  },
+  {
+    id: "sq-ou-poussiere",
+    fact: "balai",
+    prompt: "Mets les gestes dans l'ordre pour ramasser la poussière.",
+    steps: [
+      ["🧹", "Je balaie la poussière en tas"],
+      ["🤲", "Je pousse le tas sur la pelle"],
+      ["🚮", "Je vide la pelle dans la poubelle"],
+    ],
+  },
 ];
 
 export function makeToolSteps(ctx: GameContext): GeneratedGame {

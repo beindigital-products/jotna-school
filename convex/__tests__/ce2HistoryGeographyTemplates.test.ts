@@ -151,9 +151,9 @@ const ROLE_GAP_T: [string, string, string[]][] = [
   ["Le ___ choisit avec l'aide de ses conseillers.", "roi", ["champ", "marché"]],
 ];
 const ROLE_LINK_T: Record<string, string[]> = {
-  Roi: ["Il commande le royaume", "Il dirige tout le pays", "Il porte un titre", "Il décide en dernier"],
-  Conseillers: ["Ils aident le roi à décider", "Ils donnent leur avis au roi", "Ils restent près du roi", "Ils préparent ses choix"],
-  Villages: ["Les habitants y vivent", "Ils réunissent les familles", "Ils forment le royaume", "Les paysans y habitent"],
+  Roi: ["Il commande le royaume", "Il dirige tout le pays", "Il porte un titre", "Il décide en dernier", "Il rend la justice", "Il protège le royaume"],
+  Conseillers: ["Ils aident le roi à décider", "Ils donnent leur avis au roi", "Ils restent près du roi", "Ils préparent ses choix", "Ils parlent au nom du peuple", "Ils connaissent les coutumes"],
+  Villages: ["Les habitants y vivent", "Ils réunissent les familles", "Ils forment le royaume", "Les paysans y habitent", "Ils cultivent les champs", "Ils paient le tribut"],
 };
 
 // ===== Le progrès =====
@@ -326,6 +326,10 @@ const REGION_WRITE_T: [string, string[]][] = [
   ["Quelle région est la plus grande du pays ? Écris le mot.", ["Tambacounda"]],
   ["Quelle région est la plus petite du pays ? Écris le mot.", ["Dakar"]],
   ["Combien de régions compte le Sénégal ? Écris le nombre.", ["14", "quatorze"]],
+  ["Quel grand fleuve coule au nord du pays, vers Saint-Louis ? Écris le mot.", ["Sénégal", "le Sénégal", "fleuve Sénégal", "le fleuve Sénégal", "Senegal"]],
+  ["Comment s'appelle la grande région verte du sud du pays ? Écris le mot.", ["Casamance", "la Casamance"]],
+  ["Quelle ville du nord fut la première capitale du Sénégal ? Écris le mot.", ["Saint-Louis", "Saint Louis", "St-Louis", "Saint-louis"]],
+  ["Quel océan borde le Sénégal à l'ouest ? Écris le mot.", ["Atlantique", "l'Atlantique", "océan Atlantique", "l'océan Atlantique"]],
 ];
 
 // ===== Les activités =====
@@ -347,7 +351,7 @@ const PRODUCT_T: [string, string, string[]][] = [
   ["Qu'attrape-t-on avec des filets ?", "Poisson", ["Riz", "Légumes"]],
   ["Que récolte-t-on dans un champ d'arachide ?", "Arachides", ["Poissons", "Moutons"]],
 ];
-const PLACE_ACTIVITY_T: Record<string, string> = { Kayar: "Pêche", Joal: "Pêche", Saly: "Tourisme", "Cap Skirring": "Tourisme", Niayes: "Légumes" };
+const PLACE_ACTIVITY_T: Record<string, string> = { Kayar: "Pêche", Joal: "Pêche", Saly: "Tourisme", "Cap Skirring": "Tourisme", Niayes: "Légumes", Mbour: "Pêche", Somone: "Tourisme" };
 const ACTIVITY_WORD_T: Record<string, string> = {
   Mil: "Agriculture",
   Arachide: "Agriculture",

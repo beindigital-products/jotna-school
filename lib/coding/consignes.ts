@@ -511,6 +511,236 @@ export const CONSIGNES = {
   // La récolte fête aussi ce que la leçon donne dans le reste du jeu.
   "recolte.mission": "Et ta mission du jour avec Bitou est réussie !",
   "recolte.trophee": "Oh ! Tu gagnes un nouveau trophée. Il t'attend dans ta salle des trophées.",
+
+  // LES NOUVEAUX FILS (données, machines, IA), du CI au CE1
+  "recolte.fil": "Bravo ! Tu as appris quelque chose de nouveau. Tu gagnes une pile pour Bitou.",
+  "aide.panier": "Écoute bien, puis touche le bon panier.",
+  "retour.panier.non": "Hum, pas ce panier-là. Essaie encore.",
+  "aide.compte": "Touche chaque image une fois. Elle monte toute seule dans sa colonne.",
+  "question.plus": "Maintenant, quelle colonne est la plus haute ? Touche-la.",
+  "question.moins": "Maintenant, quelle colonne est la plus basse ? Touche-la.",
+  "retour.plus.bon": "Oui ! C'est la colonne la plus haute : il y en a le plus.",
+  "retour.plus.non": "Regarde bien les colonnes : laquelle monte le plus haut ?",
+  "retour.moins.bon": "Oui ! C'est la colonne la plus basse : il y en a le moins.",
+  "retour.moins.non": "Regarde bien les colonnes : laquelle est la plus basse ?",
+  "retour.barres.non": "Une barre n'est pas à la bonne hauteur. Recompte les votes de la barre qui bouge.",
+  "aide.barres": "Compte les votes d'un fruit, puis monte sa barre avec le bouton plus.",
+
+  "objet.mangue": "Une mangue.",
+  "objet.banane": "Une banane.",
+  "objet.orange": "Une orange.",
+  "objet.pasteque": "Une pastèque.",
+  "objet.chevre": "Une chèvre.",
+  "objet.vache": "Une vache.",
+  "objet.oiseau": "Un oiseau.",
+  "objet.lion": "Un lion.",
+  "objet.radio": "Une radio.",
+  "objet.ordinateur": "Un ordinateur.",
+  "objet.lampe": "Une lampe.",
+  "objet.voiture": "Une voiture.",
+  "objet.moto": "Une moto.",
+  "objet.pierre": "Une pierre.",
+  "objet.arbre": "Un arbre.",
+  "objet.livre": "Un livre.",
+  "objet.chaise": "Une chaise.",
+  "objet.ananas": "Un ananas.",
+  "objet.bus": "Un bus.",
+  "objet.bateau": "Un bateau.",
+  "objet.cheval": "Un cheval.",
+  "objet.elephant": "Un éléphant.",
+  "objet.fleur": "Une fleur.",
+  "objet.table": "Une table.",
+  "objet.baobab": "Un baobab.",
+  "objet.seau": "Un seau.",
+  "objet.manguier": "Un manguier.",
+  "objet.ballon": "Un ballon.",
+
+  // CI · Les données : compter les fruits et les animaux
+  "histoire.fil1.donnees":
+    "Au camp, il y a des fruits partout ! On va les ranger en colonnes. Comme ça, on voit tout de suite combien il y en a.",
+  "defi.fil1.fruits": "Touche chaque fruit. Il monte dans sa colonne.",
+  "defi.fil1.animaux": "Touche chaque animal. Il monte dans sa colonne.",
+  // CI · Les machines : machine, ou pas machine ?
+  "histoire.fil1.machines":
+    "Bitou est une machine. Une machine marche quand on l'allume, ou quand on la démarre. Cherchons les autres machines !",
+  "defi.fil1.machines": "Machine, ou pas machine ? Touche le bon panier.",
+  "panier.machine": "Le panier des machines, comme Bitou.",
+  "panier.pasmachine": "Le panier de ce qui n'est pas une machine.",
+  "retour.bravo.fil1.machines": "Bravo ! Une machine s'allume ou démarre. Une pierre ou un arbre, jamais.",
+  "aide.fil1.machines": "Demande-toi : est-ce que ça s'allume, ou est-ce que ça démarre ?",
+  // CI · L'IA : faire comme la machine
+  "histoire.fil1.ia":
+    "Cette machine apprend en regardant des exemples. Elle a déjà rangé une image dans chaque panier. Toi aussi, tu peux apprendre comme elle !",
+  "defi.fil1.ia": "Regarde ce que la machine a déjà rangé. Puis range les autres images comme elle.",
+  "panier.bleu": "Le panier bleu.",
+  "panier.jaune": "Le panier jaune.",
+  "retour.bravo.fil1.ia": "Bravo ! Tu as trouvé la règle : les animaux d'un côté, les fruits de l'autre.",
+  "retour.bravo.fil1.ia2": "Bravo ! Les véhicules d'un côté, les animaux de l'autre. Une machine apprend comme ça, avec des exemples.",
+  "aide.fil1.ia": "Regarde ce qui est déjà dans chaque panier. Qu'est-ce qui se ressemble ?",
+
+  // CP · Les données : le tableau du marché
+  "histoire.fil2.donnees":
+    "Au marché, la vendeuse veut savoir quels fruits elle vend le plus. Faisons son tableau : une image pour chaque fruit vendu.",
+  "defi.fil2.marche": "Voici les fruits vendus ce matin. Touche chaque fruit pour faire le tableau du marché.",
+  "defi.fil2.marche2": "Et voici les fruits vendus ce soir. Fais le tableau, puis lis-le.",
+  // CP · Les machines : entrées et sorties
+  "histoire.fil2.machines":
+    "Une machine écoute avec ses entrées, et elle répond avec ses sorties. Comme toi : tes oreilles écoutent, et ta bouche parle.",
+  "defi.fil2.entrees": "Entrée ou sortie ? Range chaque partie de la machine.",
+  "panier.entree": "Les entrées : la machine écoute, ou on la touche.",
+  "panier.sortie": "Les sorties : la machine montre, ou elle parle.",
+  "partie.bouton": "Le bouton : on appuie dessus.",
+  "partie.micro": "Le micro : il entend ta voix.",
+  "partie.clavier": "Le clavier : on tape des lettres.",
+  "partie.ecran": "L'écran : il montre des images.",
+  "partie.hautparleur": "Le haut-parleur : il fait du son.",
+  "partie.lumiere": "La petite lumière : elle s'allume.",
+  "retour.bravo.fil2.entrees": "Bravo ! Les entrées écoutent, les sorties répondent.",
+  "aide.fil2.entrees": "Une entrée, c'est ce qu'on touche ou ce qui entend. Une sortie, c'est ce qu'on voit ou ce qu'on entend.",
+  // CP · L'IA : la machine à trier suit une règle
+  "histoire.fil2.ia":
+    "Une machine peut trier avec une règle. Aujourd'hui, la règle, c'est : combien de pattes ? Tu es la machine !",
+  "defi.fil2.pattes": "Tu es la machine à trier. Deux pattes, ou quatre pattes ?",
+  "panier.deuxpattes": "Deux pattes.",
+  "panier.quatrepattes": "Quatre pattes.",
+  "retour.bravo.fil2.pattes": "Bravo ! Tu as suivi la règle, comme une machine.",
+  "aide.fil2.pattes": "Compte les pattes de l'animal sur l'image.",
+
+  // CE1 · Les données : le sondage de la classe
+  "histoire.fil3.donnees":
+    "La classe a voté pour son fruit préféré. Avec un graphique en barres, on lit le résultat d'un seul coup d'œil.",
+  "defi.fil3.sondage": "Voici les votes. Monte chaque barre jusqu'au bon nombre, puis touche le bouton vert.",
+  "defi.fil3.sondage2": "Un autre sondage : l'animal préféré de la classe. Monte chaque barre, puis touche le bouton vert.",
+  // CE1 · Les machines : les sens du téléphone
+  "histoire.fil3.machines":
+    "Le téléphone a des capteurs. Comme nos sens, ils l'aident à savoir ce qui se passe autour de lui.",
+  "defi.fil3.capteurs": "Quel capteur le téléphone utilise-t-il ? Range chaque geste.",
+  "capteur.micro": "Le micro : il entend.",
+  "capteur.ecran": "L'écran tactile : il sent le doigt.",
+  "capteur.camera": "La caméra : elle voit.",
+  "capteur.mouvement": "Le capteur de mouvement : il sent quand le téléphone bouge.",
+  "geste.parle": "On parle au téléphone.",
+  "geste.chante": "On chante une chanson.",
+  "geste.touche": "On touche une image sur l'écran.",
+  "geste.photo": "On prend une photo.",
+  "geste.secoue": "On secoue le téléphone.",
+  "geste.penche": "On penche le téléphone.",
+  "retour.bravo.fil3.capteurs": "Bravo ! Le micro entend, l'écran sent le doigt, la caméra voit, et le capteur de mouvement sent quand on bouge.",
+  "aide.fil3.capteurs": "Demande-toi : le téléphone doit entendre, voir, sentir le doigt, ou sentir qu'il bouge ?",
+  // CE1 · L'IA : règle ou exemples
+  "histoire.fil3.ia":
+    "Il y a deux façons d'apprendre à une machine : lui donner une règle, ou lui montrer beaucoup d'exemples. Aujourd'hui, les exemples !",
+  "defi.fil3.ia": "Cette machine a appris avec des exemples. Regarde-les, et range les autres images comme elle.",
+  "retour.bravo.fil3.ia": "Bravo ! Les plantes d'un côté, les objets de l'autre. Tu as trouvé la règle cachée dans les exemples.",
+  "aide.fil3.ia": "Regarde les exemples de chaque panier. Qu'est-ce qu'ils ont en commun ?",
+  "defi.fil3.quiz": "Pour apprendre à une machine à reconnaître les mangues, que faut-il lui montrer ?",
+  "choix.exemples.beaucoup": "Beaucoup de photos de mangues, et d'autres fruits.",
+  "choix.exemples.une": "Une seule photo de mangue.",
+  "choix.exemples.chats": "Des photos de chats.",
+  "retour.exemples.bon": "Oui ! Plus la machine voit d'exemples variés, mieux elle apprend.",
+  "retour.exemples.non": "Hum. Avec ça, la machine apprendrait mal. Écoute les autres réponses.",
+
+  // CE2 · Les données : le tableau à deux entrées
+  "histoire.fil4.donnees":
+    "La vendeuse du marché note ses ventes dans un tableau. Une ligne pour chaque fruit, une colonne pour chaque jour. Pour lire une case, on croise sa ligne et sa colonne.",
+  "defi.fil4.tableau1": "Combien de mangues la vendeuse a-t-elle vendues mardi ?",
+  "defi.fil4.tableau2": "Quel jour a-t-elle vendu le plus de bananes ?",
+  "nombre.6": "Six.",
+  "jour.lundi": "Lundi.",
+  "jour.mardi": "Mardi.",
+  "jour.mercredi": "Mercredi.",
+  "retour.tableau.bon": "Oui ! Tu as croisé la bonne ligne et la bonne colonne.",
+  "retour.tableau.non": "Hum. Pose un doigt sur la ligne, un autre sur la colonne : où se croisent-ils ?",
+  // CE2 · Les machines : un message voyage en morceaux
+  "histoire.fil4.machines":
+    "Sur Internet, un message est coupé en petits paquets. Chaque paquet porte un numéro. Les paquets voyagent chacun de leur côté, et arrivent parfois dans le désordre !",
+  "defi.fil4.paquets": "Les paquets sont arrivés dans le désordre. Remets-les dans l'ordre de leurs numéros pour lire le message.",
+  "retour.bravo.paquets": "Bravo ! Grâce aux numéros, l'ordinateur remet le message dans l'ordre.",
+  "paquet.1a": "Paquet numéro un : Pio.",
+  "paquet.2a": "Paquet numéro deux : attend.",
+  "paquet.3a": "Paquet numéro trois : Bitou.",
+  "paquet.4a": "Paquet numéro quatre : au marché.",
+  "paquet.1b": "Paquet numéro un : Les.",
+  "paquet.2b": "Paquet numéro deux : paquets.",
+  "paquet.3b": "Paquet numéro trois : ont.",
+  "paquet.4b": "Paquet numéro quatre : des.",
+  "paquet.5b": "Paquet numéro cinq : numéros.",
+  // CE2 · L'IA : entraîner une machine
+  "histoire.fil4.ia":
+    "Aujourd'hui, tu entraînes une machine à reconnaître les fruits et les légumes du marché. Elle apprend seulement avec les exemples que tu lui donnes.",
+  "defi.fil4.train": "Donne la bonne étiquette à chaque photo : fruit, ou légume. Puis entraîne la machine.",
+  "label.fruit": "C'est un fruit.",
+  "label.legume": "C'est un légume.",
+  "objet.carotte": "Une carotte.",
+  "objet.aubergine": "Une aubergine.",
+  "objet.concombre": "Un concombre.",
+  "objet.brocoli": "Un brocoli.",
+  "aide.fil4.train": "Regarde bien la photo qui bouge : est-ce un fruit, ou un légume ?",
+
+  // CM1 · Les données : une image en raccourci
+  "histoire.fil5.donnees":
+    "Un ordinateur garde une image avec des nombres. Pour qu'elle prenne moins de place, il l'écrit en raccourci : trois cases coloriées, puis deux laissées. C'est compresser !",
+  "defi.fil5.compresse": "Chaque ligne dit combien de cases colorier, puis combien laisser. Fais apparaître le dessin.",
+  // CM1 · Les machines : routeurs et adresses
+  "histoire.fil5.machines":
+    "Sur Internet, chaque ordinateur a une adresse. Les routeurs se passent les messages, de l'un à l'autre, jusqu'à la bonne adresse, par le chemin le plus court.",
+  "defi.fil5.routeurs": "Tu es le message. Touche les routeurs un par un, de A jusqu'à E, par le chemin le plus court.",
+  // CM1 · L'IA : une machine injuste
+  "histoire.fil5.ia":
+    "Une machine apprend avec ses exemples. Si les exemples sont mal choisis, elle se trompe toujours de la même façon. On dit qu'elle a un biais.",
+  "defi.fil5.biais1":
+    "On a appris à une machine à reconnaître les mangues, mais avec des mangues vertes seulement. Que va-t-elle dire d'une mangue jaune ?",
+  "choix.biais.reconnait": "Elle la reconnaît sans problème.",
+  "choix.biais.trompe": "Elle se trompe : pour elle, ce n'est pas une mangue.",
+  "retour.biais1.bon": "Oui ! Elle n'a jamais vu de mangue jaune. Ses exemples étaient mal choisis : c'est un biais.",
+  "retour.biais1.non": "Hum. Elle n'a jamais vu de mangue jaune. Écoute l'autre réponse.",
+  "defi.fil5.biais2": "Comment rendre cette machine plus juste ?",
+  "choix.biais.varies": "Lui montrer des mangues de toutes les couleurs.",
+  "choix.biais.vertes": "Lui montrer encore plus de mangues vertes.",
+  "choix.biais.eteindre": "L'éteindre et la rallumer.",
+  "retour.biais2.bon": "Oui ! Des exemples variés rendent la machine plus juste.",
+  "retour.biais2.non": "Hum, elle ferait toujours la même erreur. Écoute les autres réponses.",
+
+  // CM2 · Les données : enquêter, puis décider
+  "histoire.fil6.donnees":
+    "Pendant une semaine, la classe a noté chaque fois que le bruit était trop fort. Avec un graphique, on peut tirer une conclusion, puis décider.",
+  "defi.fil6.bruit": "Voici les notes de la classe. Monte chaque barre jusqu'au bon nombre, puis touche le bouton vert.",
+  "moment.matin": "Le matin.",
+  "moment.midi": "À midi.",
+  "moment.apresmidi": "L'après-midi.",
+  "defi.fil6.decision": "D'après le graphique, que peut décider la classe ?",
+  "choix.bruit.midi": "Parler plus doucement à midi.",
+  "choix.bruit.matin": "Parler plus doucement le matin.",
+  "choix.bruit.rien": "Ne rien changer.",
+  "retour.decision.bon": "Oui ! Les données montrent que c'est à midi qu'il y a le plus de bruit.",
+  "retour.decision.non": "Regarde le graphique : à quel moment la barre est-elle la plus haute ?",
+  // CM2 · Les machines : le message secret
+  "histoire.fil6.machines":
+    "Il y a deux mille ans, Jules César envoyait des messages secrets : chaque lettre avançait de quelques places dans l'alphabet. Aujourd'hui, nos téléphones chiffrent aussi nos messages, avec des codes bien plus forts.",
+  "defi.fil6.cesar1": "Chaque lettre a avancé d'une place. Retrouve le mot secret, lettre par lettre.",
+  "defi.fil6.cesar2": "Cette fois, chaque lettre a avancé de trois places. Retrouve le mot secret.",
+  "retour.cesar.non": "Pas cette lettre. Cherche la lettre rouge sur la roue, et lis celle qui est en dessous.",
+  "aide.cesar": "Sur la roue, trouve la lettre rouge du message. La vraie lettre est juste en dessous, en bleu.",
+  "retour.bravo.cesar1": "Bravo ! Tu as déchiffré le message : BITOU.",
+  "retour.bravo.cesar2": "Bravo ! Le message secret était : SALUT.",
+  // CM2 · L'IA : une IA qui parle
+  "histoire.fil6.ia":
+    "Une IA qui parle a lu énormément de textes. Elle répond vite et bien, mais elle peut aussi se tromper avec beaucoup d'assurance. Apprenons à bien nous en servir.",
+  "defi.fil6.ia1": "Une IA qui parle a répondu : « La capitale du Sénégal est Thiès. » Que fais-tu ?",
+  "choix.ia.crois": "Je la crois.",
+  "choix.ia.verifie": "Je vérifie dans un livre ou avec un adulte.",
+  "retour.ia1.bon": "Oui ! Une IA peut se tromper, même quand elle a l'air sûre d'elle. La capitale, c'est Dakar.",
+  "retour.ia1.non": "Attention : une IA peut se tromper, même quand elle a l'air sûre d'elle. Écoute l'autre réponse.",
+  "defi.fil6.ia2": "Quelle demande aide le mieux l'IA à bien répondre ?",
+  "choix.ia.vague": "Raconte.",
+  "choix.ia.precis": "Raconte une histoire courte de Leuk le lièvre, pour un enfant de dix ans.",
+  "retour.ia2.bon": "Oui ! Une demande précise donne une meilleure réponse.",
+  "retour.ia2.non": "Hum, c'est trop vague. Écoute l'autre demande.",
+  "defi.fil6.ia3": "Que ne faut-il jamais dire à une IA qui parle ?",
+  "choix.ia.motdepasse": "Mon mot de passe.",
+  "choix.ia.planetes": "Une question sur les planètes.",
+  "retour.ia3.bon": "Oui ! Un mot de passe reste secret, même pour une machine.",
+  "retour.ia3.non": "Poser une question sur les planètes, c'est très bien. Écoute l'autre réponse.",
 } as const;
 
 /** Les phrases de Bitou : la même voix, passée dans un filtre de robot. */

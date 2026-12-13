@@ -19,6 +19,7 @@ import { BiomeMedallion } from "@/components/student/world/biome-medallion";
 import { GameButton } from "@/components/student/game/game-button";
 import { SpeechBubble } from "@/components/student/game/speech-bubble";
 import { QuestBoard } from "@/components/student/game/quest-board";
+import { FamilyChallengeCard } from "@/components/student/game/family-challenge-card";
 import { CampItems } from "@/components/student/game/camp-items";
 import { ChestMedallion, DailyChestOverlay } from "@/components/student/game/daily-chest";
 import { useDakarNight } from "@/hooks/use-dakar-night";
@@ -277,6 +278,11 @@ export default function StudentHomePage() {
       {/* ── Les missions du jour ────────────────────────────────────────── */}
       <section className="px-4 sm:px-0">
         <QuestBoard />
+      </section>
+
+      {/* ── Le défi famille de la semaine ───────────────────────────────── */}
+      <section className="px-4 sm:px-0">
+        <FamilyChallengeCard />
       </section>
 
       {/* ── La série, si elle vit ───────────────────────────────────────── */}

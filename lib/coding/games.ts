@@ -112,3 +112,41 @@ export function duoLevel(
   );
   return { id: actor.id, rows: placed, maxBlocks, heading: actor.heading };
 }
+
+// ---------------------------------------------------------------------------
+// Les nouveaux fils : ranger dans des paniers, compter et faire un graphique
+// ---------------------------------------------------------------------------
+
+/** Les choses que l'enfant range lui-même : toutes, sauf les exemples déjà posés par la machine. */
+export function classifyQueue<T extends { id: string }>(items: readonly T[], examples: readonly string[] = []): T[] {
+  return items.filter((item) => !examples.includes(item.id));
+}
+
+/** Combien de choses de chaque colonne dans la scène. */
+export function tallyCounts(categories: readonly { id: string }[], items: readonly string[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const category of categories) counts[category.id] = 0;
+  for (const item of items) if (item in counts) counts[item]++;
+  return counts;
+}
+
+/** Les colonnes dont la hauteur n'est pas encore juste (vide : le graphique est juste). */
+export function wrongBars(heights: Readonly<Record<string, number>>, counts: Readonly<Record<string, number>>): string[] {
+  return Object.keys(counts).filter((id) => (heights[id] ?? 0) !== counts[id]);
+}
+
+/** La colonne la plus haute ou la plus basse, ou `null` quand deux se tiennent (la question n'aurait pas une seule réponse). */
+export function extremeColumn(counts: Readonly<Record<string, number>>, which: "most" | "least"): string | null {
+  const entries = Object.entries(counts);
+  const best = which === "most" ? Math.max(...entries.map(([, n]) => n)) : Math.min(...entries.map(([, n]) => n));
+  const at = entries.filter(([, n]) => n === best);
+  return at.length === 1 ? at[0][0] : null;
+}
+
+/** Le code de César : chaque lettre avance de `shift` dans l'alphabet (Z repart à A). */
+export function caesar(text: string, shift: number): string {
+  const a = "A".charCodeAt(0);
+  return [...text]
+    .map((char) => (/[A-Z]/.test(char) ? String.fromCharCode(a + ((((char.charCodeAt(0) - a + shift) % 26) + 26) % 26)) : char))
+    .join("");
+}

@@ -24,6 +24,8 @@ import {
 } from "@/components/dashboard/ui";
 import { ReportList } from "@/components/dashboard/report-views";
 import { formatDuration } from "@/components/dashboard/student-overview";
+import { ChildWeek } from "@/components/dashboard/weekly-summary";
+import { FamilyChallengeCard } from "@/components/dashboard/family-challenge";
 
 /**
  * TABLEAU DE BORD DU PARENT : chaque enfant avec ses chiffres, puis les
@@ -164,6 +166,14 @@ function ChildSummary({
           </div>
         ))}
       </dl>
+
+      <div className="mt-4">
+        <ChildWeek studentId={child._id} />
+      </div>
+
+      <div className="mt-3">
+        <FamilyChallengeCard studentId={child._id} childName={child.name} />
+      </div>
 
       <ButtonLink
         href={`/parent/children/progress?id=${child._id}`}
