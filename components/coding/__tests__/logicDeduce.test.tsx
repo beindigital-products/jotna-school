@@ -153,6 +153,7 @@ describe("qui est qui ?", () => {
     expect(body("animal").hasAttribute("hidden")).toBe(false);
   });
 
+  // Joue tout le contenu figé (ou tout le catalogue) : plus de 5 s sur la CI.
   it("chaque défi figé se gagne par des touchers", async () => {
     for (const challenge of DEDUCE_STEPS.flatMap((step) => step.challenges)) {
       const { onDone } = mount(challenge);
@@ -164,5 +165,5 @@ describe("qui est qui ?", () => {
       cleanup();
     }
     wait(0);
-  });
+  }, 30_000);
 });

@@ -151,6 +151,7 @@ describe("les couleurs des régions", () => {
     expect(said().at(-1)).toBe("colors.gambie");
   });
 
+  // Joue tout le contenu figé (ou tout le catalogue) : plus de 5 s sur la CI.
   it("chaque carte figée se gagne par des touchers", async () => {
     for (const challenge of COLORS_STEPS.flatMap((step) => step.challenges)) {
       const { onDone } = mount(challenge);
@@ -160,5 +161,5 @@ describe("les couleurs des régions", () => {
       expect(onDone).toHaveBeenCalledTimes(1);
       cleanup();
     }
-  });
+  }, 30_000);
 });
