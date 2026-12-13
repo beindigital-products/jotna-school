@@ -16,7 +16,7 @@ export type ArabicSnapshot = NonNullable<FunctionReturnType<typeof api.offline.p
 /** « Code avec Pio » : la progression telle que le serveur la rend (`coding.progress.getState`). */
 export type CodingSnapshot = FunctionReturnType<typeof api.coding.progress.getState>;
 /** Ce que l'appareil garde d'une leçon de code jouée sans réseau : les preuves de chaque défi. */
-export type CodingRun = { attempts: number; hints: number; program?: unknown; lines?: unknown };
+export type CodingRun = { attempts: number; hints: number; program?: unknown; lines?: unknown; proof?: unknown };
 
 export type PackSubject = ContentPack["subjects"][number];
 export type PackTopic = ContentPack["topics"][number];

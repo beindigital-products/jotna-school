@@ -23,6 +23,17 @@ import type { TurtleProgram } from "./city";
 import type { Bead } from "./games";
 import type { CodeLine, Road } from "./station";
 import type { Tool } from "./tools";
+import type { DeduceChallenge } from "./logic/deduce";
+import type { ColorsChallenge } from "./logic/colors";
+import type { ValvesChallenge } from "./logic/valves";
+import type { ParityChallenge } from "./logic/parity";
+import type { CraneChallenge } from "./logic/crane";
+import type { HanoiChallenge } from "./logic/hanoi";
+import type { BoxesChallenge } from "./logic/boxes";
+import type { AutomatonChallenge } from "./logic/automaton";
+import type { SortnetChallenge } from "./logic/sortnet";
+import type { RhythmChallenge } from "./logic/rhythm";
+import type { PlanChallenge } from "./logic/plan";
 
 export type { Tool } from "./tools";
 
@@ -404,7 +415,22 @@ export interface CipherChallenge {
   bravo: PioConsigneKey;
 }
 
+/** Les jeux de logique (étape 4) : un fichier par jeu, dans `lib/coding/logic/`. */
+export type LogicChallenge =
+  | DeduceChallenge
+  | ColorsChallenge
+  | ValvesChallenge
+  | ParityChallenge
+  | CraneChallenge
+  | HanoiChallenge
+  | BoxesChallenge
+  | AutomatonChallenge
+  | SortnetChallenge
+  | RhythmChallenge
+  | PlanChallenge;
+
 export type Challenge =
+  | LogicChallenge
   | CipherChallenge
   | ClassifyChallenge
   | TallyChallenge
@@ -472,7 +498,7 @@ export interface Lesson {
  * l'étape 2 ; `algo`, `lecture`, `citoyen` et `creer` sont les étapes de
  * l'année (étape 3, `lib/coding/levels/annee/`).
  */
-export type Strand = "donnees" | "machines" | "ia" | "algo" | "lecture" | "citoyen" | "creer";
+export type Strand = "donnees" | "machines" | "ia" | "algo" | "lecture" | "citoyen" | "creer" | "logique";
 
 export const STRAND_LABELS: Record<Strand, string> = {
   donnees: "Les données",
@@ -482,6 +508,7 @@ export const STRAND_LABELS: Record<Strand, string> = {
   lecture: "Lire et corriger",
   citoyen: "Citoyen du numérique",
   creer: "Créer",
+  logique: "Logique",
 };
 
 /** Le nom d'une étape, devant le numéro du défi : « Leçon 3 », « Le Gardien »… */

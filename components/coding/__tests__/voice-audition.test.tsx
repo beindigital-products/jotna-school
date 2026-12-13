@@ -40,6 +40,7 @@ describe("la page d'écoute des voix", () => {
     ]);
   });
 
+  // Rend tout le catalogue (plus de 1 300 phrases) : plus de 5 s sur la CI.
   it("joue la phrase que l'on touche", async () => {
     render(<VoiceAudition />);
 
@@ -50,8 +51,9 @@ describe("la page d'écoute des voix", () => {
     });
 
     expect(played()).toEqual(["bouton.vert"]);
-  });
+  }, 30_000);
 
+  // Joue tout le contenu figé (ou tout le catalogue) : plus de 5 s sur la CI.
   it("« Tout écouter » enchaîne les phrases dans l'ordre du catalogue, et « Arrêter » coupe", async () => {
     let finish: (finished: boolean) => void = () => {};
     vi.mocked(playUrl).mockImplementation(
@@ -74,5 +76,5 @@ describe("la page d'écoute des voix", () => {
     expect(played()).toHaveLength(2);
 
     vi.mocked(playUrl).mockImplementation(() => Promise.resolve(true));
-  });
+  }, 30_000);
 });

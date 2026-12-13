@@ -28,6 +28,8 @@ import {
   type SeenKey,
 } from "../../lib/coding/progress";
 import { linesToBlocks, type CodeLine } from "../../lib/coding/station";
+import { cardCount, programFits, runCrane, type CraneCard, type CraneChallenge, type CraneProgram } from "../../lib/coding/logic/crane";
+import { isGoal, minMoves, playMoves, startPegs, type HanoiMove } from "../../lib/coding/logic/hanoi";
 import { dailyFitsTime } from "../../lib/coding/generator";
 
 // ---------------------------------------------------------------------------
@@ -177,6 +179,8 @@ export interface ChallengeEvidence {
   hints: unknown;
   program?: unknown;
   lines?: unknown;
+  /** La preuve d'un jeu de logique : le programme de la grue, les coups des tours. */
+  proof?: unknown;
 }
 
 export type Verdict = { ok: true; stars: number } | { ok: false; reason: string };
@@ -190,6 +194,56 @@ function solves(
 ) {
   const places = [level, ...(variants ?? []).map((rows) => ({ ...level, rows }))];
   return places.every((place) => runProgram(place, program, { functions }).outcome === "success");
+}
+
+
+const CRANE_OPS = new Set(["left", "right", "down", "f1", "f2", "f3"]);
+const CRANE_FLAGS = new Set(["r", "b", "y", "g", "empty"]);
+
+/** Le programme de la grue, relu carte par carte : rien n'est pris tel quel. */
+function asCraneProgram(value: unknown): CraneProgram | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  const line = (cards: unknown): CraneCard[] | null => {
+    if (cards === undefined) return [];
+    if (!Array.isArray(cards) || cards.length > 20) return null;
+    const out: CraneCard[] = [];
+    for (const card of cards) {
+      if (!card || typeof card !== "object") return null;
+      const { op, flag } = card as Record<string, unknown>;
+      if (typeof op !== "string" || !CRANE_OPS.has(op)) return null;
+      if (flag !== undefined && (typeof flag !== "string" || !CRANE_FLAGS.has(flag))) return null;
+      out.push(flag === undefined ? { op: op as CraneCard["op"] } : { op: op as CraneCard["op"], flag: flag as CraneCard["flag"] });
+    }
+    return out;
+  };
+  const main = line(raw.main);
+  const f1 = line(raw.f1);
+  const f2 = line(raw.f2);
+  const f3 = line(raw.f3);
+  if (!main || !f1 || !f2 || !f3) return null;
+  return { main, f1, f2, f3 };
+}
+
+/** Les coups des tours de Mame, relus un à un. */
+function asHanoiMoves(value: unknown): HanoiMove[] | null {
+  if (!Array.isArray(value) || value.length > 200) return null;
+  const peg = (x: unknown) => x === 0 || x === 1 || x === 2;
+  const moves: HanoiMove[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") return null;
+    const { from, to } = raw as Record<string, unknown>;
+    if (!peg(from) || !peg(to)) return null;
+    moves.push({ from: from as HanoiMove["from"], to: to as HanoiMove["to"] });
+  }
+  return moves;
+}
+
+function verifyCrane(challenge: CraneChallenge, proof: unknown, attempts: number, hints: number): Verdict {
+  const program = asCraneProgram(proof);
+  if (!program || !programFits(challenge, program)) return { ok: false, reason: "bad_proof" };
+  if (runCrane(challenge, program).outcome !== "win") return { ok: false, reason: "not_solved" };
+  return { ok: true, stars: challengeStars({ attempts, hints, blocks: cardCount(program), par: cardCount(challenge.reference) }) };
 }
 
 function verifyChallenge(challenge: Challenge, evidence: ChallengeEvidence, country: number): Verdict {
@@ -213,6 +267,18 @@ function verifyChallenge(challenge: Challenge, evidence: ChallengeEvidence, coun
     const level = { id: challenge.id, rows: challenge.rows, maxBlocks: 99, heading: challenge.heading };
     if (runProgram(level, linesToBlocks(lines)).outcome !== "success") return { ok: false, reason: "not_solved" };
     return { ok: true, stars: challengeStars({ attempts, hints, blocks: lines.length, par: challenge.solution.length }) };
+  }
+
+  // La grue du port : le programme rejoué, ses cartes comptées contre la référence.
+  if (challenge.kind === "crane") return verifyCrane(challenge, evidence.proof, attempts, hints);
+
+  // Les tours de Mame, jouées à la main : les coups rejoués, comptés contre le minimum.
+  if (challenge.kind === "hanoi" && challenge.mode === "play") {
+    const moves = asHanoiMoves(evidence.proof);
+    if (!moves) return { ok: false, reason: "bad_proof" };
+    const { pegs, illegalAt } = playMoves(startPegs(challenge.n, challenge.from), moves);
+    if (illegalAt !== null || !isGoal(pegs, challenge.n, challenge.to)) return { ok: false, reason: "not_solved" };
+    return { ok: true, stars: challengeStars({ attempts, hints, blocks: moves.length, par: minMoves(challenge.n) }) };
   }
 
   // Un défi sans grille ne se rejoue pas : ses étoiles viennent des essais et des aides.

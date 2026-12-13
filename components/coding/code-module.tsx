@@ -55,6 +55,8 @@ import { CatchGame, DuoGame, EventGame, PredictGame } from "./more-games";
 import { BinaryGame, CoordGame, SortGame, TurtleGame } from "./city-games";
 import { CodeTextGame, GuessGame, ListGame, NetworkGame, TrainGame } from "./station-games";
 import { CipherGame, ClassifyGame, TallyGame } from "./strand-games";
+import { LogicGame } from "./logic/logic-game";
+import { isLogicChallenge } from "@/lib/coding/logic/kinds";
 import { WorldScreen } from "./world-screen";
 import {
   BitouScreen,
@@ -232,6 +234,7 @@ function LessonFlow({
     const evidence: CodingRun = { attempts: run.attempts, hints: run.hints };
     if (run.program) evidence.program = run.program;
     if (run.lines) evidence.lines = run.lines;
+    if (run.proof !== undefined) evidence.proof = run.proof;
     const nextRuns = [...runs, evidence];
     if (rank + 1 < lesson.challenges.length) {
       setStars(next);
@@ -293,6 +296,8 @@ function LessonFlow({
         <TallyGame key={id} {...shared} challenge={challenge} />
       ) : challenge.kind === "cipher" ? (
         <CipherGame key={id} {...shared} challenge={challenge} />
+      ) : isLogicChallenge(challenge) ? (
+        <LogicGame key={id} {...shared} challenge={challenge} />
       ) : (
         <QuizGame key={id} {...shared} challenge={challenge} />
       )}

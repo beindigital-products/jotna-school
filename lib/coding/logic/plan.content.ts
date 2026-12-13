@@ -1,0 +1,516 @@
+/**
+ * « Prépare l'attaya » : les étapes prêtes à poser sur le chemin (CI à CM2).
+ * Défis figés (flèches tirées des histoires de `PLAN_SCENARIOS`, drapeau du duo
+ * calculé une fois par `bestSchedule`), vérifiés par `lib/__tests__/logicPlan.test.ts`.
+ * En CI, chaque tâche est une chose du catalogue : son image ET son nom.
+ */
+
+import type { PlanChallenge } from "./plan";
+
+export interface LogicStepSpec {
+  /** 1 = CI (6 ans), 2 = CP, 3 = CE1, 4 = CE2, 5 = CM1, 6 = CM2. */
+  level: number;
+  /** Identifiant unique, de la forme `lg-<g>-n<level>-<lettre>`. */
+  id: string;
+  /** Titre court affiché sur le chemin (non dit : les titres restent muets). */
+  title: string;
+  /** La clé de l'histoire dite avant le premier défi (dans PLAN_LINES). */
+  story: string;
+  /** 3 à 4 défis, difficulté croissante. Ids `lg-<g>-n<level>-<lettre>-<1..4>`. */
+  challenges: readonly PlanChallenge[];
+}
+
+export const PLAN_STEPS: readonly LogicStepSpec[] = [
+  {
+    level: 1,
+    id: "lg-plan-n1-a",
+    title: "Dans le bon ordre",
+    story: "plan.story.ci",
+    challenges: [
+      {
+        kind: "plan",
+        id: "lg-plan-n1-a-1",
+        consigne: "plan.order.ci",
+        mode: "order",
+        tasks: [
+          { id: "plante", name: "la plante", image: "plante", voice: "plan.jardin.plante" },
+          { id: "graine", name: "la graine", image: "graine", voice: "plan.jardin.graine" },
+          { id: "arrosoir", name: "l'arrosoir", image: "arrosoir", voice: "plan.jardin.arrosoir" },
+        ],
+        edges: [
+          ["graine", "arrosoir"],
+          ["arrosoir", "plante"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n1-a-2",
+        consigne: "plan.order.ci",
+        mode: "order",
+        tasks: [
+          { id: "ecole", name: "l'école", image: "ecole", voice: "plan.ecole.ecole" },
+          { id: "lit", name: "le lit", image: "lit", voice: "plan.ecole.lit" },
+          { id: "savon", name: "le savon", image: "savon", voice: "plan.ecole.savon" },
+        ],
+        edges: [
+          ["lit", "savon"],
+          ["savon", "ecole"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n1-a-3",
+        consigne: "plan.order.ci",
+        mode: "order",
+        tasks: [
+          { id: "poisson", name: "le poisson", image: "poisson", voice: "plan.thieb.poisson" },
+          { id: "thieboudienne", name: "le thiéboudienne", image: "thieboudienne", voice: "plan.thieb.thieboudienne" },
+          { id: "marche", name: "le marché", image: "marche", voice: "plan.thieb.marche" },
+        ],
+        edges: [
+          ["poisson", "thieboudienne"],
+          ["marche", "poisson"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n1-a-4",
+        consigne: "plan.order.ci",
+        mode: "order",
+        tasks: [
+          { id: "toit", name: "le toit", image: "toit", voice: "plan.maison.toit" },
+          { id: "sable", name: "le sable", image: "sable", voice: "plan.maison.sable" },
+          { id: "pierre", name: "la pierre", image: "pierre", voice: "plan.maison.pierre" },
+        ],
+        edges: [
+          ["sable", "pierre"],
+          ["pierre", "toit"],
+        ],
+      },
+    ],
+  },
+  {
+    level: 2,
+    id: "lg-plan-n2-a",
+    title: "Les flèches du matin",
+    story: "plan.story.cp",
+    challenges: [
+      {
+        kind: "plan",
+        id: "lg-plan-n2-a-1",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "arrosoir", name: "l'arrosoir", image: "arrosoir", voice: "plan.jardin.arrosoir" },
+          { id: "seau", name: "le seau", image: "seau", voice: "plan.jardin.seau" },
+          { id: "plante", name: "la plante", image: "plante", voice: "plan.jardin.plante" },
+          { id: "eau", name: "l'eau", image: "eau", voice: "plan.jardin.eau" },
+        ],
+        edges: [
+          ["arrosoir", "plante"],
+          ["seau", "eau"],
+          ["eau", "arrosoir"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n2-a-2",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "assiette", name: "l'assiette", image: "assiette", voice: "plan.thieb.assiette" },
+          { id: "marche", name: "le marché", image: "marche", voice: "plan.thieb.marche" },
+          { id: "thieboudienne", name: "le thiéboudienne", image: "thieboudienne", voice: "plan.thieb.thieboudienne" },
+          { id: "poisson", name: "le poisson", image: "poisson", voice: "plan.thieb.poisson" },
+        ],
+        edges: [
+          ["marche", "poisson"],
+          ["thieboudienne", "assiette"],
+          ["poisson", "thieboudienne"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n2-a-3",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "ecole", name: "l'école", image: "ecole", voice: "plan.ecole.ecole" },
+          { id: "savon", name: "le savon", image: "savon", voice: "plan.ecole.savon" },
+          { id: "lit", name: "le lit", image: "lit", voice: "plan.ecole.lit" },
+          { id: "petit-dejeuner", name: "le petit-déjeuner", image: "petit-dejeuner", voice: "plan.ecole.petit-dejeuner" },
+        ],
+        edges: [
+          ["savon", "ecole"],
+          ["lit", "savon"],
+          ["lit", "petit-dejeuner"],
+          ["petit-dejeuner", "ecole"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n2-a-4",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "eau", name: "l'eau", image: "eau", voice: "plan.jardin.eau" },
+          { id: "arrosoir", name: "l'arrosoir", image: "arrosoir", voice: "plan.jardin.arrosoir" },
+          { id: "graine", name: "la graine", image: "graine", voice: "plan.jardin.graine" },
+          { id: "seau", name: "le seau", image: "seau", voice: "plan.jardin.seau" },
+        ],
+        edges: [
+          ["eau", "arrosoir"],
+          ["graine", "arrosoir"],
+          ["seau", "eau"],
+        ],
+      },
+    ],
+  },
+  {
+    level: 3,
+    id: "lg-plan-n3-a",
+    title: "Le repas et la maison",
+    story: "plan.story.ce1",
+    challenges: [
+      {
+        kind: "plan",
+        id: "lg-plan-n3-a-1",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "thieboudienne", name: "le thiéboudienne", image: "thieboudienne", voice: "plan.thieb.thieboudienne" },
+          { id: "tomate", name: "la tomate", image: "tomate", voice: "plan.thieb.tomate" },
+          { id: "assiette", name: "l'assiette", image: "assiette", voice: "plan.thieb.assiette" },
+          { id: "marche", name: "le marché", image: "marche", voice: "plan.thieb.marche" },
+          { id: "poisson", name: "le poisson", image: "poisson", voice: "plan.thieb.poisson" },
+        ],
+        edges: [
+          ["thieboudienne", "assiette"],
+          ["tomate", "thieboudienne"],
+          ["marche", "tomate"],
+          ["marche", "poisson"],
+          ["poisson", "thieboudienne"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n3-a-2",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "maison", name: "la maison", image: "maison", voice: "plan.maison.maison" },
+          { id: "porte", name: "la porte", image: "porte", voice: "plan.maison.porte" },
+          { id: "sable", name: "le sable", image: "sable", voice: "plan.maison.sable" },
+          { id: "toit", name: "le toit", image: "toit", voice: "plan.maison.toit" },
+          { id: "pierre", name: "la pierre", image: "pierre", voice: "plan.maison.pierre" },
+        ],
+        edges: [
+          ["porte", "maison"],
+          ["sable", "pierre"],
+          ["toit", "maison"],
+          ["pierre", "porte"],
+          ["pierre", "toit"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n3-a-3",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "arrosoir", name: "l'arrosoir", image: "arrosoir", voice: "plan.jardin.arrosoir" },
+          { id: "plante", name: "la plante", image: "plante", voice: "plan.jardin.plante" },
+          { id: "seau", name: "le seau", image: "seau", voice: "plan.jardin.seau" },
+          { id: "graine", name: "la graine", image: "graine", voice: "plan.jardin.graine" },
+          { id: "eau", name: "l'eau", image: "eau", voice: "plan.jardin.eau" },
+        ],
+        edges: [
+          ["arrosoir", "plante"],
+          ["seau", "eau"],
+          ["graine", "arrosoir"],
+          ["eau", "arrosoir"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n3-a-4",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "cartable", name: "le cartable", image: "cartable", voice: "plan.ecole.cartable" },
+          { id: "ecole", name: "l'école", image: "ecole", voice: "plan.ecole.ecole" },
+          { id: "savon", name: "le savon", image: "savon", voice: "plan.ecole.savon" },
+          { id: "cahier", name: "le cahier", image: "cahier", voice: "plan.ecole.cahier" },
+          { id: "lit", name: "le lit", image: "lit", voice: "plan.ecole.lit" },
+        ],
+        edges: [
+          ["cartable", "ecole"],
+          ["savon", "ecole"],
+          ["cahier", "cartable"],
+          ["lit", "savon"],
+        ],
+      },
+    ],
+  },
+  {
+    level: 4,
+    id: "lg-plan-n4-a",
+    title: "L'attaya de Pio",
+    story: "plan.story.ce2",
+    challenges: [
+      {
+        kind: "plan",
+        id: "lg-plan-n4-a-1",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "menthe", name: "la menthe", voice: "plan.attaya.menthe", emoji: "🌿" },
+          { id: "verres", name: "les verres", voice: "plan.attaya.verres", emoji: "🍵" },
+          { id: "feu", name: "le feu", voice: "plan.attaya.feu", emoji: "🔥" },
+          { id: "mousse", name: "la mousse", voice: "plan.attaya.mousse", emoji: "🫧" },
+          { id: "eau", name: "l'eau", image: "eau", voice: "plan.attaya.eau" },
+          { id: "the", name: "le thé", voice: "plan.attaya.the", emoji: "🫖" },
+        ],
+        edges: [
+          ["menthe", "mousse"],
+          ["feu", "the"],
+          ["mousse", "verres"],
+          ["eau", "the"],
+          ["the", "menthe"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n4-a-2",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "riz", name: "le riz", image: "riz", voice: "plan.thieb.riz" },
+          { id: "assiette", name: "l'assiette", image: "assiette", voice: "plan.thieb.assiette" },
+          { id: "poisson", name: "le poisson", image: "poisson", voice: "plan.thieb.poisson" },
+          { id: "marche", name: "le marché", image: "marche", voice: "plan.thieb.marche" },
+          { id: "thieboudienne", name: "le thiéboudienne", image: "thieboudienne", voice: "plan.thieb.thieboudienne" },
+          { id: "tomate", name: "la tomate", image: "tomate", voice: "plan.thieb.tomate" },
+        ],
+        edges: [
+          ["riz", "thieboudienne"],
+          ["poisson", "thieboudienne"],
+          ["marche", "riz"],
+          ["marche", "poisson"],
+          ["marche", "tomate"],
+          ["thieboudienne", "assiette"],
+          ["tomate", "thieboudienne"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n4-a-3",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "toit", name: "le toit", image: "toit", voice: "plan.maison.toit" },
+          { id: "maison", name: "la maison", image: "maison", voice: "plan.maison.maison" },
+          { id: "pierre", name: "la pierre", image: "pierre", voice: "plan.maison.pierre" },
+          { id: "fenetre", name: "la fenêtre", image: "fenetre", voice: "plan.maison.fenetre" },
+          { id: "sable", name: "le sable", image: "sable", voice: "plan.maison.sable" },
+          { id: "porte", name: "la porte", image: "porte", voice: "plan.maison.porte" },
+        ],
+        edges: [
+          ["toit", "maison"],
+          ["pierre", "toit"],
+          ["pierre", "fenetre"],
+          ["pierre", "porte"],
+          ["fenetre", "maison"],
+          ["sable", "pierre"],
+          ["porte", "maison"],
+        ],
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n4-a-4",
+        consigne: "plan.order",
+        mode: "order",
+        tasks: [
+          { id: "cartable", name: "le cartable", image: "cartable", voice: "plan.ecole.cartable" },
+          { id: "petit-dejeuner", name: "le petit-déjeuner", image: "petit-dejeuner", voice: "plan.ecole.petit-dejeuner" },
+          { id: "ecole", name: "l'école", image: "ecole", voice: "plan.ecole.ecole" },
+          { id: "lit", name: "le lit", image: "lit", voice: "plan.ecole.lit" },
+          { id: "cahier", name: "le cahier", image: "cahier", voice: "plan.ecole.cahier" },
+          { id: "savon", name: "le savon", image: "savon", voice: "plan.ecole.savon" },
+        ],
+        edges: [
+          ["cartable", "ecole"],
+          ["petit-dejeuner", "ecole"],
+          ["lit", "petit-dejeuner"],
+          ["lit", "savon"],
+          ["cahier", "cartable"],
+          ["savon", "ecole"],
+        ],
+      },
+    ],
+  },
+  {
+    level: 5,
+    id: "lg-plan-n5-a",
+    title: "À deux, c'est plus vite",
+    story: "plan.story.cm1",
+    challenges: [
+      {
+        kind: "plan",
+        id: "lg-plan-n5-a-1",
+        consigne: "plan.duo",
+        mode: "duo",
+        tasks: [
+          { id: "ecole", name: "l'école", image: "ecole", voice: "plan.ecole.ecole", turns: 1 },
+          { id: "savon", name: "le savon", image: "savon", voice: "plan.ecole.savon", turns: 1 },
+          { id: "cartable", name: "le cartable", image: "cartable", voice: "plan.ecole.cartable", turns: 1 },
+          { id: "lit", name: "le lit", image: "lit", voice: "plan.ecole.lit", turns: 1 },
+          { id: "petit-dejeuner", name: "le petit-déjeuner", image: "petit-dejeuner", voice: "plan.ecole.petit-dejeuner", turns: 1 },
+          { id: "cahier", name: "le cahier", image: "cahier", voice: "plan.ecole.cahier", turns: 1 },
+        ],
+        edges: [
+          ["savon", "ecole"],
+          ["cartable", "ecole"],
+          ["lit", "savon"],
+          ["lit", "petit-dejeuner"],
+          ["petit-dejeuner", "ecole"],
+          ["cahier", "cartable"],
+        ],
+        best: 4,
+        columns: 5,
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n5-a-2",
+        consigne: "plan.duo",
+        mode: "duo",
+        tasks: [
+          { id: "porte", name: "la porte", image: "porte", voice: "plan.maison.porte", turns: 1 },
+          { id: "maison", name: "la maison", image: "maison", voice: "plan.maison.maison", turns: 1 },
+          { id: "sable", name: "le sable", image: "sable", voice: "plan.maison.sable", turns: 1 },
+          { id: "toit", name: "le toit", image: "toit", voice: "plan.maison.toit", turns: 1 },
+          { id: "fenetre", name: "la fenêtre", image: "fenetre", voice: "plan.maison.fenetre", turns: 1 },
+          { id: "pierre", name: "la pierre", image: "pierre", voice: "plan.maison.pierre", turns: 1 },
+        ],
+        edges: [
+          ["porte", "maison"],
+          ["sable", "pierre"],
+          ["toit", "maison"],
+          ["fenetre", "maison"],
+          ["pierre", "porte"],
+          ["pierre", "toit"],
+          ["pierre", "fenetre"],
+        ],
+        best: 5,
+        columns: 6,
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n5-a-3",
+        consigne: "plan.duo",
+        mode: "duo",
+        tasks: [
+          { id: "tomate", name: "la tomate", image: "tomate", voice: "plan.thieb.tomate", turns: 1 },
+          { id: "thieboudienne", name: "le thiéboudienne", image: "thieboudienne", voice: "plan.thieb.thieboudienne", turns: 1 },
+          { id: "marche", name: "le marché", image: "marche", voice: "plan.thieb.marche", turns: 1 },
+          { id: "assiette", name: "l'assiette", image: "assiette", voice: "plan.thieb.assiette", turns: 1 },
+          { id: "riz", name: "le riz", image: "riz", voice: "plan.thieb.riz", turns: 1 },
+          { id: "poisson", name: "le poisson", image: "poisson", voice: "plan.thieb.poisson", turns: 1 },
+        ],
+        edges: [
+          ["tomate", "thieboudienne"],
+          ["thieboudienne", "assiette"],
+          ["marche", "tomate"],
+          ["marche", "riz"],
+          ["marche", "poisson"],
+          ["riz", "thieboudienne"],
+          ["poisson", "thieboudienne"],
+        ],
+        best: 5,
+        columns: 6,
+      },
+    ],
+  },
+  {
+    level: 6,
+    id: "lg-plan-n6-a",
+    title: "Le grand chantier",
+    story: "plan.story.cm2",
+    challenges: [
+      {
+        kind: "plan",
+        id: "lg-plan-n6-a-1",
+        consigne: "plan.duo.long",
+        mode: "duo",
+        tasks: [
+          { id: "cartable", name: "le cartable", image: "cartable", voice: "plan.ecole.cartable", turns: 1 },
+          { id: "lit", name: "le lit", image: "lit", voice: "plan.ecole.lit", turns: 1 },
+          { id: "ecole", name: "l'école", image: "ecole", voice: "plan.ecole.ecole", turns: 1 },
+          { id: "cahier", name: "le cahier", image: "cahier", voice: "plan.ecole.cahier", turns: 2 },
+          { id: "savon", name: "le savon", image: "savon", voice: "plan.ecole.savon", turns: 2 },
+          { id: "petit-dejeuner", name: "le petit-déjeuner", image: "petit-dejeuner", voice: "plan.ecole.petit-dejeuner", turns: 2 },
+        ],
+        edges: [
+          ["cartable", "ecole"],
+          ["lit", "savon"],
+          ["lit", "petit-dejeuner"],
+          ["cahier", "cartable"],
+          ["savon", "ecole"],
+          ["petit-dejeuner", "ecole"],
+        ],
+        best: 5,
+        columns: 6,
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n6-a-2",
+        consigne: "plan.duo.long",
+        mode: "duo",
+        tasks: [
+          { id: "fenetre", name: "la fenêtre", image: "fenetre", voice: "plan.maison.fenetre", turns: 1 },
+          { id: "pierre", name: "la pierre", image: "pierre", voice: "plan.maison.pierre", turns: 2 },
+          { id: "maison", name: "la maison", image: "maison", voice: "plan.maison.maison", turns: 1 },
+          { id: "sable", name: "le sable", image: "sable", voice: "plan.maison.sable", turns: 1 },
+          { id: "porte", name: "la porte", image: "porte", voice: "plan.maison.porte", turns: 1 },
+          { id: "toit", name: "le toit", image: "toit", voice: "plan.maison.toit", turns: 2 },
+        ],
+        edges: [
+          ["fenetre", "maison"],
+          ["pierre", "fenetre"],
+          ["pierre", "porte"],
+          ["pierre", "toit"],
+          ["sable", "pierre"],
+          ["porte", "maison"],
+          ["toit", "maison"],
+        ],
+        best: 6,
+        columns: 6,
+      },
+      {
+        kind: "plan",
+        id: "lg-plan-n6-a-3",
+        consigne: "plan.duo.long",
+        mode: "duo",
+        tasks: [
+          { id: "poisson", name: "le poisson", image: "poisson", voice: "plan.thieb.poisson", turns: 2 },
+          { id: "assiette", name: "l'assiette", image: "assiette", voice: "plan.thieb.assiette", turns: 1 },
+          { id: "riz", name: "le riz", image: "riz", voice: "plan.thieb.riz", turns: 1 },
+          { id: "marche", name: "le marché", image: "marche", voice: "plan.thieb.marche", turns: 1 },
+          { id: "tomate", name: "la tomate", image: "tomate", voice: "plan.thieb.tomate", turns: 2 },
+          { id: "thieboudienne", name: "le thiéboudienne", image: "thieboudienne", voice: "plan.thieb.thieboudienne", turns: 1 },
+        ],
+        edges: [
+          ["poisson", "thieboudienne"],
+          ["riz", "thieboudienne"],
+          ["marche", "poisson"],
+          ["marche", "riz"],
+          ["marche", "tomate"],
+          ["tomate", "thieboudienne"],
+          ["thieboudienne", "assiette"],
+        ],
+        best: 6,
+        columns: 6,
+      },
+    ],
+  },
+];
