@@ -278,7 +278,7 @@ function OrderLabel({ text }: { text: string }) {
  * Le nom écrit sous une image (règle permanente des tuiles de CI : une chose
  * nommée montre son image ET garde son nom écrit).
  */
-function PictureName({ text }: { text?: string }) {
+export function PictureName({ text }: { text?: string }) {
   if (!text) return null;
   return <span className="mt-0.5 block truncate text-center font-display text-[12px] font-extrabold leading-tight text-amber-950">{text}</span>;
 }

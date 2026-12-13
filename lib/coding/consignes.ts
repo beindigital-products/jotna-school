@@ -22,6 +22,8 @@
  * dans `docs/module-code.md`, §12), puis lancer les tests.
  */
 
+import { LOGIC_LINES } from "./logic/voix";
+
 export const CONSIGNES = {
   // Le camp et le chemin
   "camp.decouverte":
@@ -969,6 +971,8 @@ export const CONSIGNES = {
   "choix.an6.non": "Non, jamais.",
   "retour.an6.trompe.bon": "Oui ! Une IA peut inventer des choses fausses, avec beaucoup d'assurance. On vérifie.",
   "retour.an6.trompe.non": "Si, elle peut se tromper, et même inventer. On vérifie toujours. Regarde l'autre réponse.",
+  // Les jeux de logique (étape 4) : chaque jeu garde ses phrases dans lib/coding/logic/<jeu>.voix.ts.
+  ...LOGIC_LINES,
 } as const;
 
 /** Les phrases de Bitou : la même voix, passée dans un filtre de robot. */
