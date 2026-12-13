@@ -52,3 +52,11 @@ describe("qui choisit le niveau", () => {
     expect(mayChooseLevel({ ...base, role: "student", manager: "famille", isGuardian: true })).toBe(false);
   });
 });
+
+describe("le niveau monte avec les défis", async () => {
+  const { effectiveLevel } = await import("../levels");
+  it("le choix de l'adulte est un plancher et reste au niveau 1 tant que rien n'est construit au-dessus", () => {
+    expect(effectiveLevel(1, {})).toBe(1);
+    expect(effectiveLevel(1, { "ci-1-7": 3, "ci-2-7": 3, "ci-3-7": 3 })).toBe(1);
+  });
+});

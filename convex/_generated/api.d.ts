@@ -306,6 +306,7 @@ import type * as resetContent from "../resetContent.js";
 import type * as resetDeployment from "../resetDeployment.js";
 import type * as retentionRules from "../retentionRules.js";
 import type * as robotics_placement from "../robotics/placement.js";
+import type * as robotics_progress from "../robotics/progress.js";
 import type * as roleRules from "../roleRules.js";
 import type * as schoolInvitations from "../schoolInvitations.js";
 import type * as schoolSpace from "../schoolSpace.js";
@@ -646,6 +647,7 @@ declare const fullApi: ApiFromModules<{
   resetDeployment: typeof resetDeployment;
   retentionRules: typeof retentionRules;
   "robotics/placement": typeof robotics_placement;
+  "robotics/progress": typeof robotics_progress;
   roleRules: typeof roleRules;
   schoolInvitations: typeof schoolInvitations;
   schoolSpace: typeof schoolSpace;

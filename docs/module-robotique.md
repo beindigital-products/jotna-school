@@ -2,9 +2,26 @@
 
 Proposition du 13 décembre 2026, écrite après deux études (les meilleurs
 programmes de robotique pour enfants, et ce qu'attendent les programmes
-scolaires en France, au Sénégal et ailleurs ; résumé au §9). Le premier
-chantier (CI) est construit et jouable (§8) ; le reste suit ce document.
-Les points marqués **à trancher** attendent une décision du propriétaire.
+scolaires en France, au Sénégal et ailleurs ; résumé au §9), puis corrigée le
+même jour après une revue pédagogique (rapport et notes dans
+`/mnt/project-files/robotique/revue-2026-12-13/`). Le premier chantier (CI)
+est construit et jouable (§8) ; le reste suit ce document. Le code et ce
+document disent la même chose : quand ils diffèrent, c'est un bogue de l'un des deux.
+
+**Décisions prises le 13 décembre 2026**, sur la recommandation de la revue
+(le propriétaire peut les changer) :
+
+1. **Commander le robot.** Flèches absolues (« en haut », « à droite ») au niveau 1 ;
+   « avance » et « pivote » dès le niveau 2, ce que font vraiment les robots d'école.
+2. **Monter de niveau.** « Défi d'abord » : les défis sont ouverts d'emblée, et
+   réussir les trois défis d'un niveau fait monter l'enfant tout seul. Le choix
+   de l'adulte est un plancher, jamais un plafond.
+3. **Une mission, plusieurs mondes.** Chaque mission se joue dans trois ou quatre
+   mondes différents (un seul dessin ne prouve rien).
+4. **Relecture par une enseignante ou une école pilote** : à faire, elle ne peut
+   pas se faire depuis ce dépôt.
+5. **Kit conseillé aux écoles** : micro:bit avec une voiture (Cutebot ou Maqueen)
+   au-delà de Blue-Bot, plutôt qu'un kit LEGO dont la gamme change.
 
 ---
 
@@ -26,13 +43,14 @@ rouler, voit le faisceau de son capteur toucher un mur.
 
 Trois principes tiennent tout le module :
 
-- **Un robot vrai, mais simple.** Le robot virtuel se comporte comme les robots
-  des écoles (Bee-Bot, Thymio, mBot, micro:bit, LEGO) : mêmes pas, mêmes
-  capteurs, mêmes blocs. Ce qu'on apprend à l'écran se refait en classe, et
-  chaque mission le dit (§6).
-- **Une seule idée nouvelle par mission.** Le robot est déjà monté au début ;
-  on ne choisit jamais entre plus de quatre pièces ; un essai raté n'enlève
-  rien ; après trois essais, Bitou propose de montrer.
+- **Un robot vrai, mais simple.** Le robot virtuel se rapproche des robots des
+  écoles (Bee-Bot, Thymio, mBot, micro:bit) sans les copier : les différences
+  sont dites (§6). Ce qu'on apprend à l'écran se refait en classe, et chaque
+  mission le dit, avec les vraies touches du Bee-Bot quand c'est possible.
+- **Une seule idée nouvelle par mission.** On ne choisit jamais entre plus de
+  quatre pièces ; un essai raté n'enlève rien ; après deux essais, Pio propose
+  son aide à voix haute, puis Bitou montre, et l'enfant refait seul (une seule
+  étoile après l'aide).
 - **Les robots servent à quelque chose.** Chaque mission part d'un besoin
   d'une personne du village. Le robot réussi reste dans le monde et y
   travaille : le jardin pousse, le marché s'anime.
@@ -43,9 +61,9 @@ Trois principes tiennent tout le module :
 
 | Classe | Robot de l'année | Comment on le commande | Ce qu'il sent | Ce qu'on construit |
 | --- | --- | --- | --- | --- |
-| CI | Le petit rover du jardin (comme un Bee-Bot) | Flèches absolues ↑ ↓ ← →, 6 à 8 cartes | Rien : il obéit | On ne construit pas : on découvre les parties (roue, pile, pince) |
-| CP | Le porteur du marché | Flèches, carte « répète », jusqu'à 10 cartes | Le capteur d'obstacle, déjà monté | On choisit une pièce : la pince ou le panier |
-| CE1 | La pirogue-robot (comme un Thymio, un Blue-Bot) | « avance », « tourne », événements « quand… » | Bouton, obstacle, lumière | Deux emplacements : avant et dessus |
+| CI | Le petit rover du jardin | Flèches absolues (en haut, en bas, à gauche, à droite), 4 à 10 cartes | Rien : il obéit | On monte les pièces : roues, pile, pince, arrosoir, lampe (au plus quatre choix) |
+| CP | Le porteur du marché | « avance » et « pivote », carte « répète », jusqu'à 10 cartes | Le capteur d'obstacle, déjà monté | On choisit une pièce : la pince ou le panier |
+| CE1 | La pirogue-robot (un robot qui tourne sur place, comme Blue-Bot ou Thymio) | « avance », « tourne », événements « quand… » | Bouton, obstacle, lumière | Deux emplacements : avant et dessus |
 | CE2 | L'arroseur des champs | « si… alors », « répète jusqu'à » | Couleur du sol, ligne | Trois emplacements, panneau solaire |
 | CM1 | Le robot pompier de la ville | « si… sinon », variables, mes blocs | Distance réglable (seuil) | Engrenages : vite ou fort |
 | CM2 | Le robot trieur (comme un mBot, un micro:bit) | Blocs à réglage, listes, passage au texte | Deux capteurs, bruit, calibrage | Robot complet, mécanismes, IA qui apprend |
@@ -90,81 +108,115 @@ rythme fixe : l'enfant sait où il en est, le maître aussi.
 
 ## 4. Le programme, chantier par chantier
 
-Chaque année compte **trois étapes** (une par trimestre). Une étape, ce sont six
-missions et un **défi de chantier** qui les réunit. Soit 21 missions par année,
-126 en tout, plus le garage libre et la panne du jour (§5). À deux séances par
-semaine, une année tient avec le temps de rejouer.
+Chaque année compte **trois étapes**. Une étape, ce sont **six missions et un
+défi** qui les réunit : 21 missions par année, **126 en tout**, plus le garage
+libre et la panne du jour (§5). Le défi est ouvert dès le début (« défi
+d'abord ») et couvre toutes les notions de son étape.
+
+Règles de construction, vérifiées par des tests (`lib/robotics/__tests__/`) :
+
+- **Une notion par mission**, la carte ou la pièce qui s'y rapporte sans laquelle
+  aucun programme de la boîte ne réussit au plus court (champ `needs`).
+- **Le « par » est le minimum.** Un solveur (`lib/robotics/solver.ts`) essaie
+  tous les programmes de la boîte dans le vrai moteur ; la deuxième étoile est
+  donnée pour ce minimum, jamais pour moins.
+- **Plusieurs mondes** par mission (champ `more`) ; l'étoile dorée n'est jamais
+  sur le plus court chemin, donc on peut gagner la deuxième étoile sans elle.
+- **Chaque étape a un jeu de prédire ou de réparer**, et un défi en dernier.
 
 Les sept axes (repris des études, §9) : **A** qu'est-ce qu'un robot (sentir,
 décider, agir) ; **B** mouvement et programmation ; **C** capteurs et
 rétroaction ; **D** mécanismes et structures ; **E** énergie et électricité ;
 **F** démarche de projet ; **G** robots, société et IA.
 
+Types : *programme* (poser des cartes), *monter* (choisir des pièces),
+*réparer* (une carte est fausse), *prédire* (où va-t-il arriver ?), *raccourcir*
+(un programme qui marche mais est trop long), *sans écran* (jeu débranché,
+jamais bloquant), *atelier* (libre), *défi*.
+
 ### CI · « Le jardin de Mame » (construit, §8)
 
-Robot : le petit rover du jardin, une grosse coccinelle à roues, comme un
-Bee-Bot. Pas de 15 cm (une case), virages de 90°.
+Robot : le petit rover du jardin, une coccinelle à roues. Une case par pas.
+Flèches absolues : « en haut » va vers le haut de l'écran, sans que le rover ait
+à tourner. (Ce n'est pas ce que fait un Bee-Bot, dont ← et → pivotent : la carte
+« En vrai » traduit chaque programme en vraies touches.)
 
-| Étape | Missions | Axes |
+| Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Le rover se réveille | Bonjour rover (une flèche, un pas) · Les parties du rover (roue, pile, yeux, bouton) · Jusqu'à la mangue · Le rover a faim (sans pile, il ne bouge pas) · Le grand détour (contourner les pierres) · Oups ! (une carte fausse à changer) · **Défi : la première récolte** | A B E |
-| 2. Porter et déposer | La pince (prendre la mangue) · Au panier (prendre puis déposer) · Deux mangues · Le seau d'eau · Pousser ou rouler ? (trier ce qui bouge seul) · Le chemin du plus petit nombre de cartes · **Défi : le marché du samedi** | A B D |
-| 3. Le jardin grandit | Planter la graine · Arroser · La lampe du soir (allumer, éteindre) · Le robot ne voit pas comme nous · Jouer au robot (débranché, guidé par Pio) · Le rover danse (atelier libre) · **Défi : le jardin de Mame** | B E G |
+| 1. Le rover se réveille | Bonjour rover (direct : une flèche, un pas ; trois jardins) · Les parties du rover (monter) · Le drapeau du jardin (programme) · Le rover a faim (monter : sans pile, rien) · Le grand détour (programme) · Le rover se trompe (réparer) · **Défi : la première récolte** (monter + deux jardins) | A B E |
+| 2. Porter et déposer | La pince (programme) · Au panier (prendre puis déposer) · La mangue cachée (programme) · Le seau d'eau (programme) · Quelle pièce ? (monter) · Le moins de cartes (raccourcir) · **Défi : le marché du samedi** | A B D |
+| 3. Le jardin grandit | La graine du jardin (planter) · Arroser · La lampe du soir (allumer) · Le rover ne voit pas (prédire, trois mondes) · Joue au robot (sans écran, jamais bloquant) · Le rover danse (atelier) · **Défi : le jardin de Mame** | B E G |
 
-### CP · « Le porteur du marché de Sandaga »
+### CP · « Le porteur du marché de Sandaga » (les trois premières missions jouables sont des avant-goûts)
 
-Robot : un chariot à six roues qui porte des paniers.
+Robot : un chariot à six roues qui porte des paniers. Il a un avant : « avance » ;
+« pivote à gauche » ; « pivote à droite ».
 
-| Étape | Missions | Axes |
+| Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Les grandes courses | Programmes de 5 à 8 cartes · Décoder le programme d'un ami · La carte « répète » · Répéter un pas de deux · Deux erreurs à trouver · Le plus court · **Défi** | B |
-| 2. Le robot s'arrête tout seul | Le capteur d'obstacle (déjà monté) · S'arrêter devant l'âne · La manivelle et l'essieu · Allumer la lampe : pile, fil, ampoule (circuit ouvert ou fermé) · Quand la pile se vide · **Défi** | C D E |
-| 3. Le bon robot pour le bon travail | Pince ou panier ? · Robot ou personne ? · Réparer une roue · Un robot pour ma famille (dessin légendé) · **Défi** | F G |
+| 1. Les courses de Sandaga | Avance et pivote (programme, **construite**) · Décoder le programme d'un ami (prédire) · La carte « répète » (programme) · Répéter un pas de deux (programme) · Deux erreurs à trouver (réparer) · Le plus court (raccourcir) · **Défi** | B |
+| 2. Le robot s'arrête tout seul | Le capteur d'obstacle, déjà monté (programme) · S'arrêter devant l'âne (programme) · Que voit le robot ? (prédire) · La manivelle et l'essieu (monter) · Allumer la lampe : pile, fil, ampoule (monter) · Quand la pile se vide (prédire) · **Défi** | C D E |
+| 3. Le bon robot pour le bon travail | Pince ou panier ? (monter) · Robot ou personne ? (sans écran) · Réparer une roue (réparer) · Deux paniers au marché (programme) · Un robot pour ma famille (atelier : dessin légendé) · Le marché du samedi (programme) · **Défi** | D F G |
 
 ### CE1 · « La pirogue-robot de Joal »
 
 Robot : une petite pirogue autonome qui rapporte les filets. Elle a un avant :
-« avance », « tourne à gauche », « tourne à droite » (comme Blue-Bot et Thymio).
+« avance », « tourne à gauche », « tourne à droite ».
 
-| Étape | Missions | Axes |
+| Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. La pirogue a un avant | Avance et tourne · Où va-t-elle arriver ? · Ma gauche, sa gauche · Programmes de 10 cartes · Plusieurs chemins, le plus court · **Défi** | B |
-| 2. Quand… alors | Quand je touche le bouton · Quand il y a un obstacle, recule · Quand il fait nuit, allume · Deux règles qui se gênent (le rejeu montre quelle règle a joué) · **Défi** | C |
-| 3. Le levier et la pince | Le levier soulève le filet · Conducteur ou isolant · L'interrupteur · Dessiner sa pirogue-robot · Tester, dire ce qui marche · **Défi** | D E F |
+| 1. La pirogue a un avant | Sa gauche, ma gauche (programme, **construite**) · Où va-t-elle arriver ? (prédire) · Ma gauche, sa gauche, sur le papier (prédire) · Programmes de 10 cartes (programme) · Plusieurs chemins, le plus court (raccourcir) · Le filet oublié (réparer) · **Défi** | B |
+| 2. Quand… alors | Quand je touche le bouton (règles) · Quand il y a un obstacle, recule (règles) · Quand il fait nuit, allume (règles) · Deux règles qui se gênent (réparer : le rejeu montre quelle règle a joué) · Quelle règle d'abord ? (prédire) · Une règle de plus (règles) · **Défi** | C |
+| 3. Le levier et la pince | Le levier soulève le filet (monter) · Conducteur ou isolant (monter) · L'interrupteur (monter) · Dessiner sa pirogue-robot (atelier) · Tester, dire ce qui marche (sans écran) · La pince qui lâche (réparer) · **Défi** | D E F |
 
 ### CE2 · « L'arroseur des champs des Niayes »
 
 Robot : un robot à trois emplacements (avant, dessus, dessous), qui suit les
 rangées d'oignons.
 
-| Étape | Missions | Axes |
+| Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Sentir, décider, agir | Les trois verbes du robot · Si… alors · Répète jusqu'à · Lire la couleur du sol · Suivre un chemin coloré · **Défi** | A B C |
-| 2. Le soleil fait rouler | Le panneau solaire charge la batterie · Le moteur dans le circuit · Poulie et courroie · Une structure en triangle tient mieux · **Défi** | D E |
-| 3. Le concours du village | Contraintes : taille, poids, pièces · Le carnet de bord · Robots et métiers au Sénégal (pêche, santé, champs) · **Défi en équipe** | F G |
+| 1. Sentir, décider, agir | Jusqu'à la dalle verte (programme, **construite**) · Les trois verbes du robot (prédire) · Si… alors (programme) · Répète jusqu'à (programme) · Suivre un chemin coloré (programme) · La dalle qui ne vient pas (réparer) · **Défi** | A B C |
+| 2. Le soleil fait rouler | Le panneau solaire charge la batterie (monter) · Le moteur dans le circuit (monter) · Poulie et courroie (monter) · Une structure en triangle tient mieux (monter) · Nuit sans soleil (prédire) · La poulie qui glisse (réparer) · **Défi** | D E |
+| 3. Le concours du village | Contraintes : taille, poids, pièces (monter) · Le carnet de bord (sans écran) · Robots et métiers au Sénégal (sans écran) · Le plan avant de construire (atelier) · Un robot, trois champs (programme) · Le test qui échoue (réparer) · **Défi en équipe** | F G |
 
 ### CM1 · « Le robot pompier de la ville »
 
 Robot : un robot pompier à engrenages (reprend le scénario Éduscol « La
 robotique au service de l'humain », 2025).
 
-| Étape | Missions | Axes |
+| Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Mesurer la distance | Le capteur de distance et son seuil · Si… sinon · Compter avec une variable · Comparer deux programmes (vitesse, nombre de blocs) · **Défi** | B C |
-| 2. Vite ou fort ? | Petite roue, grande roue : les engrenages · Monter la rampe (force) ou traverser la rue (vitesse) · La chaîne d'énergie · Énergies du Sénégal (solaire, éolien) · **Défi** | D E |
-| 3. La démarche de l'ingénieur | Besoin, contraintes, solutions existantes · Algorithme en mots, puis en blocs · Mes propres blocs (fonctions) · Tester, améliorer · **Défi : le grand feu** | F G |
+| 1. Mesurer la distance | Le capteur de distance et son seuil (programme) · Si… sinon (programme) · Compter avec une variable (programme) · Comparer deux programmes : vitesse, nombre de blocs (raccourcir) · Quel seuil ? (prédire) · Le seuil trop petit (réparer) · **Défi** | B C |
+| 2. Vite ou fort ? | Petite roue, grande roue : les engrenages (monter) · Monter la rampe (force) (monter) · Traverser la rue (vitesse) (monter) · La chaîne d'énergie (prédire) · Énergies du Sénégal : solaire, éolien (sans écran) · L'engrenage qui saute (réparer) · **Défi** | D E |
+| 3. La démarche de l'ingénieur | Besoin, contraintes, solutions existantes (sans écran) · Algorithme en mots, puis en blocs (programme) · Mes propres blocs : les fonctions (programme) · Tester, améliorer (raccourcir) · Le feu qui revient (prédire) · Le bloc qui se trompe (réparer) · **Défi : le grand feu** | F G |
 
 ### CM2 · « Mission recyclage »
 
 Robot : un robot autonome qui suit une ligne et trie les déchets.
 
-| Étape | Missions | Axes |
+| Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Le robot autonome | Deux capteurs ensemble · Calibrer un seuil · Suivre une ligne : zigzag, puis en douceur (rétroaction) · Éviter un obstacle sur la ligne · Le bruit du capteur · **Défi** | B C |
-| 2. Mécanismes | Bielle, came, crémaillère : tourner devient pousser · Solide ou fragile ? · Blocs à réglage · Du bloc au texte · **Défi** | B D |
-| 3. Un robot qui apprend | Apprendre au trieur avec des exemples · Quand les exemples sont mauvais, il se trompe · Robots, emploi et déchets électroniques · **Chef-d'œuvre : mon robot pour le quartier**, présenté à la classe | F G |
+| 1. Le robot autonome | Deux capteurs ensemble (programme) · Calibrer un seuil (programme) · Suivre une ligne : zigzag, puis en douceur (programme) · Éviter un obstacle sur la ligne (programme) · Le bruit du capteur (prédire) · Le robot qui hésite (réparer) · **Défi** | B C |
+| 2. Mécanismes | Bielle, came, crémaillère : tourner devient pousser (monter) · Solide ou fragile ? (monter) · Blocs à réglage (programme) · Du bloc au texte (programme) · Quel mécanisme ? (prédire) · La came qui coince (réparer) · **Défi** | B D |
+| 3. Un robot qui apprend | Apprendre au trieur avec des exemples (programme) · Quand les exemples sont mauvais, il se trompe (prédire) · Le tri qui dérape (réparer) · Robots, emploi et déchets électroniques (sans écran) · Mon robot : le plan (atelier) · Mon robot : l'essai (atelier) · **Chef-d'œuvre : mon robot pour le quartier**, présenté à la classe | F G |
 
----
+Ce que le moteur actuel ne sait pas encore faire, et ce qu'il faudra pour les
+niveaux 3 à 6 : `docs/module-robotique-moteur.md`.
+
+### Équivalences avec « Code avec Pio »
+
+Les deux modules enseignent les mêmes idées ; les mots de l'enfant ne doivent
+pas se contredire d'un écran à l'autre.
+
+| Robotique | Code avec Pio | Remarque |
+| --- | --- | --- |
+| « prends » / « pose » | carte « Ramasse » | même geste, la pince en plus ici |
+| « avance », « pivote » | flèches relatives | le rover de CI utilise des flèches absolues |
+| « répète 3 fois » | « Répète » | identique |
+| « Le rover se trompe » | « Oups ! » (réparer) | titres distincts exprès |
+| « La graine du jardin » | « Planter une graine » | autre monde, autre robot |
+| « Les courses de Sandaga » | « Les grandes courses » | autre classe, autre titre |
 
 ### Six niveaux qui ne dépendent pas de la classe
 
@@ -173,8 +225,13 @@ robotique doit pouvoir commencer au début. Chaque chantier est donc aussi un
 **niveau** (1 : le jardin de Mame … 6 : mission recyclage), et c'est le niveau,
 pas la classe, qui ouvre les missions.
 
-- **Sans choix, niveau 1** pour tout le monde. La classe ne fait que conseiller
-  (« conseillé pour sa classe » sur l'écran de choix).
+- **Sans choix, niveau 1** pour tout le monde. La classe ne fait que conseiller :
+  l'écran de choix dit « conseillé s'il a fait les niveaux précédents », jamais
+  « conseillé pour sa classe », pour ne pas pousser un débutant de CM2 au niveau 6.
+- **Le niveau monte tout seul** (`effectiveLevel`, `lib/robotics/levels.ts`) :
+  l'enfant peut tenter les défis dès le début ; quand il a réussi les trois défis
+  d'un niveau, le suivant s'ouvre. Le choix de l'adulte est un plancher : l'enfant
+  ne descend jamais dessous.
 - **Qui choisit** (`lib/robotics/levels.ts`, `mayChooseLevel`) : pour un enfant
   inscrit dans une école, l'école (directeur, professeur de l'enfant) ; le parent
   voit le niveau sans le changer. Pour un enfant sans école, sa famille (parent,
@@ -184,8 +241,9 @@ pas la classe, qui ouvre les missions.
   complet : ce que l'enfant apprend, les trois étapes, le robot, ce qu'il faut
   savoir avant, les robots de classe avec lesquels refaire les missions.
 - **Serveur** : table `roboticsPlacement` (une ligne par enfant, qui le suit
-  d'une école à l'autre), `convex/robotics/placement.ts`. Un niveau dont les 21
-  missions ne sont pas construites est décrit mais pas choisissable.
+  d'une école à l'autre), `convex/robotics/placement.ts`. Les étoiles sont dans
+  `roboticsProgress` (`convex/robotics/progress.ts`). Un niveau dont les missions
+  ne sont pas construites est décrit mais pas choisissable : seul le niveau 1 l'est aujourd'hui.
 - Aperçu sans compte : `/dev/robotique-niveaux`.
 
 ## 5. Pourquoi l'enfant veut revenir (sans piège)
@@ -213,22 +271,29 @@ vrai » suivent.
 
 | Kit | Ce que le simulateur imite | Classes |
 | --- | --- | --- |
-| Bee-Bot, Blue-Bot | Pas de 15 cm, virages de 90°, flèches | CI–CE1 |
-| Thymio | « quand… alors », capteurs de proximité et de sol, couleurs des LED | CE1–CM2 |
+| Bee-Bot, Blue-Bot | Pas de 15 cm. ↑ avance, ↓ recule, ← et → pivotent sur place d'un quart de tour. Ni pince, ni arrosoir, ni capteur : on traduit « prends » par « Pause » (un enfant fait le geste). | CI–CE1 |
+| Thymio | « quand… alors » (événements), capteurs de proximité et de sol qui lisent **clair et sombre** (pas le vert ou le rouge), couleurs des LED | CE1–CM2 |
 | mBot, micro:bit (Cutebot, Maqueen) | Ultrasons, suivi de ligne, écran de LED | CE2–CM2 |
-| LEGO (WeDo, SPIKE, CS & AI) | Moteur en degrés, capteur de couleur, engrenages | CE1–CM2 |
+| LEGO Education (CS & AI ; WeDo 2.0 ; SPIKE n'est plus vendu depuis le 30 juin 2026) | Moteur en degrés, capteur de couleur, engrenages | CE1–CM2 |
 | Sans robot | Un enfant joue le robot sur un quadrillage, cartes imprimées | Toutes |
+
+**Kit conseillé** (décision du 13 décembre 2026) : Blue-Bot jusqu'au CE1, puis
+micro:bit avec une voiture (Cutebot ou Maqueen), moins cher qu'un kit LEGO et
+programmable par blocs puis en texte. Un réglage de l'école choisit le kit.
 
 Chaque mission porte une fiche pour le maître : objectif, attendu officiel
 cité, durée, matériel (avec ou sans robot), déroulé, trace écrite, vocabulaire.
 Les attendus cités :
 
 - **France.** Mathématiques cycle 2 (2024) : coder et décoder des déplacements
-  (robot sur quadrillage dès le CP, logiciel dès le CE1, algorithmes simples
-  en CE2). Sciences et technologie 2026 (BO n° 24 du 11 juin 2026) : objets
-  techniques et besoins, algorithmes et programmation, essai-erreur en CM2.
-  Questionner le monde 2020 : circuits électriques simples. Ressource Éduscol
-  « La robotique au service de l'humain » (2025).
+  avec des repères relatifs au robot (« avance », « tourne à gauche »), sur
+  quadrillage dès le CP, logiciel dès le CE1. Sciences et technologie, nouveaux
+  programmes (BO n° 24 du 11 juin 2026), **en application à la rentrée 2026
+  pour le cycle 2 et la rentrée 2027 pour les cycles 3 et 4** (dates à
+  vérifier avant de les citer à une école) : objets techniques et besoins,
+  algorithmes et programmation, essai-erreur en CM2. Le programme « Questionner
+  le monde » de 2020 est remplacé : ne plus le citer. Ressource Éduscol « La
+  robotique au service de l'humain » (2025).
 - **Sénégal.** Curriculum de l'éducation de base, Initiation scientifique et
   technologique, par étape (CI-CP, CE1-CE2, CM1-CM2). Les études n'ont trouvé
   aucun attendu officiel de robotique : le module s'appuie sur l'IST
@@ -269,10 +334,23 @@ appareil au tableau, la classe propose, le maître pilote. Le module s'y branche
   rendu à la demande quand rien ne bouge.
 - **Les caméras** : trois boutons fixes, pas de rotation libre par défaut (un
   enfant de six ans s'y perd).
-- **Si le WebGL manque**, l'écran le dit et propose la vue du dessus en 2D.
-- **La progression** est gardée sur l'appareil pour ce premier chantier
-  (`lib/robotics/progress.ts`). La brancher sur Convex comme le module code
-  est l'étape suivante.
+- **Si le WebGL manque**, Pio le dit à voix haute et le monde s'affiche en 2D
+  (`components/robotics/scene2d.tsx`) : les cartes, les voix et les étoiles
+  fonctionnent pareil. La 3D se met en veille quand rien ne bouge
+  (`frameloop="demand"`), pour la batterie des tablettes.
+- **Les buts se jugent à la fin du programme**, pas à chaque pas : un robot qui
+  passe sur le drapeau mais continue n'a pas réussi (verdict « il a continué »).
+  C'est ce qui permet aux capteurs d'être lus vraiment (`lib/robotics/engine.ts`).
+- **La progression** est gardée sur l'appareil, par élève
+  (`lib/robotics/progress.ts`), et sur le serveur (`roboticsProgress`). Le
+  serveur vérifie la forme (mission connue, 0 à 3 étoiles) et garde le meilleur ;
+  il ne rejoue pas les programmes, car aucune étoile ne vaut de l'argent ni un rang.
+- **Une mission a plusieurs mondes** : l'écran les enchaîne (« Bien joué ! Un autre
+  jardin t'attend »). Les étoiles de la mission sont la moyenne des mondes.
+- **L'aide est graduée** : après deux essais ratés, Pio propose de l'aide ; Bitou
+  montre une solution ; le plateau se vide et l'enfant refait seul (une étoile
+  au plus après l'aide). En prédire, un bouton « Regarde » montre où le rover va
+  vraiment.
 
 ---
 
@@ -281,29 +359,40 @@ appareil au tableau, la classe propose, le maître pilote. Le module s'y branche
 Construit le 13 décembre 2026 :
 
 - le moteur (déplacements absolus et relatifs, pince, dépôt, arrosage, lampe,
-  capteur d'obstacle, capteur de couleur, répète, si, répète jusqu'à) ;
-- le chantier CI complet (21 missions), plus trois missions d'avant-goût
-  (CP capteur d'obstacle, CE1 avant et virages, CE2 couleur du sol) pour
-  montrer la montée ;
-- l'écran 3D : le monde, le robot construit de ses pièces, l'établi, les cartes,
-  les trois caméras, le pas à pas, les étoiles, la carte « En vrai » ;
-- les 58 phrases de Pio (consignes, bravos, messages d'erreur), avec sa voix,
-  dans `public/voix-robotique/` (`scripts/build-voix-robotique.mjs`), chacune
-  vérifiée par une transcription automatique ;
-- la route élève `/student/robotique` (pas encore liée depuis l'accueil) et la
-  démo `/dev/robotique`, toutes missions ouvertes.
+  capteur d'obstacle, capteur de couleur, répète, si, répète jusqu'à), avec
+  buts jugés à la fin et le verdict « il a continué » ;
+- un solveur qui sert aux tests (`lib/robotics/solver.ts`) : le « par » est le
+  minimum, chaque notion enseignée est nécessaire, une carte fausse se corrige
+  en une carte ;
+- le chantier CI complet (21 missions, trois mondes pour les missions-clés), plus
+  trois missions d'avant-goût qui sont les premières des niveaux 2 à 4
+  (CP avance et pivote, CE1 sa gauche et ma gauche, CE2 jusqu'à la dalle verte) ;
+- l'écran 3D (et 2D sans WebGL) : le monde, le robot construit de ses pièces,
+  l'établi, les cartes qui passent à la ligne, les trois caméras, le pas à pas,
+  l'aide graduée, les étoiles, la carte « En vrai » avec les touches du Bee-Bot ;
+- les phrases de Pio (consignes, bravos, messages, étapes du jeu débranché, noms
+  des emplacements) avec sa voix, dans `public/voix-robotique/`
+  (`scripts/build-voix-robotique.mjs`) ;
+- la progression par élève, sur l'appareil et sur le serveur, et le niveau qui
+  monte avec les défis ;
+- la route élève `/student/robotique` (plein écran ; pas encore liée depuis
+  l'accueil) et la démo `/dev/robotique`, toutes missions ouvertes.
 
 À faire, dans l'ordre proposé :
 
-1. Brancher la progression sur Convex et le hors-ligne, et l'allumage par école.
-2. Les chantiers CP à CM2.
-3. Le garage, la panne du jour, le monde qui change.
-4. Les fiches du maître et le réglage du kit de l'école.
+1. Les missions des niveaux 2 à 6 (105 missions, tableaux du §4), avec les
+   capacités du moteur listées dans `docs/module-robotique-moteur.md`.
+2. Allumer le module par école, puis le lier depuis l'accueil.
+3. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est
+   construit aujourd'hui, c'est ce qui fera revenir l'enfant.
+4. Une feuille de flèches à imprimer pour le jeu sans écran, les fiches du
+   maître et le réglage du kit de l'école.
 5. Le mode classe et le tableau de bord du maître.
+6. Un essai avec de vrais enfants et une enseignante sénégalaise.
 
 **À trancher :** qui allume le module (l'école, comme pour le code ?) ; le kit
-par école ou par classe ; une relecture des missions par un enseignant ou une
-école pilote ; les noms (« Les robots de Bitou », les personnes du village).
+par école ou par classe ; la date de l'essai avec une enseignante ou une école
+pilote ; les noms (« Les robots de Bitou », les personnes du village).
 
 ---
 
@@ -320,7 +409,7 @@ par école ou par classe ; une relecture des missions par un enseignant ou une
   suite vers le vrai code (Cubetto) ; le contenu payant au milieu du parcours
   (VEX) ; la dépendance à un seul fabricant (Cozmo) ; la construction libre
   avant 10 ans, qui noie l'enfant.
-- **Le marché.** LEGO arrête SPIKE (ventes jusqu'au 30 juin 2026) pour son kit
+- **Le marché.** LEGO a arrêté SPIKE (ventes jusqu'au 30 juin 2026) pour son kit
   « Computer Science & AI ». En France, Bee-Bot et Blue-Bot sont les robots les
   plus demandés au primaire, Thymio ensuite. Au Sénégal, les programmes publics
   (Xam ak Jang Tech, Écoles numériques de la Fondation Sonatel, Vacances

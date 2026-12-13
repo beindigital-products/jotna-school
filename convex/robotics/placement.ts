@@ -17,7 +17,8 @@ import type { Doc, Id } from "../_generated/dataModel";
 import { callerMayReadStudent, callerProfile, studentIdsTaughtBy } from "../access";
 import { callerAdministersSchool } from "../modules";
 import { callerMayPlace } from "../arabic/placement";
-import { DEFAULT_LEVEL, isLevelNumber, levelByNumber, mayChooseLevel, type LevelManager } from "../../lib/robotics/levels";
+import { starsOf } from "./progress";
+import { DEFAULT_LEVEL, effectiveLevel, isLevelNumber, levelByNumber, mayChooseLevel, type LevelManager } from "../../lib/robotics/levels";
 
 const SCHOOL_STUDENTS_LIMIT = 400;
 const UNKNOWN_NAME = "Élève";
@@ -74,7 +75,10 @@ export const myLevel = query({
     const profile = await callerProfile(ctx);
     if (!profile || profile.role !== "student") return null;
     const row = await placementRow(ctx, profile._id);
-    return { level: row?.level ?? DEFAULT_LEVEL, chosen: row !== null };
+    const floor = row?.level ?? DEFAULT_LEVEL;
+    // Le choix de l'adulte est un plancher ; réussir les défis fait monter (`effectiveLevel`).
+    const level = effectiveLevel(floor, await starsOf(ctx, profile._id));
+    return { studentId: profile._id, level, floor, chosen: row !== null };
   },
 });
 

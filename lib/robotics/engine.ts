@@ -17,10 +17,13 @@
  *   `w` une plante à arroser    `*` l'étoile dorée (bonus, facultative)
  *   `r` `y` `v` une dalle rouge, jaune ou verte (le capteur de couleur les lit)
  *
- * LA RÈGLE DE RÉUSSITE : tous les buts de la mission sont tenus. Le programme
- * s'arrête à cet instant, même s'il reste des cartes : une carte de trop après
- * la réussite ne fait pas échouer. Un choc arrête le programme : le robot dit
- * « oups », l'enfant corrige.
+ * LA RÈGLE DE RÉUSSITE : tous les buts de la mission sont tenus QUAND LE
+ * PROGRAMME EST FINI. Le robot ne devine pas qu'il est arrivé : il exécute
+ * toutes ses cartes, et lit son capteur à chaque tour de boucle (revue du
+ * 13 décembre 2026, P0-1 : un robot qui s'arrêtait seul au but n'avait jamais
+ * besoin de son capteur). Un robot qui est passé par le but sans s'y arrêter
+ * finit en « overshoot », pas en « unfinished ». Un choc arrête le programme :
+ * le robot dit « oups », l'enfant corrige.
  *
  * LES PIÈCES comptent. Sans pile, le robot ne fait rien. Sans roues, il ne
  * roule pas. Sans pince, il ne prend rien. Sans capteur, il ne sent rien : une
@@ -74,7 +77,9 @@ export type Goal =
   | { kind: "plant" }
   | { kind: "water" }
   | { kind: "lightOn" }
-  | { kind: "reachColor"; color: FloorColor };
+  | { kind: "reachColor"; color: FloorColor }
+  /** Arrêté juste devant un obstacle, sans l'avoir touché (le capteur d'obstacle). */
+  | { kind: "nearObstacle" };
 
 export interface World {
   rows: readonly string[];
@@ -121,7 +126,7 @@ export interface Step {
   target?: Cell;
 }
 
-export type Outcome = "success" | "bump" | "unfinished" | "no-part" | "sleep" | "too-long";
+export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long";
 
 export interface RunResult {
   steps: readonly Step[];
@@ -246,8 +251,10 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
 
   const steps: Step[] = [];
 
+  let everMet = false;
   const push = (index: number, kind: StepKind, extra: Partial<Step> = {}) => {
     steps.push({ index, kind, at, heading, carrying, lightOn, ...extra });
+    if (kind !== "sense" && goalsMet()) everMet = true;
     if (steps.length >= MAX_STEPS) throw new Stop("too-long");
   };
 
@@ -270,6 +277,8 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
           return lightOn;
         case "reachColor":
           return colorUnder() === goal.color;
+        case "nearObstacle":
+          return blocked({ row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col });
       }
     });
 
@@ -315,7 +324,6 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
 
   const exec = (blocks: readonly Block[], top: number | null) => {
     for (let i = 0; i < blocks.length; i++) {
-      if (goalsMet()) return;
       const block = blocks[i];
       const index = top ?? i;
       const part = partFor(block);
@@ -372,13 +380,10 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
           push(index, "light");
           break;
         case "repeat":
-          for (let n = 0; n < block.times; n++) {
-            if (goalsMet()) return;
-            exec(block.body, index);
-          }
+          for (let n = 0; n < block.times; n++) exec(block.body, index);
           break;
         case "until":
-          while (!goalsMet() && !test(index, block.cond)) exec(block.body, index);
+          while (!test(index, block.cond)) exec(block.body, index);
           break;
         case "if":
           if (test(index, block.cond)) exec(block.then, index);
@@ -395,7 +400,7 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
       throw new Stop("sleep");
     }
     exec(program, null);
-    outcome = goalsMet() || world.goals.length === 0 ? "success" : "unfinished";
+    outcome = goalsMet() || world.goals.length === 0 ? "success" : everMet ? "overshoot" : "unfinished";
   } catch (error) {
     if (!(error instanceof Stop)) throw error;
     outcome = error.outcome;

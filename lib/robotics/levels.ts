@@ -11,7 +11,8 @@
  * montrés tels quels aux adultes pour choisir (`components/robotics/level-programme.tsx`).
  */
 
-import type { ChantierId } from "./missions";
+import { CI_PATH, type ChantierId } from "./missions";
+import { levelDone } from "./score";
 
 export type LevelNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -40,7 +41,7 @@ export const LEVELS: readonly RoboticsLevel[] = [
     number: 1,
     chantier: "ci",
     title: "Le jardin de Mame",
-    robot: "Un petit rover à roues, comme un Bee-Bot : une case par pas, des virages d'un quart de tour.",
+    robot: "Un petit rover à roues : une case par pas, dans la direction de la flèche.",
     story: "Mame a besoin d'aide au jardin : cueillir les mangues, planter, arroser.",
     advisedFrom: "Conseillé dès le CI (6 ans), et pour tout enfant qui découvre la robotique, quelle que soit sa classe.",
     prerequisite: "Rien. Pas besoin de savoir lire : Pio dit chaque consigne.",
@@ -75,7 +76,7 @@ export const LEVELS: readonly RoboticsLevel[] = [
       "Choisir le bon robot pour le bon travail.",
     ],
     etapes: [
-      { title: "Les grandes courses", summary: "Programmes longs, la carte « répète », deux erreurs à trouver, le plus court." },
+      { title: "Les courses de Sandaga", summary: "Programmes longs, la carte « répète », deux erreurs à trouver, le plus court." },
       { title: "Le robot s'arrête tout seul", summary: "Le capteur d'obstacle, la manivelle et l'essieu, allumer une lampe, la pile qui se vide." },
       { title: "Le bon robot pour le bon travail", summary: "Pince ou panier, robot ou personne, réparer une roue, un robot pour ma famille." },
     ],
@@ -102,7 +103,7 @@ export const LEVELS: readonly RoboticsLevel[] = [
       { title: "Quand… alors", summary: "Réagir à un bouton, à un obstacle, à la nuit ; deux règles qui se gênent." },
       { title: "Le levier et la pince", summary: "Soulever le filet, conducteur ou isolant, l'interrupteur, tester son idée." },
     ],
-    realRobots: "Blue-Bot, Thymio, LEGO WeDo, ou sans robot.",
+    realRobots: "Blue-Bot, Thymio, micro:bit avec une voiture, ou sans robot.",
     available: false,
   },
   {
@@ -148,7 +149,7 @@ export const LEVELS: readonly RoboticsLevel[] = [
       { title: "Vite ou fort ?", summary: "Engrenages, monter la rampe ou traverser la rue, énergies du Sénégal." },
       { title: "La démarche de l'ingénieur", summary: "De l'algorithme en mots aux blocs, mes propres blocs, le grand feu." },
     ],
-    realRobots: "Thymio, mBot, micro:bit, LEGO SPIKE, ou sans robot.",
+    realRobots: "Thymio, mBot, micro:bit, LEGO Education, ou sans robot.",
     available: false,
   },
   {
@@ -171,7 +172,7 @@ export const LEVELS: readonly RoboticsLevel[] = [
       { title: "Mécanismes", summary: "Bielle, came et crémaillère, solide ou fragile, du bloc au texte." },
       { title: "Un robot qui apprend", summary: "Apprendre au trieur, les mauvais exemples, le chef-d'œuvre présenté à la classe." },
     ],
-    realRobots: "mBot, micro:bit, LEGO SPIKE, Thymio, ou sans robot.",
+    realRobots: "mBot, micro:bit, LEGO Education, Thymio, ou sans robot.",
     available: false,
   },
 ];
@@ -218,4 +219,24 @@ export function mayChooseLevel(input: {
     return (input.role === "directeur" && input.staffOfSchool) || (input.role === "professeur" && input.teachesStudent);
   }
   return (input.role === "parent" || input.role === "professeur") && input.isGuardian;
+}
+
+// ── Le niveau qui monte tout seul ───────────────────────────────────────────
+
+/** Le plus haut niveau dont les missions existent. */
+export function highestAvailableLevel(): LevelNumber {
+  return LEVELS.filter((l) => l.available).reduce<LevelNumber>((best, l) => (l.number > best ? l.number : best), 1);
+}
+
+/**
+ * Le niveau à jouer (revue du 13 décembre 2026, P0-7). Le choix de l'adulte est
+ * un PLANCHER : l'enfant ne descend jamais dessous. Il monte quand il a réussi
+ * les trois défis d'un niveau, sans que personne n'ait à y penser. Un enfant de
+ * CM2 qui commence au niveau 1 peut donc avancer vite, par les défis.
+ */
+export function effectiveLevel(floor: number, stars: Readonly<Record<string, number>>): LevelNumber {
+  const top = highestAvailableLevel();
+  const done = levelDone(CI_PATH, stars) ? 1 : 0;
+  const reached = Math.min(top, done + 1);
+  return Math.min(top, Math.max(isLevelNumber(floor) ? floor : DEFAULT_LEVEL, reached)) as LevelNumber;
 }

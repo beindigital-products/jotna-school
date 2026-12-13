@@ -1355,6 +1355,14 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index("by_student", ["studentId"]),
 
+  // LES ÉTOILES DE ROBOTIQUE D'UN ENFANT (`robotics/progress.ts`) : une ligne par
+  // élève, une entrée par mission (le meilleur résultat). Rien ne s'achète avec.
+  roboticsProgress: defineTable({
+    studentId: v.id("profiles"),
+    stars: v.array(v.object({ missionId: v.string(), stars: v.number() })),
+    updatedAt: v.number(),
+  }).index("by_student", ["studentId"]),
+
   // LA MÉMORISATION D'UNE SOURATE — une ligne par (élève, sourate).
   //
   // POURQUOI PAS `arabicLessonProgress`. Une leçon se termine ; une sourate

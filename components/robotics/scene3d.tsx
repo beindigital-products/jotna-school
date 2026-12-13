@@ -38,6 +38,8 @@ export interface SceneProps {
   ghost?: readonly Cell[] | null;
   onCellTap?: (cell: Cell) => void;
   chosenCell?: Cell | null;
+  /** La scène bouge : faux quand tout est posé, pour que le téléphone se repose (l'image ne se redessine que si un état change). */
+  live?: boolean;
 }
 
 const ANGLE: Record<Dir, number> = { right: 0, up: Math.PI / 2, left: Math.PI, down: -Math.PI / 2 };
@@ -854,6 +856,7 @@ function SceneContent(props: SceneProps) {
 export function RoboticsScene(props: SceneProps) {
   return (
     <Canvas
+      frameloop={props.live === false ? "demand" : "always"}
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       camera={{ fov: 45, near: 0.05, far: 60, position: [0, 6, 6] }}

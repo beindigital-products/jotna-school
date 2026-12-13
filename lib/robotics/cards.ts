@@ -58,8 +58,8 @@ const arrow = (id: CardId, dir: Dir, label: string): CardSpec => ({
 const colorCond = (color: FloorColor): Cond => ({ kind: "onColor", color });
 
 export const CARDS: Record<CardId, CardSpec> = {
-  up: arrow("up", "up", "monte"),
-  down: arrow("down", "down", "descends"),
+  up: arrow("up", "up", "en haut"),
+  down: arrow("down", "down", "en bas"),
   left: arrow("left", "left", "à gauche"),
   right: arrow("right", "right", "à droite"),
   forward: { id: "forward", label: "avance", action: { block: { kind: "forward" } }, family: "move" },
@@ -117,6 +117,32 @@ export function isOpener(id: CardId): boolean {
 /** Les cartes qui comptent dans la limite : toutes sauf « fin ». */
 export function countCards(cards: readonly CardId[]): number {
   return cards.filter((id) => id !== "end").length;
+}
+
+/**
+ * Les cartes « fin » qui ne ferment rien : l'enfant n'apprend à fermer un bloc
+ * que si l'écran le lui dit (revue du 13 décembre 2026, « manqué » n° 1).
+ */
+export function orphanEnds(cards: readonly CardId[]): number {
+  let open = 0;
+  let orphans = 0;
+  for (const id of cards) {
+    if (id === "end") {
+      if (open > 0) open -= 1;
+      else orphans += 1;
+    } else if (isOpener(id)) open += 1;
+  }
+  return orphans;
+}
+
+/** Le nombre de blocs ouverts qu'aucune carte « fin » ne ferme. */
+export function openBlocks(cards: readonly CardId[]): number {
+  let open = 0;
+  for (const id of cards) {
+    if (id === "end") open = Math.max(0, open - 1);
+    else if (isOpener(id)) open += 1;
+  }
+  return open;
 }
 
 /** Les cartes en blocs du moteur. Une carte « fin » de trop est ignorée. */
