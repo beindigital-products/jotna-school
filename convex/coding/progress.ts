@@ -140,6 +140,8 @@ export const evidenceValidator = v.object({
   // Un programme est un arbre : relu bloc par bloc par `asBlocks`, jamais pris tel quel.
   program: v.optional(v.any()),
   lines: v.optional(v.any()),
+  // La preuve d'un jeu de logique : relue champ par champ dans `rules.ts`.
+  proof: v.optional(v.any()),
 });
 
 /**
@@ -155,7 +157,7 @@ export async function completeLessonFor(
   ctx: MutationCtx,
   student: Doc<"profiles">,
   lessonId: string,
-  runs: readonly { attempts: number; hints: number; program?: unknown; lines?: unknown }[],
+  runs: readonly { attempts: number; hints: number; program?: unknown; lines?: unknown; proof?: unknown }[],
   at: number,
 ) {
   if (runs.length > 12) return { ok: false as const, reason: "too_many_runs" };

@@ -69,6 +69,8 @@ export interface ChallengeRun {
   program?: readonly Block[];
   /** Les lignes écrites gagnantes (« Des blocs au texte »), rejouées de même. */
   lines?: readonly CodeLine[];
+  /** La preuve d'un jeu de logique (le programme de la grue, les coups des tours), rejouée de même. */
+  proof?: unknown;
 }
 
 /**

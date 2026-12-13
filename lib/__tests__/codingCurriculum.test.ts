@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CONSIGNES } from "@/lib/coding/consignes";
 import { ALL_LESSONS, BOLT_LESSONS, LEVEL_1, LEVELS, boltLessons, guardianOf } from "@/lib/coding/curriculum";
 import { STRANDS, YEAR } from "@/lib/coding/levels/strands";
+import { LOGIC } from "@/lib/coding/levels/logique";
 import { countBlocks, runProgram, shortestLength } from "@/lib/coding/engine";
 import { pixelTarget } from "@/lib/coding/pixel";
 import { duoLevel, predictRun } from "@/lib/coding/games";
@@ -121,7 +122,11 @@ describe("les défis de tous les pays", () => {
       expect(level.lessons.filter((lesson) => lesson.kind === "workshop")).toHaveLength(1);
       // À la station (CM2), la leçon 8 « Vrai ou faux sur Internet » tient lieu de capsule.
       expect(level.lessons.filter((lesson) => lesson.kind === "citizen")).toHaveLength(level.number === 6 ? 0 : 1);
-      for (const lesson of level.lessons) expect(lesson.id.startsWith(`n${level.number}-`)).toBe(true);
+      for (const lesson of level.lessons) {
+        // Les jeux de logique : `lg-<jeu>-n<pays>-<lettre>`.
+        const own = lesson.id.startsWith(`n${level.number}-`) || (lesson.id.startsWith("lg-") && lesson.id.includes(`-n${level.number}-`));
+        expect(own).toBe(true);
+      }
     }
     expect(new Set(ALL_LESSONS.map((lesson) => lesson.id)).size).toBe(ALL_LESSONS.length);
   });
@@ -208,7 +213,7 @@ describe("la progression", () => {
     progress = completeLesson(progress, "n1-gardien", 2).progress;
     // Les étapes des nouveaux fils, posées plus tôt sur le chemin, passent avant l'atelier.
     expect(nextLesson(progress, LEVELS[0])?.kind).toBe("strand");
-    for (const step of [...STRANDS[1], ...YEAR[1]]) progress = completeLesson(progress, step.lesson.id, 2).progress;
+    for (const step of [...STRANDS[1], ...YEAR[1], ...LOGIC[1]]) progress = completeLesson(progress, step.lesson.id, 2).progress;
     expect(isUnlocked(progress, "n1-atelier")).toBe(true);
     expect(isUnlocked(progress, "n1-citoyen")).toBe(true);
     expect(nextLesson(progress, LEVELS[0])?.id).toBe("n1-atelier");
@@ -271,7 +276,7 @@ describe("la progression", () => {
     expect(bitouStage(repaired)).toBe(2);
     expect(repairPending(repaired)).toBeNull();
     let withStrands = guardian.progress;
-    for (const step of [...STRANDS[1], ...YEAR[1]]) withStrands = completeLesson(withStrands, step.lesson.id, 3).progress;
+    for (const step of [...STRANDS[1], ...YEAR[1], ...LOGIC[1]]) withStrands = completeLesson(withStrands, step.lesson.id, 3).progress;
     expect(nextLesson(withStrands, LEVELS[0])?.id).toBe("n1-atelier");
   });
 

@@ -234,6 +234,7 @@ function LessonFlow({
     const evidence: CodingRun = { attempts: run.attempts, hints: run.hints };
     if (run.program) evidence.program = run.program;
     if (run.lines) evidence.lines = run.lines;
+    if (run.proof !== undefined) evidence.proof = run.proof;
     const nextRuns = [...runs, evidence];
     if (rank + 1 < lesson.challenges.length) {
       setStars(next);

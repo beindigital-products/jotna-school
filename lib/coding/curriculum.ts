@@ -498,7 +498,7 @@ export interface Lesson {
  * l'étape 2 ; `algo`, `lecture`, `citoyen` et `creer` sont les étapes de
  * l'année (étape 3, `lib/coding/levels/annee/`).
  */
-export type Strand = "donnees" | "machines" | "ia" | "algo" | "lecture" | "citoyen" | "creer";
+export type Strand = "donnees" | "machines" | "ia" | "algo" | "lecture" | "citoyen" | "creer" | "logique";
 
 export const STRAND_LABELS: Record<Strand, string> = {
   donnees: "Les données",
@@ -508,6 +508,7 @@ export const STRAND_LABELS: Record<Strand, string> = {
   lecture: "Lire et corriger",
   citoyen: "Citoyen du numérique",
   creer: "Créer",
+  logique: "Logique",
 };
 
 /** Le nom d'une étape, devant le numéro du défi : « Leçon 3 », « Le Gardien »… */

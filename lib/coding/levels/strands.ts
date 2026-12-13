@@ -25,6 +25,7 @@
  * parties de machine, qui ne sont pas au catalogue.
  */
 
+import { LOGIC } from "./logique";
 import type { ClassifyChallenge, Lesson, Thing } from "../curriculum";
 import type { PioConsigneKey } from "../consignes";
 import { YEAR_1 } from "./annee/n1";
@@ -786,7 +787,7 @@ export const STRANDS: Readonly<Record<number, readonly StrandStep[]>> = {
 
 /** Les étapes d'un pays, les fils posés à leur place. */
 export function weave(lessons: readonly Lesson[], level: number): readonly Lesson[] {
-  const steps = [...(STRANDS[level] ?? []), ...(YEAR[level] ?? [])];
+  const steps = [...(STRANDS[level] ?? []), ...(YEAR[level] ?? []), ...(LOGIC[level] ?? [])];
   const out: Lesson[] = [];
   for (const lesson of lessons) {
     out.push(lesson);

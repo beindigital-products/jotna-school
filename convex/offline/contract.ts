@@ -150,6 +150,7 @@ export const offlineEventValidator = v.union(
         hints: v.number(),
         program: v.optional(v.any()),
         lines: v.optional(v.any()),
+        proof: v.optional(v.any()),
       }),
     ),
   }),

@@ -1111,6 +1111,59 @@ bonne réponse d'un quiz qui change de place ; les pas comptés ; les dessins
 fermés ; un seul plus court chemin par réseau ; les listes en `bestOps` ;
 chaque programme écrit qui mène à la pile ; les projets libres.
 
+### Les jeux de logique : onze jeux, 56 étapes de plus (étape 4, décembre 2026)
+
+Demande du propriétaire (13 décembre 2026) : beaucoup plus de modules de code et
+de logique, comparés aux meilleurs programmes pour enfants. L'étude (Code.org,
+ScratchJr, Lightbot, Cargo-Bot, RoboZZle, Human Resource Machine, Blockly Games,
+Bebras, CS Unplugged, le programme français des cycles 2 et 3, les standards
+CSTA) a montré ce qui nous manquait : la logique sans le robot (déduction,
+booléens, automates), les variables, les fonctions et la récursion ailleurs que
+sur la grille, la création musicale, le parallélisme. Onze jeux le couvrent.
+
+| Jeu | Genre | Notion | Classes |
+|---|---|---|---|
+| Qui est qui ? | `deduce` | déduction, négation, contraintes | CI à CM2 |
+| Les couleurs des régions | `colors` | coloriage de graphe, contraintes | CI à CM2 |
+| Prépare l'attaya | `plan` | dépendances, ordre (tri topologique), deux aides en parallèle | CI à CM2 |
+| Le tam-tam de Pio | `rhythm` | motifs, boucles, refrain (fonction), deux pistes | CI à CM2 |
+| L'île aux pirogues | `automaton` | automate fini, plus court chemin, construire une serrure | CE1 à CM2 |
+| Le réseau de tri | `sortnet` | comparaisons en parallèle, principe 0-1 | CE1 à CM2 |
+| Les vannes du jardin | `valves` | ET, OU, NON, tables de vérité, construire un circuit | CE1 à CM2 |
+| La grue du port | `crane` | fonctions, drapeaux de couleur, récursion (Cargo-Bot) | CE1 à CM2 |
+| Les boîtes de Pio | `boxes` | variables, accumulateur, sauts, tests cachés | CE2 à CM2 |
+| Le tour de magie de Pio | `parity` | parité, détection d'erreur | CE2 à CM2 |
+| Les tours de Mame | `hanoi` | Hanoï à la main, puis la recette récursive | CE2 à CM2 |
+
+**Où vit le code.** Un fichier par jeu : `lib/coding/logic/<jeu>.ts` (le type du
+défi, la logique pure, un générateur déterministe `generate<Jeu>(graine, palier)`),
+`<jeu>.voix.ts` (ses phrases, versées dans `CONSIGNES` par `logic/voix.ts`),
+`<jeu>.content.ts` (ses étapes, défis figés), `components/coding/logic/<jeu>-game.tsx`
+(l'écran), et ses tests (`lib/__tests__/logic<Jeu>.test.ts`,
+`components/coding/__tests__/logic<Jeu>.test.tsx`). `components/coding/logic/logic-game.tsx`
+aiguille un défi vers son jeu ; `lib/coding/levels/logique.ts` range les étapes par
+classe (`LOGIC_ORDER`) et les pose après les leçons 2 à 8, à intervalles réguliers.
+Ce sont des étapes de fil (`kind: "strand"`, fils « Logique », « Algorithmes » ou
+« Créer ») : elles ne bloquent rien, donnent une pile la première fois, jamais de boulon.
+
+**Les étapes par classe :** CI 4, CP 4, CE1 8, CE2 13, CM1 15, CM2 13 (3 à 4 défis chacune).
+
+**Ce que le serveur rejoue.** La grue envoie son programme, les tours jouées à la main
+leurs coups (`proof` dans la preuve d'un défi) : `convex/coding/rules.ts` les relit
+champ par champ, les rejoue, et donne la troisième étoile au programme le plus court
+(cartes ≤ référence, coups = 2ⁿ − 1). Les autres jeux comptent leurs essais et leurs aides.
+
+**Règles communes.** Tout est dit à voix haute (546 phrases, voix de Steve comme le
+reste) ; l'aide monte d'un cran (redire, montrer où regarder, jouer le premier coup) ;
+jamais de minuteur ; en CI, les tâches de l'attaya et les fruits de « Qui est qui »
+sont des images du catalogue avec leur nom, les autres tuiles ne nomment rien
+(couleurs, formes). Le tam-tam fabrique ses sons avec la Web Audio API : aucun fichier.
+
+**Comparés aux programmes étudiés,** ces jeux ajoutent ce qu'ils font de mieux sans leurs
+défauts : l'épreuve surprise des boîtes (des clients cachés, comme Human Resource Machine)
+empêche de « résoudre l'image » ; la grue récompense le programme le plus court comme
+Cargo-Bot, avec une aide que Cargo-Bot n'a pas ; tout est gratuit et hors ligne.
+
 ### Ce qui reste
 
 - Les familles inscrites sans école n'y ont pas accès : un module ne s'allume
