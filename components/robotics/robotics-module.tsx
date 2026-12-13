@@ -26,13 +26,16 @@ import { loadProgress, saveProgress, withStars, type RoboticsProgress } from "@/
 import { starsFor, unlockedIds } from "@/lib/robotics/score";
 import { COMMON_LINES, lineSrc, type CommonLine } from "@/lib/robotics/voice";
 import { newVoiceOwner, onNextGesture, playUrl, stopPlaying } from "@/lib/voice-player";
-import { CardGlyph, FAMILY_STYLE, PART_LABEL, PartIcon } from "./part-icons";
+import { CardGlyph, PART_LABEL, PartIcon } from "./part-icons";
 import type { CameraMode, SceneProps } from "./scene3d";
 import { webglAvailable } from "./webgl";
+import { GameButton } from "@/components/student/game/game-button";
+import { Pio } from "@/components/student/pio";
+import { Tile3D } from "@/components/student/game-kit";
 
 const RoboticsScene = dynamic<SceneProps>(() => import("./scene3d").then((m) => m.RoboticsScene), {
   ssr: false,
-  loading: () => <div className="flex h-full items-center justify-center text-white/80">Bitou allume l&apos;atelier…</div>,
+  loading: () => <div className="flex h-full items-center justify-center text-amber-900/80">Bitou allume l&apos;atelier…</div>,
 });
 
 const BITOU_SRC = "/images/code/bitou-joie.webp";
@@ -72,39 +75,31 @@ function Stars({ count, size = "size-5" }: { count: number; size?: string }) {
   );
 }
 
+/** Le bouton de jeu de l'appli (`GameButton`) : l'orange pour l'action principale. */
 function ChunkyButton({
   onClick,
   children,
-  tone = "green",
+  tone = "orange",
   disabled,
   className = "",
   label,
 }: {
   onClick: () => void;
   children: React.ReactNode;
-  tone?: "green" | "white" | "orange" | "blue";
+  tone?: "green" | "white" | "orange" | "sky";
   disabled?: boolean;
   className?: string;
   label?: string;
 }) {
-  const tones = {
-    green: "bg-[#4caf50] border-[#2e7d32] text-white",
-    white: "bg-white border-[#c9ced6] text-[#1e2a4a]",
-    orange: "bg-savanna-sun border-[#c77d00] text-[#3a2400]",
-    blue: "bg-savanna-sky-deep border-[#1f6fb0] text-white",
-  };
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl border-b-4 px-4 font-display text-lg font-extrabold shadow-md transition active:translate-y-0.5 active:border-b-2 disabled:opacity-40 ${tones[tone]} ${className}`}
-    >
-      {children}
-    </button>
+    <GameButton onClick={onClick} tone={tone} disabled={disabled} ariaLabel={label} className={className}>
+      <span className="inline-flex items-center gap-2">{children}</span>
+    </GameButton>
   );
 }
+
+/** Une couleur d'option de l'appli (`Tile3D`) par famille de cartes. */
+const FAMILY_TONE: Record<string, number | "neutre"> = { move: 0, act: 2, loop: 4, cond: 1, end: "neutre" };
 
 function CardTile({
   id,
@@ -121,19 +116,22 @@ function CardTile({
 }) {
   const card = CARDS[id];
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Tile3D
+      tone={FAMILY_TONE[card.family]}
+      state={glowing || selected ? "choisie" : "repos"}
+      align="center"
       disabled={!onClick}
-      className={`flex shrink-0 flex-col items-center justify-center rounded-xl border-b-4 px-1.5 font-display font-extrabold leading-tight shadow transition active:translate-y-0.5 ${
-        FAMILY_STYLE[card.family]
-      } ${small ? "h-14 min-w-14 text-[10px]" : "h-[72px] min-w-[72px] text-xs"} ${
-        glowing ? "scale-110 ring-4 ring-white" : ""
-      } ${selected ? "ring-4 ring-savanna-sun" : ""}`}
+      onPress={onClick}
+      aria-label={card.label}
+      className={`shrink-0 font-display font-extrabold leading-tight [&_.gk-face-light]:!px-1 [&_.gk-face-light]:!py-1 ${
+        small ? "!w-16 text-[10px] [&_.gk-face-light]:!min-h-[52px]" : "!w-[84px] text-xs [&_.gk-face-light]:!min-h-[66px]"
+      }`}
     >
-      <CardGlyph id={id} className={small ? "size-6" : "size-8"} />
-      <span className="mt-0.5 max-w-[80px] text-center">{card.label}</span>
-    </button>
+      <span className="flex flex-col items-center">
+        <CardGlyph id={id} className={small ? "size-6" : "size-7"} />
+        <span className="mt-0.5 text-center text-[11px] leading-tight [overflow-wrap:normal] [word-break:normal]">{card.label}</span>
+      </span>
+    </Tile3D>
   );
 }
 
@@ -156,23 +154,23 @@ function Workshop({
   const total = CI_PATH.reduce((sum, m) => sum + (progress.stars[m.id] ?? 0), 0);
 
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-[#bfe6ff] via-[#e9f7ff] to-[#fff5dc] pb-16">
+    <div className="min-h-dvh bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] pb-16">
       <header className="flex items-center gap-3 px-4 pt-4">
         {onBack && (
-          <button type="button" onClick={onBack} className="rounded-full bg-white/80 p-2 shadow" aria-label="Retour">
+          <button type="button" onClick={onBack} className="rounded-full bg-[#fff8e6] p-2 text-amber-900 shadow" aria-label="Retour">
             <ArrowLeft className="size-6" />
           </button>
         )}
-        <h1 className="font-display text-2xl font-extrabold text-[#1e2a4a]">L&apos;atelier des robots</h1>
-        <span className="ml-auto flex items-center gap-1 rounded-full bg-white/80 px-3 py-1 font-display font-extrabold shadow">
+        <h1 className="font-display text-2xl font-extrabold text-amber-950">L&apos;atelier des robots</h1>
+        <span className="ml-auto flex items-center gap-1 rounded-full border-2 border-amber-200 bg-[#fff8e6] px-3 py-1 text-amber-950 font-display font-extrabold shadow">
           <Star className="size-5 fill-savanna-sun text-savanna-sun" /> {total}
         </span>
       </header>
 
-      <section className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-lg">
+      <section className="mx-4 mt-4 flex items-center gap-3 rounded-3xl border-2 border-amber-200 bg-[#fff8e6] p-3 shadow-lg">
         <img src={BITOU_SRC} alt="Bitou" className="h-28 w-auto shrink-0" />
         <div className="flex-1">
-          <p className="font-display text-lg font-extrabold text-[#1e2a4a]">Chantier du CI : {CHANTIERS.ci.title}</p>
+          <p className="font-display text-lg font-extrabold text-amber-950">Chantier du CI : {CHANTIERS.ci.title}</p>
           <p className="mt-1 text-sm text-[#3d4a63]">{COMMON_LINES.bienvenue}</p>
           <button
             type="button"
@@ -188,7 +186,7 @@ function Workshop({
         const missions = CI_PATH.filter((m) => m.etape === i + 1);
         return (
           <section key={etape} className="mx-4 mt-6">
-            <h2 className="font-display text-lg font-extrabold text-[#1e2a4a]">
+            <h2 className="font-display text-lg font-extrabold text-amber-950">
               Étape {i + 1} · {etape}
             </h2>
             <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -202,13 +200,13 @@ function Workshop({
                     disabled={!unlocked}
                     onClick={() => onOpen(m)}
                     className={`relative flex min-h-28 flex-col items-start rounded-2xl border-b-4 p-3 text-left shadow-md transition active:translate-y-0.5 ${
-                      m.defi ? "border-[#c77d00] bg-[#ffe7a8]" : "border-[#9fb8cf] bg-white"
+                      m.defi ? "border-amber-500 bg-[#ffe7a8]" : "border-amber-200 bg-[#fff8e6]"
                     } ${unlocked ? "" : "opacity-50"}`}
                   >
-                    <span className="font-display text-xs font-extrabold uppercase tracking-wide text-[#3aa0e8]">
+                    <span className="font-display text-xs font-extrabold uppercase tracking-wide text-sky-600">
                       {m.defi ? "Défi" : `Mission ${m.number}`}
                     </span>
-                    <span className="mt-1 font-display text-base font-extrabold leading-tight text-[#1e2a4a]">{m.title}</span>
+                    <span className="mt-1 font-display text-base font-extrabold leading-tight text-amber-950">{m.title}</span>
                     <span className="mt-auto pt-2">
                       {unlocked ? <Stars count={stars} size="size-4" /> : <Lock className="size-4" />}
                     </span>
@@ -221,7 +219,7 @@ function Workshop({
       })}
 
       <section className="mx-4 mt-8">
-        <h2 className="font-display text-lg font-extrabold text-[#1e2a4a]">Les prochains chantiers</h2>
+        <h2 className="font-display text-lg font-extrabold text-amber-950">Les prochains chantiers</h2>
         <p className="text-sm text-[#3d4a63]">
           {ciDone || unlockAll ? "Un avant-goût de ce qui t'attend !" : "Finis le jardin de Mame pour essayer un avant-goût."}
         </p>
@@ -235,12 +233,12 @@ function Workshop({
                 type="button"
                 disabled={!unlocked}
                 onClick={() => onOpen(m)}
-                className={`flex flex-col items-start rounded-2xl border-b-4 border-[#5d2fa3] bg-[#efe4ff] p-3 text-left shadow-md ${unlocked ? "" : "opacity-50"}`}
+                className={`flex flex-col items-start rounded-2xl border-2 border-b-4 border-amber-300 bg-[#fff7e0] p-3 text-left shadow-md ${unlocked ? "" : "opacity-50"}`}
               >
-                <span className="font-display text-xs font-extrabold uppercase text-[#8e5bd6]">
+                <span className="font-display text-xs font-extrabold uppercase text-amber-700">
                   {m.chantier.toUpperCase()} · {chantier.title}
                 </span>
-                <span className="mt-1 font-display text-base font-extrabold text-[#1e2a4a]">{m.title}</span>
+                <span className="mt-1 font-display text-base font-extrabold text-amber-950">{m.title}</span>
                 <span className="mt-2">{unlocked ? <Stars count={progress.stars[m.id] ?? 0} size="size-4" /> : <Lock className="size-4" />}</span>
               </button>
             );
@@ -456,22 +454,23 @@ function MissionScreen({
 
   if (phase === "activity") {
     return (
-      <div className="min-h-dvh bg-[#fff5dc] p-4">
+      <div className="min-h-dvh bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] p-4">
         <TopBar mission={mission} onExit={onExit} onSay={() => say(`${mission.id}.consigne`)} />
-        <div className="mx-auto mt-4 max-w-xl rounded-3xl bg-white p-5 shadow-lg">
+        <div className="mx-auto mt-4 max-w-xl rounded-3xl border-2 border-amber-200 bg-[#fff8e6] p-5 shadow-lg">
           <img src={BITOU_SRC} alt="Bitou" className="mx-auto h-32 w-auto" />
-          <p className="mt-3 text-center font-display text-lg font-extrabold text-[#1e2a4a]">{mission.consigne}</p>
+          <p className="mt-3 text-center font-display text-lg font-extrabold text-amber-950">{mission.consigne}</p>
           <ol className="mt-4 space-y-3">
             {(mission.activity ?? []).map((line, i) => (
-              <li key={i} className="flex gap-3 rounded-2xl bg-[#e9f7ff] p-3">
+              <li key={i} className="flex gap-3 rounded-2xl border-2 border-amber-200 bg-white/70 p-3">
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-savanna-sky-deep font-display font-extrabold text-white">
                   {i + 1}
                 </span>
-                <span className="text-[#1e2a4a]">{line}</span>
+                <span className="text-amber-950">{line}</span>
               </li>
             ))}
           </ol>
           <ChunkyButton
+            tone="green"
             className="mt-5 w-full"
             onClick={() => {
               setStars(3);
@@ -488,10 +487,17 @@ function MissionScreen({
   }
 
   return (
-    <div className="flex h-dvh flex-col bg-[#1e2a4a]">
+    <div className="flex h-dvh flex-col bg-[linear-gradient(180deg,#5db9f2_0%,#9ddcfb_55%,#f7e2a6_100%)]">
       <TopBar mission={mission} onExit={onExit} onSay={() => say(`${mission.id}.consigne`)} />
 
       <div className="relative min-h-[220px] flex-1">
+        {/* Le soleil du camp, derrière la scène (le ciel est le dégradé de la page). */}
+        {!mission.night && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute right-6 top-4 size-16 rounded-full bg-[radial-gradient(circle,#fff7c2_0%,#ffd23f_70%)] shadow-[0_0_40px_12px_rgba(255,210,63,0.45)]"
+          />
+        )}
         <RoboticsScene
           rows={mission.world.rows}
           theme={mission.theme}
@@ -522,7 +528,7 @@ function MissionScreen({
                 type="button"
                 onClick={() => setCamera(mode)}
                 aria-label={label}
-                className={`rounded-xl p-2 shadow ${camera === mode ? "bg-savanna-sun text-[#3a2400]" : "bg-white/85 text-[#1e2a4a]"}`}
+                className={`rounded-xl p-2 shadow ${camera === mode ? "bg-savanna-sun text-amber-950" : "bg-[#fff8e6] text-amber-950"}`}
               >
                 <Icon className="size-6" />
               </button>
@@ -531,17 +537,17 @@ function MissionScreen({
         )}
 
         {feedback && phase === "play" && (
-          <div className="absolute inset-x-2 top-2 mr-14 flex items-start gap-2 rounded-2xl bg-white/95 p-3 shadow-lg">
-            <img src="/images/code/bitou-curieux.webp" alt="" className="h-12 w-auto" />
-            <p className="flex-1 text-sm font-semibold text-[#1e2a4a]">{COMMON_LINES[feedback]}</p>
+          <div className="absolute inset-x-2 top-2 mr-14 flex items-start gap-2 rounded-2xl border-2 border-amber-200 bg-[#fff8e6] p-3 shadow-lg">
+            <Pio state="encourage" size={52} />
+            <p className="flex-1 text-sm font-semibold text-amber-950">{COMMON_LINES[feedback]}</p>
           </div>
         )}
 
         {phase === "brief" && (
-          <div className="absolute inset-x-3 bottom-3 rounded-3xl bg-white/95 p-4 shadow-xl">
+          <div className="absolute inset-x-3 bottom-3 rounded-3xl border-2 border-amber-200 bg-[#fff8e6] p-4 shadow-xl">
             <div className="flex gap-3">
-              <img src={BITOU_SRC} alt="Bitou" className="h-20 w-auto shrink-0" />
-              <p className="font-display text-base font-extrabold leading-snug text-[#1e2a4a]">{mission.consigne}</p>
+              <Pio state="hello" size={84} />
+              <p className="font-display text-base font-extrabold leading-snug text-amber-950">{mission.consigne}</p>
             </div>
             <ChunkyButton className="mt-3 w-full" onClick={() => setPhase(needsBuild ? "build" : "play")}>
               {needsBuild ? <Wrench className="size-6" /> : <Play className="size-6" />} C&apos;est parti !
@@ -561,40 +567,40 @@ function MissionScreen({
       </div>
 
       {phase === "build" && (
-        <div className="space-y-3 bg-[#fff5dc] p-3">
-          <p className="text-center font-display font-extrabold text-[#1e2a4a]">{COMMON_LINES["build.choisis"]}</p>
+        <div className="space-y-3 bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] p-3">
+          <p className="text-center font-display font-extrabold text-amber-950">{COMMON_LINES["build.choisis"]}</p>
           {slots.map((s) => (
             <div key={s.slot} className="flex items-center gap-2">
-              <span className="w-24 shrink-0 font-display text-sm font-extrabold text-[#1e2a4a]">{slotLabel(s.slot)}</span>
+              <span className="w-24 shrink-0 font-display text-sm font-extrabold text-amber-950">{slotLabel(s.slot)}</span>
               <div className="flex flex-wrap gap-2">
                 {s.options.map((part) => (
                   <button
                     key={part}
                     type="button"
                     onClick={() => setChosen((c) => ({ ...c, [s.slot]: part }))}
-                    className={`flex w-24 flex-col items-center rounded-2xl border-b-4 bg-white p-2 shadow transition active:translate-y-0.5 ${
+                    className={`flex w-24 flex-col items-center rounded-2xl border-2 border-b-4 border-amber-200 bg-[#fff8e6] p-2 shadow transition active:translate-y-0.5 ${
                       chosen[s.slot] === part ? "border-[#2e7d32] ring-4 ring-[#4caf50]" : "border-[#c9ced6]"
                     }`}
                   >
                     <PartIcon part={part} className="size-12" />
-                    <span className="mt-1 text-center text-xs font-bold text-[#1e2a4a]">{PART_LABEL[part]}</span>
+                    <span className="mt-1 text-center text-xs font-bold text-amber-950">{PART_LABEL[part]}</span>
                   </button>
                 ))}
               </div>
             </div>
           ))}
-          <ChunkyButton className="w-full" disabled={!allSlotsFilled} onClick={() => setPhase("play")}>
+          <ChunkyButton tone="green" className="w-full" disabled={!allSlotsFilled} onClick={() => setPhase("play")}>
             <Check className="size-6" /> Le robot est prêt
           </ChunkyButton>
         </div>
       )}
 
       {phase === "play" && (
-        <div className="space-y-2 bg-[#fff5dc] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="space-y-2 bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           {/* Le programme */}
-          <div className="flex min-h-[80px] items-center gap-1.5 overflow-x-auto rounded-2xl bg-white/80 p-2 shadow-inner">
+          <div className="flex min-h-[80px] items-center gap-1.5 overflow-x-auto rounded-2xl border-2 border-amber-200 bg-[#fff7e0] p-2 shadow-inner">
             {cards.length === 0 && (
-              <span className="px-2 text-sm font-semibold text-[#6b7280]">
+              <span className="px-2 text-sm font-semibold text-amber-800/70">
                 {mission.kind === "direct" ? "Touche une flèche !" : "Touche les cartes pour écrire le programme."}
               </span>
             )}
@@ -610,7 +616,7 @@ function MissionScreen({
               </div>
             ))}
             {!locked && mission.kind !== "direct" && (
-              <span className="ml-auto shrink-0 pl-2 font-display text-sm font-extrabold text-[#6b7280]">
+              <span className="ml-auto shrink-0 pl-2 font-display text-sm font-extrabold text-amber-800/70">
                 {countCards(cards)}/{mission.maxBlocks}
               </span>
             )}
@@ -626,17 +632,17 @@ function MissionScreen({
           )}
 
           {mission.kind === "predict" && !playback && (
-            <p className="text-center font-display font-extrabold text-[#1e2a4a]">Touche la case où le rover s&apos;arrêtera.</p>
+            <p className="text-center font-display font-extrabold text-amber-950">Touche la case où le rover s&apos;arrêtera.</p>
           )}
 
           {/* Les commandes */}
           <div className="flex gap-2">
             {mission.kind !== "direct" && mission.kind !== "predict" && (
               <>
-                <ChunkyButton className="flex-1" onClick={() => launch(cards)} disabled={cards.length === 0 || playback?.auto} label="Lancer">
+                <ChunkyButton tone="green" className="flex-1" onClick={() => launch(cards)} disabled={cards.length === 0 || playback?.auto} label="Lancer">
                   <Play className="size-6" /> Lancer
                 </ChunkyButton>
-                <ChunkyButton tone="blue" onClick={stepOnce} disabled={cards.length === 0} label="Pas à pas">
+                <ChunkyButton tone="sky" onClick={stepOnce} disabled={cards.length === 0} label="Pas à pas">
                   <Footprints className="size-6" />
                 </ChunkyButton>
               </>
@@ -662,7 +668,7 @@ function MissionScreen({
               </ChunkyButton>
             )}
             {failures >= 3 && mission.kind !== "atelier" && mission.kind !== "predict" && (
-              <ChunkyButton tone="orange" onClick={showMe} label="Bitou te montre">
+              <ChunkyButton tone="green" onClick={showMe} label="Bitou te montre">
                 <Lightbulb className="size-6" />
               </ChunkyButton>
             )}
@@ -675,17 +681,17 @@ function MissionScreen({
 
 function TopBar({ mission, onExit, onSay }: { mission: Mission; onExit: () => void; onSay: () => void }) {
   return (
-    <header className="flex items-center gap-2 bg-[#1e2a4a] px-3 py-2 text-white">
-      <button type="button" onClick={onExit} className="rounded-full bg-white/15 p-2" aria-label="Retour à l'atelier">
+    <header className="flex items-center gap-2 border-b-2 border-amber-200 bg-[#fff8e6] px-3 py-2 text-amber-950">
+      <button type="button" onClick={onExit} className="rounded-full bg-amber-100 p-2 text-amber-900" aria-label="Retour à l'atelier">
         <ArrowLeft className="size-6" />
       </button>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-xs font-bold uppercase tracking-wide text-savanna-sun">
+        <p className="truncate text-xs font-bold uppercase tracking-wide text-amber-700">
           {CHANTIERS[mission.chantier].title} · {mission.defi ? "Défi" : `Mission ${mission.number}`}
         </p>
         <h1 className="truncate font-display text-lg font-extrabold">{mission.title}</h1>
       </div>
-      <button type="button" onClick={onSay} className="rounded-full bg-white/15 p-2" aria-label="Réécouter la consigne">
+      <button type="button" onClick={onSay} className="rounded-full bg-amber-100 p-2 text-amber-900" aria-label="Réécouter la consigne">
         <Volume2 className="size-6" />
       </button>
     </header>
@@ -707,21 +713,24 @@ function ResultPanel({
 }) {
   return (
     <div className="absolute inset-0 overflow-y-auto bg-black/35 p-3">
-      <div className="mx-auto max-w-lg rounded-3xl bg-white p-4 shadow-2xl">
+      <div className="mx-auto max-w-lg rounded-3xl border-2 border-amber-200 bg-[#fff8e6] p-4 shadow-2xl">
         <div className="flex items-center gap-3">
-          <img src="/images/code/bitou-danse.webp" alt="Bitou danse" className="h-24 w-auto" />
+          <div className="flex shrink-0 items-end">
+            <Pio state="cheer" size={88} />
+            <img src="/images/code/bitou-danse.webp" alt="Bitou danse" className="-ml-3 h-20 w-auto" />
+          </div>
           <div>
             <Stars count={stars} size="size-9" />
-            <p className="mt-1 font-display text-lg font-extrabold leading-snug text-[#1e2a4a]">{mission.bravo}</p>
+            <p className="mt-1 font-display text-lg font-extrabold leading-snug text-amber-950">{mission.bravo}</p>
           </div>
         </div>
-        <div className="mt-4 rounded-2xl bg-[#efe4ff] p-3">
-          <p className="font-display font-extrabold text-[#5d2fa3]">Refais-le en vrai</p>
-          <p className="mt-1 text-sm text-[#1e2a4a]">
+        <div className="mt-4 rounded-2xl border-2 border-amber-200 bg-[#fff7e0] p-3">
+          <p className="font-display font-extrabold text-amber-800">Refais-le en vrai</p>
+          <p className="mt-1 text-sm text-amber-950">
             <span className="font-bold">Avec un robot : </span>
             {mission.enVrai.robot}
           </p>
-          <p className="mt-1 text-sm text-[#1e2a4a]">
+          <p className="mt-1 text-sm text-amber-950">
             <span className="font-bold">Sans robot : </span>
             {mission.enVrai.sansRobot}
           </p>
@@ -763,9 +772,9 @@ export function RoboticsModule({ unlockAll = false, onBack }: { unlockAll?: bool
   if (current) {
     if (webgl === false && current.kind !== "debranche") {
       return (
-        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#fff5dc] p-6 text-center">
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] p-6 text-center">
           <img src={BITOU_SRC} alt="Bitou" className="h-32 w-auto" />
-          <p className="font-display text-lg font-extrabold text-[#1e2a4a]">
+          <p className="font-display text-lg font-extrabold text-amber-950">
             Cet appareil ne sait pas afficher le monde en 3D. Essaie sur une tablette ou un ordinateur plus récent.
           </p>
           <ChunkyButton tone="white" onClick={() => setCurrent(null)}>

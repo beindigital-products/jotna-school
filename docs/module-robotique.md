@@ -220,6 +220,17 @@ appareil au tableau, la classe propose, le maître pilote. Le module s'y branche
 
 ## 7. Comment c'est construit
 
+- **La direction artistique de l'appli s'applique ici aussi** (demande du
+  propriétaire, 13 décembre 2026 ; `docs/direction-jeu-exercices.md`, §1). La
+  3D est une exception assumée à « pas de WebGL », pas une sortie de la DA :
+  boutons `GameButton` (le vert lance le robot ou valide, comme le dit la voix ;
+  l'orange avance), cartes de programme en `Tile3D` aux couleurs d'option
+  (bleu pour bouger, ambre pour agir, violet pour répéter, rose pour les
+  conditions), cartes crème bordées d'ambre, Fredoka, Pio qui parle (accueil,
+  encouragement, fête) à côté de Bitou. Dans la scène : ciel et soleil du camp
+  (le canevas est transparent sur le dégradé de la page), sable autour, feuille,
+  terre, acacias à couronne plate. Un nouvel écran ou objet 3D reprend ces
+  couleurs avant d'en inventer.
 - **Le moteur est pur** (`lib/robotics/engine.ts`) : un monde, un robot, un
   programme entrent ; des pas et un verdict sortent. Ni React, ni Convex, ni
   horloge, comme le moteur de « Code avec Pio ». Le serveur pourra rejouer un

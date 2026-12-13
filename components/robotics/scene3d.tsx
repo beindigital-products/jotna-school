@@ -42,11 +42,13 @@ export interface SceneProps {
 
 const ANGLE: Record<Dir, number> = { right: 0, up: Math.PI / 2, left: Math.PI, down: -Math.PI / 2 };
 
-const THEME: Record<Theme, { a: string; b: string; around: string; sky: string }> = {
-  jardin: { a: "#8fd16a", b: "#7cc45a", around: "#5fae45", sky: "#bfe6ff" },
-  marche: { a: "#f2d38c", b: "#ead08a", around: "#e2b86a", sky: "#ffe2b8" },
-  fleuve: { a: "#e8cf98", b: "#dfc48a", around: "#3b9bd6", sky: "#c4ecff" },
-  champs: { a: "#b98552", b: "#a87444", around: "#7fb456", sky: "#d6f0ff" },
+const THEME: Record<Theme, { a: string; b: string; around: string }> = {
+  // La palette savane de l'appli (`docs/direction-jeu-exercices.md`, §1) : le
+  // sable du camp autour, la feuille, la terre ; le ciel est celui de la page.
+  jardin: { a: "#7cc45a", b: "#6ab04c", around: "#f2c95e" },
+  marche: { a: "#f6d27a", b: "#f6c452", around: "#e9a83a" },
+  fleuve: { a: "#f2d79a", b: "#e9cb86", around: "#3aa0e8" },
+  champs: { a: "#c07a3e", b: "#a5602c", around: "#e0a63d" },
 };
 
 const BODY: Record<RobotModel, { main: string; light: string }> = {
@@ -139,13 +141,18 @@ function Tree({ big = false }: { big?: boolean }) {
   const s = big ? 1.6 : 1;
   return (
     <group scale={s}>
-      <mesh position={[0, 0.25, 0]}>
-        <cylinderGeometry args={[0.07, 0.1, 0.5, 8]} />
-        <meshStandardMaterial color="#8a5a2b" />
+      {/* Un acacia, comme ceux du camp : un tronc qui penche, une couronne plate. */}
+      <mesh position={[0.03, 0.3, 0]} rotation={[0, 0, -0.12]}>
+        <cylinderGeometry args={[0.05, 0.08, 0.6, 7]} />
+        <meshStandardMaterial color="#7a4a23" flatShading />
       </mesh>
-      <mesh position={[0, 0.62, 0]}>
-        <icosahedronGeometry args={[0.32, 0]} />
+      <mesh position={[0.08, 0.64, 0]} scale={[1, 0.28, 1]}>
+        <sphereGeometry args={[0.42, 10, 6]} />
         <meshStandardMaterial color="#3f8a2f" flatShading />
+      </mesh>
+      <mesh position={[-0.06, 0.72, 0.05]} scale={[1, 0.3, 1]}>
+        <sphereGeometry args={[0.28, 9, 6]} />
+        <meshStandardMaterial color="#4c9a3b" flatShading />
       </mesh>
     </group>
   );
@@ -789,13 +796,13 @@ function Terrain(props: SceneProps & { width: number; height: number }) {
   return (
     <group>
       <mesh position={[0, -0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[width + 14, height + 14]} />
+        <circleGeometry args={[Math.max(width, height) + 9, 40]} />
         <meshStandardMaterial color={colors.around} roughness={1} />
       </mesh>
       {/* Le bord du terrain */}
       <mesh position={[0, -0.08, 0]}>
         <boxGeometry args={[width + 0.25, 0.06, height + 0.25]} />
-        <meshStandardMaterial color={theme === "fleuve" ? "#a0794a" : "#8a6a3e"} />
+        <meshStandardMaterial color={theme === "fleuve" ? "#a0794a" : "#a5602c"} />
       </mesh>
       {cells}
       {decorations.map((d, i) => (
@@ -813,12 +820,11 @@ function SceneContent(props: SceneProps) {
   const height = props.rows.length;
   const width = props.rows[0]?.length ?? 1;
   const poseRef = useRef({ x: 0, z: 0, angle: 0 });
-  const colors = THEME[props.theme];
   const night = Boolean(props.night);
 
   return (
     <>
-      <color attach="background" args={[night ? "#1e2a4a" : colors.sky]} />
+      {night && <color attach="background" args={["#1e2a4a"]} />}
       <hemisphereLight args={[night ? "#5a6fb0" : "#ffffff", night ? "#1a1f33" : "#8a7a55", night ? 0.45 : 1.1]} />
       <directionalLight position={[3, 6, 4]} intensity={night ? 0.25 : 1.3} color={night ? "#9fb4ff" : "#fff6e0"} />
       <CameraRig mode={props.camera} width={width} height={height} workbench={Boolean(props.workbench)} poseRef={poseRef} />
@@ -826,7 +832,7 @@ function SceneContent(props: SceneProps) {
         <group>
           <mesh position={[0, -0.06, 0]}>
             <cylinderGeometry args={[0.7, 0.75, 0.12, 32]} />
-            <meshStandardMaterial color="#8a6a3e" />
+            <meshStandardMaterial color="#a5602c" />
           </mesh>
           <Turntable>
             <RobotBody model={props.model} parts={props.parts} carrying={null} lightOn={false} sensing={null} />
@@ -849,7 +855,7 @@ export function RoboticsScene(props: SceneProps) {
   return (
     <Canvas
       dpr={[1, 1.5]}
-      gl={{ antialias: true, powerPreference: "low-power" }}
+      gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}
       camera={{ fov: 45, near: 0.05, far: 60, position: [0, 6, 6] }}
       style={{ touchAction: "manipulation" }}
     >

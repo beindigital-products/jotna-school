@@ -161,11 +161,3 @@ export function CardGlyph({ id, className = "size-8" }: { id: CardId; className?
       return null;
   }
 }
-
-export const FAMILY_STYLE: Record<string, string> = {
-  move: "bg-[#3aa0e8] border-[#1f6fb0] text-white",
-  act: "bg-[#ffb020] border-[#c77d00] text-[#3a2400]",
-  loop: "bg-[#8e5bd6] border-[#5d2fa3] text-white",
-  cond: "bg-[#e0567a] border-[#a42a4e] text-white",
-  end: "bg-[#6b7280] border-[#3f4652] text-white",
-};
