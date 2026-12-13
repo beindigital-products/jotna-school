@@ -1,0 +1,792 @@
+"use client";
+/* eslint-disable @next/next/no-img-element -- export statique : les images ne passent pas par next/image. */
+
+/**
+ * « LES ROBOTS DE BITOU » : L'ATELIER (LE CHEMIN DES MISSIONS) ET L'ÉCRAN
+ * D'UNE MISSION.
+ *
+ * Une mission suit les six temps de l'ingénieur (`docs/module-robotique.md`,
+ * §3) : le besoin, je construis, je programme, je teste, j'améliore, en vrai.
+ * Le moteur (`lib/robotics/engine.ts`) calcule tout ; cet écran pose les
+ * cartes, anime les pas dans le monde 3D et compte les étoiles.
+ *
+ * La 3D est chargée à part (`next/dynamic`) : la page de l'atelier s'ouvre
+ * sans elle, et un appareil sans WebGL reçoit un message clair.
+ */
+
+import confetti from "canvas-confetti";
+import dynamic from "next/dynamic";
+import { ArrowLeft, Camera, Check, Eye, Footprints, Lightbulb, Lock, Play, RotateCcw, Star, Trash2, Volume2, Wrench } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CARDS, countCards, depths, flatten, parse, type CardId } from "@/lib/robotics/cards";
+import { pathOf, run, type Cell, type Part, type RunResult } from "@/lib/robotics/engine";
+import { CHANTIERS, CI_PATH, PREVIEWS, type Mission, type Slot } from "@/lib/robotics/missions";
+import { stateAt } from "@/lib/robotics/playback";
+import { loadProgress, saveProgress, withStars, type RoboticsProgress } from "@/lib/robotics/progress";
+import { starsFor, unlockedIds } from "@/lib/robotics/score";
+import { COMMON_LINES, lineSrc, type CommonLine } from "@/lib/robotics/voice";
+import { newVoiceOwner, onNextGesture, playUrl, stopPlaying } from "@/lib/voice-player";
+import { CardGlyph, FAMILY_STYLE, PART_LABEL, PartIcon } from "./part-icons";
+import type { CameraMode, SceneProps } from "./scene3d";
+import { webglAvailable } from "./webgl";
+
+const RoboticsScene = dynamic<SceneProps>(() => import("./scene3d").then((m) => m.RoboticsScene), {
+  ssr: false,
+  loading: () => <div className="flex h-full items-center justify-center text-white/80">Bitou allume l&apos;atelier…</div>,
+});
+
+const BITOU_SRC = "/images/code/bitou-joie.webp";
+const STEP_MS = 430;
+
+// ── La voix ──────────────────────────────────────────────────────────────────
+
+function useVoice() {
+  const [owner] = useState(() => newVoiceOwner());
+  const cancel = useRef<(() => void) | null>(null);
+  const say = useCallback(
+    (key: string) => {
+      cancel.current?.();
+      cancel.current = null;
+      void playUrl(lineSrc(key), owner, 1, undefined, () => {
+        cancel.current = onNextGesture(() => void playUrl(lineSrc(key), owner, 1));
+      });
+    },
+    [owner],
+  );
+  useEffect(() => () => {
+    cancel.current?.();
+    stopPlaying(owner);
+  }, [owner]);
+  return say;
+}
+
+// ── Petits éléments ─────────────────────────────────────────────────────────
+
+function Stars({ count, size = "size-5" }: { count: number; size?: string }) {
+  return (
+    <span className="inline-flex gap-0.5" aria-label={`${count} étoile${count > 1 ? "s" : ""} sur 3`}>
+      {[0, 1, 2].map((i) => (
+        <Star key={i} className={`${size} ${i < count ? "fill-savanna-sun text-savanna-sun" : "text-black/20"}`} strokeWidth={2.4} />
+      ))}
+    </span>
+  );
+}
+
+function ChunkyButton({
+  onClick,
+  children,
+  tone = "green",
+  disabled,
+  className = "",
+  label,
+}: {
+  onClick: () => void;
+  children: React.ReactNode;
+  tone?: "green" | "white" | "orange" | "blue";
+  disabled?: boolean;
+  className?: string;
+  label?: string;
+}) {
+  const tones = {
+    green: "bg-[#4caf50] border-[#2e7d32] text-white",
+    white: "bg-white border-[#c9ced6] text-[#1e2a4a]",
+    orange: "bg-savanna-sun border-[#c77d00] text-[#3a2400]",
+    blue: "bg-savanna-sky-deep border-[#1f6fb0] text-white",
+  };
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl border-b-4 px-4 font-display text-lg font-extrabold shadow-md transition active:translate-y-0.5 active:border-b-2 disabled:opacity-40 ${tones[tone]} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function CardTile({
+  id,
+  onClick,
+  glowing,
+  selected,
+  small,
+}: {
+  id: CardId;
+  onClick?: () => void;
+  glowing?: boolean;
+  selected?: boolean;
+  small?: boolean;
+}) {
+  const card = CARDS[id];
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      className={`flex shrink-0 flex-col items-center justify-center rounded-xl border-b-4 px-1.5 font-display font-extrabold leading-tight shadow transition active:translate-y-0.5 ${
+        FAMILY_STYLE[card.family]
+      } ${small ? "h-14 min-w-14 text-[10px]" : "h-[72px] min-w-[72px] text-xs"} ${
+        glowing ? "scale-110 ring-4 ring-white" : ""
+      } ${selected ? "ring-4 ring-savanna-sun" : ""}`}
+    >
+      <CardGlyph id={id} className={small ? "size-6" : "size-8"} />
+      <span className="mt-0.5 max-w-[80px] text-center">{card.label}</span>
+    </button>
+  );
+}
+
+// ── L'atelier : le chemin des missions ──────────────────────────────────────
+
+function Workshop({
+  progress,
+  unlockAll,
+  onOpen,
+  onBack,
+}: {
+  progress: RoboticsProgress;
+  unlockAll: boolean;
+  onOpen: (mission: Mission) => void;
+  onBack?: () => void;
+}) {
+  const say = useVoice();
+  const open = useMemo(() => unlockedIds(CI_PATH, progress.stars), [progress]);
+  const ciDone = (progress.stars["ci-3-7"] ?? 0) > 0;
+  const total = CI_PATH.reduce((sum, m) => sum + (progress.stars[m.id] ?? 0), 0);
+
+  return (
+    <div className="min-h-dvh bg-gradient-to-b from-[#bfe6ff] via-[#e9f7ff] to-[#fff5dc] pb-16">
+      <header className="flex items-center gap-3 px-4 pt-4">
+        {onBack && (
+          <button type="button" onClick={onBack} className="rounded-full bg-white/80 p-2 shadow" aria-label="Retour">
+            <ArrowLeft className="size-6" />
+          </button>
+        )}
+        <h1 className="font-display text-2xl font-extrabold text-[#1e2a4a]">L&apos;atelier des robots</h1>
+        <span className="ml-auto flex items-center gap-1 rounded-full bg-white/80 px-3 py-1 font-display font-extrabold shadow">
+          <Star className="size-5 fill-savanna-sun text-savanna-sun" /> {total}
+        </span>
+      </header>
+
+      <section className="mx-4 mt-4 flex items-center gap-3 rounded-3xl bg-white/85 p-3 shadow-lg">
+        <img src={BITOU_SRC} alt="Bitou" className="h-28 w-auto shrink-0" />
+        <div className="flex-1">
+          <p className="font-display text-lg font-extrabold text-[#1e2a4a]">Chantier du CI : {CHANTIERS.ci.title}</p>
+          <p className="mt-1 text-sm text-[#3d4a63]">{COMMON_LINES.bienvenue}</p>
+          <button
+            type="button"
+            onClick={() => say("bienvenue")}
+            className="mt-2 inline-flex items-center gap-1 rounded-full bg-savanna-sky-deep px-3 py-1 text-sm font-bold text-white"
+          >
+            <Volume2 className="size-4" /> Écouter
+          </button>
+        </div>
+      </section>
+
+      {CHANTIERS.ci.etapes.map((etape, i) => {
+        const missions = CI_PATH.filter((m) => m.etape === i + 1);
+        return (
+          <section key={etape} className="mx-4 mt-6">
+            <h2 className="font-display text-lg font-extrabold text-[#1e2a4a]">
+              Étape {i + 1} · {etape}
+            </h2>
+            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {missions.map((m) => {
+                const unlocked = unlockAll || open.has(m.id);
+                const stars = progress.stars[m.id] ?? 0;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    disabled={!unlocked}
+                    onClick={() => onOpen(m)}
+                    className={`relative flex min-h-28 flex-col items-start rounded-2xl border-b-4 p-3 text-left shadow-md transition active:translate-y-0.5 ${
+                      m.defi ? "border-[#c77d00] bg-[#ffe7a8]" : "border-[#9fb8cf] bg-white"
+                    } ${unlocked ? "" : "opacity-50"}`}
+                  >
+                    <span className="font-display text-xs font-extrabold uppercase tracking-wide text-[#3aa0e8]">
+                      {m.defi ? "Défi" : `Mission ${m.number}`}
+                    </span>
+                    <span className="mt-1 font-display text-base font-extrabold leading-tight text-[#1e2a4a]">{m.title}</span>
+                    <span className="mt-auto pt-2">
+                      {unlocked ? <Stars count={stars} size="size-4" /> : <Lock className="size-4" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+
+      <section className="mx-4 mt-8">
+        <h2 className="font-display text-lg font-extrabold text-[#1e2a4a]">Les prochains chantiers</h2>
+        <p className="text-sm text-[#3d4a63]">
+          {ciDone || unlockAll ? "Un avant-goût de ce qui t'attend !" : "Finis le jardin de Mame pour essayer un avant-goût."}
+        </p>
+        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {PREVIEWS.map((m) => {
+            const unlocked = unlockAll || ciDone;
+            const chantier = CHANTIERS[m.chantier];
+            return (
+              <button
+                key={m.id}
+                type="button"
+                disabled={!unlocked}
+                onClick={() => onOpen(m)}
+                className={`flex flex-col items-start rounded-2xl border-b-4 border-[#5d2fa3] bg-[#efe4ff] p-3 text-left shadow-md ${unlocked ? "" : "opacity-50"}`}
+              >
+                <span className="font-display text-xs font-extrabold uppercase text-[#8e5bd6]">
+                  {m.chantier.toUpperCase()} · {chantier.title}
+                </span>
+                <span className="mt-1 font-display text-base font-extrabold text-[#1e2a4a]">{m.title}</span>
+                <span className="mt-2">{unlocked ? <Stars count={progress.stars[m.id] ?? 0} size="size-4" /> : <Lock className="size-4" />}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+// ── L'écran d'une mission ───────────────────────────────────────────────────
+
+type Phase = "brief" | "build" | "play" | "result" | "activity";
+
+interface Playback {
+  result: RunResult;
+  shown: number;
+  auto: boolean;
+  /** Le nombre de pas déjà montrés avant ce lancement (mode direct). */
+  from: number;
+}
+
+function slotLabel(slot: Slot): string {
+  return { dessous: "En dessous", ventre: "Dans le ventre", avant: "À l'avant", dessus: "Sur le dessus" }[slot];
+}
+
+function MissionScreen({
+  mission,
+  onDone,
+  onExit,
+  onNext,
+}: {
+  mission: Mission;
+  onDone: (stars: number) => void;
+  onExit: () => void;
+  onNext: (() => void) | null;
+}) {
+  const say = useVoice();
+  const slots = mission.robot.slots ?? [];
+  const [chosen, setChosen] = useState<Partial<Record<Slot, Part>>>({});
+  const parts = useMemo<Part[]>(
+    () => [...mission.robot.fixed, ...(Object.values(chosen).filter(Boolean) as Part[])],
+    [mission, chosen],
+  );
+  const initialCards = useMemo(() => (mission.start ? flatten(mission.start) : []), [mission]);
+  const [cards, setCards] = useState<CardId[]>(initialCards);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [phase, setPhase] = useState<Phase>(mission.kind === "debranche" ? "activity" : "brief");
+  const [camera, setCamera] = useState<CameraMode>("dessus");
+  const [playback, setPlayback] = useState<Playback | null>(null);
+  const [failures, setFailures] = useState(0);
+  const [feedback, setFeedback] = useState<CommonLine | null>(null);
+  const [stars, setStars] = useState(0);
+  const [guess, setGuess] = useState<Cell | null>(null);
+
+  const locked = mission.kind === "build" || mission.kind === "predict";
+  const needsBuild = slots.length > 0;
+  const allSlotsFilled = slots.every((s) => chosen[s.slot]);
+
+  useEffect(() => {
+    say(`${mission.id}.consigne`);
+  }, [mission.id, say]);
+
+  // L'état du monde à montrer.
+  const steps = useMemo(() => playback?.result.steps ?? [], [playback]);
+  const shown = playback?.shown ?? 0;
+  const world = useMemo(() => stateAt(mission.world, steps, shown), [mission.world, steps, shown]);
+
+  // Le chemin prévu, en fantôme, avant de lancer.
+  const ghost = useMemo(() => {
+    if (playback || mission.kind === "predict" || mission.kind === "direct" || cards.length === 0) return null;
+    const preview = run(mission.world, parts, parse(cards));
+    return pathOf(mission.world, preview);
+  }, [playback, mission, parts, cards]);
+
+  const finish = useCallback(
+    (result: RunResult) => {
+      if (result.outcome === "success") {
+        const earned = mission.kind === "atelier" ? (countCards(cards) >= 3 ? 3 : 0) : starsFor(mission, result);
+        if (earned === 0) {
+          setFeedback("oups.unfinished");
+          say("oups.unfinished");
+          return;
+        }
+        setStars(earned);
+        onDone(earned);
+        setPhase("result");
+        say(`${mission.id}.bravo`);
+        void confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      } else {
+        // En contrôle direct, un chemin pas encore fini n'est pas une erreur.
+        if (mission.kind === "direct" && result.outcome === "unfinished") return;
+        const line = `oups.${result.outcome}` as CommonLine;
+        setFeedback(line);
+        setFailures((n) => n + 1);
+        say(line);
+      }
+    },
+    [mission, cards, onDone, say],
+  );
+
+  // L'animation : un pas toutes les STEP_MS millisecondes.
+  useEffect(() => {
+    if (!playback || !playback.auto) return;
+    const ended = playback.shown >= playback.result.steps.length;
+    const timer = setTimeout(() => {
+      if (ended) {
+        setPlayback((p) => (p ? { ...p, auto: false } : p));
+        finish(playback.result);
+      } else {
+        setPlayback((p) => (p ? { ...p, shown: p.shown + 1 } : p));
+      }
+    }, ended ? 250 : playback.result.steps[playback.shown]?.kind === "sense" ? 180 : STEP_MS);
+    return () => clearTimeout(timer);
+  }, [playback, finish]);
+
+  const launch = (program: CardId[], stepMode = false) => {
+    setFeedback(null);
+    setSelected(null);
+    const result = run(mission.world, parts, parse(program));
+    setPlayback({ result, shown: stepMode ? 1 : 0, auto: !stepMode, from: 0 });
+    if (stepMode && result.steps.length <= 1) finish(result);
+  };
+
+  const stepOnce = () => {
+    if (!playback || playback.auto) {
+      launch(cards, true);
+      return;
+    }
+    const next = playback.shown + 1;
+    setPlayback({ ...playback, shown: next });
+    if (next >= playback.result.steps.length) finish(playback.result);
+  };
+
+  const reset = () => {
+    setPlayback(null);
+    setFeedback(null);
+    setGuess(null);
+  };
+
+  const tapCard = (id: CardId) => {
+    if (playback?.auto) return;
+    if (mission.kind === "direct") {
+      const next = [...cards, id];
+      setCards(next);
+      const result = run(mission.world, parts, parse(next));
+      const from = playback?.result.steps.length ?? 0;
+      setPlayback({ result, shown: Math.min(from, result.steps.length), auto: true, from });
+      return;
+    }
+    setPlayback(null);
+    setFeedback(null);
+    if (selected !== null) {
+      setCards((c) => c.map((card, i) => (i === selected ? id : card)));
+      setSelected(null);
+      return;
+    }
+    if (countCards([...cards, id]) > mission.maxBlocks && id !== "end") return;
+    setCards((c) => [...c, id]);
+  };
+
+  const removeSelected = () => {
+    if (selected === null) {
+      setCards((c) => c.slice(0, -1));
+    } else {
+      setCards((c) => c.filter((_, i) => i !== selected));
+      setSelected(null);
+    }
+    setPlayback(null);
+  };
+
+  const showMe = () => {
+    say("aide.montre");
+    const solution = flatten(mission.solution);
+    const solutionChoice: Partial<Record<Slot, Part>> = {};
+    for (const s of slots) {
+      const part = s.options.find((p) => mission.solutionParts.includes(p));
+      if (part) solutionChoice[s.slot] = part;
+    }
+    setChosen(solutionChoice);
+    setCards(solution);
+    setTimeout(() => {
+      const result = run(mission.world, mission.solutionParts, mission.solution);
+      setFeedback(null);
+      setPlayback({ result, shown: 0, auto: true, from: 0 });
+    }, 50);
+  };
+
+  const tapCell = (cell: Cell) => {
+    if (mission.kind !== "predict" || playback) return;
+    setGuess(cell);
+    const result = run(mission.world, parts, parse(cards));
+    const end = result.steps.at(-1)?.at;
+    if (end && end.row === cell.row && end.col === cell.col) {
+      setPlayback({ result: { ...result, outcome: "success" }, shown: 0, auto: true, from: 0 });
+    } else {
+      setFeedback("predict.faux");
+      setFailures((n) => n + 1);
+      say("predict.faux");
+    }
+  };
+
+  // Quelle carte s'allume pendant l'animation : la carte de premier rang du pas.
+  const lastStep = shown > 0 ? steps[shown - 1] : null;
+  const level = depths(cards);
+  const topPositions = level.map((d, i) => (d === 0 && cards[i] !== "end" ? i : -1)).filter((i) => i >= 0);
+  const glowingCard = lastStep && playback ? topPositions[lastStep.index] ?? -1 : -1;
+
+  const emptySlots = slots.filter((s) => !chosen[s.slot]).map((s) => s.slot);
+  const inWorkbench = phase === "build";
+
+  // ── Les rendus ──
+
+  if (phase === "activity") {
+    return (
+      <div className="min-h-dvh bg-[#fff5dc] p-4">
+        <TopBar mission={mission} onExit={onExit} onSay={() => say(`${mission.id}.consigne`)} />
+        <div className="mx-auto mt-4 max-w-xl rounded-3xl bg-white p-5 shadow-lg">
+          <img src={BITOU_SRC} alt="Bitou" className="mx-auto h-32 w-auto" />
+          <p className="mt-3 text-center font-display text-lg font-extrabold text-[#1e2a4a]">{mission.consigne}</p>
+          <ol className="mt-4 space-y-3">
+            {(mission.activity ?? []).map((line, i) => (
+              <li key={i} className="flex gap-3 rounded-2xl bg-[#e9f7ff] p-3">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-savanna-sky-deep font-display font-extrabold text-white">
+                  {i + 1}
+                </span>
+                <span className="text-[#1e2a4a]">{line}</span>
+              </li>
+            ))}
+          </ol>
+          <ChunkyButton
+            className="mt-5 w-full"
+            onClick={() => {
+              setStars(3);
+              onDone(3);
+              setPhase("result");
+              say(`${mission.id}.bravo`);
+            }}
+          >
+            <Check className="size-6" /> On l&apos;a fait !
+          </ChunkyButton>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-dvh flex-col bg-[#1e2a4a]">
+      <TopBar mission={mission} onExit={onExit} onSay={() => say(`${mission.id}.consigne`)} />
+
+      <div className="relative min-h-[220px] flex-1">
+        <RoboticsScene
+          rows={mission.world.rows}
+          theme={mission.theme}
+          night={mission.night}
+          model={mission.robot.model}
+          parts={parts}
+          state={world}
+          stepKey={shown}
+          camera={camera}
+          workbench={inWorkbench}
+          emptySlots={emptySlots}
+          ghost={ghost}
+          onCellTap={mission.kind === "predict" && phase === "play" ? tapCell : undefined}
+          chosenCell={guess}
+        />
+
+        {!inWorkbench && phase !== "brief" && (
+          <div className="absolute right-2 top-2 flex flex-col gap-2">
+            {(
+              [
+                ["dessus", Camera, "Vue du dessus"],
+                ["derriere", Footprints, "Derrière le robot"],
+                ["yeux", Eye, "Avec ses yeux"],
+              ] as const
+            ).map(([mode, Icon, label]) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setCamera(mode)}
+                aria-label={label}
+                className={`rounded-xl p-2 shadow ${camera === mode ? "bg-savanna-sun text-[#3a2400]" : "bg-white/85 text-[#1e2a4a]"}`}
+              >
+                <Icon className="size-6" />
+              </button>
+            ))}
+          </div>
+        )}
+
+        {feedback && phase === "play" && (
+          <div className="absolute inset-x-2 top-2 mr-14 flex items-start gap-2 rounded-2xl bg-white/95 p-3 shadow-lg">
+            <img src="/images/code/bitou-curieux.webp" alt="" className="h-12 w-auto" />
+            <p className="flex-1 text-sm font-semibold text-[#1e2a4a]">{COMMON_LINES[feedback]}</p>
+          </div>
+        )}
+
+        {phase === "brief" && (
+          <div className="absolute inset-x-3 bottom-3 rounded-3xl bg-white/95 p-4 shadow-xl">
+            <div className="flex gap-3">
+              <img src={BITOU_SRC} alt="Bitou" className="h-20 w-auto shrink-0" />
+              <p className="font-display text-base font-extrabold leading-snug text-[#1e2a4a]">{mission.consigne}</p>
+            </div>
+            <ChunkyButton className="mt-3 w-full" onClick={() => setPhase(needsBuild ? "build" : "play")}>
+              {needsBuild ? <Wrench className="size-6" /> : <Play className="size-6" />} C&apos;est parti !
+            </ChunkyButton>
+          </div>
+        )}
+
+        {phase === "result" && (
+          <ResultPanel mission={mission} stars={stars} onExit={onExit} onNext={onNext} onReplay={() => {
+            setPhase("play");
+            setPlayback(null);
+            setFeedback(null);
+            setGuess(null);
+            if (mission.kind === "direct") setCards([]);
+          }} />
+        )}
+      </div>
+
+      {phase === "build" && (
+        <div className="space-y-3 bg-[#fff5dc] p-3">
+          <p className="text-center font-display font-extrabold text-[#1e2a4a]">{COMMON_LINES["build.choisis"]}</p>
+          {slots.map((s) => (
+            <div key={s.slot} className="flex items-center gap-2">
+              <span className="w-24 shrink-0 font-display text-sm font-extrabold text-[#1e2a4a]">{slotLabel(s.slot)}</span>
+              <div className="flex flex-wrap gap-2">
+                {s.options.map((part) => (
+                  <button
+                    key={part}
+                    type="button"
+                    onClick={() => setChosen((c) => ({ ...c, [s.slot]: part }))}
+                    className={`flex w-24 flex-col items-center rounded-2xl border-b-4 bg-white p-2 shadow transition active:translate-y-0.5 ${
+                      chosen[s.slot] === part ? "border-[#2e7d32] ring-4 ring-[#4caf50]" : "border-[#c9ced6]"
+                    }`}
+                  >
+                    <PartIcon part={part} className="size-12" />
+                    <span className="mt-1 text-center text-xs font-bold text-[#1e2a4a]">{PART_LABEL[part]}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <ChunkyButton className="w-full" disabled={!allSlotsFilled} onClick={() => setPhase("play")}>
+            <Check className="size-6" /> Le robot est prêt
+          </ChunkyButton>
+        </div>
+      )}
+
+      {phase === "play" && (
+        <div className="space-y-2 bg-[#fff5dc] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          {/* Le programme */}
+          <div className="flex min-h-[80px] items-center gap-1.5 overflow-x-auto rounded-2xl bg-white/80 p-2 shadow-inner">
+            {cards.length === 0 && (
+              <span className="px-2 text-sm font-semibold text-[#6b7280]">
+                {mission.kind === "direct" ? "Touche une flèche !" : "Touche les cartes pour écrire le programme."}
+              </span>
+            )}
+            {cards.map((id, i) => (
+              <div key={i} className="flex items-center" style={{ marginLeft: level[i] * 10 }}>
+                <CardTile
+                  id={id}
+                  small
+                  glowing={glowingCard === i}
+                  selected={selected === i}
+                  onClick={locked || mission.kind === "direct" ? undefined : () => setSelected(selected === i ? null : i)}
+                />
+              </div>
+            ))}
+            {!locked && mission.kind !== "direct" && (
+              <span className="ml-auto shrink-0 pl-2 font-display text-sm font-extrabold text-[#6b7280]">
+                {countCards(cards)}/{mission.maxBlocks}
+              </span>
+            )}
+          </div>
+
+          {/* La boîte de cartes */}
+          {!locked && (
+            <div className="flex gap-2 overflow-x-auto pb-1">
+              {mission.palette.map((id) => (
+                <CardTile key={id} id={id} onClick={() => tapCard(id)} />
+              ))}
+            </div>
+          )}
+
+          {mission.kind === "predict" && !playback && (
+            <p className="text-center font-display font-extrabold text-[#1e2a4a]">Touche la case où le rover s&apos;arrêtera.</p>
+          )}
+
+          {/* Les commandes */}
+          <div className="flex gap-2">
+            {mission.kind !== "direct" && mission.kind !== "predict" && (
+              <>
+                <ChunkyButton className="flex-1" onClick={() => launch(cards)} disabled={cards.length === 0 || playback?.auto} label="Lancer">
+                  <Play className="size-6" /> Lancer
+                </ChunkyButton>
+                <ChunkyButton tone="blue" onClick={stepOnce} disabled={cards.length === 0} label="Pas à pas">
+                  <Footprints className="size-6" />
+                </ChunkyButton>
+              </>
+            )}
+            {!locked && mission.kind !== "direct" && (
+              <ChunkyButton tone="white" onClick={removeSelected} disabled={cards.length === 0} label="Enlever une carte">
+                <Trash2 className="size-6" />
+              </ChunkyButton>
+            )}
+            <ChunkyButton
+              tone="white"
+              onClick={() => {
+                reset();
+                if (mission.kind === "direct") setCards([]);
+              }}
+              label="Recommencer"
+            >
+              <RotateCcw className="size-6" />
+            </ChunkyButton>
+            {needsBuild && (
+              <ChunkyButton tone="white" onClick={() => setPhase("build")} label="L'établi">
+                <Wrench className="size-6" />
+              </ChunkyButton>
+            )}
+            {failures >= 3 && mission.kind !== "atelier" && mission.kind !== "predict" && (
+              <ChunkyButton tone="orange" onClick={showMe} label="Bitou te montre">
+                <Lightbulb className="size-6" />
+              </ChunkyButton>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TopBar({ mission, onExit, onSay }: { mission: Mission; onExit: () => void; onSay: () => void }) {
+  return (
+    <header className="flex items-center gap-2 bg-[#1e2a4a] px-3 py-2 text-white">
+      <button type="button" onClick={onExit} className="rounded-full bg-white/15 p-2" aria-label="Retour à l'atelier">
+        <ArrowLeft className="size-6" />
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-xs font-bold uppercase tracking-wide text-savanna-sun">
+          {CHANTIERS[mission.chantier].title} · {mission.defi ? "Défi" : `Mission ${mission.number}`}
+        </p>
+        <h1 className="truncate font-display text-lg font-extrabold">{mission.title}</h1>
+      </div>
+      <button type="button" onClick={onSay} className="rounded-full bg-white/15 p-2" aria-label="Réécouter la consigne">
+        <Volume2 className="size-6" />
+      </button>
+    </header>
+  );
+}
+
+function ResultPanel({
+  mission,
+  stars,
+  onExit,
+  onNext,
+  onReplay,
+}: {
+  mission: Mission;
+  stars: number;
+  onExit: () => void;
+  onNext: (() => void) | null;
+  onReplay: () => void;
+}) {
+  return (
+    <div className="absolute inset-0 overflow-y-auto bg-black/35 p-3">
+      <div className="mx-auto max-w-lg rounded-3xl bg-white p-4 shadow-2xl">
+        <div className="flex items-center gap-3">
+          <img src="/images/code/bitou-danse.webp" alt="Bitou danse" className="h-24 w-auto" />
+          <div>
+            <Stars count={stars} size="size-9" />
+            <p className="mt-1 font-display text-lg font-extrabold leading-snug text-[#1e2a4a]">{mission.bravo}</p>
+          </div>
+        </div>
+        <div className="mt-4 rounded-2xl bg-[#efe4ff] p-3">
+          <p className="font-display font-extrabold text-[#5d2fa3]">Refais-le en vrai</p>
+          <p className="mt-1 text-sm text-[#1e2a4a]">
+            <span className="font-bold">Avec un robot : </span>
+            {mission.enVrai.robot}
+          </p>
+          <p className="mt-1 text-sm text-[#1e2a4a]">
+            <span className="font-bold">Sans robot : </span>
+            {mission.enVrai.sansRobot}
+          </p>
+        </div>
+        <div className="mt-4 flex gap-2">
+          <ChunkyButton tone="white" onClick={onReplay} label="Rejouer">
+            <RotateCcw className="size-6" />
+          </ChunkyButton>
+          <ChunkyButton tone="white" onClick={onExit} className="flex-1">
+            L&apos;atelier
+          </ChunkyButton>
+          {onNext && (
+            <ChunkyButton onClick={onNext} className="flex-1">
+              Suivante <Play className="size-5" />
+            </ChunkyButton>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Le module entier ────────────────────────────────────────────────────────
+
+export function RoboticsModule({ unlockAll = false, onBack }: { unlockAll?: boolean; onBack?: () => void }) {
+  // Le module est rendu côté client seulement (`ssr: false`) : l'appareil se lit dès le premier rendu.
+  const [progress, setProgress] = useState<RoboticsProgress>(() => loadProgress());
+  const [current, setCurrent] = useState<Mission | null>(null);
+  const [webgl] = useState(() => webglAvailable());
+
+  const record = useCallback((id: string, stars: number) => {
+    setProgress((p) => {
+      const next = withStars(p, id, stars);
+      saveProgress(next);
+      return next;
+    });
+  }, []);
+
+  if (current) {
+    if (webgl === false && current.kind !== "debranche") {
+      return (
+        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-[#fff5dc] p-6 text-center">
+          <img src={BITOU_SRC} alt="Bitou" className="h-32 w-auto" />
+          <p className="font-display text-lg font-extrabold text-[#1e2a4a]">
+            Cet appareil ne sait pas afficher le monde en 3D. Essaie sur une tablette ou un ordinateur plus récent.
+          </p>
+          <ChunkyButton tone="white" onClick={() => setCurrent(null)}>
+            Retour à l&apos;atelier
+          </ChunkyButton>
+        </div>
+      );
+    }
+    const path = current.chantier === "ci" ? CI_PATH : PREVIEWS;
+    const index = path.findIndex((m) => m.id === current.id);
+    const nextMission = index >= 0 && index + 1 < path.length ? path[index + 1] : null;
+    return (
+      <MissionScreen
+        key={current.id}
+        mission={current}
+        onDone={(stars) => record(current.id, stars)}
+        onExit={() => setCurrent(null)}
+        onNext={nextMission ? () => setCurrent(nextMission) : null}
+      />
+    );
+  }
+
+  return <Workshop progress={progress} unlockAll={unlockAll} onOpen={setCurrent} onBack={onBack} />;
+}

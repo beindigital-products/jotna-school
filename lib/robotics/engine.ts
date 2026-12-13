@@ -1,0 +1,413 @@
+/**
+ * LE MOTEUR DES « ROBOTS DE BITOU » : UN MONDE, UN ROBOT MONTÉ ET UN PROGRAMME
+ * ENTRENT ; LES PAS DU ROBOT ET UN VERDICT SORTENT.
+ *
+ * Ce fichier est PUR : ni React, ni three.js, ni Convex, ni horloge. L'écran 3D
+ * s'en sert pour animer le robot pas à pas ; le serveur pourra s'en servir pour
+ * rejouer un programme et juger la réussite (`docs/module-robotique.md`, §7).
+ * Aucun code d'enfant n'est exécuté : un programme est une liste de blocs d'un
+ * catalogue fermé.
+ *
+ * LE MONDE s'écrit en lignes de caractères, lisibles en revue :
+ *   `R` le départ du robot      `.` le sol libre
+ *   `S` une pierre (obstacle)   `T` un arbre (obstacle)   `A` l'âne (obstacle)
+ *   `G` le drapeau à atteindre  `H` la case de Mame (à atteindre, la nuit)
+ *   `m` une mangue à prendre    `u` le seau à prendre     `n` le sac de graines
+ *   `K` le panier où déposer    `p` un trou où planter (déposer une graine)
+ *   `w` une plante à arroser    `*` l'étoile dorée (bonus, facultative)
+ *   `r` `y` `v` une dalle rouge, jaune ou verte (le capteur de couleur les lit)
+ *
+ * LA RÈGLE DE RÉUSSITE : tous les buts de la mission sont tenus. Le programme
+ * s'arrête à cet instant, même s'il reste des cartes : une carte de trop après
+ * la réussite ne fait pas échouer. Un choc arrête le programme : le robot dit
+ * « oups », l'enfant corrige.
+ *
+ * LES PIÈCES comptent. Sans pile, le robot ne fait rien. Sans roues, il ne
+ * roule pas. Sans pince, il ne prend rien. Sans capteur, il ne sent rien : une
+ * condition qui demande un capteur absent arrête le programme et le dit.
+ */
+
+export type Dir = "up" | "down" | "left" | "right";
+export type FloorColor = "r" | "y" | "v";
+export type ItemKind = "mangue" | "seau" | "graine";
+
+/** Les pièces qu'on monte sur un robot (`components/robotics/part-icons.tsx`). */
+export type Part =
+  | "roues"
+  | "pile"
+  | "pince"
+  | "arrosoir"
+  | "lampe"
+  | "capteur-obstacle"
+  | "capteur-couleur";
+
+export type Cond =
+  | { kind: "obstacleAhead" }
+  | { kind: "freeAhead" }
+  | { kind: "onColor"; color: FloorColor };
+
+/**
+ * LE CATALOGUE FERMÉ DES BLOCS.
+ * - `move` : une flèche absolue (CI, CP) ; le robot se tourne vers elle et avance.
+ * - `forward`, `turn` : le robot a un avant (CE1 et plus).
+ * - `pick`, `drop` : la pince prend ou pose ce qui est sous le robot.
+ * - `water` : l'arrosoir arrose la plante sous le robot.
+ * - `light` : la lampe s'allume ou s'éteint.
+ * - `repeat`, `until`, `if` : les boucles et la condition.
+ */
+export type Block =
+  | { kind: "move"; dir: Dir }
+  | { kind: "forward" }
+  | { kind: "turn"; side: "left" | "right" }
+  | { kind: "pick" }
+  | { kind: "drop" }
+  | { kind: "water" }
+  | { kind: "light"; on: boolean }
+  | { kind: "repeat"; times: number; body: readonly Block[] }
+  | { kind: "until"; cond: Cond; body: readonly Block[] }
+  | { kind: "if"; cond: Cond; then: readonly Block[]; else?: readonly Block[] };
+
+export type Goal =
+  | { kind: "reach" }
+  | { kind: "collect" }
+  | { kind: "deliver" }
+  | { kind: "plant" }
+  | { kind: "water" }
+  | { kind: "lightOn" }
+  | { kind: "reachColor"; color: FloorColor };
+
+export interface World {
+  rows: readonly string[];
+  /** Où le robot regarde au départ (défaut : à droite). */
+  heading?: Dir;
+  goals: readonly Goal[];
+}
+
+export interface Cell {
+  row: number;
+  col: number;
+}
+
+export type StepKind =
+  | "move"
+  | "turn"
+  | "bump"
+  | "pick"
+  | "pick-miss"
+  | "drop"
+  | "drop-miss"
+  | "water"
+  | "water-miss"
+  | "light"
+  | "sense"
+  | "no-part"
+  | "sleep";
+
+export interface Step {
+  /** La carte de premier rang qui a produit ce pas (à partir de 0). */
+  index: number;
+  kind: StepKind;
+  /** Où est le robot APRÈS ce pas. Un choc ne le déplace pas. */
+  at: Cell;
+  heading: Dir;
+  /** Ce que porte la pince après ce pas. */
+  carrying: ItemKind | null;
+  lightOn: boolean;
+  /** La pièce qui manquait (`no-part`, `sleep`). */
+  part?: Part;
+  /** Ce qu'un capteur a lu (`sense`) : vrai ou faux, et la couleur lue. */
+  sensed?: { cond: Cond; value: boolean; color: FloorColor | null };
+  /** La case où l'objet a été pris, posé, arrosé (`pick`, `drop`, `water`). */
+  target?: Cell;
+}
+
+export type Outcome = "success" | "bump" | "unfinished" | "no-part" | "sleep" | "too-long";
+
+export interface RunResult {
+  steps: readonly Step[];
+  outcome: Outcome;
+  /** L'étoile dorée a été touchée. */
+  gotStar: boolean;
+  /** Le nombre de cartes du programme, blocs imbriqués compris. */
+  blockCount: number;
+}
+
+/** Au-delà, le programme tourne en rond : on l'arrête. */
+export const MAX_STEPS = 300;
+
+const DELTA: Record<Dir, Cell> = {
+  up: { row: -1, col: 0 },
+  down: { row: 1, col: 0 },
+  left: { row: 0, col: -1 },
+  right: { row: 0, col: 1 },
+};
+
+const LEFT_OF: Record<Dir, Dir> = { up: "left", left: "down", down: "right", right: "up" };
+const RIGHT_OF: Record<Dir, Dir> = { up: "right", right: "down", down: "left", left: "up" };
+
+const OBSTACLES = new Set(["S", "T", "A"]);
+const ITEM_OF: Record<string, ItemKind> = { m: "mangue", u: "seau", n: "graine" };
+const COLORS = new Set<FloorColor>(["r", "y", "v"]);
+
+export function turned(dir: Dir, side: "left" | "right"): Dir {
+  return side === "left" ? LEFT_OF[dir] : RIGHT_OF[dir];
+}
+
+export function findChars(rows: readonly string[], chars: string): Cell[] {
+  const cells: Cell[] = [];
+  rows.forEach((line, row) => {
+    [...line].forEach((ch, col) => {
+      if (chars.includes(ch)) cells.push({ row, col });
+    });
+  });
+  return cells;
+}
+
+export function charAt(rows: readonly string[], cell: Cell): string | null {
+  if (cell.row < 0 || cell.row >= rows.length) return null;
+  const line = rows[cell.row];
+  if (cell.col < 0 || cell.col >= line.length) return null;
+  return line[cell.col];
+}
+
+export function startOf(world: World): Cell {
+  const [start] = findChars(world.rows, "R");
+  if (!start) throw new Error("Le monde n'a pas de départ R");
+  return start;
+}
+
+const key = (cell: Cell) => `${cell.row},${cell.col}`;
+
+export function countBlocks(program: readonly Block[]): number {
+  let total = 0;
+  for (const block of program) {
+    total += 1;
+    if (block.kind === "repeat" || block.kind === "until") total += countBlocks(block.body);
+    if (block.kind === "if") total += countBlocks(block.then) + countBlocks(block.else ?? []);
+  }
+  return total;
+}
+
+/** La pièce que demande une condition. */
+export function sensorFor(cond: Cond): Part {
+  return cond.kind === "onColor" ? "capteur-couleur" : "capteur-obstacle";
+}
+
+/** La pièce que demande un bloc d'action, s'il en demande une. */
+export function partFor(block: Block): Part | null {
+  switch (block.kind) {
+    case "move":
+    case "forward":
+      return "roues";
+    case "pick":
+    case "drop":
+      return "pince";
+    case "water":
+      return "arrosoir";
+    case "light":
+      return "lampe";
+    default:
+      return null;
+  }
+}
+
+class Stop extends Error {
+  constructor(readonly outcome: Outcome) {
+    super(outcome);
+  }
+}
+
+/**
+ * Exécute un programme. `parts` : les pièces montées sur le robot.
+ */
+export function run(world: World, parts: readonly Part[], program: readonly Block[]): RunResult {
+  const rows = world.rows;
+  const has = new Set(parts);
+  let at = startOf(world);
+  let heading: Dir = world.heading ?? "right";
+  let carrying: ItemKind | null = null;
+  let lightOn = false;
+  let gotStar = false;
+
+  // L'état des cases qui changent : objets encore au sol, dépôts, plantes arrosées.
+  const items = new Map<string, ItemKind>();
+  for (const [ch, kind] of Object.entries(ITEM_OF)) {
+    for (const cell of findChars(rows, ch)) items.set(key(cell), kind);
+  }
+  const totalItems = items.size;
+  let collected = 0;
+  const baskets = findChars(rows, "K");
+  let delivered = 0;
+  const holes = new Set(findChars(rows, "p").map(key));
+  const planted = new Set<string>();
+  const plants = new Set(findChars(rows, "w").map(key));
+  const watered = new Set<string>();
+  const targets = findChars(rows, "GH").map(key);
+
+  const steps: Step[] = [];
+
+  const push = (index: number, kind: StepKind, extra: Partial<Step> = {}) => {
+    steps.push({ index, kind, at, heading, carrying, lightOn, ...extra });
+    if (steps.length >= MAX_STEPS) throw new Stop("too-long");
+  };
+
+  // Sans but (l'atelier libre), rien n'arrête le programme avant sa fin.
+  const goalsMet = (): boolean =>
+    world.goals.length > 0 &&
+    world.goals.every((goal) => {
+      switch (goal.kind) {
+        case "reach":
+          return targets.includes(key(at));
+        case "collect":
+          return collected === totalItems && totalItems > 0;
+        case "deliver":
+          return baskets.length > 0 && delivered === totalItems && totalItems > 0;
+        case "plant":
+          return holes.size > 0 && planted.size === holes.size;
+        case "water":
+          return plants.size > 0 && watered.size === plants.size;
+        case "lightOn":
+          return lightOn;
+        case "reachColor":
+          return colorUnder() === goal.color;
+      }
+    });
+
+  const blocked = (cell: Cell): boolean => {
+    const ch = charAt(rows, cell);
+    return ch === null || OBSTACLES.has(ch);
+  };
+
+  const colorUnder = (): FloorColor | null => {
+    const ch = charAt(rows, at);
+    return ch && COLORS.has(ch as FloorColor) ? (ch as FloorColor) : null;
+  };
+
+  const need = (index: number, part: Part) => {
+    if (!has.has(part)) {
+      push(index, "no-part", { part });
+      throw new Stop("no-part");
+    }
+  };
+
+  const step = (index: number) => {
+    const next = { row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col };
+    if (blocked(next)) {
+      push(index, "bump");
+      throw new Stop("bump");
+    }
+    at = next;
+    if (charAt(rows, at) === "*") gotStar = true;
+    push(index, "move");
+  };
+
+  const test = (index: number, cond: Cond): boolean => {
+    need(index, sensorFor(cond));
+    const ahead = { row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col };
+    const color = colorUnder();
+    let value: boolean;
+    if (cond.kind === "obstacleAhead") value = blocked(ahead);
+    else if (cond.kind === "freeAhead") value = !blocked(ahead);
+    else value = color === cond.color;
+    push(index, "sense", { sensed: { cond, value, color } });
+    return value;
+  };
+
+  const exec = (blocks: readonly Block[], top: number | null) => {
+    for (let i = 0; i < blocks.length; i++) {
+      if (goalsMet()) return;
+      const block = blocks[i];
+      const index = top ?? i;
+      const part = partFor(block);
+      if (part) need(index, part);
+      switch (block.kind) {
+        case "move":
+          heading = block.dir;
+          step(index);
+          break;
+        case "forward":
+          step(index);
+          break;
+        case "turn":
+          heading = turned(heading, block.side);
+          push(index, "turn");
+          break;
+        case "pick": {
+          const here = items.get(key(at));
+          if (here && carrying === null) {
+            items.delete(key(at));
+            carrying = here;
+            collected += 1;
+            push(index, "pick", { target: at });
+          } else {
+            push(index, "pick-miss");
+          }
+          break;
+        }
+        case "drop": {
+          const ch = charAt(rows, at);
+          if (carrying !== null && ch === "K") {
+            carrying = null;
+            delivered += 1;
+            push(index, "drop", { target: at });
+          } else if (carrying === "graine" && ch === "p" && !planted.has(key(at))) {
+            carrying = null;
+            planted.add(key(at));
+            push(index, "drop", { target: at });
+          } else {
+            push(index, "drop-miss");
+          }
+          break;
+        }
+        case "water":
+          if (plants.has(key(at)) && !watered.has(key(at))) {
+            watered.add(key(at));
+            push(index, "water", { target: at });
+          } else {
+            push(index, "water-miss");
+          }
+          break;
+        case "light":
+          lightOn = block.on;
+          push(index, "light");
+          break;
+        case "repeat":
+          for (let n = 0; n < block.times; n++) {
+            if (goalsMet()) return;
+            exec(block.body, index);
+          }
+          break;
+        case "until":
+          while (!goalsMet() && !test(index, block.cond)) exec(block.body, index);
+          break;
+        case "if":
+          if (test(index, block.cond)) exec(block.then, index);
+          else exec(block.else ?? [], index);
+          break;
+      }
+    }
+  };
+
+  let outcome: Outcome = "unfinished";
+  try {
+    if (!has.has("pile")) {
+      push(0, "sleep", { part: "pile" });
+      throw new Stop("sleep");
+    }
+    exec(program, null);
+    outcome = goalsMet() || world.goals.length === 0 ? "success" : "unfinished";
+  } catch (error) {
+    if (!(error instanceof Stop)) throw error;
+    outcome = error.outcome;
+  }
+  return { steps, outcome, gotStar, blockCount: countBlocks(program) };
+}
+
+/** Le chemin du robot en cases, départ compris : l'écran le dessine en fantôme. */
+export function pathOf(world: World, result: RunResult): Cell[] {
+  const path = [startOf(world)];
+  for (const s of result.steps) {
+    if (s.kind === "move") path.push(s.at);
+  }
+  return path;
+}
