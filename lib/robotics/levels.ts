@@ -147,12 +147,12 @@ export const LEVELS: readonly RoboticsLevel[] = [
       "La démarche de l'ingénieur : besoin, contraintes, essais, améliorations.",
     ],
     etapes: [
-      { title: "Mesurer la distance", summary: "Le capteur et son seuil, si… sinon, une variable, comparer deux programmes." },
-      { title: "Vite ou fort ?", summary: "Engrenages, monter la rampe ou traverser la rue, énergies du Sénégal." },
-      { title: "La démarche de l'ingénieur", summary: "De l'algorithme en mots aux blocs, mes propres blocs, le grand feu." },
+      { title: "Mesurer la distance", summary: "Le capteur et son seuil, si… sinon, un compteur, comparer deux programmes." },
+      { title: "Vite ou fort ?", summary: "Engrenages, monter la rampe ou traverser la rue, la boîte de vitesses, énergies du Sénégal." },
+      { title: "La démarche de l'ingénieur", summary: "De l'algorithme en mots aux cartes, « mon bloc », tester et améliorer, le grand feu." },
     ],
     realRobots: "Thymio, mBot, micro:bit, LEGO Education, ou sans robot.",
-    available: false,
+    available: true,
   },
   {
     number: 6,

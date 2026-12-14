@@ -24,6 +24,7 @@ import type { CardId } from "./cards";
 import { CP_MISSIONS } from "./missions-cp";
 import { CE1_MISSIONS } from "./missions-ce1";
 import { CE2_MISSIONS } from "./missions-ce2";
+import { CM1_MISSIONS } from "./missions-cm1";
 
 export type ChantierId = "ci" | "cp" | "ce1" | "ce2" | "cm1" | "cm2";
 
@@ -45,9 +46,9 @@ export type MissionKind =
 
 export type Slot = "dessous" | "ventre" | "avant" | "dessus";
 
-export type RobotModel = "rover" | "chariot" | "pirogue" | "arroseur";
+export type RobotModel = "rover" | "chariot" | "pirogue" | "arroseur" | "pompier";
 
-export type Theme = "jardin" | "marche" | "fleuve" | "champs";
+export type Theme = "jardin" | "marche" | "fleuve" | "champs" | "ville";
 
 /** Un monde de la mission, avec sa solution : on découvre, puis on s'entraîne. */
 export interface Round {
@@ -149,6 +150,7 @@ export const MISSIONS: readonly Mission[] = [
   ...CP_MISSIONS,
   ...CE1_MISSIONS,
   ...CE2_MISSIONS,
+  ...CM1_MISSIONS,
   // ── CI · étape 1 · Le rover se réveille ──────────────────────────────────
   {
     id: "ci-1-1",
@@ -715,4 +717,4 @@ export function pathOfChantier(chantier: ChantierId): readonly Mission[] {
 }
 
 /** Les avant-goûts : la première mission des niveaux pas encore construits. */
-export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp" && m.chantier !== "ce1" && m.chantier !== "ce2");
+export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp" && m.chantier !== "ce1" && m.chantier !== "ce2" && m.chantier !== "cm1");

@@ -17,6 +17,8 @@ const GLYPH: Record<string, string> = {
   u: "🪣",
   n: "🫘",
   f: "🥅",
+  x: "🔥",
+  h: "⛰️",
   p: "🕳️",
   w: "🌱",
   K: "🧺",

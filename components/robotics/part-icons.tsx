@@ -32,7 +32,36 @@ export const PART_LABEL: Record<Part, string> = {
   elastique: "l'élastique",
   "cadre-triangle": "le cadre en triangle",
   "cadre-carre": "le cadre carré",
+  "capteur-distance": "le capteur de distance",
+  lance: "la lance à incendie",
+  "engrenage-fort": "l'engrenage fort",
+  "engrenage-rapide": "l'engrenage rapide",
+  "boite-vitesses": "la boîte de vitesses",
 };
+
+/** Une roue dentée, pour les engrenages. */
+function Gear({ cx, cy, r, teeth, fill }: { cx: number; cy: number; r: number; teeth: number; fill: string }) {
+  return (
+    <g>
+      {Array.from({ length: teeth }, (_, i) => {
+        const a = (i / teeth) * Math.PI * 2;
+        return (
+          <rect
+            key={i}
+            x={cx - 3}
+            y={cy - r - 5}
+            width="6"
+            height="8"
+            fill={fill}
+            transform={`rotate(${(a * 180) / Math.PI} ${cx} ${cy})`}
+          />
+        );
+      })}
+      <circle cx={cx} cy={cy} r={r} fill={fill} />
+      <circle cx={cx} cy={cy} r={r / 3} fill="#fff8e6" />
+    </g>
+  );
+}
 
 export function PartIcon({ part, className = "size-12" }: { part: Part; className?: string }) {
   if (part === "arrosoir") {
@@ -151,6 +180,39 @@ export function PartIcon({ part, className = "size-12" }: { part: Part; classNam
       {part === "cadre-carre" && (
         <rect x="10" y="10" width="44" height="44" fill="none" stroke="#a5602c" strokeWidth="7" strokeLinejoin="round" />
       )}
+      {part === "capteur-distance" && (
+        <g>
+          <rect x="4" y="22" width="22" height="20" rx="5" fill="#2f5fa8" />
+          <circle cx="15" cy="32" r="6" fill="#1d2430" />
+          <path d="M32 22 a14 14 0 0 1 0 20 M40 16 a22 22 0 0 1 0 32 M48 10 a30 30 0 0 1 0 44" fill="none" stroke="#7ec8f5" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      )}
+      {part === "lance" && (
+        <g>
+          <path d="M6 40 C 18 40, 22 30, 34 30" stroke="#c0392b" strokeWidth="8" fill="none" strokeLinecap="round" />
+          <rect x="32" y="25" width="16" height="10" rx="2" fill="#9aa3ad" />
+          <path d="M50 30 l10 -8 M50 30 l12 0 M50 30 l10 8" stroke="#7ec8f5" strokeWidth="3" strokeLinecap="round" />
+        </g>
+      )}
+      {part === "engrenage-fort" && (
+        <g>
+          <Gear cx={40} cy={36} r={18} teeth={12} fill="#7d8590" />
+          <Gear cx={12} cy={18} r={7} teeth={6} fill="#f0a030" />
+        </g>
+      )}
+      {part === "engrenage-rapide" && (
+        <g>
+          <Gear cx={22} cy={36} r={18} teeth={12} fill="#f0a030" />
+          <Gear cx={52} cy={18} r={7} teeth={6} fill="#7d8590" />
+        </g>
+      )}
+      {part === "boite-vitesses" && (
+        <g>
+          <rect x="8" y="14" width="48" height="40" rx="8" fill="#5a6270" />
+          <path d="M20 24 v20 M32 24 v20 M44 24 v20 M20 34 h24" stroke="#fff8e6" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="44" cy="24" r="5" fill="#f0a030" />
+        </g>
+      )}
       {part === "capteur-lumiere" && (
         <g>
           <rect x="14" y="30" width="36" height="24" rx="6" fill="#3fa7a3" />
@@ -247,6 +309,48 @@ export function CardGlyph({ id, className = "size-8" }: { id: CardId; className?
       return <span className={`${className} inline-block rounded-md border-2 border-white bg-[#e74c3c] shadow`} />;
     case "recharge":
       return <PartIcon part="panneau-solaire" className={className} />;
+    case "until-near-1":
+    case "until-near-2":
+    case "until-near-3":
+    case "if-near-2":
+      return <PartIcon part="capteur-distance" className={className} />;
+    case "else":
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden>
+          <path d="M4 6 h10 M4 18 h10 M14 6 l6 6 -6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case "count":
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <rect x="6" y="14" width="52" height="36" rx="8" fill="#2f5fa8" />
+          <text x="32" y="43" textAnchor="middle" fontSize="26" fontWeight="800" fill="#fff8e6" fontFamily="inherit">
+            +1
+          </text>
+        </svg>
+      );
+    case "repeat-count":
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <text x="32" y="45" textAnchor="middle" fontSize="40" fontWeight="800" fill="currentColor" fontFamily="inherit">
+            ×n
+          </text>
+        </svg>
+      );
+    case "define":
+    case "call":
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <rect x="8" y="10" width="40" height="12" rx="4" fill="#8e5bd0" />
+          <rect x="16" y="26" width="40" height="12" rx="4" fill="#b48be8" />
+          <rect x="8" y="42" width="40" height="12" rx="4" fill="#8e5bd0" />
+          {id === "define" && <path d="M54 8 l6 6 -16 16 h-6 v-6 z" fill="#f0a030" />}
+        </svg>
+      );
+    case "gear-slow":
+      return <PartIcon part="engrenage-fort" className={className} />;
+    case "gear-fast":
+      return <PartIcon part="engrenage-rapide" className={className} />;
     case "when-button":
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden>

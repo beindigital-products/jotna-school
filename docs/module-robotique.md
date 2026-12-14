@@ -211,16 +211,34 @@ la couleur (les virages ne tombent plus à intervalles réguliers), et
 « jusqu'à l'obstacle » qui s'arrêtait sur le vert collé au bord (la case après
 le vert est libre).
 
-### CM1 · « Le robot pompier de la ville »
+### CM1 · « Le robot pompier de la ville » (construit le 14 décembre 2026)
 
 Robot : un robot pompier à engrenages (reprend le scénario Éduscol « La
-robotique au service de l'humain », 2025).
+robotique au service de l'humain », 2025). Missions : `lib/robotics/missions-cm1.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Mesurer la distance | Le capteur de distance et son seuil (programme) · Si… sinon (programme) · Compter avec une variable (programme) · Comparer deux programmes : vitesse, nombre de blocs (raccourcir) · Quel seuil ? (prédire) · Le seuil trop petit (réparer) · **Défi** | B C |
-| 2. Vite ou fort ? | Petite roue, grande roue : les engrenages (monter) · Monter la rampe (force) (monter) · Traverser la rue (vitesse) (monter) · La chaîne d'énergie (prédire) · Énergies du Sénégal : solaire, éolien (sans écran) · L'engrenage qui saute (réparer) · **Défi** | D E |
-| 3. La démarche de l'ingénieur | Besoin, contraintes, solutions existantes (sans écran) · Algorithme en mots, puis en blocs (programme) · Mes propres blocs : les fonctions (programme) · Tester, améliorer (raccourcir) · Le feu qui revient (prédire) · Le bloc qui se trompe (réparer) · **Défi : le grand feu** | F G |
+| 1. Mesurer la distance | Le capteur de distance et son seuil (programme, trois rues) · Si… sinon (prédire, trois rues) · Compter avec une variable (programme : compter ses pas jusqu'au feu, en refaire autant vers la borne) · Comparer deux programmes (raccourcir) · Quel seuil ? (prédire) · Le seuil trop petit (réparer : le robot brûle) · **Défi : le premier incendie** | B C |
+| 2. Vite ou fort ? | Petite roue, grande roue (monter : l'engrenage transmet le mouvement) · Monter la rampe (monter : l'engrenage fort) · Traverser la rue (monter : l'engrenage rapide avant le feu rouge) · La chaîne d'énergie (prédire : où le camion cale) · Énergies du Sénégal (sans écran) · L'engrenage qui saute (réparer : la vitesse lente oubliée) · **Défi : le feu en haut de la colline** (monter la boîte de vitesses, puis programmer) | C D E |
+| 3. La démarche de l'ingénieur | Besoin, contraintes, solutions (sans écran) · L'algorithme en mots, puis en blocs (programme) · Mon bloc : une fonction (programme) · Tester, améliorer (raccourcir avec « mon bloc ») · Le feu qui revient (prédire : « mon bloc » avec un « si… sinon ») · Le bloc qui se trompe (réparer dans la fonction) · **Défi : le grand feu** | C F G |
+
+Le moteur a appris : le capteur de distance (cases libres jusqu'au premier
+obstacle, cartes « jusqu'à distance < 1, 2, 3 » et « si distance < 2… sinon »),
+les feux (`x` : s'en approcher à côté brûle ; la lance éteint le premier feu
+jusqu'à trois cases devant ; arroser dans le vide vide la citerne), le compteur
+(« compteur + 1 », « répète compteur fois »), « mon bloc » (une fonction
+définie une fois, appelée ailleurs, sans appel dans elle-même), et les
+engrenages (`World.gears` : rouler demande un engrenage ; une rampe `h` fait
+caler la vitesse rapide ; `World.timeLimit` : le feu rouge, deux tops par case
+en lente, un en rapide ; la boîte de vitesses et ses cartes). Ce que le solveur
+a trouvé : arroser à chaque pas dans une boucle éteignait tous les feux sans
+mesurer la distance (arroser dans le vide arrête maintenant le robot) ; un
+« si… sinon » se remplaçait toujours par un « si » plus court (la mission est
+devenue « prédire ») ; « mon bloc » appelé trois fois rendait le solveur trop
+lent (deux appels, et le geste commence par tourner, pour que la fonction soit
+plus courte que deux copies). Le solveur a appris à ignorer les débuts de
+programme qui mènent au même état, et le moteur arrête les boucles vides
+imbriquées (`MAX_PLAYED`).
 
 ### CM2 · « Mission recyclage »
 
@@ -396,11 +414,14 @@ Construit le 13 décembre 2026 :
   minimum, chaque notion enseignée est nécessaire, une carte fausse se corrige
   en une carte ;
 - le chantier CI complet (21 missions, trois mondes pour les missions-clés), les
-  chantiers CP, CE1 et CE2 complets (21 missions chacun, le 14 décembre 2026) ;
+  chantiers CP, CE1, CE2 et CM1 complets (21 missions chacun, le 14 décembre 2026) ;
 - le mode règles « quand… alors » (bouton, obstacle, nuit, vert ; priorité par
   l'ordre), le levier, le circuit de la lampe (fil de cuivre ou ficelle,
   interrupteur) et le capteur de lumière, pour le CE1 ; la chaîne d'énergie
   (batterie, panneau solaire, moteur, courroie, cadre en triangle) pour le CE2 ;
+  le capteur de distance et ses seuils, « si… sinon », le compteur, « mon
+  bloc », les feux et les engrenages (rampe, feu rouge, boîte de vitesses) pour
+  le CM1 ;
 - l'écran 3D (et 2D sans WebGL) : le monde, le robot construit de ses pièces,
   l'établi, les cartes qui passent à la ligne, les trois caméras, le pas à pas,
   l'aide graduée, les étoiles, la carte « En vrai » avec les touches du Bee-Bot ;
@@ -414,8 +435,8 @@ Construit le 13 décembre 2026 :
 
 À faire, dans l'ordre proposé :
 
-1. Les missions des niveaux 5 et 6 (42 missions, tableaux du §4), avec les
-   capacités du moteur listées dans `docs/module-robotique-moteur.md`.
+1. Les missions du niveau 6 (21 missions, tableau du §4), avec les capacités
+   du moteur listées dans `docs/module-robotique-moteur.md`.
 2. Allumer le module par école, puis le lier depuis l'accueil.
 3. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est
    construit aujourd'hui, c'est ce qui fera revenir l'enfant.

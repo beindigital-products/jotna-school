@@ -126,7 +126,7 @@ function ChunkyButton({
 
 /** Une couleur d'option de l'appli (`Tile3D`) par famille de cartes. */
 /** Le mot du titre pour les mondes d'une mission, selon le décor. */
-const ROUND_WORD: Record<Mission["theme"], string> = { jardin: "jardin", marche: "allée", fleuve: "sortie", champs: "champ" };
+const ROUND_WORD: Record<Mission["theme"], string> = { jardin: "jardin", marche: "allée", fleuve: "sortie", champs: "champ", ville: "quartier" };
 
 const FAMILY_TONE: Record<string, number | "neutre"> = {
   move: 0,
@@ -540,7 +540,8 @@ function MissionScreen({
       } else {
         // En contrôle direct, un chemin pas encore fini n'est pas une erreur.
         if (mission.kind === "direct" && result.outcome === "unfinished") return;
-        const line = `oups.${result.outcome}` as CommonLine;
+        // La lance qui arrose dans le vide n'est pas la pince qui se ferme sur rien.
+        const line = (result.outcome === "miss" && result.steps.at(-1)?.kind === "water-miss" ? "oups.citerne" : `oups.${result.outcome}`) as CommonLine;
         setFeedback(line);
         setFailures((n) => n + 1);
         say(line);
@@ -843,6 +844,32 @@ function MissionScreen({
                 className={`h-4 w-2.5 rounded-sm ${i < (world.last?.energy ?? round.world.energy!) ? "bg-[#5fd38a]" : "bg-[#d9dde3]"}`}
               />
             ))}
+          </div>
+        )}
+
+        {/* CM1 : le feu tricolore (le temps qui reste), la vitesse passée, le compteur */}
+        {!inWorkbench && phase === "play" && (round.world.timeLimit !== undefined || round.world.gears || world.last?.counter !== undefined) && (
+          <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-xl bg-[#fff8e6]/90 px-2 py-1 text-sm font-extrabold text-amber-950 shadow">
+            {round.world.timeLimit !== undefined && (
+              <span className="flex items-center gap-1" aria-label={`Temps : ${world.last?.time ?? 0} sur ${round.world.timeLimit}`}>
+                <span className={`size-3 rounded-full ${(world.last?.time ?? 0) > round.world.timeLimit ? "bg-[#e74c3c]" : "bg-[#4caf50]"}`} />
+                {Array.from({ length: round.world.timeLimit }, (_, i) => (
+                  <span key={i} className={`h-4 w-2 rounded-sm ${i < (world.last?.time ?? 0) ? "bg-[#f6c452]" : "bg-[#d9dde3]"}`} />
+                ))}
+              </span>
+            )}
+            {round.world.gears && (
+              <span className="flex items-center gap-1">
+                <PartIcon part={world.last?.fast ?? parts.includes("engrenage-rapide") ? "engrenage-rapide" : "engrenage-fort"} className="size-6" />
+                {world.last?.fast ?? parts.includes("engrenage-rapide") ? "rapide" : "lente"}
+              </span>
+            )}
+            {world.last?.counter !== undefined && (
+              <span className="flex items-center gap-1" aria-label={`Compteur : ${world.last.counter}`}>
+                <CardGlyph id="count" className="size-6" />
+                {world.last.counter}
+              </span>
+            )}
           </div>
         )}
 

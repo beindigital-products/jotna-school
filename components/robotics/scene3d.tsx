@@ -51,6 +51,8 @@ const THEME: Record<Theme, { a: string; b: string; around: string }> = {
   marche: { a: "#f6d27a", b: "#f6c452", around: "#e9a83a" },
   fleuve: { a: "#f2d79a", b: "#e9cb86", around: "#3aa0e8" },
   champs: { a: "#c07a3e", b: "#a5602c", around: "#e0a63d" },
+  // La ville : le goudron des rues et le trottoir clair.
+  ville: { a: "#8d96a3", b: "#7c8591", around: "#e8d9b8" },
 };
 
 const BODY: Record<RobotModel, { main: string; light: string }> = {
@@ -58,6 +60,7 @@ const BODY: Record<RobotModel, { main: string; light: string }> = {
   chariot: { main: "#e58a2b", light: "#f4a64a" },
   pirogue: { main: "#d9473b", light: "#f2c230" },
   arroseur: { main: "#3d8fd6", light: "#62aee8" },
+  pompier: { main: "#d63a2f", light: "#f2c230" },
 };
 
 const TILE_COLOR: Record<string, string> = { r: "#e74c3c", y: "#f6c452", v: "#4caf50" };
@@ -143,6 +146,45 @@ function Net({ scale = 1 }: { scale?: number }) {
         </mesh>
       ))}
     </group>
+  );
+}
+
+/** Le feu (CM1) : des flammes, ou des braises noires une fois éteint. */
+function Fire({ out }: { out: boolean }) {
+  if (out) {
+    return (
+      <mesh position={[0, 0.08, 0]} scale={[1, 0.4, 1]}>
+        <dodecahedronGeometry args={[0.25, 0]} />
+        <meshStandardMaterial color="#2b2f36" roughness={1} />
+      </mesh>
+    );
+  }
+  return (
+    <group>
+      <mesh position={[0, 0.25, 0]}>
+        <coneGeometry args={[0.28, 0.55, 8]} />
+        <meshStandardMaterial color="#e74c3c" emissive="#e74c3c" emissiveIntensity={0.8} />
+      </mesh>
+      <mesh position={[0.05, 0.3, 0.04]}>
+        <coneGeometry args={[0.17, 0.45, 8]} />
+        <meshStandardMaterial color="#f39c12" emissive="#f39c12" emissiveIntensity={1} />
+      </mesh>
+      <mesh position={[-0.04, 0.26, -0.03]}>
+        <coneGeometry args={[0.09, 0.3, 6]} />
+        <meshStandardMaterial color="#ffd34d" emissive="#ffd34d" emissiveIntensity={1.2} />
+      </mesh>
+      <pointLight color="#ff9a3d" intensity={1.5} distance={2} decay={1.6} position={[0, 0.4, 0]} />
+    </group>
+  );
+}
+
+/** La rampe (CM1) : un plan incliné qu'il faut monter avec un engrenage fort. */
+function Ramp() {
+  return (
+    <mesh position={[0, 0.12, 0]} rotation={[0, 0, 0.42]}>
+      <boxGeometry args={[0.95, 0.06, 0.9]} />
+      <meshStandardMaterial color="#b98a4e" roughness={0.9} />
+    </mesh>
   );
 }
 
@@ -630,6 +672,36 @@ function RobotBody({
         </mesh>
       )}
 
+      {/* CM1 : le capteur de distance (deux yeux bleus), la lance, les engrenages */}
+      {has("capteur-distance") && (
+        <group position={[0.31, 0.3, 0]}>
+          {[0.07, -0.07].map((z) => (
+            <mesh key={z} position={[0, 0, z]} rotation={[0, 0, Math.PI / 2]}>
+              <cylinderGeometry args={[0.045, 0.045, 0.05, 12]} />
+              <meshStandardMaterial color="#2f5fa8" />
+            </mesh>
+          ))}
+        </group>
+      )}
+      {has("lance") && (
+        <group position={[0.3, 0.42, 0.12]} rotation={[0, 0, -0.3]}>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.025, 0.035, 0.28, 8]} />
+            <meshStandardMaterial color="#c0392b" />
+          </mesh>
+          <mesh position={[0.16, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.018, 0.025, 0.06, 8]} />
+            <meshStandardMaterial color="#9aa3ad" metalness={0.5} />
+          </mesh>
+        </group>
+      )}
+      {(has("engrenage-fort") || has("engrenage-rapide") || has("boite-vitesses")) && (
+        <mesh position={[-0.05, 0.22, -0.29]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[has("engrenage-rapide") ? 0.07 : 0.11, has("engrenage-rapide") ? 0.07 : 0.11, 0.03, 12]} />
+          <meshStandardMaterial color={has("boite-vitesses") ? "#5a6270" : "#f0a030"} metalness={0.4} />
+        </mesh>
+      )}
+
       {/* Le capteur de lumière, sur le dos : un petit œil jaune tourné vers le ciel */}
       {has("capteur-lumiere") && (
         <group position={[-0.2, 0.46, 0.14]}>
@@ -657,6 +729,20 @@ function RobotBody({
               <meshBasicMaterial color={sensing.value ? "#5fe08a" : "#ffffff"} transparent opacity={0.6} />
             </mesh>
           )}
+        </group>
+      )}
+
+      {model === "pompier" && (
+        <group position={[-0.12, 0.5, 0]}>
+          {/* La citerne et le gyrophare */}
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.1, 0.1, 0.3, 12]} />
+            <meshStandardMaterial color="#e9edf2" metalness={0.3} />
+          </mesh>
+          <mesh position={[0.12, 0.12, 0]}>
+            <sphereGeometry args={[0.05, 10, 8]} />
+            <meshStandardMaterial color="#3d8fd6" emissive="#3d8fd6" emissiveIntensity={0.7} />
+          </mesh>
         </group>
       )}
 
@@ -886,6 +972,8 @@ function Terrain(props: SceneProps & { width: number; height: number }) {
             </mesh>
           )}
           {ch === "S" && <Stone />}
+          {ch === "x" && <Fire out={state.watered.has(k)} />}
+          {ch === "h" && <Ramp />}
           {ch === "T" && <Tree />}
           {ch === "A" && <Donkey />}
           {ch === "G" && <Flag />}

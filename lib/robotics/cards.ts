@@ -42,20 +42,33 @@ export type CardId =
   | "go"
   | "stop"
   | "recharge"
+  | "until-near-1"
+  | "until-near-2"
+  | "until-near-3"
+  | "if-near-2"
+  | "else"
+  | "count"
+  | "repeat-count"
+  | "define"
+  | "call"
+  | "gear-slow"
+  | "gear-fast"
   | "end";
 
 export type Opener =
   | { kind: "repeat"; times: number }
   | { kind: "until"; cond: Cond }
   | { kind: "if"; cond: Cond }
-  | { kind: "when"; trigger: Trigger };
+  | { kind: "when"; trigger: Trigger }
+  | { kind: "repeatCount" }
+  | { kind: "define" };
 
 export interface CardSpec {
   id: CardId;
   /** Le mot de la carte, toujours écrit (même en CI, à côté du dessin). */
   label: string;
   /** Ce que la carte fait, ou ce qu'elle ouvre. */
-  action: { block: Block } | { open: Opener } | { end: true };
+  action: { block: Block } | { open: Opener } | { end: true } | { else: true };
   /** La famille, qui donne la couleur de la carte. */
   family: "move" | "act" | "loop" | "cond" | "event" | "end";
 }
@@ -146,6 +159,37 @@ export const CARDS: Record<CardId, CardSpec> = {
   go: { id: "go", label: "démarre", action: { block: { kind: "go" } }, family: "move" },
   stop: { id: "stop", label: "arrête", action: { block: { kind: "stop" } }, family: "move" },
   recharge: { id: "recharge", label: "recharge au soleil", action: { block: { kind: "charge" } }, family: "act" },
+  "until-near-1": {
+    id: "until-near-1",
+    label: "jusqu'à distance < 1",
+    action: { open: { kind: "until", cond: { kind: "near", cells: 1 } } },
+    family: "loop",
+  },
+  "until-near-2": {
+    id: "until-near-2",
+    label: "jusqu'à distance < 2",
+    action: { open: { kind: "until", cond: { kind: "near", cells: 2 } } },
+    family: "loop",
+  },
+  "until-near-3": {
+    id: "until-near-3",
+    label: "jusqu'à distance < 3",
+    action: { open: { kind: "until", cond: { kind: "near", cells: 3 } } },
+    family: "loop",
+  },
+  "if-near-2": {
+    id: "if-near-2",
+    label: "si distance < 2",
+    action: { open: { kind: "if", cond: { kind: "near", cells: 2 } } },
+    family: "cond",
+  },
+  else: { id: "else", label: "sinon", action: { else: true }, family: "cond" },
+  count: { id: "count", label: "compteur + 1", action: { block: { kind: "count" } }, family: "act" },
+  "repeat-count": { id: "repeat-count", label: "répète compteur fois", action: { open: { kind: "repeatCount" } }, family: "loop" },
+  define: { id: "define", label: "mon bloc =", action: { open: { kind: "define" } }, family: "event" },
+  call: { id: "call", label: "mon bloc", action: { block: { kind: "call" } }, family: "event" },
+  "gear-slow": { id: "gear-slow", label: "vitesse lente", action: { block: { kind: "gear", fast: false } }, family: "act" },
+  "gear-fast": { id: "gear-fast", label: "vitesse rapide", action: { block: { kind: "gear", fast: true } }, family: "act" },
   end: { id: "end", label: "fin", action: { end: true }, family: "end" },
 };
 
@@ -200,20 +244,29 @@ export function openBlocks(cards: readonly CardId[]): number {
 
 /** Les cartes en blocs du moteur. Une carte « fin » de trop est ignorée. */
 export function parse(cards: readonly CardId[]): Block[] {
-  type Frame = { opener: Opener | null; body: Block[] };
+  type Frame = { opener: Opener | null; body: Block[]; otherwise?: Block[] };
   const stack: Frame[] = [{ opener: null, body: [] }];
+  const target = (frame: Frame) => frame.otherwise ?? frame.body;
   const close = () => {
     const frame = stack.pop()!;
-    const parent = stack[stack.length - 1];
+    const parent = target(stack[stack.length - 1]);
     const opener = frame.opener!;
-    if (opener.kind === "repeat") parent.body.push({ kind: "repeat", times: opener.times, body: frame.body });
-    else if (opener.kind === "until") parent.body.push({ kind: "until", cond: opener.cond, body: frame.body });
-    else if (opener.kind === "if") parent.body.push({ kind: "if", cond: opener.cond, then: frame.body });
-    else parent.body.push({ kind: "when", trigger: opener.trigger, body: frame.body });
+    if (opener.kind === "repeat") parent.push({ kind: "repeat", times: opener.times, body: frame.body });
+    else if (opener.kind === "until") parent.push({ kind: "until", cond: opener.cond, body: frame.body });
+    else if (opener.kind === "if")
+      parent.push({ kind: "if", cond: opener.cond, then: frame.body, ...(frame.otherwise ? { else: frame.otherwise } : {}) });
+    else if (opener.kind === "repeatCount") parent.push({ kind: "repeatCount", body: frame.body });
+    else if (opener.kind === "define") parent.push({ kind: "define", body: frame.body });
+    else parent.push({ kind: "when", trigger: opener.trigger, body: frame.body });
   };
   for (const id of cards) {
     const { action } = CARDS[id];
-    if ("block" in action) stack[stack.length - 1].body.push(action.block);
+    if ("block" in action) target(stack[stack.length - 1]).push(action.block);
+    else if ("else" in action) {
+      // « sinon » ouvre la deuxième branche du « si » ouvert ; ailleurs, il ne fait rien.
+      const top = stack[stack.length - 1];
+      if (top.opener?.kind === "if" && !top.otherwise) top.otherwise = [];
+    }
     else if ("open" in action) {
       // Une règle ferme tout ce qui est ouvert : elle se pose toujours au premier rang.
       if (action.open.kind === "when") while (stack.length > 1) close();
@@ -237,6 +290,7 @@ export function depths(cards: readonly CardId[]): number[] {
       depth = 1;
       return 0;
     }
+    if (id === "else") return Math.max(0, depth - 1);
     const mine = depth;
     if (isOpener(id)) depth += 1;
     return mine;
@@ -265,6 +319,12 @@ function cardOf(block: Block): CardId {
       return "stop";
     case "charge":
       return "recharge";
+    case "count":
+      return "count";
+    case "call":
+      return "call";
+    case "gear":
+      return block.fast ? "gear-fast" : "gear-slow";
     default:
       throw new Error(`Bloc sans carte : ${block.kind}`);
   }
@@ -280,6 +340,12 @@ function openerCard(block: Block): CardId {
     if (block.cond.kind === "obstacleAhead") return "until-obstacle";
     if (block.cond.kind === "onColor" && block.cond.color === "v") return "until-green";
   }
+  if (block.kind === "until" && block.cond.kind === "near") {
+    if (block.cond.cells === 1) return "until-near-1";
+    if (block.cond.cells === 2) return "until-near-2";
+    if (block.cond.cells === 3) return "until-near-3";
+  }
+  if (block.kind === "if" && block.cond.kind === "near" && block.cond.cells === 2) return "if-near-2";
   if (block.kind === "if" && !block.else) {
     if (block.cond.kind === "obstacleAhead") return "if-obstacle";
     if (block.cond.kind === "onColor" && block.cond.color === "r") return "if-red";
@@ -301,7 +367,11 @@ export function flatten(blocks: readonly Block[]): CardId[] {
     if (block.kind === "repeat" || block.kind === "until") {
       out.push(openerCard(block), ...flatten(block.body), "end");
     } else if (block.kind === "if") {
-      out.push(openerCard(block), ...flatten(block.then), "end");
+      out.push(openerCard(block), ...flatten(block.then), ...(block.else ? ["else" as const, ...flatten(block.else)] : []), "end");
+    } else if (block.kind === "repeatCount") {
+      out.push("repeat-count", ...flatten(block.body), "end");
+    } else if (block.kind === "define") {
+      out.push("define", ...flatten(block.body), "end");
     } else if (block.kind === "when") {
       // La règle suivante, ou la fin du programme, ferme la règle : pas de carte « fin ».
       out.push(openerCard(block), ...flatten(block.body));

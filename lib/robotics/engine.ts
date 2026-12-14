@@ -17,6 +17,8 @@
  *   `K` le panier où déposer    `p` un trou où planter (déposer une graine)
  *   `w` une plante à arroser    `*` l'étoile dorée (bonus, facultative)
  *   `r` `y` `v` une dalle rouge, jaune ou verte (le capteur de couleur les lit)
+ *   `x` un feu (obstacle ; s'en approcher à côté brûle, la lance l'éteint de loin)
+ *   `h` une rampe (il faut un engrenage fort, lent, pour la monter)
  *
  * LA RÈGLE DE RÉUSSITE : tous les buts de la mission sont tenus QUAND LE
  * PROGRAMME EST FINI. Le robot ne devine pas qu'il est arrivé : il exécute
@@ -61,12 +63,23 @@ export type Part =
   | "elastique"
   /** Le cadre qui porte le seau plein : le triangle tient, le carré se tord. */
   | "cadre-triangle"
-  | "cadre-carre";
+  | "cadre-carre"
+  /** CM1 : le capteur de distance (combien de cases jusqu'à l'obstacle). */
+  | "capteur-distance"
+  /** La lance à incendie : elle éteint un feu jusqu'à trois cases devant. */
+  | "lance"
+  /** Les engrenages : fort et lent (il monte les rampes), ou rapide et faible. */
+  | "engrenage-fort"
+  | "engrenage-rapide"
+  /** La boîte de vitesses : les cartes « vitesse lente » et « vitesse rapide ». */
+  | "boite-vitesses";
 
 export type Cond =
   | { kind: "obstacleAhead" }
   | { kind: "freeAhead" }
-  | { kind: "onColor"; color: FloorColor };
+  | { kind: "onColor"; color: FloorColor }
+  /** Moins de `cells` cases libres entre le robot et l'obstacle devant (le capteur de distance). */
+  | { kind: "near"; cells: number };
 
 /**
  * CE QUI DÉCLENCHE UNE RÈGLE « QUAND… ALORS » (CE1).
@@ -107,7 +120,15 @@ export type Block =
   | { kind: "go" }
   | { kind: "stop" }
   /** Le robot attend au soleil : le panneau solaire remplit la batterie (pas la nuit). */
-  | { kind: "charge" };
+  | { kind: "charge" }
+  /** CM1 : la variable « compteur » augmente de 1 ; « répète compteur fois » la relit. */
+  | { kind: "count" }
+  | { kind: "repeatCount"; body: readonly Block[] }
+  /** CM1 : « mon bloc », une suite de cartes nommée, appelée ailleurs (pas d'appel dans lui-même). */
+  | { kind: "define"; body: readonly Block[] }
+  | { kind: "call" }
+  /** CM1 : la boîte de vitesses passe en lente (forte) ou en rapide. */
+  | { kind: "gear"; fast: boolean };
 
 export type Goal =
   | { kind: "reach" }
@@ -120,7 +141,9 @@ export type Goal =
   | { kind: "nightLight" }
   | { kind: "reachColor"; color: FloorColor }
   /** Arrêté juste devant un obstacle, sans l'avoir touché (le capteur d'obstacle). */
-  | { kind: "nearObstacle" };
+  | { kind: "nearObstacle" }
+  /** Tous les feux sont éteints. */
+  | { kind: "extinguish" };
 
 export interface World {
   rows: readonly string[];
@@ -147,6 +170,12 @@ export interface World {
   energy?: number;
   /** Il fait nuit pendant tout le programme : pas de soleil pour le panneau. */
   night?: boolean;
+  /**
+   * CM1, les engrenages : rouler demande un engrenage (fort ou rapide). Une case
+   * coûte 2 tops en lent, 1 en rapide ; `timeLimit` est le temps du feu vert.
+   */
+  gears?: boolean;
+  timeLimit?: number;
   /** Mode règles : les tiques où l'on touche le bouton du robot (défaut : la tique 0). */
   taps?: readonly number[];
   /** Mode règles : la tique où la nuit tombe (le capteur de lumière la sent). */
@@ -177,6 +206,11 @@ export type StepKind =
   /** La batterie se remplit au soleil, ou pas (`charge-miss` : la nuit). */
   | "charge"
   | "charge-miss"
+  /** Le compteur augmente ; trop près d'un feu ; la rampe fait caler ; on change de vitesse. */
+  | "count"
+  | "burn"
+  | "stall"
+  | "gear"
   /** Mode règles : rien ne se passe pendant une tique, on attend un moment. */
   | "wait";
 
@@ -200,9 +234,15 @@ export interface Step {
   dark?: boolean;
   /** Ce qui reste dans la batterie après ce pas (mondes `energy`). */
   energy?: number;
+  /** Le temps passé après ce pas (mondes `timeLimit`). */
+  time?: number;
+  /** La valeur du compteur après ce pas, s'il a servi. */
+  counter?: number;
+  /** Mondes `gears` : la vitesse rapide est passée. */
+  fast?: boolean;
 }
 
-export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss" | "endless" | "empty";
+export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss" | "endless" | "empty" | "burn" | "stall" | "late";
 
 export interface RunResult {
   steps: readonly Step[];
@@ -215,6 +255,8 @@ export interface RunResult {
 
 /** Au-delà, le programme tourne en rond : on l'arrête. */
 export const MAX_STEPS = 300;
+/** Le nombre de cartes jouées au plus (boucles comprises). */
+export const MAX_PLAYED = 2000;
 
 /** Mode règles : au-delà de tant de tiques, le robot ne s'arrête jamais (« endless »). */
 export const MAX_TICKS = 40;
@@ -229,7 +271,7 @@ const DELTA: Record<Dir, Cell> = {
 const LEFT_OF: Record<Dir, Dir> = { up: "left", left: "down", down: "right", right: "up" };
 const RIGHT_OF: Record<Dir, Dir> = { up: "right", right: "down", down: "left", left: "up" };
 
-const OBSTACLES = new Set(["S", "T", "A"]);
+const OBSTACLES = new Set(["S", "T", "A", "x"]);
 const ITEM_OF: Record<string, ItemKind> = { m: "mangue", u: "seau", n: "graine", f: "filet" };
 const COLORS = new Set<FloorColor>(["r", "y", "v"]);
 
@@ -268,13 +310,14 @@ export function countBlocks(program: readonly Block[]): number {
     total += 1;
     if (block.kind === "repeat" || block.kind === "until") total += countBlocks(block.body);
     if (block.kind === "if") total += countBlocks(block.then) + countBlocks(block.else ?? []);
-    if (block.kind === "when") total += countBlocks(block.body);
+    if (block.kind === "when" || block.kind === "repeatCount" || block.kind === "define") total += countBlocks(block.body);
   }
   return total;
 }
 
 /** La pièce que demande une condition. */
 export function sensorFor(cond: Cond): Part {
+  if (cond.kind === "near") return "capteur-distance";
   return cond.kind === "onColor" ? "capteur-couleur" : "capteur-obstacle";
 }
 
@@ -312,6 +355,8 @@ export function partFor(block: Block): Part | null {
       return "lampe";
     case "charge":
       return "panneau-solaire";
+    case "gear":
+      return "boite-vitesses";
     default:
       return null;
   }
@@ -368,6 +413,15 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
   let motor = false;
   let litByDay = false;
   let energy = world.energy;
+  // CM1 : les feux, le compteur, « mon bloc », la vitesse et le temps.
+  const fires = new Set(findChars(rows, "x").map(key));
+  const burning = new Set(fires);
+  let counter = 0;
+  let counted = false;
+  const myBlock = program.find((block) => block.kind === "define");
+  let inMyBlock = false;
+  let fast = has.has("engrenage-rapide");
+  let time = 0;
 
   let everMet = false;
   const push = (index: number, kind: StepKind, extra: Partial<Step> = {}) => {
@@ -380,6 +434,9 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
       lightOn,
       ...(rulesMode ? { dark } : {}),
       ...(energy !== undefined ? { energy } : {}),
+      ...(world.timeLimit !== undefined ? { time } : {}),
+      ...(counted ? { counter } : {}),
+      ...(world.gears ? { fast } : {}),
       ...extra,
     });
     if (lightOn && !dark) litByDay = true;
@@ -410,6 +467,8 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
           return colorUnder() === goal.color;
         case "nearObstacle":
           return blocked({ row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col });
+        case "extinguish":
+          return fires.size > 0 && burning.size === 0;
       }
     });
 
@@ -441,6 +500,14 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
       push(index, "bump");
       throw new Stop("bump");
     }
+    if (world.gears) {
+      if (!has.has("engrenage-fort") && !has.has("engrenage-rapide") && !has.has("boite-vitesses")) need(index, "engrenage-fort");
+      if (charAt(rows, next) === "h" && fast) {
+        // La rampe : un engrenage rapide n'a pas assez de force, le moteur cale.
+        push(index, "stall");
+        throw new Stop("stall");
+      }
+    }
     if (energy !== undefined) {
       if (energy <= 0) {
         push(index, "sleep", { part: "batterie" });
@@ -449,8 +516,29 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
       energy -= 1;
     }
     at = next;
+    if (world.gears) time += fast ? 1 : 2;
     if (charAt(rows, at) === "*") gotStar = true;
     push(index, "move");
+    for (const fire of burning) {
+      const [row, col] = fire.split(",").map(Number);
+      if (Math.abs(row - at.row) + Math.abs(col - at.col) === 1) {
+        // Juste à côté d'un feu : trop chaud. Un pompier s'arrête plus loin.
+        push(index, "burn");
+        throw new Stop("burn");
+      }
+    }
+    if (world.timeLimit !== undefined && time > world.timeLimit) throw new Stop("late");
+  };
+
+  /** Le nombre de cases libres devant le robot, jusqu'au premier obstacle (ou au bord). */
+  const distanceAhead = (): number => {
+    let free = 0;
+    let cell = { row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col };
+    while (!blocked(cell)) {
+      free += 1;
+      cell = { row: cell.row + DELTA[heading].row, col: cell.col + DELTA[heading].col };
+    }
+    return free;
   };
 
   const test = (index: number, cond: Cond): boolean => {
@@ -458,7 +546,8 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
     const ahead = { row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col };
     const color = colorUnder();
     let value: boolean;
-    if (cond.kind === "obstacleAhead") value = blocked(ahead);
+    if (cond.kind === "near") value = distanceAhead() < cond.cells;
+    else if (cond.kind === "obstacleAhead") value = blocked(ahead);
     else if (cond.kind === "freeAhead") value = !blocked(ahead);
     else value = color === cond.color;
     push(index, "sense", { sensed: { cond, value, color } });
@@ -466,14 +555,21 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
   };
 
   let motorRule = -1;
+  // Des boucles vides imbriquées (« répète compteur fois » dans lui-même) tournent sans faire
+  // un seul pas : on compte aussi les cartes jouées.
+  let played = 0;
   const exec = (blocks: readonly Block[], top: number | null) => {
     for (let i = 0; i < blocks.length; i++) {
       const block = blocks[i];
+      if (++played > MAX_PLAYED) throw new Stop("too-long");
       const index = top ?? i;
       const part = partFor(block);
       if (part === "pince" && (carrying === "filet" || (block.kind === "pick" && carrying === null && items.get(key(at)) === "filet"))) {
         // Le filet est trop lourd pour la pince : il faut le levier.
         need(index, "levier");
+      } else if (part === "arrosoir" && fires.size > 0 && !plants.has(key(at))) {
+        // Le robot pompier : la lance éteint le feu de loin.
+        need(index, "lance");
       } else if (part) need(index, part);
       if (part === "pince" && world.chain && block.kind === "pick" && carrying === null && items.get(key(at)) === "seau") {
         // Le seau plein est lourd : un cadre carré se tord, le triangle tient.
@@ -525,7 +621,24 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
           break;
         }
         case "water":
-          if (plants.has(key(at)) && !watered.has(key(at))) {
+          if (fires.size > 0 && !plants.has(key(at))) {
+            // La lance porte à trois cases : elle éteint le premier feu devant, s'il est assez près.
+            let cell = at;
+            let hit: Cell | null = null;
+            for (let d = 1; d <= 3; d++) {
+              cell = { row: cell.row + DELTA[heading].row, col: cell.col + DELTA[heading].col };
+              if (burning.has(key(cell))) hit = cell;
+              if (blocked(cell)) break;
+            }
+            if (hit) {
+              burning.delete(key(hit));
+              push(index, "water", { target: hit });
+            } else {
+              // Arroser dans le vide vide la citerne : il n'en reste plus pour le feu.
+              push(index, "water-miss");
+              throw new Stop("miss");
+            }
+          } else if (plants.has(key(at)) && !watered.has(key(at))) {
             watered.add(key(at));
             push(index, "water", { target: at });
           } else {
@@ -552,6 +665,30 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
             if (world.energy !== undefined) energy = world.energy;
             push(index, "charge");
           }
+          break;
+        case "count":
+          counter += 1;
+          counted = true;
+          push(index, "count");
+          break;
+        case "repeatCount": {
+          const times = counter;
+          for (let n = 0; n < times; n++) exec(block.body, index);
+          break;
+        }
+        case "define":
+          // « Mon bloc » ne joue pas là où il est écrit : seulement quand on l'appelle.
+          break;
+        case "call":
+          if (myBlock && myBlock.kind === "define" && !inMyBlock) {
+            inMyBlock = true;
+            exec(myBlock.body, index);
+            inMyBlock = false;
+          }
+          break;
+        case "gear":
+          fast = block.fast;
+          push(index, "gear");
           break;
         case "go":
           motor = true;

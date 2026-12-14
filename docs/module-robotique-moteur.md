@@ -2,9 +2,10 @@
 
 Note de conception du 13 décembre 2026, issue de la revue pédagogique (point P0-6).
 Elle décrit ce que le moteur (`lib/robotics/engine.ts`) fait aujourd'hui, ce que
-les niveaux 3 à 6 demandent, et dans quel ordre le faire. Le point 1 (événements
-et règles) et la chaîne d'énergie du CE2 sont construits depuis le 14 décembre
-2026 ; le reste ne l'est pas.
+les niveaux 3 à 6 demandent, et dans quel ordre le faire. Les points 1 à 3 et 5
+(événements et règles, seuils, variables et fonctions, engrenages) et la chaîne
+d'énergie du CE2 sont construits depuis le 14 décembre 2026 ; le bruit et
+l'apprentissage (niveau 6) ne le sont pas.
 
 ## Ce qu'il fait aujourd'hui
 
@@ -43,10 +44,14 @@ et règles) et la chaîne d'énergie du CE2 sont construits depuis le 14 décemb
    une liste de paires « quand… alors… » évaluée à chaque instant du monde (une
    « tique »), avec priorité par l'ordre de la liste. Le monde avance d'une tique
    à la fois ; les blocs actuels deviennent une règle qui s'exécute à chaque tique.
-2. **Valeurs et seuils** (niveau 5). Les capteurs renvoient un nombre ; les
-   conditions comparent (`<`, `>`) à un seuil réglable. Même moteur, conditions plus riches.
-3. **Variables et fonctions** (niveau 5). Un tableau d'entiers nommés, et des
-   blocs définis par l'enfant, dépliés avant l'exécution (pas de récursion).
+2. **Valeurs et seuils** (niveau 5, construit). La condition `near` : moins de
+   N cases libres jusqu'au premier obstacle (le capteur de distance) ; cartes
+   « jusqu'à distance < 1, 2, 3 » et « si distance < 2 », avec « sinon ».
+3. **Variables et fonctions** (niveau 5, construit). Un seul compteur (blocs
+   `count` et `repeatCount`, `Step.counter` pour l'écran) et un seul « mon bloc »
+   (`define`, au premier rang ; `call` le joue, et ne fait rien dans lui-même : pas
+   de récursion). Le moteur compte aussi les cartes jouées (`MAX_PLAYED`) : des
+   « répète compteur fois » vides imbriqués tournaient sans faire un pas.
 4. **Bruit** (niveau 6). Une graine fixe par monde : le bruit est faux mais
    rejouable, donc testable. Jamais d'aléatoire pur.
    Construit aussi pour le CE2 (hors plan de départ) : la chaîne d'énergie.
@@ -54,8 +59,14 @@ et règles) et la chaîne d'énergie du CE2 sont construits depuis le 14 décemb
    verdict « empty »), le bloc « charge » (panneau solaire, rien si
    `World.night`), et `World.chain` (rouler demande moteur et courroie ; prendre
    le seau, le cadre en triangle). Tests : `lib/robotics/__tests__/energy.test.ts`.
-5. **Mécanismes** (niveau 5). Pas dans le moteur de programme : un petit calcul
-   à part (rapport d'engrenage, force, vitesse) qui donne le temps pour monter une rampe.
+5. **Mécanismes** (niveau 5, construit dans le moteur, plus simple que prévu).
+   `World.gears` : rouler demande un engrenage (fort, rapide, ou la boîte de
+   vitesses et ses cartes « vitesse lente / rapide ») ; une case coûte deux tops
+   en lente, un en rapide (`Step.time`) ; une rampe `h` fait caler la vitesse
+   rapide (« stall ») ; `World.timeLimit` est le feu rouge (« late »). Les feux
+   `x` : obstacles ; arriver juste à côté d'un feu qui brûle, c'est « burn » ; la
+   lance éteint le premier feu à trois cases ou moins (but « extinguish »).
+   Tests : `lib/robotics/__tests__/cm1.test.ts`.
 6. **Apprentissage** (niveau 6). Un classifieur à plus proches voisins sur quelques
    exemples, simulé, comme dans « Code avec Pio » : aucun micro, aucune donnée de l'enfant.
 
