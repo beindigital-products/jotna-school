@@ -110,6 +110,8 @@ export function Hero() {
                   type="button"
                   aria-pressed={r.role === role}
                   onClick={() => setRole(r.role)}
+                  data-track="hero_role_selected"
+                  data-track-role={r.role}
                   className={`${SEGMENT_ITEM} cursor-pointer ${
                     r.role === role ? "bg-[#8a4b1f] text-[#fff8e7]" : "text-[#2b1d0e] hover:bg-[#f6dfae]"
                   }`}

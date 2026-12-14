@@ -63,7 +63,7 @@ export function FAQ() {
         {ITEMS.map((item) => (
           <Accordion.Item key={item.q}>
             <Accordion.Header>
-              <Accordion.Trigger className="group flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-base font-semibold text-gray-900 outline-none transition-colors hover:bg-gray-50 focus-visible:bg-gray-50">
+              <Accordion.Trigger data-track="faq_toggled" data-track-question={item.q} className="group flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-base font-semibold text-gray-900 outline-none transition-colors hover:bg-gray-50 focus-visible:bg-gray-50">
                 <span>{item.q}</span>
                 <Plus
                   className="size-5 flex-none text-gray-400 transition-transform group-data-[panel-open]:rotate-45"

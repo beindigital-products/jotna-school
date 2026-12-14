@@ -10,9 +10,10 @@
  * CE QUE CES TEXTES AFFIRMENT, ET D'OÙ ÇA VIENT. Chaque fait de la politique de
  * confidentialité a été relu dans le code : les champs de `profiles`, la voix
  * qui ne se stocke nulle part (`convex/arabic/voice.ts`), les invites envoyées
- * à l'IA (`convex/paliers/index.ts`, `convex/explainMistake.ts`), l'absence
- * d'outil de mesure d'audience dans `package.json`. Si l'un de ces faits
- * change, le texte doit changer avec lui.
+ * à l'IA (`convex/paliers/index.ts`, `convex/explainMistake.ts`), la
+ * mesure d'audience limitée à la vitrine et soumise à l'accord du visiteur
+ * (`lib/analytics/posthog.ts`). Si l'un de ces faits change, le texte doit
+ * changer avec lui.
  *
  * CE QUI RESTE À DÉCIDER PAR LE PROPRIÉTAIRE, et que le texte pose par défaut :
  * la durée de conservation, l'accès gratuit pendant le lancement, le tribunal
@@ -283,6 +284,7 @@ const confidentialite: LegalDoc = {
             "ElevenLabs : voix de synthèse et transcription de la voix.",
             "Vercel AI Gateway et OpenAI : intelligence artificielle.",
             "Resend : envoi des courriels.",
+            "PostHog (hébergé dans l'Union européenne) : mesure d'audience de la page d'accueil, seulement si le visiteur l'accepte. Jamais dans l'espace des élèves ni des adultes connectés.",
             "PayDunya et Bictorys : paiement des écoles.",
           ],
         },
@@ -329,7 +331,23 @@ const cookies: LegalDoc = {
     {
       title: "Aucun traceur publicitaire",
       blocks: [
-        "Jotna n'utilise ni cookie publicitaire, ni outil de mesure d'audience, ni contenu de réseau social. C'est pourquoi le site n'affiche pas de bannière de consentement.",
+        "Jotna n'utilise ni cookie publicitaire, ni contenu de réseau social, et ne revend aucune donnée.",
+      ],
+    },
+    {
+      title: "La mesure d'audience du site, avec votre accord",
+      blocks: [
+        "Sur la page d'accueil et les pages légales seulement, nous mesurons la visite avec PostHog, si vous l'acceptez dans la bannière. Cela nous dit quelles sections sont lues, quels boutons sont cliqués et où les visiteurs s'arrêtent, pour améliorer la page.",
+        {
+          list: [
+            "rien n'est chargé ni enregistré avant votre « Accepter », et un refus ne charge rien ;",
+            "la visite peut être rejouée de façon anonyme (mouvements, clics, défilement) ; ce que vous tapez dans un champ est masqué ;",
+            "aucune mesure dans l'espace des élèves, ni dans les espaces parent, professeur ou école, ni dans l'application mobile ;",
+            "les données sont hébergées par PostHog dans l'Union européenne ;",
+            "votre choix est gardé six mois dans votre navigateur, puis nous vous le redemandons.",
+          ],
+        },
+        "Vous pouvez changer d'avis à tout moment avec le lien « Gérer les cookies », en bas de chaque page du site.",
       ],
     },
     {

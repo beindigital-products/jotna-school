@@ -3,6 +3,8 @@ import { Mail, ShieldCheck } from "lucide-react";
 
 import { LEGAL_LINKS } from "@/lib/legal/docs";
 
+import { ConsentSettingsButton } from "@/components/analytics/consent-settings-button";
+
 import { Brand } from "./brand";
 import { SignupLink } from "@/components/launch/signup-gate";
 
@@ -105,7 +107,8 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-2 border-t border-gray-100 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-gray-500">
-            © {new Date().getFullYear()} Jotna School. Tous droits réservés.
+            © {new Date().getFullYear()} Jotna School. Tous droits réservés.{" "}
+            <ConsentSettingsButton className="underline transition-colors hover:text-gray-900" />
           </p>
           <p className="text-xs text-gray-400">
             Fait avec soin pour les élèves du CI au CM2.

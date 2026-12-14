@@ -92,6 +92,8 @@ export function ForWhom() {
                 type="button"
                 aria-pressed={s.id === selected}
                 onClick={() => setSelected(s.id)}
+                data-track="audience_tab_selected"
+                data-track-audience={s.id}
                 className={`${SEGMENT_ITEM} cursor-pointer text-[#2b1d0e] ${
                   s.id === selected ? "bg-savanna-sun" : "hover:bg-savanna-leaf-deep/10"
                 }`}

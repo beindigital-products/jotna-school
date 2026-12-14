@@ -1,3 +1,4 @@
+import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { Brand } from "@/components/landing/brand";
 import { Footer } from "@/components/landing/footer";
 
@@ -24,6 +25,7 @@ export default function LegalLayout({
         {children}
       </main>
       <Footer />
+      <SiteAnalytics />
     </div>
   );
 }

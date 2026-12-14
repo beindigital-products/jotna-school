@@ -149,6 +149,8 @@ export function Modules() {
                 type="button"
                 aria-pressed={m.id === selected}
                 onClick={() => setSelected(m.id)}
+                data-track="module_tab_selected"
+                data-track-module={m.id}
                 className={`${SEGMENT_ITEM} cursor-pointer text-[#2b1d0e] ${
                   m.id === selected ? "bg-savanna-sun" : "hover:bg-[#8a4b1f]/10"
                 }`}
