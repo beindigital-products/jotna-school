@@ -77,7 +77,9 @@ function isFocusRoute(pathname: string): boolean {
     /^\/student\/code/.test(pathname) ||
     // Tout le module d'anglais : c'est un monde à part (le voyage de Pio), avec
     // son propre retour au camp ; la scène, les ballons et le micro prennent l'écran.
-    /^\/student\/anglais/.test(pathname)
+    /^\/student\/anglais/.test(pathname) ||
+    // « Les robots de Bitou » : une scène 3D et un socle de cartes plein écran, comme « Code avec Pio ».
+    /^\/student\/robotique/.test(pathname)
   );
 }
 

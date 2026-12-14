@@ -1,0 +1,235 @@
+/**
+ * LES CARTES DU PROGRAMME, ET LEUR PASSAGE AUX BLOCS DU MOTEUR.
+ *
+ * L'écran garde le programme comme une suite plate de cartes : une carte
+ * d'action, une carte qui OUVRE un bloc (« répète 3 fois », « répète jusqu'au
+ * vert », « si obstacle ») et la carte « fin » qui le ferme. Un enfant pose les
+ * cartes une à une, sans glisser ; `parse` en tire les blocs imbriqués du
+ * moteur, `flatten` fait le chemin inverse (solutions, programmes de départ).
+ * Une carte ouverte qu'on n'a pas fermée se ferme toute seule à la fin.
+ */
+
+import type { Block, Cond, Dir, FloorColor } from "./engine";
+
+export type CardId =
+  | "up"
+  | "down"
+  | "left"
+  | "right"
+  | "forward"
+  | "turn-left"
+  | "turn-right"
+  | "pick"
+  | "drop"
+  | "water"
+  | "light-on"
+  | "light-off"
+  | "repeat-2"
+  | "repeat-3"
+  | "repeat-4"
+  | "until-obstacle"
+  | "until-green"
+  | "if-obstacle"
+  | "if-red"
+  | "end";
+
+export type Opener =
+  | { kind: "repeat"; times: number }
+  | { kind: "until"; cond: Cond }
+  | { kind: "if"; cond: Cond };
+
+export interface CardSpec {
+  id: CardId;
+  /** Le mot de la carte, toujours écrit (même en CI, à côté du dessin). */
+  label: string;
+  /** Ce que la carte fait, ou ce qu'elle ouvre. */
+  action: { block: Block } | { open: Opener } | { end: true };
+  /** La famille, qui donne la couleur de la carte. */
+  family: "move" | "act" | "loop" | "cond" | "end";
+}
+
+const arrow = (id: CardId, dir: Dir, label: string): CardSpec => ({
+  id,
+  label,
+  action: { block: { kind: "move", dir } },
+  family: "move",
+});
+
+const colorCond = (color: FloorColor): Cond => ({ kind: "onColor", color });
+
+export const CARDS: Record<CardId, CardSpec> = {
+  up: arrow("up", "up", "en haut"),
+  down: arrow("down", "down", "en bas"),
+  left: arrow("left", "left", "à gauche"),
+  right: arrow("right", "right", "à droite"),
+  forward: { id: "forward", label: "avance", action: { block: { kind: "forward" } }, family: "move" },
+  "turn-left": {
+    id: "turn-left",
+    label: "tourne à gauche",
+    action: { block: { kind: "turn", side: "left" } },
+    family: "move",
+  },
+  "turn-right": {
+    id: "turn-right",
+    label: "tourne à droite",
+    action: { block: { kind: "turn", side: "right" } },
+    family: "move",
+  },
+  pick: { id: "pick", label: "prends", action: { block: { kind: "pick" } }, family: "act" },
+  drop: { id: "drop", label: "pose", action: { block: { kind: "drop" } }, family: "act" },
+  water: { id: "water", label: "arrose", action: { block: { kind: "water" } }, family: "act" },
+  "light-on": { id: "light-on", label: "allume", action: { block: { kind: "light", on: true } }, family: "act" },
+  "light-off": { id: "light-off", label: "éteins", action: { block: { kind: "light", on: false } }, family: "act" },
+  "repeat-2": { id: "repeat-2", label: "répète 2 fois", action: { open: { kind: "repeat", times: 2 } }, family: "loop" },
+  "repeat-3": { id: "repeat-3", label: "répète 3 fois", action: { open: { kind: "repeat", times: 3 } }, family: "loop" },
+  "repeat-4": { id: "repeat-4", label: "répète 4 fois", action: { open: { kind: "repeat", times: 4 } }, family: "loop" },
+  "until-obstacle": {
+    id: "until-obstacle",
+    label: "jusqu'à l'obstacle",
+    action: { open: { kind: "until", cond: { kind: "obstacleAhead" } } },
+    family: "loop",
+  },
+  "until-green": {
+    id: "until-green",
+    label: "jusqu'au vert",
+    action: { open: { kind: "until", cond: colorCond("v") } },
+    family: "loop",
+  },
+  "if-obstacle": {
+    id: "if-obstacle",
+    label: "si obstacle",
+    action: { open: { kind: "if", cond: { kind: "obstacleAhead" } } },
+    family: "cond",
+  },
+  "if-red": {
+    id: "if-red",
+    label: "si rouge",
+    action: { open: { kind: "if", cond: colorCond("r") } },
+    family: "cond",
+  },
+  end: { id: "end", label: "fin", action: { end: true }, family: "end" },
+};
+
+export function isOpener(id: CardId): boolean {
+  return "open" in CARDS[id].action;
+}
+
+/** Les cartes qui comptent dans la limite : toutes sauf « fin ». */
+export function countCards(cards: readonly CardId[]): number {
+  return cards.filter((id) => id !== "end").length;
+}
+
+/**
+ * Les cartes « fin » qui ne ferment rien : l'enfant n'apprend à fermer un bloc
+ * que si l'écran le lui dit (revue du 13 décembre 2026, « manqué » n° 1).
+ */
+export function orphanEnds(cards: readonly CardId[]): number {
+  let open = 0;
+  let orphans = 0;
+  for (const id of cards) {
+    if (id === "end") {
+      if (open > 0) open -= 1;
+      else orphans += 1;
+    } else if (isOpener(id)) open += 1;
+  }
+  return orphans;
+}
+
+/** Le nombre de blocs ouverts qu'aucune carte « fin » ne ferme. */
+export function openBlocks(cards: readonly CardId[]): number {
+  let open = 0;
+  for (const id of cards) {
+    if (id === "end") open = Math.max(0, open - 1);
+    else if (isOpener(id)) open += 1;
+  }
+  return open;
+}
+
+/** Les cartes en blocs du moteur. Une carte « fin » de trop est ignorée. */
+export function parse(cards: readonly CardId[]): Block[] {
+  type Frame = { opener: Opener | null; body: Block[] };
+  const stack: Frame[] = [{ opener: null, body: [] }];
+  const close = () => {
+    const frame = stack.pop()!;
+    const parent = stack[stack.length - 1];
+    const opener = frame.opener!;
+    if (opener.kind === "repeat") parent.body.push({ kind: "repeat", times: opener.times, body: frame.body });
+    else if (opener.kind === "until") parent.body.push({ kind: "until", cond: opener.cond, body: frame.body });
+    else parent.body.push({ kind: "if", cond: opener.cond, then: frame.body });
+  };
+  for (const id of cards) {
+    const { action } = CARDS[id];
+    if ("block" in action) stack[stack.length - 1].body.push(action.block);
+    else if ("open" in action) stack.push({ opener: action.open, body: [] });
+    else if (stack.length > 1) close();
+  }
+  while (stack.length > 1) close();
+  return stack[0].body;
+}
+
+/** La profondeur de chaque carte (pour l'indentation à l'écran). */
+export function depths(cards: readonly CardId[]): number[] {
+  let depth = 0;
+  return cards.map((id) => {
+    if (id === "end") {
+      depth = Math.max(0, depth - 1);
+      return depth;
+    }
+    const mine = depth;
+    if (isOpener(id)) depth += 1;
+    return mine;
+  });
+}
+
+function cardOf(block: Block): CardId {
+  switch (block.kind) {
+    case "move":
+      return block.dir;
+    case "forward":
+      return "forward";
+    case "turn":
+      return block.side === "left" ? "turn-left" : "turn-right";
+    case "pick":
+      return "pick";
+    case "drop":
+      return "drop";
+    case "water":
+      return "water";
+    case "light":
+      return block.on ? "light-on" : "light-off";
+    default:
+      throw new Error(`Bloc sans carte : ${block.kind}`);
+  }
+}
+
+function openerCard(block: Block): CardId {
+  if (block.kind === "repeat") {
+    const id = `repeat-${block.times}` as CardId;
+    if (!(id in CARDS)) throw new Error(`Pas de carte « répète ${block.times} fois »`);
+    return id;
+  }
+  if (block.kind === "until") {
+    if (block.cond.kind === "obstacleAhead") return "until-obstacle";
+    if (block.cond.kind === "onColor" && block.cond.color === "v") return "until-green";
+  }
+  if (block.kind === "if" && !block.else) {
+    if (block.cond.kind === "obstacleAhead") return "if-obstacle";
+    if (block.cond.kind === "onColor" && block.cond.color === "r") return "if-red";
+  }
+  throw new Error(`Bloc sans carte : ${block.kind}`);
+}
+
+/** Les blocs en cartes. Chaque bloc ouvert reçoit sa carte « fin ». */
+export function flatten(blocks: readonly Block[]): CardId[] {
+  const out: CardId[] = [];
+  for (const block of blocks) {
+    if (block.kind === "repeat" || block.kind === "until") {
+      out.push(openerCard(block), ...flatten(block.body), "end");
+    } else if (block.kind === "if") {
+      out.push(openerCard(block), ...flatten(block.then), "end");
+    } else {
+      out.push(cardOf(block));
+    }
+  }
+  return out;
+}
