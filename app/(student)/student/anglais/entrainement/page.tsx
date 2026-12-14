@@ -22,13 +22,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { Dumbbell, RotateCcw, Star, Sun, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { coachText } from "@/convex/english/coach";
 import { buildPractice, practiceTotal, type PracticeSet } from "@/lib/english/practice";
 import { choiceOfWord } from "@/lib/english/session";
-import { PIO_CHEER, PIO_HELLO, WORLD, sceneOf } from "@/lib/english/world";
+import { WORLD, sceneOf } from "@/lib/english/world";
+import { Pio } from "@/components/student/pio";
 import { GameButton } from "@/components/student/game/game-button";
 import { coachUtterance } from "@/components/english/coach";
 import { BalloonsStep, SpeakTask, type RecordDevice } from "@/components/english/steps";
@@ -48,8 +49,7 @@ export default function EnglishPracticePage() {
 function Loading() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-      {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
-      <img src={PIO_HELLO} alt="" className="h-32 w-24 animate-bounce object-contain" />
+      <Pio state="hello" size={128} animated={false} className="animate-bounce" />
       <p className="font-display text-lg font-bold text-amber-950">Pio prépare tes mots…</p>
     </div>
   );
@@ -58,8 +58,7 @@ function Loading() {
 function Message({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 p-6 text-center">
-      {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
-      <img src={PIO_HELLO} alt="" className="h-32 w-24 object-contain" />
+      <Pio state="hello" size={128} />
       <p className="font-display text-xl font-bold text-amber-950">{children}</p>
       <GameButton href="/student/anglais" tone="sky">
         Retour au camp
@@ -145,6 +144,8 @@ function PracticePlayer({
     [due, recordReview],
   );
 
+  // Les confettis de toute l'appli : plafonnés par le budget du jeu.
+  const confetti = useConfetti();
   const finish = useCallback(async () => {
     setError(null);
     try {
@@ -156,12 +157,12 @@ function PracticePlayer({
       });
       setResult({ stars: outcome.stars, cauris: outcome.cauris });
       void say([coachUtterance(mode === "jour" ? "daily_done" : "practice_done", lang)]);
-      void confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
     } catch (e) {
       const message = e instanceof Error ? e.message.replace(/^.*ConvexError: /, "") : "La manche n'a pas pu se terminer.";
       setError(message);
     }
-  }, [dayKey, finishPractice, lang, mode, say, set]);
+  }, [confetti, dayKey, finishPractice, lang, mode, say, set]);
 
   const next = useCallback(() => {
     setPhaseIndex((i) => {
@@ -244,7 +245,7 @@ function EndScreen({ mode, stars, cauris, lang, onAgain }: { mode: Mode; stars: 
   const other = lang === "en" ? coachText(mode === "jour" ? "daily_done" : "practice_done", "fr").text : null;
   return (
     <div className="flex flex-col items-center gap-4 rounded-[2rem] border-4 border-white bg-gradient-to-b from-sky-100 to-amber-50 p-6 text-center shadow-xl">
-      <motion.img src={PIO_CHEER} alt="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: [0, -12, 0], scale: 1 }} transition={{ y: { repeat: Infinity, duration: 1.4 } }} className="h-40 w-28 object-contain drop-shadow-xl" />
+      <motion.div role="img" aria-label="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: 0, scale: 1 }}><Pio state="bravo" size={160} /></motion.div>
       <p className="font-display text-2xl font-black text-amber-950" lang={line.lang}>
         {line.text}
       </p>

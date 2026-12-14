@@ -22,13 +22,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { ArrowLeft, ArrowRight, Ear, Languages, Lightbulb, Lock, MessagesSquare, RotateCcw, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { ENGLISH_TALKS, getTalk, talkModel, talkOpen, talkReply, type EnglishTalk } from "@/convex/english/talks";
 import { getLesson } from "@/convex/english/curriculum";
 import { stageOfLevel } from "@/convex/english/levels";
-import { PIO_CHEER, PIO_HELLO, WORLD } from "@/lib/english/world";
+import { WORLD } from "@/lib/english/world";
+import { Pio } from "@/components/student/pio";
 import { GameButton } from "@/components/student/game/game-button";
 import { EnglishMic, type MicOutcome } from "@/components/english/mic";
 import { coachUtterance } from "@/components/english/coach";
@@ -45,8 +46,7 @@ export default function EnglishTalkPage() {
 function Loading() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-      {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
-      <img src={PIO_HELLO} alt="" className="h-32 w-24 animate-bounce object-contain" />
+      <Pio state="hello" size={128} animated={false} className="animate-bounce" />
       <p className="font-display text-lg font-bold text-amber-950">Pio arrive…</p>
     </div>
   );
@@ -60,8 +60,7 @@ function TalkScreen() {
   if (!path.enabled || !forCm) {
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 p-6 text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
-        <img src={PIO_HELLO} alt="" className="h-28 w-20 object-contain" />
+        <Pio state="hello" size={112} />
         <p className="font-display text-xl font-bold text-amber-950">
           {path.enabled ? "La conversation avec Pio s'ouvre au CM." : "Le module d'anglais n'est pas ouvert pour ce compte."}
         </p>
@@ -256,6 +255,8 @@ function Conversation({ talk, isStudent }: { talk: EnglishTalk; isStudent: boole
     [speak, talk, tries, turn],
   );
 
+  // Les confettis de toute l'appli : plafonnés par le budget du jeu.
+  const confetti = useConfetti();
   const next = useCallback(async () => {
     stop();
     setTries(0);
@@ -275,7 +276,7 @@ function Conversation({ talk, isStudent }: { talk: EnglishTalk; isStudent: boole
     } catch {
       // Sans réseau, ou un album encore vide : la conversation a eu lieu, seul le feu attendra.
     }
-  }, [finishPractice, isStudent, speak, stop, talk.turns.length, turn]);
+  }, [confetti, finishPractice, isStudent, speak, stop, talk.turns.length, turn]);
 
   const again = () => {
     understood.current = 0;
@@ -313,8 +314,7 @@ function Conversation({ talk, isStudent }: { talk: EnglishTalk; isStudent: boole
           <motion.div key={done ? "end" : turn} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} className="flex flex-col gap-3">
             {done ? (
               <div className="flex flex-col items-center gap-4 rounded-[2rem] border-4 border-white bg-white/90 p-6 text-center shadow-xl">
-                {/* eslint-disable-next-line @next/next/no-img-element -- Pio, export statique */}
-                <img src={PIO_CHEER} alt="Pio" className="h-36 w-28 object-contain" />
+                <Pio state="bravo" size={144} />
                 <p className="font-display text-2xl font-black text-amber-950" lang="en">
                   Great talk!
                 </p>
@@ -337,13 +337,7 @@ function Conversation({ talk, isStudent }: { talk: EnglishTalk; isStudent: boole
               <>
                 {/* La question de Pio */}
                 <div className="flex items-start gap-2">
-                  <motion.img
-                    src={talking ? PIO_CHEER : PIO_HELLO}
-                    alt="Pio"
-                    animate={talking ? { y: [0, -8, 0] } : { y: 0 }}
-                    transition={{ duration: 0.6, repeat: talking ? Infinity : 0 }}
-                    className="h-24 w-16 shrink-0 object-contain"
-                  />
+                  <Pio state={talking ? "recite" : "hello"} size={96} className="shrink-0" />
                   <button
                     type="button"
                     onClick={() => void speak([askUtterance(talk, turn)])}
@@ -403,8 +397,7 @@ function Conversation({ talk, isStudent }: { talk: EnglishTalk; isStudent: boole
                       </span>
                     </div>
                     <div className="flex items-start gap-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- Pio, export statique */}
-                      <img src={PIO_CHEER} alt="Pio" className="h-16 w-12 shrink-0 object-contain" />
+                      <Pio state="bravo" size={64} className="shrink-0" />
                       <div className="rounded-3xl rounded-tl-md border-4 border-sky-300 bg-white px-4 py-2 shadow">
                         <span className="font-display text-lg font-bold text-slate-900" lang="en">
                           {talkReply(current, exchange.value)}

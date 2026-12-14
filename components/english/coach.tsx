@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * PIO PARLE : son portrait de voyageur, sa bulle, et le bouton qui la redit.
+ * PIO PARLE : le Pio animé de toute l'appli, sa bulle (celle de
+ * `student/game/speech-bubble.tsx`), et le bouton qui la redit.
  *
  * L'IMMERSION (section 6 du programme) : en CI-CP la bulle est en français ;
  * à partir du CE, elle est en anglais, et « En français ? » la traduit (et la
@@ -12,7 +13,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Languages, Volume2 } from "lucide-react";
 import { COACH, type CoachKey } from "@/convex/english/coach";
-import { PIO_CHEER, PIO_HELLO } from "@/lib/english/world";
+import { Pio } from "@/components/student/pio";
 import type { Utterance } from "./use-english-voice";
 
 export function coachUtterance(key: CoachKey, lang: "fr" | "en"): Utterance {
@@ -45,17 +46,14 @@ export function CoachBubble({
   const text = showEn ? (line.en as string) : line.fr;
   return (
     <div className="flex items-start gap-2">
-      <motion.img
-        key={cheer ? "cheer" : "hello"}
-        src={cheer ? PIO_CHEER : PIO_HELLO}
-        alt="Pio"
-        draggable={false}
-        initial={{ scale: 0.85, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        className="h-24 w-[72px] shrink-0 object-contain drop-shadow-lg"
-      />
-      <div className="relative flex-1 rounded-3xl border-[3px] border-amber-200 bg-amber-50 px-4 py-3 shadow-md">
-        <span aria-hidden className="absolute -left-2.5 top-8 h-4 w-4 rotate-45 border-b-[3px] border-l-[3px] border-amber-200 bg-amber-50" />
+      {/* Le même Pio animé que dans les autres matières (pas un portrait figé). */}
+      <motion.div key={cheer ? "cheer" : "hello"} initial={{ scale: 0.85, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="shrink-0">
+        <Pio state={cheer ? "bravo" : "hello"} size={88} />
+      </motion.div>
+      {/* La bulle de Pio de toute l'appli (`student/game/speech-bubble.tsx`) :
+          blanche, bord ambre, flanc crème de 3 px. */}
+      <div className="relative flex-1 rounded-3xl border-2 border-amber-200 bg-white px-4 py-3 shadow-[0_3px_0_#d6c39a,0_8px_24px_-10px_rgba(0,0,0,0.35)]">
+        <span aria-hidden className="absolute -left-2 top-8 h-4 w-4 rotate-45 border-b-2 border-l-2 border-amber-200 bg-white" />
         <div className="flex items-start gap-2">
           <p className="flex-1 font-display text-lg font-bold leading-snug text-amber-950" lang={showEn ? "en" : "fr"}>
             {text}

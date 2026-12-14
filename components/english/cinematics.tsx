@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { ChevronRight } from "lucide-react";
 import type { EnglishLesson } from "@/convex/english/curriculum";
 import { COACH, type CoachKey } from "@/convex/english/coach";
@@ -26,7 +26,8 @@ import { GameButton } from "@/components/student/game/game-button";
 import { useFrameSize } from "@/components/student/world/use-frame-size";
 import { getSoundEnabledLocal, play } from "@/lib/sounds";
 import type { Place } from "@/lib/english/cinema";
-import { GOAL_LONDON, PIO_CHEER, PIO_HELLO, WORLD, sceneOf } from "@/lib/english/world";
+import { GOAL_LONDON, WORLD, sceneOf } from "@/lib/english/world";
+import { Pio, pioPosterSrc } from "@/components/student/pio";
 import { coachUtterance } from "./coach";
 import type { Utterance } from "./use-english-voice";
 
@@ -205,7 +206,7 @@ export function TravelCinematic({ from, to, say, onDone }: { from: Place; to: Pl
 
   const welcome = WELCOME[String(to)];
   const line: { fr: string; en?: string } | null = welcome ? COACH[welcome] : null;
-  const friendImage = to === "london" || to === "home" ? PIO_CHEER : WORLD[to].friendImage;
+  const friendImage = to === "london" || to === "home" ? pioPosterSrc("bravo") : WORLD[to].friendImage;
   const pathD = useMemo(() => {
     if (mapW === 0) return "";
     const start = { x: a.x * mapW, y: a.y * mapH };
@@ -345,7 +346,9 @@ export function LessonIntro({ lesson, onDone }: { lesson: EnglishLesson; onDone:
         </motion.p>
       </div>
       { }
-      <motion.img src={PIO_HELLO} alt="" initial={{ x: "-120%" }} animate={{ x: 0 }} transition={{ delay: 0.6, type: "spring", damping: 15 }} className="absolute bottom-[8dvh] left-[6%] z-20 h-[30dvh] max-h-64 object-contain drop-shadow-2xl" />
+      <motion.div initial={{ x: "-120%" }} animate={{ x: 0 }} transition={{ delay: 0.6, type: "spring", damping: 15 }} className="absolute bottom-[8dvh] left-[6%] z-20 drop-shadow-2xl">
+        <Pio state="hello" size="min(30dvh, 16rem)" />
+      </motion.div>
       { }
       <motion.img src={world.friendImage} alt="" initial={{ x: "120%" }} animate={{ x: 0 }} transition={{ delay: 0.8, type: "spring", damping: 15 }} className="absolute bottom-[8dvh] right-[6%] z-20 h-[27dvh] max-h-56 object-contain drop-shadow-2xl" />
     </button>
@@ -357,12 +360,13 @@ export function LessonIntro({ lesson, onDone }: { lesson: EnglishLesson; onDone:
 // ---------------------------------------------------------------------------
 
 export function StampCinematic({ lesson, say, onDone }: { lesson: EnglishLesson; say: Say; onDone: () => void }) {
+  const confetti = useConfetti();
   const world = WORLD[lesson.stage];
   const next = lesson.stage < 3 ? WORLD[(lesson.stage + 1) as 2 | 3] : null;
   useEffect(() => {
     const t = setTimeout(() => {
       chime("badge");
-      void confetti({ particleCount: 140, spread: 90, origin: { y: 0.45 }, colors: [world.color, "#facc15", "#ffffff"] });
+      confetti({ particleCount: 140, spread: 90, origin: { y: 0.45 }, colors: [world.color, "#facc15", "#ffffff"] });
       void say([coachUtterance("stamp", "en")]);
     }, 1300);
     return () => clearTimeout(t);
@@ -419,6 +423,7 @@ export function StampCinematic({ lesson, say, onDone }: { lesson: EnglishLesson;
 // ---------------------------------------------------------------------------
 
 export function LondonFinale({ say, onDone }: { say: Say; onDone: () => void }) {
+  const confetti = useConfetti();
   const reduced = useReducedMotion();
   useEffect(() => {
     chime("levelUp");
@@ -428,7 +433,7 @@ export function LondonFinale({ say, onDone }: { say: Say; onDone: () => void }) 
     let bursts = 0;
     const timer = setInterval(() => {
       bursts += 1;
-      void confetti({ particleCount: 70, spread: 360, startVelocity: 32, ticks: 90, gravity: 0.6, origin: { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.3 }, colors });
+      confetti({ particleCount: 70, spread: 360, startVelocity: 32, ticks: 90, gravity: 0.6, origin: { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.3 }, colors });
       if (bursts >= 8) clearInterval(timer);
     }, 550);
     return () => clearInterval(timer);

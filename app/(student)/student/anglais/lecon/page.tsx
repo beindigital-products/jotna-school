@@ -18,13 +18,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { ArrowRight, Languages, Map, Star, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { ENGLISH_CURRICULUM, LESSON_ORDER, getLesson, type EnglishLesson } from "@/convex/english/curriculum";
 import { isLessonUnlocked } from "@/convex/english/progressRules";
 import { buildSession, choiceOfWord, reviewRounds, type Step } from "@/lib/english/session";
-import { PIO_CHEER, WORLD, sceneOf } from "@/lib/english/world";
+import { WORLD, sceneOf } from "@/lib/english/world";
+import { Pio } from "@/components/student/pio";
 import { GameButton } from "@/components/student/game/game-button";
 import { CoachBubble, coachUtterance } from "@/components/english/coach";
 import { BalloonsStep, PioSaysStep, SpeakTask, TapSpellStep, WordsStep, type RecordDevice } from "@/components/english/steps";
@@ -152,6 +153,8 @@ function LessonPlayer({ lesson, isStudent, dueWordKeys }: { lesson: EnglishLesso
   const next = useCallback((from: number) => setIndex((i) => (i === from ? i + 1 : i)), []);
   const step: Step | undefined = steps[index];
 
+  // Les confettis de toute l'appli : plafonnés par le budget du jeu.
+  const confetti = useConfetti();
   const finish = useCallback(async (): Promise<boolean> => {
     setError(null);
     if (!isStudent) {
@@ -165,7 +168,7 @@ function LessonPlayer({ lesson, isStudent, dueWordKeys }: { lesson: EnglishLesso
       // La fin d'un pays : le tampon du passeport ; la fin du voyage : Londres.
       const ending = endsStage(lesson);
       setCinema(ending);
-      if (!ending) void confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      if (!ending) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
       return true;
     } catch (e) {
       const message = e instanceof Error ? e.message.replace(/^.*ConvexError: /, "") : "La leçon n'a pas pu se terminer.";
@@ -178,7 +181,7 @@ function LessonPlayer({ lesson, isStudent, dueWordKeys }: { lesson: EnglishLesso
       }
       return false;
     }
-  }, [completeLesson, isStudent, lesson, steps]);
+  }, [confetti, completeLesson, isStudent, lesson, steps]);
 
   const nextLesson = ENGLISH_CURRICULUM[lesson.index + 1] ?? null;
   const progress = Math.round(((finished ? steps.length : index) / steps.length) * 100);
@@ -530,7 +533,7 @@ function FinishScreen({ lesson, stars, cauris, nextLesson, isStudent }: { lesson
   return (
     <div className="flex flex-col items-center gap-4 rounded-[2rem] border-4 border-white bg-gradient-to-b from-sky-100 to-amber-50 p-6 text-center shadow-xl">
       { }
-      <motion.img src={PIO_CHEER} alt="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: [0, -12, 0], scale: 1 }} transition={{ y: { repeat: Infinity, duration: 1.4 } }} className="h-44 w-32 object-contain drop-shadow-xl" />
+      <motion.div role="img" aria-label="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: 0, scale: 1 }}><Pio state="bravo" size={176} /></motion.div>
       <p className="font-display text-3xl font-black text-amber-950" lang="en">Well done!</p>
       <p className="font-display text-lg font-bold text-amber-900">{lesson.title} : c&apos;est fait !</p>
       <div role="img" className="flex gap-1" aria-label={`${stars} étoile${stars > 1 ? "s" : ""} sur 3`}>

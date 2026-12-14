@@ -1108,6 +1108,31 @@ arrive alors en fondu, sans déplacement. Le coût des douze couches de la
 cascade sur un Android d'entrée de gamme. Le poids du paquet, qui gagne
 1,4 Mo. La réponse courte tapée en lettres n'a pas été capturée.
 
+## 7. Une seule DA dans toutes les matières (14 décembre 2026)
+
+Demande du propriétaire : un jeu qui existe dans deux matières a le même
+dessin dans les deux. L'enfant qui passe de l'arabe à l'anglais ne doit pas
+découvrir un autre jeu des ballons. La règle :
+
+- **Un jeu partagé vit dans le kit**, pas dans un module. Le jeu des ballons,
+  né en arabe, est `game-kit/balloon-pick.tsx` (et ses effets
+  `game-kit/balloon-fx.tsx`). L'arabe et l'anglais le montent tous les deux ;
+  chaque module ne fournit que le contenu du ballon et sa voix (`onCheer`,
+  `onMiss`).
+- **Les tuiles, les boutons et la fête sont ceux du kit** dans toutes les
+  matières : `Tile3D` (avec `state="fausse"` pour le non de la tête, ton
+  orange, jamais rose ni rouge), `ActionButton3D` pour l'action principale
+  d'une étape, `Reward` ou `useConfetti()` (`game-kit/use-confetti.ts`) pour
+  les confettis, plafonnés par le budget du jeu.
+- **Pio est le même partout** : le composant `Pio` animé, sa bulle blanche à
+  flanc crème. Une tenue de module passe par `outfit` (le boubou de l'arabe),
+  pas par un autre dessin du personnage.
+- **Voir d'un coup d'œil** : `/dev/da?jeu=…` joue les jeux partagés sans
+  serveur.
+
+La robotique en 3D est une exception à part, en cours de décision
+(`docs/module-robotique.md`, « exception assumée »).
+
 ## Rappel des contraintes
 
 Un seul code (web, iOS, Android). Transform et opacity seulement, filtres

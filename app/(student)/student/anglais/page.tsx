@@ -38,7 +38,7 @@ import { useEnglishVoice } from "@/components/english/use-english-voice";
 import { useFrameSize } from "@/components/student/world/use-frame-size";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { journeyState } from "@/lib/english/journey";
-import { MEDALLION, PIO_HELLO, WORLD } from "@/lib/english/world";
+import { MEDALLION, WORLD } from "@/lib/english/world";
 
 const TAP_LINES: CoachKey[] = ["camp_tap_1", "camp_tap_2", "camp_tap_3", "camp_tap_4"];
 const TAP_POSES: PioState[] = ["hello", "cheer", "amazed", "encourage"];
@@ -114,8 +114,7 @@ export default function EnglishCampPage() {
   if (path === undefined) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
-        <img src={PIO_HELLO} alt="" className="h-32 w-24 animate-bounce object-contain" />
+        <Pio state="hello" size={128} animated={false} className="animate-bounce" />
         <p className="font-display text-lg font-bold">Pio monte le camp…</p>
       </div>
     );

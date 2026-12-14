@@ -14,7 +14,7 @@
  * sans elle, et un appareil sans WebGL reçoit un message clair.
  */
 
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import dynamic from "next/dynamic";
 import {
   ArrowLeft,
@@ -453,6 +453,8 @@ function MissionScreen({
     [rounds],
   );
 
+  // Les confettis de toute l'appli : plafonnés par le budget du jeu.
+  const confetti = useConfetti();
   const finish = useCallback(
     (result: RunResult) => {
       if (result.outcome === "success") {
@@ -474,7 +476,7 @@ function MissionScreen({
         if (roundIdx + 1 < rounds.length) {
           // Un autre monde : on enchaîne, pour que la notion ne tienne pas à un seul dessin.
           say("round.suite");
-          void confetti({ particleCount: 40, spread: 55, origin: { y: 0.6 } });
+          confetti({ particleCount: 40, spread: 55, origin: { y: 0.6 } });
           setTimeout(() => startRound(roundIdx + 1), 1400);
           return;
         }
@@ -483,7 +485,7 @@ function MissionScreen({
         onDone(total);
         setPhase("result");
         say(`${mission.id}.bravo`);
-        void confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
       } else if (mission.kind === "direct" && result.outcome === "bump") {
         // Une pierre en mode direct : le rover rebondit, la carte part, ce n'est pas une faute.
         const kept = cards.slice(0, -1);
@@ -506,7 +508,7 @@ function MissionScreen({
         say(line);
       }
     },
-    [mission, round, rounds.length, roundIdx, cards, parts, failures, helped, onDone, say, startRound],
+    [confetti, mission, round, rounds.length, roundIdx, cards, parts, failures, helped, onDone, say, startRound],
   );
 
   // L'animation : un pas toutes les STEP_MS millisecondes.
