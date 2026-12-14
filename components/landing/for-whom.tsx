@@ -27,6 +27,9 @@ const SPACES: Space[] = [
     points: [
       "Un seul compte pour tous vos enfants",
       "Des rapports clairs, chapitre par chapitre",
+      "Un résumé de la semaine par e-mail, le dimanche",
+      "Un carnet de compétences : acquis, en cours, à revoir",
+      "Un défi à faire en famille chaque semaine, qui rapporte des cauris",
       "Une notification quand un badge est gagné",
       "Un temps d'écran maîtrisé",
     ],
@@ -40,7 +43,8 @@ const SPACES: Space[] = [
     points: [
       "Vos classes créées en quelques clics",
       "Un élève ajouté avec son code élève",
-      "Le suivi de chaque élève",
+      "Le suivi de chaque élève, avec son carnet de compétences",
+      "Le mode classe : une seule tablette, chaque élève touche son prénom et joue",
       "Les difficultés qui reviennent, repérées pour vous",
       "Des contenus validés avant publication",
     ],
@@ -56,7 +60,7 @@ const SPACES: Space[] = [
       "Un code école à partager avec les professeurs",
       "Toutes les classes sur un seul écran",
       "Chaque classe confiée à un professeur",
-      "Des modules à activer, comme Arabe & Coran",
+      "Des modules à activer : Code avec Pio, Arabe & Coran",
     ],
     hint: "Confiez la classe de CM2 B à un professeur, ouvrez les élèves d'une classe.",
     Preview: SchoolPreview,
