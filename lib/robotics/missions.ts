@@ -21,6 +21,11 @@
 
 import type { Block, Part, World } from "./engine";
 import type { CardId } from "./cards";
+import { CP_MISSIONS } from "./missions-cp";
+import { CE1_MISSIONS } from "./missions-ce1";
+import { CE2_MISSIONS } from "./missions-ce2";
+import { CM1_MISSIONS } from "./missions-cm1";
+import { CM2_MISSIONS } from "./missions-cm2";
 
 export type ChantierId = "ci" | "cp" | "ce1" | "ce2" | "cm1" | "cm2";
 
@@ -42,9 +47,9 @@ export type MissionKind =
 
 export type Slot = "dessous" | "ventre" | "avant" | "dessus";
 
-export type RobotModel = "rover" | "chariot" | "pirogue" | "arroseur";
+export type RobotModel = "rover" | "chariot" | "pirogue" | "arroseur" | "pompier" | "trieur";
 
-export type Theme = "jardin" | "marche" | "fleuve" | "champs";
+export type Theme = "jardin" | "marche" | "fleuve" | "champs" | "ville" | "tri";
 
 /** Un monde de la mission, avec sa solution : on découvre, puis on s'entraîne. */
 export interface Round {
@@ -109,6 +114,10 @@ export interface Mission {
   axes: readonly ("A" | "B" | "C" | "D" | "E" | "F" | "G")[];
   /** « Refais-le en classe » : avec un robot de l'école, puis sans robot. */
   enVrai: { robot: string; sansRobot: string };
+  /** Le programme de l'enfant reste d'un monde à l'autre : un seul programme pour tous les mondes. */
+  keepProgram?: boolean;
+  /** CM2 : les cartes s'affichent en texte (« avance(2) »), du bloc au texte. */
+  text?: boolean;
   /** Pour `debranche` : les étapes de l'activité. */
   activity?: readonly string[];
 }
@@ -130,9 +139,6 @@ const U: Block = { kind: "move", dir: "up" };
 const D: Block = { kind: "move", dir: "down" };
 const L: Block = { kind: "move", dir: "left" };
 const R: Block = { kind: "move", dir: "right" };
-const F: Block = { kind: "forward" };
-const TL: Block = { kind: "turn", side: "left" };
-const TR: Block = { kind: "turn", side: "right" };
 const PICK: Block = { kind: "pick" };
 const DROP: Block = { kind: "drop" };
 const WATER: Block = { kind: "water" };
@@ -144,6 +150,11 @@ const GAME = (rows: readonly string[], goals: World["goals"], heading?: World["h
 const REACH: World["goals"] = [{ kind: "reach" }];
 
 export const MISSIONS: readonly Mission[] = [
+  ...CP_MISSIONS,
+  ...CE1_MISSIONS,
+  ...CE2_MISSIONS,
+  ...CM1_MISSIONS,
+  ...CM2_MISSIONS,
   // ── CI · étape 1 · Le rover se réveille ──────────────────────────────────
   {
     id: "ci-1-1",
@@ -621,9 +632,9 @@ export const MISSIONS: readonly Mission[] = [
     solutionParts: ROVER,
     axes: ["A", "B"],
     activity: [
-      "Dessinez 9 cases par terre (3 sur 3), avec une craie ou des feuilles.",
-      "Posez un objet (une mangue, un caillou) sur une case.",
-      "L'ami pose des cartes-flèches ou les dit : « en haut », « à droite »…",
+      "Dessinez neuf cases par terre, avec une craie ou des feuilles.",
+      "Posez un objet sur une case.",
+      "L'ami pose des cartes-flèches ou les dit à voix haute.",
       "Toi, le robot, tu fais un pas par flèche, sans réfléchir !",
       "Arrivé sur l'objet ? Changez de rôle.",
     ],
@@ -685,89 +696,12 @@ export const MISSIONS: readonly Mission[] = [
   },
 
   // ── Avant-goûts : la première mission des niveaux suivants ──────────────
-  {
-    id: "cp-1-1",
-    chantier: "cp",
-    etape: 1,
-    number: 1,
-    title: "Avance et pivote",
-    kind: "program",
-    consigne: "Ce chariot a un avant. Il sait avancer, ou pivoter d'un quart de tour. Emmène-le jusqu'au drapeau.",
-    bravo: "Tu as guidé le chariot en le faisant pivoter. Bien roulé !",
-    world: GAME(["R.S", "S.G"], REACH, "down"),
-    more: [{ world: GAME(["R..", "..S", "..G"], REACH, "down"), solution: [F, F, TL, F, F], par: 5 }],
-    theme: "marche",
-    robot: { model: "chariot", fixed: ROVER },
-    palette: ["forward", "turn-left", "turn-right"],
-    maxBlocks: 8,
-    par: 6,
-    solution: [TL, F, TR, F, TL, F],
-    solutionParts: ROVER,
-    needs: ["turn-left"],
-    beebot: true,
-    axes: ["B"],
-    enVrai: {
-      robot: "Le Bee-Bot pivote lui aussi sur place avec ← et →. Posez-le sur le départ, face au bas du quadrillage.",
-      sansRobot: "L'enfant-robot ne fait que « avance » et « pivote ». Qui le guide jusqu'à la porte ?",
-    },
-  },
-  {
-    id: "ce1-1-1",
-    chantier: "ce1",
-    etape: 1,
-    number: 1,
-    title: "Sa gauche, ma gauche",
-    kind: "program",
-    consigne: "La pirogue a un avant. Quand elle regarde vers le bas, sa gauche n'est pas la tienne. Emmène-la au drapeau.",
-    bravo: "Tu t'es mis à la place de la pirogue. Bien navigué !",
-    world: GAME(["S.R", "..S", "G.."], REACH, "down"),
-    more: [{ world: GAME(["R.S", "..G"], REACH, "down"), solution: [F, TL, F, F], par: 4 }],
-    theme: "fleuve",
-    robot: { model: "pirogue", fixed: ROVER },
-    palette: ["forward", "turn-left", "turn-right"],
-    maxBlocks: 8,
-    par: 7,
-    solution: [TR, F, TL, F, F, TR, F],
-    solutionParts: ROVER,
-    needs: ["turn-left", "turn-right"],
-    beebot: true,
-    axes: ["B"],
-    enVrai: {
-      robot: "Blue-Bot et Thymio tournent sur place : ils n'ont pas de « haut », seulement un avant. Touches ci-dessous.",
-      sansRobot: "L'enfant-robot ne fait que « avance » et « tourne ». Qui le guide jusqu'à la porte ?",
-    },
-  },
-  {
-    id: "ce2-1-2",
-    chantier: "ce2",
-    etape: 1,
-    number: 2,
-    title: "Jusqu'à la dalle verte",
-    kind: "program",
-    consigne: "Ce robot lit la couleur du sol. Avec deux cartes, fais-le avancer jusqu'à la dalle verte.",
-    bravo: "Ton robot s'arrête tout seul, grâce à son capteur. Sentir, décider, agir !",
-    world: GAME(["R....v"], [{ kind: "reachColor", color: "v" }], "right"),
-    more: [{ world: GAME(["R..........v"], [{ kind: "reachColor", color: "v" }], "right"), solution: [{ kind: "until", cond: { kind: "onColor", color: "v" }, body: [F] }], par: 2 }],
-    theme: "champs",
-    robot: { model: "arroseur", fixed: [...ROVER, "capteur-couleur"] },
-    palette: ["forward", "until-green", "end"],
-    maxBlocks: 2,
-    par: 2,
-    solution: [{ kind: "until", cond: { kind: "onColor", color: "v" }, body: [F] }],
-    solutionParts: [...ROVER, "capteur-couleur"],
-    needs: ["until-green", "capteur-couleur"],
-    axes: ["A", "C"],
-    enVrai: {
-      robot: "mBot (suiveur de ligne) ou LEGO (capteur de couleur) : posez une feuille de couleur au sol, le robot s'arrête dessus. Un Thymio distingue seulement clair et sombre.",
-      sansRobot: "L'enfant-robot regarde ses pieds et avance jusqu'à la feuille verte.",
-    },
-  },
 ];
 
 export const CHANTIERS: Record<ChantierId, { title: string; robot: string; etapes: readonly string[] }> = {
   ci: { title: "Le jardin de Mame", robot: "Le rover du jardin", etapes: ["Le rover se réveille", "Porter et déposer", "Le jardin grandit"] },
   cp: { title: "Le porteur du marché", robot: "Le chariot", etapes: ["Les courses de Sandaga", "Le robot s'arrête tout seul", "Le bon robot pour le bon travail"] },
-  ce1: { title: "La pirogue-robot de Joal", robot: "La pirogue", etapes: ["La pirogue a un avant", "Quand… alors", "Le levier et la pince"] },
+  ce1: { title: "La pirogue-robot de Joal", robot: "La pirogue", etapes: ["La pirogue a un avant", "Quand… alors", "Le levier et le circuit"] },
   ce2: { title: "L'arroseur des Niayes", robot: "L'arroseur", etapes: ["Sentir, décider, agir", "Le soleil fait rouler", "Le concours du village"] },
   cm1: { title: "Le robot pompier", robot: "Le pompier", etapes: ["Mesurer la distance", "Vite ou fort ?", "La démarche de l'ingénieur"] },
   cm2: { title: "Mission recyclage", robot: "Le trieur", etapes: ["Le robot autonome", "Mécanismes", "Un robot qui apprend"] },
@@ -779,5 +713,12 @@ export function missionById(id: string): Mission | undefined {
 
 /** Les missions du chantier CI, dans l'ordre du chemin. */
 export const CI_PATH = MISSIONS.filter((m) => m.chantier === "ci");
-/** Les avant-goûts, débloqués quand le chantier CI est fini. */
-export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci");
+export const CP_PATH = MISSIONS.filter((m) => m.chantier === "cp");
+
+/** Les missions d'un chantier, dans l'ordre du chemin. */
+export function pathOfChantier(chantier: ChantierId): readonly Mission[] {
+  return MISSIONS.filter((m) => m.chantier === chantier).sort((a, b) => a.etape - b.etape || a.number - b.number);
+}
+
+/** Les avant-goûts : la première mission des niveaux pas encore construits. */
+export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp" && m.chantier !== "ce1" && m.chantier !== "ce2" && m.chantier !== "cm1" && m.chantier !== "cm2");
