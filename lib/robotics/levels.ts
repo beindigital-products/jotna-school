@@ -11,7 +11,7 @@
  * montrés tels quels aux adultes pour choisir (`components/robotics/level-programme.tsx`).
  */
 
-import { CI_PATH, type ChantierId } from "./missions";
+import { pathOfChantier, type ChantierId } from "./missions";
 import { levelDone } from "./score";
 
 export type LevelNumber = 1 | 2 | 3 | 4 | 5 | 6;
@@ -64,24 +64,25 @@ export const LEVELS: readonly RoboticsLevel[] = [
     number: 2,
     chantier: "cp",
     title: "Le porteur du marché",
-    robot: "Un chariot à six roues qui porte des paniers au marché Sandaga.",
-    story: "Le chariot livre les commerçants à travers les allées du marché.",
-    advisedFrom: "Conseillé dès le CP (6-7 ans), ou après le niveau 1.",
+    robot: "Un chariot à six roues qui a un avant : il avance, et tourne sur place d'un quart de tour.",
+    story: "Le chariot livre les commerçants à travers les allées du marché Sandaga.",
+    advisedFrom: "Conseillé s'il a fait le niveau 1 (souvent en CP, 6-7 ans).",
     prerequisite: "Savoir préparer un chemin de quelques flèches (niveau 1).",
     learns: [
-      "Des programmes plus longs, de 5 à 8 cartes, et lire celui d'un ami.",
+      "Commander un robot qui a un avant : « avance », « tourne à gauche », « tourne à droite ».",
+      "Lire le programme d'un ami et prévoir où le robot arrive.",
       "La carte « répète » : dire une fois ce qui se fait plusieurs fois.",
-      "Un capteur : le robot s'arrête tout seul devant un obstacle.",
-      "Le circuit électrique simple : pile, fil, ampoule, ouvert ou fermé.",
-      "Choisir le bon robot pour le bon travail.",
+      "Un capteur : le robot s'arrête tout seul devant un obstacle, quelle que soit la distance.",
+      "Le circuit simple : sans pile, la lampe ne s'allume pas.",
+      "Choisir la bonne pièce pour le bon travail, et réparer un programme.",
     ],
     etapes: [
-      { title: "Les courses de Sandaga", summary: "Programmes longs, la carte « répète », deux erreurs à trouver, le plus court." },
-      { title: "Le robot s'arrête tout seul", summary: "Le capteur d'obstacle, la manivelle et l'essieu, allumer une lampe, la pile qui se vide." },
-      { title: "Le bon robot pour le bon travail", summary: "Pince ou panier, robot ou personne, réparer une roue, un robot pour ma famille." },
+      { title: "Les courses de Sandaga", summary: "Avancer et tourner, lire un programme, la carte « répète », une erreur à trouver, le plus court." },
+      { title: "Le robot s'arrête tout seul", summary: "Le capteur d'obstacle, avancer jusqu'au mur, prévoir ce qu'il sent, la pile et la lampe, le marché de nuit." },
+      { title: "Le bon robot pour le bon travail", summary: "Pince ou lampe, robot ou personne, réparer une livraison, porter deux mangues, un robot pour ma famille." },
     ],
-    realRobots: "Bee-Bot, Blue-Bot, ou sans robot.",
-    available: false,
+    realRobots: "Bee-Bot ou Blue-Bot (avancer, tourner, répéter), un mBot ou un Thymio pour le capteur, ou sans robot.",
+    available: true,
   },
   {
     number: 3,
@@ -94,17 +95,18 @@ export const LEVELS: readonly RoboticsLevel[] = [
     learns: [
       "Se mettre à la place du robot : sa gauche n'est pas toujours la mienne.",
       "Prévoir où le robot arrivera avant de lancer.",
-      "Les règles « quand… alors » : quand il fait nuit, allume.",
+      "Les règles « quand… alors » : quand on touche le bouton, démarre ; quand la nuit tombe, allume.",
+      "Deux règles en même temps : celle du haut gagne.",
       "Le levier, les matériaux conducteurs ou isolants, l'interrupteur.",
-      "Dessiner son robot, le tester, dire ce qui marche.",
+      "Inventer son robot, le tester, dire ce qui marche.",
     ],
     etapes: [
       { title: "La pirogue a un avant", summary: "Avancer et tourner, prévoir l'arrivée, programmes de 10 cartes." },
-      { title: "Quand… alors", summary: "Réagir à un bouton, à un obstacle, à la nuit ; deux règles qui se gênent." },
-      { title: "Le levier et la pince", summary: "Soulever le filet, conducteur ou isolant, l'interrupteur, tester son idée." },
+      { title: "Quand… alors", summary: "Réagir au bouton, à un obstacle, à la nuit, au vert ; deux règles qui se gênent." },
+      { title: "Le levier et le circuit", summary: "Le levier soulève le filet, conducteur ou isolant, l'interrupteur, tester son idée." },
     ],
     realRobots: "Blue-Bot, Thymio, micro:bit avec une voiture, ou sans robot.",
-    available: false,
+    available: true,
   },
   {
     number: 4,
@@ -118,16 +120,16 @@ export const LEVELS: readonly RoboticsLevel[] = [
       "Les trois verbes du robot : sentir, décider, agir.",
       "« Si… alors » et « répète jusqu'à » dans un programme.",
       "Lire la couleur du sol et suivre un chemin coloré.",
-      "L'énergie solaire, le moteur, la poulie, la structure qui tient.",
+      "La chaîne d'énergie : soleil, batterie, moteur, courroie ; le triangle qui tient.",
       "Travailler en équipe avec des contraintes, tenir un carnet de bord.",
     ],
     etapes: [
       { title: "Sentir, décider, agir", summary: "Si… alors, répète jusqu'à, le capteur de couleur, suivre un chemin." },
       { title: "Le soleil fait rouler", summary: "Panneau solaire et batterie, le moteur, poulie et courroie, le triangle." },
-      { title: "Le concours du village", summary: "Contraintes de taille et de pièces, le carnet de bord, robots et métiers au Sénégal." },
+      { title: "Le concours du village", summary: "Le règlement, le carnet de bord, robots et métiers au Sénégal, un programme pour trois champs." },
     ],
     realRobots: "Thymio, mBot, micro:bit, LEGO, ou sans robot.",
-    available: false,
+    available: true,
   },
   {
     number: 5,
@@ -145,12 +147,12 @@ export const LEVELS: readonly RoboticsLevel[] = [
       "La démarche de l'ingénieur : besoin, contraintes, essais, améliorations.",
     ],
     etapes: [
-      { title: "Mesurer la distance", summary: "Le capteur et son seuil, si… sinon, une variable, comparer deux programmes." },
-      { title: "Vite ou fort ?", summary: "Engrenages, monter la rampe ou traverser la rue, énergies du Sénégal." },
-      { title: "La démarche de l'ingénieur", summary: "De l'algorithme en mots aux blocs, mes propres blocs, le grand feu." },
+      { title: "Mesurer la distance", summary: "Le capteur et son seuil, si… sinon, un compteur, comparer deux programmes." },
+      { title: "Vite ou fort ?", summary: "Engrenages, monter la rampe ou traverser la rue, la boîte de vitesses, énergies du Sénégal." },
+      { title: "La démarche de l'ingénieur", summary: "De l'algorithme en mots aux cartes, « mon bloc », tester et améliorer, le grand feu." },
     ],
     realRobots: "Thymio, mBot, micro:bit, LEGO Education, ou sans robot.",
-    available: false,
+    available: true,
   },
   {
     number: 6,
@@ -173,7 +175,7 @@ export const LEVELS: readonly RoboticsLevel[] = [
       { title: "Un robot qui apprend", summary: "Apprendre au trieur, les mauvais exemples, le chef-d'œuvre présenté à la classe." },
     ],
     realRobots: "mBot, micro:bit, LEGO Education, Thymio, ou sans robot.",
-    available: false,
+    available: true,
   },
 ];
 
@@ -236,7 +238,12 @@ export function highestAvailableLevel(): LevelNumber {
  */
 export function effectiveLevel(floor: number, stars: Readonly<Record<string, number>>): LevelNumber {
   const top = highestAvailableLevel();
-  const done = levelDone(CI_PATH, stars) ? 1 : 0;
+  // Les niveaux réussis à la suite : le premier qui n'est pas fini est celui à jouer.
+  let done = 0;
+  for (const level of LEVELS) {
+    if (!level.available || !levelDone(pathOfChantier(level.chantier), stars)) break;
+    done += 1;
+  }
   const reached = Math.min(top, done + 1);
   return Math.min(top, Math.max(isLevelNumber(floor) ? floor : DEFAULT_LEVEL, reached)) as LevelNumber;
 }

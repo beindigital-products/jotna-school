@@ -147,62 +147,127 @@ Flèches absolues : « en haut » va vers le haut de l'écran, sans que le rover
 | 2. Porter et déposer | La pince (programme) · Au panier (prendre puis déposer) · La mangue cachée (programme) · Le seau d'eau (programme) · Quelle pièce ? (monter) · Le moins de cartes (raccourcir) · **Défi : le marché du samedi** | A B D |
 | 3. Le jardin grandit | La graine du jardin (planter) · Arroser · La lampe du soir (allumer) · Le rover ne voit pas (prédire, trois mondes) · Joue au robot (sans écran, jamais bloquant) · Le rover danse (atelier) · **Défi : le jardin de Mame** | B E G |
 
-### CP · « Le porteur du marché de Sandaga » (les trois premières missions jouables sont des avant-goûts)
+### CP · « Le porteur du marché de Sandaga » (construit le 14 décembre 2026)
 
 Robot : un chariot à six roues qui porte des paniers. Il a un avant : « avance » ;
-« pivote à gauche » ; « pivote à droite ».
+« tourne à gauche » ; « tourne à droite » (il pivote sur place, comme un Bee-Bot).
+Missions : `lib/robotics/missions-cp.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Les courses de Sandaga | Avance et pivote (programme, **construite**) · Décoder le programme d'un ami (prédire) · La carte « répète » (programme) · Répéter un pas de deux (programme) · Deux erreurs à trouver (réparer) · Le plus court (raccourcir) · **Défi** | B |
-| 2. Le robot s'arrête tout seul | Le capteur d'obstacle, déjà monté (programme) · S'arrêter devant l'âne (programme) · Que voit le robot ? (prédire) · La manivelle et l'essieu (monter) · Allumer la lampe : pile, fil, ampoule (monter) · Quand la pile se vide (prédire) · **Défi** | C D E |
-| 3. Le bon robot pour le bon travail | Pince ou panier ? (monter) · Robot ou personne ? (sans écran) · Réparer une roue (réparer) · Deux paniers au marché (programme) · Un robot pour ma famille (atelier : dessin légendé) · Le marché du samedi (programme) · **Défi** | D F G |
+| 1. Les courses de Sandaga | Avance et pivote (programme) · Le programme d'un ami (prédire, trois mondes) · La carte répète (programme) · Répéter un pas de deux (programme, escaliers) · L'erreur cachée (réparer) · Le plus court (raccourcir) · **Défi : la tournée de Sandaga** | A B |
+| 2. Le robot s'arrête tout seul | L'œil du chariot (monter le capteur) · Jusqu'à l'obstacle (programme, trois distances) · Le bout du couloir (programme) · Que voit le chariot ? (prédire) · La lampe du soir (monter : pile et lampe) · Le marché de nuit (programme) · **Défi : le couloir de nuit** | A B C E |
+| 3. Le bon robot pour le bon travail | Pince ou lampe ? (monter) · Robot ou personne ? (sans écran, jamais bloquant) · Réparer une roue (réparer) · Deux courses d'un coup (programme) · Un robot pour ma famille (atelier) · La grande tournée (programme, « mains précises ») · **Défi : le marché au complet** | B D F G |
 
-### CE1 · « La pirogue-robot de Joal »
+Ce que la construction a appris (et que les tests gardent) : le solveur a trouvé
+des programmes plus courts que prévu, par exemple deux boucles « jusqu'à
+l'obstacle » imbriquées qui longent tout un couloir en L, ou une boucle
+« avance, prends, pose » qui marche sur n'importe quelle longueur. Les mondes ont
+été changés pour que la notion visée reste nécessaire ; pour la dernière, le
+monde a des « mains précises » : une pince qui se ferme sur rien arrête le
+programme (`strictHands`, verdict « miss »).
+
+### CE1 · « La pirogue-robot de Joal » (construit le 14 décembre 2026)
 
 Robot : une petite pirogue autonome qui rapporte les filets. Elle a un avant :
-« avance », « tourne à gauche », « tourne à droite ».
+« avance », « tourne à gauche », « tourne à droite ». Missions :
+`lib/robotics/missions-ce1.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. La pirogue a un avant | Sa gauche, ma gauche (programme, **construite**) · Où va-t-elle arriver ? (prédire) · Ma gauche, sa gauche, sur le papier (prédire) · Programmes de 10 cartes (programme) · Plusieurs chemins, le plus court (raccourcir) · Le filet oublié (réparer) · **Défi** | B |
-| 2. Quand… alors | Quand je touche le bouton (règles) · Quand il y a un obstacle, recule (règles) · Quand il fait nuit, allume (règles) · Deux règles qui se gênent (réparer : le rejeu montre quelle règle a joué) · Quelle règle d'abord ? (prédire) · Une règle de plus (règles) · **Défi** | C |
-| 3. Le levier et la pince | Le levier soulève le filet (monter) · Conducteur ou isolant (monter) · L'interrupteur (monter) · Dessiner sa pirogue-robot (atelier) · Tester, dire ce qui marche (sans écran) · La pince qui lâche (réparer) · **Défi** | D E F |
+| 1. La pirogue a un avant | Sa gauche, ma gauche (programme) · Où va-t-elle arriver ? (prédire, trois mondes) · Sa gauche, sur le papier (prédire : la pirogue regarde vers l'enfant) · Le long chenal (programme de 10 cartes) · Le plus court chemin (raccourcir) · La pirogue perdue (réparer) · **Défi : la remontée du fleuve** | B C |
+| 2. Quand… alors | Quand je touche le bouton (règles, trois distances) · Quand il y a un obstacle, tourne (règles) · Quand il fait nuit, allume (règles : on part à la nuit tombée, lampe éteinte le jour) · Deux règles qui se gênent (réparer : seule la première règle joue) · Quelle règle d'abord ? (prédire) · Les bouées vertes (règles : le vert fait tourner, l'obstacle arrête) · **Défi : la pêche de nuit** | C |
+| 3. Le levier et le circuit | Le levier soulève le filet (monter) · Conducteur ou isolant (monter : fil de cuivre ou ficelle) · L'interrupteur (monter) · Ma pirogue-robot (atelier) · Tester, dire ce qui marche (sans écran, jamais bloquant) · Le filet qui n'arrive pas (réparer) · **Défi : la pêche du soir** (monter puis programmer) | C D E F G |
 
-### CE2 · « L'arroseur des champs des Niayes »
+Le mode règles du moteur (voir `docs/module-robotique-moteur.md`) : une carte
+« quand » ouvre une règle et la suivante la ferme, sans carte « fin ». À chaque
+tique, la première règle vraie joue, puis le moteur avance si on l'a démarré ;
+au rejeu, la carte « quand » de la règle qui joue s'allume. L'écran montre une
+règle par ligne. Ce que le solveur a trouvé : « quand obstacle, arrête et
+allume » allumait la lampe le soir en arrivant ; les mondes de nuit font arriver
+la pirogue avant la nuit, et le but « lampe de nuit » refuse une lampe allumée
+le jour. Une seule carte « tourne à gauche » au départ menait au but par un
+raccourci : un rocher le bouche.
 
-Robot : un robot à trois emplacements (avant, dessus, dessous), qui suit les
-rangées d'oignons.
+### CE2 · « L'arroseur des champs des Niayes » (construit le 14 décembre 2026)
+
+Robot : un robot arroseur qui suit les rangées d'oignons. Missions :
+`lib/robotics/missions-ce2.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Sentir, décider, agir | Jusqu'à la dalle verte (programme, **construite**) · Les trois verbes du robot (prédire) · Si… alors (programme) · Répète jusqu'à (programme) · Suivre un chemin coloré (programme) · La dalle qui ne vient pas (réparer) · **Défi** | A B C |
-| 2. Le soleil fait rouler | Le panneau solaire charge la batterie (monter) · Le moteur dans le circuit (monter) · Poulie et courroie (monter) · Une structure en triangle tient mieux (monter) · Nuit sans soleil (prédire) · La poulie qui glisse (réparer) · **Défi** | D E |
-| 3. Le concours du village | Contraintes : taille, poids, pièces (monter) · Le carnet de bord (sans écran) · Robots et métiers au Sénégal (sans écran) · Le plan avant de construire (atelier) · Un robot, trois champs (programme) · Le test qui échoue (réparer) · **Défi en équipe** | F G |
+| 1. Sentir, décider, agir | Les trois verbes du robot (prédire) · Jusqu'à la dalle verte (programme) · Si… alors (programme : « si rouge, tourne » dans une boucle) · Répète jusqu'à (programme, trois rangées) · Suivre un chemin coloré (programme) · La dalle qui ne vient pas (réparer) · **Défi : la rangée d'oignons** | A B C |
+| 2. Le soleil fait rouler | Le panneau solaire (monter) · Le moteur dans le circuit (monter) · Poulie et courroie (monter : la courroie ou l'élastique qui glisse) · Le triangle tient mieux (monter : le cadre qui porte le seau plein) · Nuit sans soleil (prédire) · La batterie à plat (réparer) · **Défi : le tour du champ au soleil** (monter puis programmer) | B C D E |
+| 3. Le concours du village | Le règlement du concours (monter : trois contraintes) · Le carnet de bord (sans écran) · Robots et métiers au Sénégal (sans écran) · Le plan avant de construire (atelier) · Un robot, trois champs (un seul programme pour trois mondes) · Le test qui échoue (réparer : sentir au lieu de compter) · **Défi : le grand concours** | C D E F G |
 
-### CM1 · « Le robot pompier de la ville »
+Le moteur a appris la chaîne d'énergie : une batterie qui tient quelques cases
+(`World.energy`, jauge à l'écran) et la carte « recharge au soleil » (le panneau
+solaire, rien la nuit) ; dans un monde `chain`, rouler demande le moteur et la
+courroie, et porter le seau plein le cadre en triangle. La « poulie qui glisse »
+du plan est devenue « La batterie à plat » (une carte à changer dans un
+programme) ; la poulie est à l'étape 2 (monter). Ce que le solveur a trouvé :
+une boucle « répète 3 fois » double qui suit une rangée régulière sans regarder
+la couleur (les virages ne tombent plus à intervalles réguliers), et
+« jusqu'à l'obstacle » qui s'arrêtait sur le vert collé au bord (la case après
+le vert est libre).
+
+### CM1 · « Le robot pompier de la ville » (construit le 14 décembre 2026)
 
 Robot : un robot pompier à engrenages (reprend le scénario Éduscol « La
-robotique au service de l'humain », 2025).
+robotique au service de l'humain », 2025). Missions : `lib/robotics/missions-cm1.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Mesurer la distance | Le capteur de distance et son seuil (programme) · Si… sinon (programme) · Compter avec une variable (programme) · Comparer deux programmes : vitesse, nombre de blocs (raccourcir) · Quel seuil ? (prédire) · Le seuil trop petit (réparer) · **Défi** | B C |
-| 2. Vite ou fort ? | Petite roue, grande roue : les engrenages (monter) · Monter la rampe (force) (monter) · Traverser la rue (vitesse) (monter) · La chaîne d'énergie (prédire) · Énergies du Sénégal : solaire, éolien (sans écran) · L'engrenage qui saute (réparer) · **Défi** | D E |
-| 3. La démarche de l'ingénieur | Besoin, contraintes, solutions existantes (sans écran) · Algorithme en mots, puis en blocs (programme) · Mes propres blocs : les fonctions (programme) · Tester, améliorer (raccourcir) · Le feu qui revient (prédire) · Le bloc qui se trompe (réparer) · **Défi : le grand feu** | F G |
+| 1. Mesurer la distance | Le capteur de distance et son seuil (programme, trois rues) · Si… sinon (prédire, trois rues) · Compter avec une variable (programme : compter ses pas jusqu'au feu, en refaire autant vers la borne) · Comparer deux programmes (raccourcir) · Quel seuil ? (prédire) · Le seuil trop petit (réparer : le robot brûle) · **Défi : le premier incendie** | B C |
+| 2. Vite ou fort ? | Petite roue, grande roue (monter : l'engrenage transmet le mouvement) · Monter la rampe (monter : l'engrenage fort) · Traverser la rue (monter : l'engrenage rapide avant le feu rouge) · La chaîne d'énergie (prédire : où le camion cale) · Énergies du Sénégal (sans écran) · L'engrenage qui saute (réparer : la vitesse lente oubliée) · **Défi : le feu en haut de la colline** (monter la boîte de vitesses, puis programmer) | C D E |
+| 3. La démarche de l'ingénieur | Besoin, contraintes, solutions (sans écran) · L'algorithme en mots, puis en blocs (programme) · Mon bloc : une fonction (programme) · Tester, améliorer (raccourcir avec « mon bloc ») · Le feu qui revient (prédire : « mon bloc » avec un « si… sinon ») · Le bloc qui se trompe (réparer dans la fonction) · **Défi : le grand feu** | C F G |
 
-### CM2 · « Mission recyclage »
+Le moteur a appris : le capteur de distance (cases libres jusqu'au premier
+obstacle, cartes « jusqu'à distance < 1, 2, 3 » et « si distance < 2… sinon »),
+les feux (`x` : s'en approcher à côté brûle ; la lance éteint le premier feu
+jusqu'à trois cases devant ; arroser dans le vide vide la citerne), le compteur
+(« compteur + 1 », « répète compteur fois »), « mon bloc » (une fonction
+définie une fois, appelée ailleurs, sans appel dans elle-même), et les
+engrenages (`World.gears` : rouler demande un engrenage ; une rampe `h` fait
+caler la vitesse rapide ; `World.timeLimit` : le feu rouge, deux tops par case
+en lente, un en rapide ; la boîte de vitesses et ses cartes). Ce que le solveur
+a trouvé : arroser à chaque pas dans une boucle éteignait tous les feux sans
+mesurer la distance (arroser dans le vide arrête maintenant le robot) ; un
+« si… sinon » se remplaçait toujours par un « si » plus court (la mission est
+devenue « prédire ») ; « mon bloc » appelé trois fois rendait le solveur trop
+lent (deux appels, et le geste commence par tourner, pour que la fonction soit
+plus courte que deux copies). Le solveur a appris à ignorer les débuts de
+programme qui mènent au même état, et le moteur arrête les boucles vides
+imbriquées (`MAX_PLAYED`).
 
-Robot : un robot autonome qui suit une ligne et trie les déchets.
+### CM2 · « Mission recyclage » (construit le 14 décembre 2026)
+
+Robot : un robot autonome qui suit une ligne, fait marcher les machines du
+centre de tri et trie les déchets. Missions : `lib/robotics/missions-cm2.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Le robot autonome | Deux capteurs ensemble (programme) · Calibrer un seuil (programme) · Suivre une ligne : zigzag, puis en douceur (programme) · Éviter un obstacle sur la ligne (programme) · Le bruit du capteur (prédire) · Le robot qui hésite (réparer) · **Défi** | B C |
-| 2. Mécanismes | Bielle, came, crémaillère : tourner devient pousser (monter) · Solide ou fragile ? (monter) · Blocs à réglage (programme) · Du bloc au texte (programme) · Quel mécanisme ? (prédire) · La came qui coince (réparer) · **Défi** | B D |
-| 3. Un robot qui apprend | Apprendre au trieur avec des exemples (programme) · Quand les exemples sont mauvais, il se trompe (prédire) · Le tri qui dérape (réparer) · Robots, emploi et déchets électroniques (sans écran) · Mon robot : le plan (atelier) · Mon robot : l'essai (atelier) · **Chef-d'œuvre : mon robot pour le quartier**, présenté à la classe | F G |
+| 1. Le robot autonome | Deux capteurs ensemble (programme : la ligne et la dalle verte) · Calibrer un seuil (programme : le capteur voit une ou deux cases de trop) · Suivre une ligne en zigzag (programme) · Éviter les obstacles (programme : tourner quand un obstacle est à une case) · Le bruit du capteur (prédire : un faux écho) · Le robot qui hésite (réparer : mesurer deux fois) · **Défi : le robot autonome** (suivre la ligne jusqu'à la presse, capteur mal réglé) | B C |
+| 2. Mécanismes | Bielle, came, crémaillère : tourner devient pousser (monter) · Solide ou fragile ? (monter : renfort ou ruban) · Blocs à réglage (programme : « avance 3 ») · Du bloc au texte (programme, cartes en texte : « avance(3) ») · Quel mécanisme ? (prédire : où le robot sans bielle s'arrête) · La came qui coince (réparer : le robot ne regarde pas la presse) · **Défi : le centre de tri tourne** (monter, puis programmer) | B D |
+| 3. Un robot qui apprend | Apprendre au trieur avec des exemples (programme) · Quand les exemples sont mauvais, il se trompe (prédire) · Le tri qui dérape (réparer) · Robots, emploi et déchets électroniques (sans écran) · Mon robot : le plan (atelier) · Mon robot : l'essai (atelier) · **Chef-d'œuvre : le trieur du quartier** (quatre bacs, le moins d'exemples), présenté à la classe | F G |
 
-Ce que le moteur actuel ne sait pas encore faire, et ce qu'il faudra pour les
-niveaux 3 à 6 : `docs/module-robotique-moteur.md`.
+Le moteur a appris : le capteur de ligne, le capteur mal réglé (`offset`), le
+faux écho (`noise`) et la mesure en double, les machines et leurs mécanismes,
+la charge lourde, les cartes à réglage, l'affichage en texte (`Mission.text`),
+et le trieur qui apprend par l'exemple (`docs/module-robotique-moteur.md`,
+points 4 à 6). Ce que le solveur a trouvé : un robot qui tourne sur place
+jusqu'à voir la ligne à sa droite suivait l'escalier sans la carte « ligne à
+gauche » (la ligne est maintenant bordée de balles de déchets) ; un escalier
+régulier se suivait par une boucle sans capteur (les marches n'ont plus la même
+longueur) ; « jusqu'à distance < 2 » imbriqué suivait les murs sans regarder la
+ligne (la ligne tourne là où la voie reste libre devant) ; dans le défi, suivre
+la ligne jusqu'à la presse se fait en une seule boucle, plus courte que « ligne,
+puis dalle verte, puis presse ». Le chef-d'œuvre a une astuce : à égalité, le
+trieur suit le premier exemple, donc « le sac va au plastique » posé en premier
+range aussi la bouteille.
+
+Ce que le moteur a dû apprendre pour les niveaux 3 à 6 :
+`docs/module-robotique-moteur.md`.
 
 ### Équivalences avec « Code avec Pio »
 
@@ -243,7 +308,7 @@ pas la classe, qui ouvre les missions.
 - **Serveur** : table `roboticsPlacement` (une ligne par enfant, qui le suit
   d'une école à l'autre), `convex/robotics/placement.ts`. Les étoiles sont dans
   `roboticsProgress` (`convex/robotics/progress.ts`). Un niveau dont les missions
-  ne sont pas construites est décrit mais pas choisissable : seul le niveau 1 l'est aujourd'hui.
+  ne sont pas construites est décrit mais pas choisissable : les niveaux 1 et 2 le sont aujourd'hui.
 - Aperçu sans compte : `/dev/robotique-niveaux`.
 
 ## 5. Pourquoi l'enfant veut revenir (sans piège)
@@ -255,6 +320,16 @@ pas la classe, qui ouvre les missions.
   mieux qu'hier.
 - **La panne du jour.** Chaque jour, un robot du garage tombe en panne : un
   programme cassé à réparer en deux minutes. Pas de série à perdre.
+
+Construits le 14 décembre 2026 (`lib/robotics/garage.ts`,
+`components/robotics/garage-screen.tsx`) : un robot entre au garage quand le
+premier défi de son niveau est réussi ; l'enfant le peint (huit couleurs) et
+lui pose jusqu'à trois autocollants, un par défi réussi et trois pour les
+pannes réparées (1, 5, 15). La panne du jour est fixée par la date : un robot
+du garage, une mission de programme qu'il a réussie, une carte changée pour la
+même forme qui fait échouer le programme. L'appareil compte les pannes
+réparées (une par jour au plus), jamais les jours manqués. Les goûts et le
+compte vivent sur l'appareil ; les autocollants se déduisent des étoiles.
 - **Le rejeu.** L'enfant revoit son robot rouler sous trois caméras et montre
   la vidéo à ses parents.
 - **Les défis de classe.** La classe répare ensemble « 30 pompes à eau ». Pas de
@@ -364,9 +439,17 @@ Construit le 13 décembre 2026 :
 - un solveur qui sert aux tests (`lib/robotics/solver.ts`) : le « par » est le
   minimum, chaque notion enseignée est nécessaire, une carte fausse se corrige
   en une carte ;
-- le chantier CI complet (21 missions, trois mondes pour les missions-clés), plus
-  trois missions d'avant-goût qui sont les premières des niveaux 2 à 4
-  (CP avance et pivote, CE1 sa gauche et ma gauche, CE2 jusqu'à la dalle verte) ;
+- le chantier CI complet (21 missions, trois mondes pour les missions-clés), les
+  chantiers CP, CE1, CE2, CM1 et CM2 complets (21 missions chacun, le 14 décembre 2026) ;
+- le mode règles « quand… alors » (bouton, obstacle, nuit, vert ; priorité par
+  l'ordre), le levier, le circuit de la lampe (fil de cuivre ou ficelle,
+  interrupteur) et le capteur de lumière, pour le CE1 ; la chaîne d'énergie
+  (batterie, panneau solaire, moteur, courroie, cadre en triangle) pour le CE2 ;
+  le capteur de distance et ses seuils, « si… sinon », le compteur, « mon
+  bloc », les feux et les engrenages (rampe, feu rouge, boîte de vitesses) pour
+  le CM1 ; le capteur de ligne, le bruit et le calibrage, les mécanismes
+  (bielle, came, crémaillère), les cartes en texte et le trieur qui apprend par
+  l'exemple pour le CM2 ;
 - l'écran 3D (et 2D sans WebGL) : le monde, le robot construit de ses pièces,
   l'établi, les cartes qui passent à la ligne, les trois caméras, le pas à pas,
   l'aide graduée, les étoiles, la carte « En vrai » avec les touches du Bee-Bot ;
@@ -380,15 +463,12 @@ Construit le 13 décembre 2026 :
 
 À faire, dans l'ordre proposé :
 
-1. Les missions des niveaux 2 à 6 (105 missions, tableaux du §4), avec les
-   capacités du moteur listées dans `docs/module-robotique-moteur.md`.
-2. Allumer le module par école, puis le lier depuis l'accueil.
-3. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est
-   construit aujourd'hui, c'est ce qui fera revenir l'enfant.
-4. Une feuille de flèches à imprimer pour le jeu sans écran, les fiches du
+1. Allumer le module par école, puis le lier depuis l'accueil.
+2. Le monde qui change (§5) : le garage et la panne du jour sont construits.
+3. Une feuille de flèches à imprimer pour le jeu sans écran, les fiches du
    maître et le réglage du kit de l'école.
-5. Le mode classe et le tableau de bord du maître.
-6. Un essai avec de vrais enfants et une enseignante sénégalaise.
+4. Le mode classe et le tableau de bord du maître.
+5. Un essai avec de vrais enfants et une enseignante sénégalaise.
 
 **À trancher :** qui allume le module (l'école, comme pour le code ?) ; le kit
 par école ou par classe ; la date de l'essai avec une enseignante ou une école

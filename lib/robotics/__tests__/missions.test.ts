@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARDS, countCards, flatten, parse } from "../cards";
-import { findChars, run, type Part } from "../engine";
+import { findChars, isRules, run, type Part } from "../engine";
 import { MISSIONS, roundsOf } from "../missions";
 import { hasGoldStar, missionStars, starsForRound, unlockedIds } from "../score";
 import { solve } from "../solver";
@@ -52,12 +52,11 @@ describe("missions robotiques", () => {
       if (mission.kind === "direct" || mission.kind === "program" || mission.kind === "debug") {
         it("a un par qui est le minimum, dans chaque monde", () => {
           for (const round of roundsOf(mission)) {
-            if (mission.kind === "program" && round.start) continue;
-            const limit = Math.max(round.maxBlocks ?? mission.maxBlocks, round.par);
-            const found = solve(round.world, mission.solutionParts, mission.palette, limit);
+            // Chercher jusqu'au « par » suffit : un programme plus court le casserait.
+            const found = solve(round.world, mission.solutionParts, mission.palette, round.par, true);
             expect(found.optimum, `${mission.id}`).toBe(round.par);
           }
-        });
+        }, 120_000);
       }
 
       for (const need of mission.needs ?? []) {
@@ -65,20 +64,28 @@ describe("missions robotiques", () => {
           const isPart = !(need in CARDS);
           let needed = false;
           for (const round of roundsOf(mission)) {
-            const limit = Math.max(round.maxBlocks ?? mission.maxBlocks, round.par);
+            const limit = round.par;
             if (isPart) {
               const without = mission.solutionParts.filter((p) => p !== need);
               if (run(round.world, without, round.solution).outcome !== "success") needed = true;
             } else if (mission.kind === "program" || mission.kind === "direct") {
               // Sans la carte, aucun programme au plus court : elle est la notion du monde.
               const palette = mission.palette.filter((c) => c !== need);
-              const best = solve(round.world, mission.solutionParts, palette, limit).optimum;
+              const best = solve(round.world, mission.solutionParts, palette, limit, true).optimum;
               if (best === null || best > round.par) needed = true;
             } else if (flatten(round.solution).includes(need as never)) {
               needed = true;
             }
           }
           expect(needed).toBe(true);
+        }, 120_000);
+      }
+
+      if (mission.keepProgram) {
+        it("a un seul programme qui réussit dans tous ses mondes", () => {
+          for (const round of roundsOf(mission)) {
+            expect(run(round.world, mission.solutionParts, mission.solution).outcome).toBe("success");
+          }
         });
       }
 
@@ -88,7 +95,11 @@ describe("missions robotiques", () => {
             if (!round.start) continue;
             const result = run(round.world, mission.solutionParts, round.start);
             if (mission.kind === "debug") {
-              expect(result.outcome).toBe("bump");
+              // Des règles mal ordonnées ne cognent pas toujours : la pirogue s'arrête trop tôt.
+              // Une batterie vide ou un test qui échoue ne cognent pas toujours non plus.
+              if (isRules(round.start) || round.world.energy !== undefined || mission.chantier === "ce2" || mission.chantier === "cm1" || mission.chantier === "cm2") {
+                expect(result.outcome).not.toBe("success");
+              } else expect(result.outcome).toBe("bump");
               const a = flatten(round.start);
               const b = flatten(round.solution);
               expect(a.length).toBe(b.length);
@@ -106,8 +117,9 @@ describe("missions robotiques", () => {
   }
 
   it("chaque étape a au moins un défi en dernier, et un jeu de prédire ou de réparer", () => {
+    for (const chantier of ["ci", "cp", "ce1", "ce2", "cm1", "cm2"] as const)
     for (const etape of [1, 2, 3] as const) {
-      const ofEtape = MISSIONS.filter((m) => m.chantier === "ci" && m.etape === etape);
+      const ofEtape = MISSIONS.filter((m) => m.chantier === chantier && m.etape === etape);
       expect(ofEtape.at(-1)?.defi, `étape ${etape}`).toBe(true);
       expect(ofEtape.some((m) => m.kind === "predict" || m.kind === "debug" || m.start), `étape ${etape}`).toBe(true);
     }

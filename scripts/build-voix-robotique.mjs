@@ -41,7 +41,7 @@ for (const [key, text] of lines) {
   const raw = join(OUT, `${key}.raw.mp3`);
   writeFileSync(raw, result.audio.uint8Array);
   execFileSync("ffmpeg", [
-    "-y", "-hide_banner", "-loglevel", "error", "-i", raw,
+    "-nostdin", "-y", "-hide_banner", "-loglevel", "error", "-i", raw,
     "-af", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.12,areverse,loudnorm=I=-19:TP=-1.5:LRA=11",
     "-ac", "1", "-b:a", "96k", "-ar", "44100", join(OUT, `${key}.mp3`),
   ]);

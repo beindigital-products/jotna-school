@@ -31,21 +31,35 @@ import {
   Volume2,
   Wrench,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CARDS, countCards, depths, flatten, openBlocks, parse, type CardId } from "@/lib/robotics/cards";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { CARDS, CODE_LABEL, countCards, depths, flatten, isRuleCard, looseCards, openBlocks, parse, type CardId } from "@/lib/robotics/cards";
 import { pathOf, run, type Cell, type Part, type RunResult } from "@/lib/robotics/engine";
-import { CHANTIERS, CI_PATH, PREVIEWS, roundsOf, type Mission, type Slot } from "@/lib/robotics/missions";
+import { CHANTIERS, PREVIEWS, pathOfChantier, roundsOf, type Mission, type Slot } from "@/lib/robotics/missions";
 import { beebotKeys } from "@/lib/robotics/beebot";
 import { stateAt } from "@/lib/robotics/playback";
 import { loadProgress, mergeProgress, saveProgress, withStars, type RoboticsProgress } from "@/lib/robotics/progress";
 import { levelDone, missionStars, starsForRound, unlockedIds } from "@/lib/robotics/score";
-import { levelOfChantier } from "@/lib/robotics/levels";
+import { LEVELS, levelByNumber, levelOfChantier } from "@/lib/robotics/levels";
 import { COMMON_LINES, lineSrc, type CommonLine } from "@/lib/robotics/voice";
 import { newVoiceOwner, onNextGesture, playUrl, stopPlaying } from "@/lib/voice-player";
 import { CardGlyph, PART_LABEL, PartIcon } from "./part-icons";
 import type { CameraMode, SceneProps } from "./scene3d";
 import { Scene2D } from "./scene2d";
 import { webglAvailable } from "./webgl";
+import { GarageScreen } from "./garage-screen";
+import {
+  PANNE_ID,
+  dayKey,
+  earnedStickers,
+  garageRobots,
+  loadGarage,
+  panneDuJour,
+  panneOrigin,
+  saveGarage,
+  withRepair,
+  type GarageState,
+  type Panne,
+} from "@/lib/robotics/garage";
 import { GameButton } from "@/components/student/game/game-button";
 import { Pio } from "@/components/student/pio";
 import { Tile3D } from "@/components/student/game-kit";
@@ -125,13 +139,20 @@ function ChunkyButton({
 }
 
 /** Une couleur d'option de l'appli (`Tile3D`) par famille de cartes. */
+/** Le mot du titre pour les mondes d'une mission, selon le décor. */
+const ROUND_WORD: Record<Mission["theme"], string> = { jardin: "jardin", marche: "allée", fleuve: "sortie", champs: "champ", ville: "quartier", tri: "tapis" };
+
 const FAMILY_TONE: Record<string, number | "neutre"> = {
   move: 0,
   act: 2,
   loop: 4,
   cond: 1,
+  event: 3,
   end: "neutre",
 };
+
+/** CM2, « du bloc au texte » : les cartes s'écrivent comme une ligne de code. */
+const CodeMode = createContext(false);
 
 function CardTile({
   id,
@@ -147,6 +168,7 @@ function CardTile({
   small?: boolean;
 }) {
   const card = CARDS[id];
+  const code = useContext(CodeMode) && CODE_LABEL[id];
   return (
     <Tile3D
       tone={FAMILY_TONE[card.family]}
@@ -162,10 +184,16 @@ function CardTile({
       }`}
     >
       <span className="flex flex-col items-center">
-        <CardGlyph id={id} className={small ? "size-6" : "size-7"} />
-        <span className="mt-0.5 text-center text-[11px] leading-tight [overflow-wrap:normal] [word-break:normal]">
-          {card.label}
-        </span>
+        {code ? (
+          <span className="text-center font-mono text-[11px] font-bold leading-tight [overflow-wrap:anywhere]">{code}</span>
+        ) : (
+          <>
+            <CardGlyph id={id} className={small ? "size-6" : "size-7"} />
+            <span className="mt-0.5 text-center text-[11px] leading-tight [overflow-wrap:normal] [word-break:normal]">
+              {card.label}
+            </span>
+          </>
+        )}
       </span>
     </Tile3D>
   );
@@ -179,6 +207,10 @@ function Workshop({
   level,
   onOpen,
   onBack,
+  garageCount,
+  panne,
+  repairedToday,
+  onGarage,
 }: {
   progress: RoboticsProgress;
   unlockAll: boolean;
@@ -186,14 +218,27 @@ function Workshop({
   level: number;
   onOpen: (mission: Mission) => void;
   onBack?: () => void;
+  /** Les robots garés (`lib/robotics/garage.ts`). */
+  garageCount: number;
+  /** La panne du jour, s'il y a un robot au garage. */
+  panne: Panne | null;
+  repairedToday: boolean;
+  onGarage: () => void;
 }) {
   const say = useVoice();
+  const playable = LEVELS.filter((l) => l.available);
+  const [viewed, setViewed] = useState(() => (levelByNumber(level)?.available ? level : 1));
+  const viewedLevel = levelByNumber(viewed) ?? LEVELS[0];
+  const path = useMemo(() => pathOfChantier(viewedLevel.chantier), [viewedLevel]);
+  // Un niveau en dessous de celui de l'enfant est ouvert en entier ; le sien suit le chemin (défi d'abord).
   const open = useMemo(
-    () => (level > 1 ? new Set(CI_PATH.map((m) => m.id)) : unlockedIds(CI_PATH, progress.stars)),
-    [progress, level],
+    () => (viewed < level ? new Set(path.map((m) => m.id)) : unlockedIds(path, progress.stars)),
+    [progress, level, viewed, path],
   );
-  const ciDone = levelDone(CI_PATH, progress.stars);
-  const total = CI_PATH.reduce((sum, m) => sum + (progress.stars[m.id] ?? 0), 0);
+  const viewedDone = levelDone(path, progress.stars);
+  const nextAvailable = levelByNumber(viewed + 1)?.available ?? false;
+  const firstDone = levelDone(pathOfChantier("ci"), progress.stars);
+  const total = path.reduce((sum, m) => sum + (progress.stars[m.id] ?? 0), 0);
 
   return (
     <div className="min-h-dvh bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] pb-16">
@@ -217,7 +262,9 @@ function Workshop({
       <section className="mx-4 mt-4 flex items-center gap-3 rounded-3xl border-2 border-amber-200 bg-[#fff8e6] p-3 shadow-lg">
         <img src={BITOU_SRC} alt="Bitou" className="h-28 w-auto shrink-0" />
         <div className="flex-1">
-          <p className="font-display text-lg font-extrabold text-amber-950">Niveau 1 : {levelOfChantier("ci").title}</p>
+          <p className="font-display text-lg font-extrabold text-amber-950">
+            Niveau {viewedLevel.number} : {viewedLevel.title}
+          </p>
           <p className="mt-1 text-sm text-[#3d4a63]">{COMMON_LINES.bienvenue}</p>
           <button
             type="button"
@@ -229,13 +276,72 @@ function Workshop({
         </div>
       </section>
 
-      {ciDone && (
+      {/* Le garage et la panne du jour : ce qui fait revenir, sans série à perdre. */}
+      <section className="mx-4 mt-4 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={onGarage}
+          className="flex min-h-24 flex-col items-start rounded-2xl border-b-4 border-amber-300 bg-[#fff8e6] p-3 text-left shadow-md active:translate-y-0.5"
+        >
+          <span className="font-display text-xs font-extrabold uppercase tracking-wide text-sky-600">Mon garage</span>
+          <span className="mt-1 font-display text-base font-extrabold leading-tight text-amber-950">
+            {garageCount === 0 ? "Encore vide" : `${garageCount} robot${garageCount > 1 ? "s" : ""}`}
+          </span>
+          <span className="mt-auto pt-1 text-xs font-bold text-amber-800">Peindre, décorer</span>
+        </button>
+        <button
+          type="button"
+          disabled={!panne}
+          onClick={() => {
+            if (!panne) return;
+            if (repairedToday) say("panne.faite");
+            else onOpen(panne.mission);
+          }}
+          className={`flex min-h-24 flex-col items-start rounded-2xl border-b-4 p-3 text-left shadow-md active:translate-y-0.5 ${
+            panne && !repairedToday ? "border-[#c62828] bg-[#ffe0d6]" : "border-amber-200 bg-[#fff8e6]"
+          } ${panne ? "" : "opacity-50"}`}
+        >
+          <span className="flex items-center gap-1 font-display text-xs font-extrabold uppercase tracking-wide text-[#c62828]">
+            <Wrench className="size-4" /> Panne du jour
+          </span>
+          <span className="mt-1 font-display text-base font-extrabold leading-tight text-amber-950">
+            {!panne ? "Pas encore de robot" : repairedToday ? "Réparée, bravo !" : panne.robot.name}
+          </span>
+          {panne && !repairedToday && <span className="mt-auto pt-1 text-xs font-bold text-amber-800">{panneOrigin(panne)}</span>}
+          {repairedToday && <Check className="mt-auto size-5 text-[#2e7d32]" />}
+        </button>
+      </section>
+
+      {playable.length > 1 && (
+        <nav className="mx-4 mt-4 flex flex-wrap gap-2" aria-label="Les niveaux">
+          {playable.map((l) => {
+            const reachable = unlockAll || l.number <= level;
+            return (
+              <button
+                key={l.number}
+                type="button"
+                disabled={!reachable}
+                onClick={() => setViewed(l.number)}
+                className={`flex min-h-11 items-center gap-1 rounded-full border-2 px-4 font-display font-extrabold shadow ${
+                  viewed === l.number ? "border-amber-500 bg-savanna-sun text-amber-950" : "border-amber-200 bg-[#fff8e6] text-amber-950"
+                } ${reachable ? "" : "opacity-50"}`}
+              >
+                {reachable ? null : <Lock className="size-4" />} Niveau {l.number}
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {viewedDone && (
         <section className="mx-4 mt-4 flex items-center gap-3 rounded-3xl border-2 border-[#2e7d32] bg-[#e8f5e9] p-3 shadow-lg">
           <Pio state="cheer" size={64} />
-          <p className="flex-1 font-display font-extrabold text-amber-950">{COMMON_LINES["level.fini"]}</p>
+          <p className="flex-1 font-display font-extrabold text-amber-950">
+            {COMMON_LINES[nextAvailable ? "level.suivant" : "level.fini"]}
+          </p>
           <button
             type="button"
-            onClick={() => say("level.fini")}
+            onClick={() => say(nextAvailable ? "level.suivant" : "level.fini")}
             className="flex size-11 items-center justify-center rounded-full bg-white"
             aria-label="Écouter"
           >
@@ -244,8 +350,8 @@ function Workshop({
         </section>
       )}
 
-      {CHANTIERS.ci.etapes.map((etape, i) => {
-        const missions = CI_PATH.filter((m) => m.etape === i + 1);
+      {CHANTIERS[viewedLevel.chantier].etapes.map((etape, i) => {
+        const missions = path.filter((m) => m.etape === i + 1);
         return (
           <section key={etape} className="mx-4 mt-6">
             <h2 className="font-display text-lg font-extrabold text-amber-950">
@@ -286,16 +392,18 @@ function Workshop({
         );
       })}
 
+      {/* Les avant-goûts des niveaux pas encore construits (aucun quand tout est construit). */}
+      {PREVIEWS.length > 0 && (
       <section className="mx-4 mt-8">
         <h2 className="font-display text-lg font-extrabold text-amber-950">Les prochains niveaux</h2>
         <p className="text-sm text-[#3d4a63]">
-          {ciDone || unlockAll || level > 1
+          {firstDone || unlockAll || level > 1
             ? "Un avant-goût de ce qui t'attend !"
             : "Réussis les trois défis du niveau 1 pour essayer un avant-goût."}
         </p>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {PREVIEWS.map((m) => {
-            const unlocked = unlockAll || ciDone || level > 1;
+            const unlocked = unlockAll || firstDone || level > 1;
             const chantier = CHANTIERS[m.chantier];
             return (
               <button
@@ -317,6 +425,7 @@ function Workshop({
           })}
         </div>
       </section>
+      )}
     </div>
   );
 }
@@ -432,7 +541,7 @@ function MissionScreen({
     // Réparer : on ne montre pas le résultat avant d'avoir lancé une fois. Les cartes qui lisent le monde
     // (« jusqu'à », « si ») ne se devinent pas : pas de fantôme.
     if (mission.kind === "debug" && launches === 0) return null;
-    if (cards.some((id) => CARDS[id].family === "cond")) return null;
+    if (cards.some((id) => CARDS[id].family === "cond" || CARDS[id].family === "event")) return null;
     const preview = run(round.world, parts, parse(cards));
     return pathOf(round.world, preview);
   }, [playback, mission, round, parts, cards, launches]);
@@ -441,7 +550,8 @@ function MissionScreen({
     (index: number) => {
       const next = rounds[index];
       setRoundIdx(index);
-      setCards(next.start ? flatten(next.start) : []);
+      // « Un robot, trois champs » : le même programme passe d'un monde à l'autre.
+      setCards((current) => (next.start ? flatten(next.start) : mission.keepProgram ? current : []));
       setPlayback(null);
       setFeedback(null);
       setGuess(null);
@@ -450,7 +560,7 @@ function MissionScreen({
       setHelped(false);
       setLaunches(0);
     },
-    [rounds],
+    [rounds, mission.keepProgram],
   );
 
   const finish = useCallback(
@@ -500,7 +610,15 @@ function MissionScreen({
       } else {
         // En contrôle direct, un chemin pas encore fini n'est pas une erreur.
         if (mission.kind === "direct" && result.outcome === "unfinished") return;
-        const line = `oups.${result.outcome}` as CommonLine;
+        // La lance qui arrose dans le vide n'est pas la pince qui se ferme sur rien.
+        const lastKind = result.steps.at(-1)?.kind;
+        const line = (
+          result.outcome === "miss" && lastKind === "water-miss"
+            ? "oups.citerne"
+            : result.outcome === "miss" && lastKind === "operate-miss"
+              ? "oups.machine"
+              : `oups.${result.outcome}`
+        ) as CommonLine;
         setFeedback(line);
         setFailures((n) => n + 1);
         say(line);
@@ -538,6 +656,12 @@ function MissionScreen({
   const launch = (program: CardId[], stepMode = false) => {
     setFeedback(null);
     setSelected(null);
+    if (looseCards(program) > 0) {
+      // Une carte posée avant toute règle ne ferait rien : on le dit au lieu de lancer.
+      setFeedback("oups.loose");
+      say("oups.loose");
+      return;
+    }
     const result = run(round.world, parts, parse(program));
     setLaunches((n) => n + 1);
     setPlayback({ result, shown: stepMode ? 1 : 0, auto: !stepMode, from: 0 });
@@ -658,6 +782,24 @@ function MissionScreen({
   const topPositions = level.map((d, i) => (d === 0 && cards[i] !== "end" ? i : -1)).filter((i) => i >= 0);
   const glowingCard = lastStep && playback ? (topPositions[lastStep.index] ?? -1) : -1;
 
+  // Le mode règles : une ligne par règle (une carte « quand » ouvre une ligne).
+  const rulesMission = mission.palette.some(isRuleCard) || (round.start ?? []).some((b) => b.kind === "when");
+  const rulesView = cards.some(isRuleCard);
+  const ruleRows: number[][] = [];
+  cards.forEach((id, i) => {
+    if (i === 0 || isRuleCard(id)) ruleRows.push([i]);
+    else ruleRows[ruleRows.length - 1].push(i);
+  });
+  const renderCard = (i: number) => (
+    <CardTile
+      id={cards[i]}
+      small
+      glowing={glowingCard === i}
+      selected={selected === i}
+      onClick={locked || mission.kind === "direct" ? undefined : () => setSelected(selected === i ? null : i)}
+    />
+  );
+
   const emptySlots = slots.filter((s) => !chosen[s.slot]).map((s) => s.slot);
   const inWorkbench = phase === "build";
 
@@ -679,7 +821,7 @@ function MissionScreen({
                 <span className="flex-1 text-amber-950">{line}</span>
                 <button
                   type="button"
-                  onClick={() => say(`debranche.${i + 1}`)}
+                  onClick={() => say(`${mission.id}.etape.${i + 1}`)}
                   className="flex size-11 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-900"
                   aria-label={`Écouter l'étape ${i + 1}`}
                 >
@@ -706,6 +848,7 @@ function MissionScreen({
   }
 
   return (
+    <CodeMode.Provider value={!!mission.text}>
     <div className="flex h-dvh flex-col bg-[linear-gradient(180deg,#5db9f2_0%,#9ddcfb_55%,#f7e2a6_100%)]">
       <TopBar
         mission={mission}
@@ -728,7 +871,7 @@ function MissionScreen({
             <Scene
               rows={round.world.rows}
               theme={mission.theme}
-              night={mission.night}
+              night={mission.night || round.world.night}
               model={mission.robot.model}
               parts={parts}
               state={world}
@@ -763,6 +906,48 @@ function MissionScreen({
                 <Icon className="size-6" />
               </button>
             ))}
+          </div>
+        )}
+
+        {/* La batterie (CE2) : ce qu'il reste, case par case */}
+        {!inWorkbench && phase === "play" && round.world.energy !== undefined && (
+          <div
+            className="absolute bottom-2 left-2 flex items-center gap-1 rounded-xl bg-[#fff8e6]/90 px-2 py-1 shadow"
+            aria-label={`Batterie : ${world.last?.energy ?? round.world.energy} sur ${round.world.energy}`}
+          >
+            <PartIcon part="batterie" className="size-6" />
+            {Array.from({ length: round.world.energy }, (_, i) => (
+              <span
+                key={i}
+                className={`h-4 w-2.5 rounded-sm ${i < (world.last?.energy ?? round.world.energy!) ? "bg-[#5fd38a]" : "bg-[#d9dde3]"}`}
+              />
+            ))}
+          </div>
+        )}
+
+        {/* CM1 : le feu tricolore (le temps qui reste), la vitesse passée, le compteur */}
+        {!inWorkbench && phase === "play" && (round.world.timeLimit !== undefined || round.world.gears || world.last?.counter !== undefined) && (
+          <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded-xl bg-[#fff8e6]/90 px-2 py-1 text-sm font-extrabold text-amber-950 shadow">
+            {round.world.timeLimit !== undefined && (
+              <span className="flex items-center gap-1" aria-label={`Temps : ${world.last?.time ?? 0} sur ${round.world.timeLimit}`}>
+                <span className={`size-3 rounded-full ${(world.last?.time ?? 0) > round.world.timeLimit ? "bg-[#e74c3c]" : "bg-[#4caf50]"}`} />
+                {Array.from({ length: round.world.timeLimit }, (_, i) => (
+                  <span key={i} className={`h-4 w-2 rounded-sm ${i < (world.last?.time ?? 0) ? "bg-[#f6c452]" : "bg-[#d9dde3]"}`} />
+                ))}
+              </span>
+            )}
+            {round.world.gears && (
+              <span className="flex items-center gap-1">
+                <PartIcon part={world.last?.fast ?? parts.includes("engrenage-rapide") ? "engrenage-rapide" : "engrenage-fort"} className="size-6" />
+                {world.last?.fast ?? parts.includes("engrenage-rapide") ? "rapide" : "lente"}
+              </span>
+            )}
+            {world.last?.counter !== undefined && (
+              <span className="flex items-center gap-1" aria-label={`Compteur : ${world.last.counter}`}>
+                <CardGlyph id="count" className="size-6" />
+                {world.last.counter}
+              </span>
+            )}
           </div>
         )}
 
@@ -839,27 +1024,39 @@ function MissionScreen({
       {phase === "play" && (
         <div className="space-y-2 bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           {/* Le programme */}
-          <div className="flex min-h-[80px] items-center gap-1.5 overflow-x-auto rounded-2xl border-2 border-amber-200 bg-[#fff7e0] p-2 shadow-inner">
+          <div
+            className={`flex min-h-[80px] gap-1.5 rounded-2xl border-2 border-amber-200 bg-[#fff7e0] p-2 shadow-inner ${
+              rulesView ? "flex-col" : "items-center overflow-x-auto"
+            }`}
+          >
             {cards.length === 0 && (
               <span className="px-2 text-sm font-semibold text-amber-800/70">
-                {mission.kind === "direct" ? "Touche une flèche !" : "Touche les cartes pour écrire le programme."}
+                {mission.kind === "direct"
+                  ? "Touche une flèche !"
+                  : rulesMission
+                    ? "Touche une carte « quand » pour commencer une règle."
+                    : "Touche les cartes pour écrire le programme."}
               </span>
             )}
-            {cards.map((id, i) => (
-              <div key={i} className="flex items-center" style={{ marginLeft: level[i] * 10 }}>
-                <CardTile
-                  id={id}
-                  small
-                  glowing={glowingCard === i}
-                  selected={selected === i}
-                  onClick={
-                    locked || mission.kind === "direct" ? undefined : () => setSelected(selected === i ? null : i)
-                  }
-                />
-              </div>
-            ))}
+            {rulesView
+              ? // Les règles, une par ligne : la carte « quand », une flèche, puis ce qu'elle fait.
+                ruleRows.map((row, r) => (
+                  <div key={r} className="flex flex-wrap items-center gap-1.5">
+                    {row.map((i, k) => (
+                      <div key={i} className="flex items-center gap-1.5">
+                        {k === 1 && isRuleCard(cards[row[0]]) && <span className="font-display text-lg font-extrabold text-amber-700">→</span>}
+                        {renderCard(i)}
+                      </div>
+                    ))}
+                  </div>
+                ))
+              : cards.map((_, i) => (
+                  <div key={i} className="flex items-center" style={{ marginLeft: level[i] * 10 }}>
+                    {renderCard(i)}
+                  </div>
+                ))}
             {!locked && mission.kind !== "direct" && (
-              <span className="ml-auto shrink-0 pl-2 font-display text-sm font-extrabold text-amber-800/70">
+              <span className={`shrink-0 pl-2 font-display text-sm font-extrabold text-amber-800/70 ${rulesView ? "self-end" : "ml-auto"}`}>
                 {countCards(cards)}/{maxBlocks}
               </span>
             )}
@@ -941,6 +1138,7 @@ function MissionScreen({
         </div>
       )}
     </div>
+    </CodeMode.Provider>
   );
 }
 
@@ -968,7 +1166,7 @@ function TopBar({
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-bold uppercase tracking-wide text-amber-700">
           {CHANTIERS[mission.chantier].title} · {mission.defi ? "Défi" : `Mission ${mission.number}`}
-          {round ? ` · jardin ${round}` : ""}
+          {round ? ` · ${ROUND_WORD[mission.theme]} ${round}` : ""}
         </p>
         <h1 className="truncate font-display text-lg font-extrabold">{mission.title}</h1>
       </div>
@@ -1084,6 +1282,22 @@ export function RoboticsModule({
   const progress = useMemo(() => mergeProgress(local, remoteStars), [local, remoteStars]);
   const [current, setCurrent] = useState<Mission | null>(null);
   const [webgl] = useState(() => webglAvailable());
+  const say = useVoice();
+  const [garage, setGarage] = useState<GarageState>(() => loadGarage(owner));
+  const [inGarage, setInGarage] = useState(false);
+  // La date est lue une fois à l'ouverture : la panne ne change pas sous les doigts à minuit.
+  const [today] = useState(() => dayKey(new Date()));
+  const panne = useMemo(() => panneDuJour(progress.stars, today), [progress, today]);
+  const robots = useMemo(() => garageRobots(progress.stars), [progress]);
+  const stickers = useMemo(() => earnedStickers(progress.stars, garage.repaired), [progress, garage.repaired]);
+
+  const updateGarage = useCallback(
+    (next: GarageState) => {
+      setGarage(next);
+      saveGarage(next, owner);
+    },
+    [owner],
+  );
 
   const record = useCallback(
     (id: string, stars: number) => {
@@ -1098,7 +1312,7 @@ export function RoboticsModule({
   );
 
   if (current) {
-    const path = current.chantier === "ci" ? CI_PATH : PREVIEWS;
+    const path = PREVIEWS.some((m) => m.id === current.id) ? PREVIEWS : pathOfChantier(current.chantier);
     const index = path.findIndex((m) => m.id === current.id);
     const nextMission = index >= 0 && index + 1 < path.length ? path[index + 1] : null;
     return (
@@ -1106,12 +1320,38 @@ export function RoboticsModule({
         key={current.id}
         mission={current}
         flat={webgl === false}
-        onDone={(stars) => record(current.id, stars)}
+        onDone={(stars) => (current.id === PANNE_ID ? updateGarage(withRepair(garage, today)) : record(current.id, stars))}
         onExit={() => setCurrent(null)}
         onNext={nextMission ? () => setCurrent(nextMission) : null}
       />
     );
   }
 
-  return <Workshop progress={progress} unlockAll={unlockAll} level={level} onOpen={setCurrent} onBack={onBack} />;
+  if (inGarage) {
+    return (
+      <GarageScreen
+        robots={robots}
+        stickers={stickers}
+        state={garage}
+        flat={webgl === false}
+        onChange={updateGarage}
+        onBack={() => setInGarage(false)}
+        say={say}
+      />
+    );
+  }
+
+  return (
+    <Workshop
+      progress={progress}
+      unlockAll={unlockAll}
+      level={level}
+      onOpen={setCurrent}
+      onBack={onBack}
+      garageCount={robots.length}
+      panne={panne}
+      repairedToday={garage.lastRepair === today}
+      onGarage={() => setInGarage(true)}
+    />
+  );
 }

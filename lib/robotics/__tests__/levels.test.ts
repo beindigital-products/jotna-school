@@ -55,8 +55,19 @@ describe("qui choisit le niveau", () => {
 
 describe("le niveau monte avec les défis", async () => {
   const { effectiveLevel } = await import("../levels");
-  it("le choix de l'adulte est un plancher et reste au niveau 1 tant que rien n'est construit au-dessus", () => {
+  it("le choix de l'adulte est un plancher ; les trois défis d'un niveau ouvrent le suivant", () => {
     expect(effectiveLevel(1, {})).toBe(1);
-    expect(effectiveLevel(1, { "ci-1-7": 3, "ci-2-7": 3, "ci-3-7": 3 })).toBe(1);
+    expect(effectiveLevel(2, {})).toBe(2);
+    expect(effectiveLevel(1, { "ci-1-7": 3, "ci-2-7": 3 })).toBe(1);
+    expect(effectiveLevel(1, { "ci-1-7": 3, "ci-2-7": 3, "ci-3-7": 1 })).toBe(2);
+    expect(effectiveLevel(1, { "ci-1-7": 3, "ci-2-7": 3, "ci-3-7": 1, "cp-1-7": 2, "cp-2-7": 2, "cp-3-7": 2 })).toBe(3);
+    // Pas au-delà du dernier niveau construit.
+    const all = { "ci-1-7": 3, "ci-2-7": 3, "ci-3-7": 1, "cp-1-7": 2, "cp-2-7": 2, "cp-3-7": 2, "ce1-1-7": 2, "ce1-2-7": 2, "ce1-3-7": 2 };
+    expect(effectiveLevel(1, all)).toBe(4);
+    const upToCe2 = { ...all, "ce2-1-7": 1, "ce2-2-7": 1, "ce2-3-7": 1 };
+    expect(effectiveLevel(1, upToCe2)).toBe(5);
+    const upToCm1 = { ...upToCe2, "cm1-1-7": 1, "cm1-2-7": 1, "cm1-3-7": 1 };
+    expect(effectiveLevel(1, upToCm1)).toBe(6);
+    expect(effectiveLevel(1, { ...upToCm1, "cm2-1-7": 1, "cm2-2-7": 1, "cm2-3-7": 1 })).toBe(6);
   });
 });

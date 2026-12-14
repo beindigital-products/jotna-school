@@ -16,6 +16,9 @@ const GLYPH: Record<string, string> = {
   m: "🥭",
   u: "🪣",
   n: "🫘",
+  f: "🥅",
+  x: "🔥",
+  h: "⛰️",
   p: "🕳️",
   w: "🌱",
   K: "🧺",
@@ -23,6 +26,16 @@ const GLYPH: Record<string, string> = {
   "*": "⭐",
   v: "🟩",
   A: "🧱",
+  k: "⬛",
+  B: "🚧",
+  Q: "⛽",
+  C: "🗜️",
+  b: "🧴",
+  c: "🥤",
+  o: "🥫",
+  j: "📰",
+  e: "🫙",
+  d: "🛍️",
 };
 
 const TURN = { right: 0, down: 90, left: 180, up: 270 } as const;
@@ -45,7 +58,7 @@ export function Scene2D({ rows, state, ghost, onCellTap, chosenCell }: SceneProp
             const dropped = state.dropped.get(key);
             const gone = state.taken.has(key);
             const glyph =
-              ch === "R" || ch === "." ? "" : gone && (ch === "m" || ch === "u" || ch === "n") ? "" : (GLYPH[ch] ?? "");
+              ch === "R" || ch === "." ? "" : gone && (ch === "m" || ch === "u" || ch === "n" || ch === "f") ? "" : (GLYPH[ch] ?? "");
             const picked = chosenCell && chosenCell.row === r && chosenCell.col === c;
             return (
               <button
@@ -58,6 +71,16 @@ export function Scene2D({ rows, state, ghost, onCellTap, chosenCell }: SceneProp
                 } ${picked ? "ring-4 ring-[#ffa000]" : ""}`}
               >
                 <span aria-hidden>{dropped ? "🧺" : glyph}</span>
+                {state.sorted.has(key) && (
+                  <span aria-hidden className="absolute bottom-0 right-0 text-sm">
+                    {state.sorted.get(key)!.right ? "✅" : "❌"}
+                  </span>
+                )}
+                {state.operated.has(key) && (
+                  <span aria-hidden className="absolute bottom-0 right-0 text-sm">
+                    ✅
+                  </span>
+                )}
                 {state.watered.has(key) && (
                   <span aria-hidden className="absolute bottom-0 right-0 text-sm">
                     💧
