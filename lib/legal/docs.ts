@@ -473,5 +473,6 @@ export function legalMetadata(slug: string): Metadata {
   return {
     title: `${doc.title} | Jotna School`,
     description: doc.description,
+    alternates: { canonical: `${legalHref(slug)}/` },
   };
 }

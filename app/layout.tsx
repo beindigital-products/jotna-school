@@ -3,6 +3,7 @@ import { Poppins, Geist_Mono, Fredoka, Amiri } from "next/font/google";
 import "./globals.css";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 import { OfflineProvider } from "@/components/offline/offline-provider";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo/site";
 
 const poppins = Poppins({
   variable: "--font-geist-sans",
@@ -56,23 +57,37 @@ export const viewport: Viewport = {
 };
 
 // MÉTADONNÉES DU SITE : elles s'adressent aux parents, qui choisissent et
-// paient, pas à l'enfant. Ce sont elles que Google et WhatsApp affichent
-// quand un lien vers le site est partagé.
-const SITE_TITLE = "Jotna School : le programme du CI au CM2 en jeu";
-const SITE_DESCRIPTION =
-  "Votre enfant s'exerce sur le programme officiel sénégalais du CI au CM2 en jouant avec Pio. Vous suivez ses progrès, chapitre par chapitre.";
-
+// paient, pas à l'enfant. Les textes vivent dans `lib/seo/site.ts`, lus aussi
+// par les données structurées, `robots.txt`, `sitemap.xml` et `/llms.txt`.
+// L'image de partage est `app/opengraph-image.png` (convention de fichier de
+// Next : elle s'ajoute seule à `openGraph` et à `twitter`).
 export const metadata: Metadata = {
-  metadataBase: new URL("https://jotnaschool.com"),
+  metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "programme officiel sénégalais",
+    "exercices CI CP CE1 CE2 CM1 CM2",
+    "soutien scolaire primaire Sénégal",
+    "révision primaire en jeu",
+    "application éducative Sénégal",
+    "suivi scolaire parents",
+    "arabe et Coran enfants",
+    "apprendre à coder enfant",
+  ],
   openGraph: {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: "/",
-    siteName: "Jotna School",
+    siteName: SITE_NAME,
     locale: "fr_SN",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
   },
 };
 
