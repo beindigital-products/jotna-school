@@ -1310,6 +1310,59 @@ export default defineSchema({
     // « qui est placé dans cette école ? » — la liste du tableau de bord.
     .index("by_school", ["schoolId"]),
 
+  // « Code avec Pio » : la progression d'un élève, un seul petit document (le
+  // même modèle que le jeu, `lib/coding/progress.ts`). Le serveur en est
+  // l'autorité : il ne l'écrit qu'après avoir rejoué la leçon (`coding/rules.ts`).
+  codingProgress: defineTable({
+    studentId: v.id("profiles"),
+    progress: v.object({
+      v: v.literal(1),
+      seen: v.record(v.string(), v.boolean()),
+      lessons: v.record(v.string(), v.object({ stars: v.number() })),
+      piles: v.number(),
+      energy: v.number(),
+      cauris: v.number(),
+      placed: v.optional(v.number()),
+    }),
+    updatedAt: v.number(),
+    /** La dernière leçon finie (le moment joué, même sans réseau) : elle prépare le coffre du jour. */
+    lastLessonAt: v.optional(v.number()),
+  }).index("by_student", ["studentId"]),
+
+  // Le pays où une école place un élève au code (1 à 6). Sans ligne, le pays de
+  // sa classe. Comme `arabicPlacement` : il appartient à l'école qui l'a posé.
+  codingPlacement: defineTable({
+    studentId: v.id("profiles"),
+    schoolId: v.id("schools"),
+    level: v.number(),
+    /** L'auteur du placement. Copié, jamais relu pour autoriser quoi que ce soit. */
+    updatedBy: v.id("profiles"),
+    updatedAt: v.number(),
+  })
+    .index("by_student_school", ["studentId", "schoolId"])
+    .index("by_school", ["schoolId"]),
+
+  // Le niveau de robotique d'un enfant (1 à 6), choisi par l'adulte qui gère son
+  // compte (`robotics/placement.ts`). Sans ligne, le niveau 1 : la classe ne fait
+  // que conseiller. Une ligne par enfant, qui le suit d'une école à l'autre.
+  roboticsPlacement: defineTable({
+    studentId: v.id("profiles"),
+    level: v.number(),
+    /** L'école de l'enfant au moment du choix, s'il en avait une. Copiée, jamais relue pour autoriser. */
+    schoolId: v.optional(v.id("schools")),
+    /** L'auteur du choix. Copié, jamais relu pour autoriser quoi que ce soit. */
+    updatedBy: v.id("profiles"),
+    updatedAt: v.number(),
+  }).index("by_student", ["studentId"]),
+
+  // LES ÉTOILES DE ROBOTIQUE D'UN ENFANT (`robotics/progress.ts`) : une ligne par
+  // élève, une entrée par mission (le meilleur résultat). Rien ne s'achète avec.
+  roboticsProgress: defineTable({
+    studentId: v.id("profiles"),
+    stars: v.array(v.object({ missionId: v.string(), stars: v.number() })),
+    updatedAt: v.number(),
+  }).index("by_student", ["studentId"]),
+
   // LA MÉMORISATION D'UNE SOURATE — une ligne par (élève, sourate).
   //
   // POURQUOI PAS `arabicLessonProgress`. Une leçon se termine ; une sourate
@@ -1373,6 +1426,7 @@ export default defineSchema({
           v.literal("earn_stars"),
           v.literal("validate_palier"),
           v.literal("play_subject"),
+          v.literal("code_lesson"),
         ),
         label: v.string(),
         target: v.number(),
@@ -1385,6 +1439,17 @@ export default defineSchema({
     bonusStars: v.number(),
     createdAt: v.number(),
   }).index("by_student_day", ["studentId", "dayKey"]),
+
+  // Le défi famille de la semaine (`familyChallenge.ts`, `lib/family-challenges.ts`) :
+  // une ligne quand un parent touche « Fait ensemble ». Le défi lui-même n'est
+  // pas stocké : il se recalcule (élève + semaine). `weekKey` est le lundi.
+  familyChallengeDone: defineTable({
+    studentId: v.id("profiles"),
+    weekKey: v.string(),
+    challengeKey: v.string(),
+    doneBy: v.id("profiles"),
+    doneAt: v.number(),
+  }).index("by_student_week", ["studentId", "weekKey"]),
 
   // ---------------------------------------------------------------------------
   // offlineReceipts — ce que la synchronisation a déjà appliqué.
@@ -1520,6 +1585,12 @@ export default defineSchema({
       v.literal("chest"),
       v.literal("duplicate_card"),
       v.literal("purchase"),
+      // « Code avec Pio » : une leçon finie, rejouée par le serveur (`coding/progress.ts`).
+      v.literal("code"),
+      // Des cauris d'essai sur un déploiement de développement (`testSeedsCoding.ts`).
+      v.literal("seed"),
+      // Un défi famille fait avec un adulte (`familyChallenge.ts`).
+      v.literal("family"),
     ),
     refKey: v.string(),
     at: v.number(),
@@ -1696,6 +1767,20 @@ export default defineSchema({
   })
     .index("by_student_word", ["studentId", "wordKey"])
     .index("by_student_due", ["studentId", "dueAt"]),
+
+  // Les jours où l'enfant a joué en anglais (`english/dailyRules.ts`) : une
+  // ligne par élève et par jour de Dakar. Elle porte le défi du jour
+  // (`dailyStars`, absent tant qu'il n'est pas joué), et sert au feu de camp
+  // (les jours joués de la semaine) et au coffre du jour (`economy.playedOn`).
+  englishDays: defineTable({
+    studentId: v.id("profiles"),
+    dayKey: v.string(),
+    lessons: v.number(),
+    practices: v.number(),
+    /** 1..3, la meilleure manche du défi du jour. */
+    dailyStars: v.optional(v.number()),
+    updatedAt: v.number(),
+  }).index("by_student_day", ["studentId", "dayKey"]),
 
   // Le garde-fou de dépense de la voix du module, comme `arabicVoiceUsage`
   // (une ligne par élève et par jour UTC) : un compteur à part, pour que

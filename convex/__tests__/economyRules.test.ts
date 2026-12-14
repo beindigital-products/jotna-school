@@ -167,8 +167,19 @@ describe("le catalogue du jeu", () => {
     }
   });
 
+  it("chaque objet de Bitou tient dans la rangée de Pio et Bitou, du côté de Bitou", () => {
+    const bitou = SHOP_ITEMS.filter((item) => item.owner === "bitou");
+    expect(bitou.length).toBeGreaterThanOrEqual(3);
+    for (const item of bitou) {
+      expect(item.spot.x - item.spot.width / 2).toBeGreaterThanOrEqual(50);
+      expect(item.spot.x + item.spot.width / 2).toBeLessThanOrEqual(100);
+      expect(item.spot.bottom).toBeGreaterThanOrEqual(0);
+      expect(item.spot.bottom).toBeLessThanOrEqual(100);
+    }
+  });
+
   it("chaque objet tient dans le cadre de Pio, au sol ou dans le ciel", () => {
-    for (const item of SHOP_ITEMS) {
+    for (const item of SHOP_ITEMS.filter((entry) => entry.owner === undefined)) {
       expect(item.spot.x - item.spot.width / 2).toBeGreaterThanOrEqual(0);
       expect(item.spot.x + item.spot.width / 2).toBeLessThanOrEqual(100);
       // La bande du milieu est celle du coffre du jour et des modules.

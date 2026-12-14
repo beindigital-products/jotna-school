@@ -133,6 +133,8 @@ const DIA_TROU = gapRows("ci-cm1-dialogue", DIA_POOLS);
 const DIA_ECRIRE = writeRows("ci-cm1-dialogue", DIA_POOLS);
 
 const DIA_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes pour s'excuser après une dispute, de la première à la dernière.", ["Reconnaître son erreur", "Aller voir l'autre", "Dire pardon", "Se serrer la main"], "dia-ordre:excuser", RANK_HINTS),
+  order("Range les étapes d'une médiation entre deux élèves, de la première à la dernière.", ["Le médiateur écoute le premier élève", "Il écoute le second élève", "Les deux proposent des idées", "Ils font la paix"], "dia-ordre:mediation2", RANK_HINTS),
   order("Range ces étapes pour régler un conflit par le dialogue, de la première à la dernière.", ["Se calmer", "Exposer le problème", "Chercher des solutions", "Choisir un compromis"], "dia-ordre:regler", RANK_HINTS),
   order("Range ces étapes pour régler un conflit par le dialogue, de la première à la dernière.", ["Se calmer", "Exposer le problème", "Choisir un compromis"], "dia-ordre:trois", RANK_HINTS),
   order("Range ces étapes pour régler un conflit par le dialogue, de la première à la dernière.", ["Exposer le problème", "Chercher des solutions", "Choisir un compromis"], "dia-ordre:fin", RANK_HINTS),
@@ -142,6 +144,8 @@ const DIA_ORDRE: readonly OrderRow[] = [
 ];
 
 const DIA_RELIER: readonly LinkRow[] = [
+  link("Relie chaque parole à ce qu'elle montre.", [["Pardon", "Regret"], ["Merci", "Reconnaissance"], ["Je t'écoute", "Attention"]]),
+  link("Relie chaque situation à la bonne réaction.", [["Un ami se moque", "Lui dire calmement ce qu'on ressent"], ["Deux amis se battent", "Appeler un adulte"], ["On s'est trompé", "Demander pardon"]]),
   link("Relie chaque mot à son sens.", [["Conflit", "Forte dispute"], ["Dialogue", "Échange où chacun écoute"], ["Médiateur", "Personne neutre qui aide"], ["Compromis", "Accord où chacun cède un peu"]]),
   link("Relie chaque mot à son sens.", [["Conflit", "Forte dispute"], ["Médiateur", "Personne neutre qui aide"], ["Compromis", "Accord où chacun cède un peu"]]),
   link("Relie chaque mot à son sens.", [["Dialogue", "Échange où chacun écoute"], ["Médiateur", "Personne neutre qui aide"], ["Appartenance", "Sentiment de faire partie d'un groupe"]]),
@@ -288,6 +292,8 @@ const SCO_TROU = gapRows("ci-cm1-ecole", SCO_POOLS);
 const SCO_ECRIRE = writeRows("ci-cm1-ecole", SCO_POOLS);
 
 const SCO_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes pour élire le chef de classe, de la première à la dernière.", ["Les candidats se présentent", "Chaque élève vote en secret", "On compte les bulletins", "Le chef de classe est annoncé"], "sco-ordre:chef", RANK_HINTS),
+  order("Range les étapes d'une vente de la coopérative, de la première à la dernière.", ["Fabriquer des objets", "Fixer les prix", "Vendre à la kermesse", "Déposer l'argent dans la caisse"], "sco-ordre:vente", RANK_HINTS),
   order("Range ces étapes d'une élection, de la première à la dernière.", ["Présenter les candidats", "Voter", "Compter les voix", "Annoncer l'élu"], "sco-ordre:election", RANK_HINTS),
   order("Range ces étapes d'une élection, de la première à la dernière.", ["Présenter les candidats", "Voter", "Annoncer l'élu"], "sco-ordre:trois", RANK_HINTS),
   order("Range ces étapes d'une élection, de la première à la dernière.", ["Voter", "Compter les voix", "Annoncer l'élu"], "sco-ordre:fin", RANK_HINTS),
@@ -297,6 +303,8 @@ const SCO_ORDRE: readonly OrderRow[] = [
 ];
 
 const SCO_RELIER: readonly LinkRow[] = [
+  link("Relie chaque objet du vote à son rôle.", [["Urne", "Reçoit les bulletins"], ["Isoloir", "Permet de voter en secret"], ["Carte d'électeur", "Prouve qu'on peut voter"]]),
+  link("Relie chaque ministre du gouvernement scolaire à sa tâche.", [["Ministre de la propreté", "Veille à une école propre"], ["Ministre de la santé", "Surveille la trousse de secours"], ["Ministre des sports", "Organise les jeux"]]),
   link("Relie chaque organisation à son rôle.", [["Coopérative scolaire", "Réunit des cotisations pour des projets"], ["Gouvernement scolaire", "Élèves élus qui animent l'école"], ["Parlement scolaire", "Délégués qui discutent et votent"], ["Comité de gestion", "Parents et maîtres qui gèrent l'école"]]),
   link("Relie chaque organisation à son rôle.", [["Coopérative scolaire", "Réunit des cotisations pour des projets"], ["Gouvernement scolaire", "Élèves élus qui animent l'école"], ["Comité de gestion", "Parents et maîtres qui gèrent l'école"]]),
   link("Relie chaque organisation à son rôle.", [["Gouvernement scolaire", "Élèves élus qui animent l'école"], ["Parlement scolaire", "Délégués qui discutent et votent"], ["Comité de gestion", "Parents et maîtres qui gèrent l'école"]]),
@@ -438,6 +446,8 @@ const MUN_TROU = gapRows("ci-cm1-commune", MUN_POOLS);
 const MUN_ECRIRE = writeRows("ci-cm1-commune", MUN_POOLS);
 
 const MUN_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes pour obtenir un extrait de naissance, de la première à la dernière.", ["Aller à la mairie", "Donner son nom et sa date de naissance", "Attendre la recherche", "Recevoir l'extrait"], "mun-ordre:extrait", RANK_HINTS),
+  order("Range les étapes d'une élection municipale, de la première à la dernière.", ["Les listes font campagne", "Les habitants votent", "On compte les voix", "Le conseil municipal élit le maire"], "mun-ordre:election", RANK_HINTS),
   order("Range ces territoires, du plus grand au plus petit.", ["Pays", "Région", "Département", "Arrondissement"], "mun-ordre:territoires", RANK_HINTS),
   order("Range ces territoires, du plus grand au plus petit.", ["Pays", "Région", "Département"], "mun-ordre:haut", RANK_HINTS),
   order("Range ces territoires, du plus grand au plus petit.", ["Région", "Département", "Arrondissement"], "mun-ordre:bas", RANK_HINTS),
@@ -447,6 +457,8 @@ const MUN_ORDRE: readonly OrderRow[] = [
 ];
 
 const MUN_RELIER: readonly LinkRow[] = [
+  link("Relie chaque lieu de la commune à son rôle.", [["Marché", "Commerce du quartier"], ["Mairie", "Services aux habitants"], ["Poste de santé", "Soins de base"]]),
+  link("Relie chaque mot de la commune à son sens.", [["Commune", "Plus petite collectivité"], ["Collectivité locale", "Territoire qui gère ses affaires"], ["Budget", "Argent prévu pour l'année"]]),
   link("Relie chaque responsable à son territoire.", [["Maire", "Commune"], ["Gouverneur", "Région"], ["Préfet", "Département"], ["Sous-préfet", "Arrondissement"]]),
   link("Relie chaque responsable à son territoire.", [["Gouverneur", "Région"], ["Préfet", "Département"], ["Sous-préfet", "Arrondissement"]]),
   link("Relie chaque responsable à son territoire.", [["Maire", "Commune"], ["Préfet", "Département"], ["Sous-préfet", "Arrondissement"]]),
@@ -579,6 +591,8 @@ const ASO_TROU = gapRows("ci-cm1-associations", ASO_POOLS);
 const ASO_ECRIRE = writeRows("ci-cm1-associations", ASO_POOLS);
 
 const ASO_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes d'un nettoyage du quartier, de la première à la dernière.", ["Fixer une date", "Prévenir les habitants", "Ramasser les ordures", "Remettre les sacs au camion"], "aso-ordre:nettoyage", RANK_HINTS),
+  order("Range les étapes d'un tournoi de football, de la première à la dernière.", ["Inscrire les équipes", "Jouer les matchs", "Jouer la finale", "Remettre la coupe"], "aso-ordre:tournoi", RANK_HINTS),
   order("Range ces étapes pour agir dans le quartier, de la première à la dernière.", ["Repérer le problème du quartier", "En discuter en réunion", "Choisir une action", "Agir ensemble"], "aso-ordre:agir", RANK_HINTS),
   order("Range ces étapes pour agir dans le quartier, de la première à la dernière.", ["Repérer le problème du quartier", "En discuter en réunion", "Agir ensemble"], "aso-ordre:trois", RANK_HINTS),
   order("Range ces étapes pour agir dans le quartier, de la première à la dernière.", ["En discuter en réunion", "Choisir une action", "Agir ensemble"], "aso-ordre:fin", RANK_HINTS),
@@ -588,6 +602,8 @@ const ASO_ORDRE: readonly OrderRow[] = [
 ];
 
 const ASO_RELIER: readonly LinkRow[] = [
+  link("Relie chaque membre du bureau à sa tâche.", [["Président", "Dirige l'association"], ["Trésorier", "Garde l'argent"], ["Secrétaire", "Écrit les comptes rendus"]]),
+  link("Relie chaque besoin du quartier à une action.", [["Rues sales", "Set setal"], ["Enfants sans loisirs", "Tournoi de football"], ["Jardin à cultiver", "Groupement de femmes"]]),
   link("Relie chaque organisation à son domaine.", [["ASC", "Sport et culture"], ["APE", "Parents et école"], ["Comité de quartier", "Vie du quartier"], ["Groupement de femmes", "Entraide des femmes"]]),
   link("Relie chaque organisation à son but.", [["Association sportive et culturelle", "Animer le sport et la culture"], ["Groupement de femmes", "S'entraider et travailler ensemble"], ["Comité de quartier", "Améliorer la vie du quartier"], ["Association de parents d'élèves", "Aider l'école"]]),
   link("Relie chaque organisation à son but.", [["Association sportive et culturelle", "Animer le sport et la culture"], ["Groupement de femmes", "S'entraider et travailler ensemble"], ["Comité de quartier", "Améliorer la vie du quartier"]]),

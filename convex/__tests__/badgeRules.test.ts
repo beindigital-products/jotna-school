@@ -225,4 +225,17 @@ describe("evaluateBadge — le parcours d'Aminata", () => {
     expect(evaluateBadge({ condition: "perfect_score" }, s)?.deserved).toBe(true);
     expect(evaluateBadge({ condition: "streak_3" }, s)?.deserved).toBe(false);
   });
+
+  it("« Code avec Pio » : leçons finies et Gardiens battus", () => {
+    const none = buildSnapshot(base());
+    expect(evaluateBadge({ condition: "coding_lessons_total" }, none)).toEqual({ value: 0, target: 1, deserved: false });
+    const s = buildSnapshot(base({ codingLessonsDone: 9, codingGuardiansBeaten: 1 }));
+    expect(evaluateBadge({ condition: "coding_lessons_total" }, s)?.deserved).toBe(true);
+    expect(evaluateBadge({ condition: "coding_lessons_total", conditionParams: { count: 10 } }, s)).toEqual({ value: 9, target: 10, deserved: false });
+    expect(evaluateBadge({ condition: "coding_guardians_beaten" }, s)?.deserved).toBe(true);
+    expect(evaluateBadge({ condition: "coding_guardians_beaten", conditionParams: { count: 6 } }, s)?.deserved).toBe(false);
+    expect(conditionText({ condition: "coding_lessons_total" })).toBe("Finis ta première leçon avec Bitou");
+    expect(conditionText({ condition: "coding_guardians_beaten", conditionParams: { count: 6 } })).toBe("Bats les 6 Gardiens de Bitou");
+    expect(isSupportedCondition("coding_lessons_total")).toBe(true);
+  });
 });

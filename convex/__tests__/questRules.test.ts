@@ -56,6 +56,45 @@ describe("pickDailyQuests", () => {
     const quests = pickDailyQuests({ seed: "x|2026-01-01", subjects: [] });
     expect(quests[2].type).toBe("earn_stars");
   });
+
+  it("avec « Code avec Pio » allumé, la troisième mission est parfois une leçon avec Bitou", () => {
+    const days = Array.from({ length: 40 }, (_, i) => `eleve-a|2026-10-${String(i + 1).padStart(2, "0")}`);
+    const third = days.map((seed) => pickDailyQuests({ seed, subjects: SUBJECTS, codingEnabled: true })[2]);
+    const coding = third.filter((quest) => quest.type === "code_lesson");
+    expect(coding.length).toBeGreaterThan(5);
+    expect(coding.length).toBeLessThan(40);
+    expect(coding[0]).toMatchObject({ key: "q3", target: 1, label: "Fais une leçon avec Bitou" });
+  });
+
+  it("sans le module, aucune mission de code, et les jours déjà tirés ne changent pas", () => {
+    for (let day = 1; day <= 40; day++) {
+      const seed = `eleve-b|2026-10-${String(day).padStart(2, "0")}`;
+      const off = pickDailyQuests({ seed, subjects: SUBJECTS });
+      expect(off.some((quest) => quest.type === "code_lesson")).toBe(false);
+      const on = pickDailyQuests({ seed, subjects: SUBJECTS, codingEnabled: true });
+      // Les deux premières missions sont les mêmes, allumé ou non.
+      expect(on.slice(0, 2)).toEqual(off.slice(0, 2));
+      if (on[2].type !== "code_lesson") expect(on[2]).toEqual(off[2]);
+    }
+  });
+
+  it("une leçon de code finie avance la mission de code, et seulement elle", () => {
+    const quests = [
+      { key: "q1", type: "do_exercises" as const, label: "", target: 3, progress: 0 },
+      { key: "q3", type: "code_lesson" as const, label: "", target: 1, progress: 0 },
+    ];
+    const { quests: after, newlyCompleted } = applyActivity(
+      quests,
+      { exercises: 0, stars: 0, palierValidated: false, codingLessons: 1 },
+      1000,
+    );
+    expect(after[0].progress).toBe(0);
+    expect(after[1]).toMatchObject({ progress: 1, completedAt: 1000 });
+    expect(newlyCompleted.map((quest) => quest.key)).toEqual(["q3"]);
+    // Un palier ne la fait pas avancer.
+    const palier = applyActivity(quests, { exercises: 5, stars: 3, palierValidated: true }, 1000);
+    expect(palier.quests[1].progress).toBe(0);
+  });
 });
 
 describe("applyActivity", () => {

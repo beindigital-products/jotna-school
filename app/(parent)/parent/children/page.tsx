@@ -303,6 +303,14 @@ function ChildCard({ child }: { child: Child }) {
         Voir la progression
         <ArrowRight className="h-4 w-4" aria-hidden />
       </ButtonLink>
+      <ButtonLink
+        href={`/parent/children/robotique?id=${child._id}`}
+        variant="ghost"
+        className="mt-2 w-full"
+      >
+        Robotique : niveau et programme
+        <ArrowRight className="h-4 w-4" aria-hidden />
+      </ButtonLink>
     </Card>
   );
 }

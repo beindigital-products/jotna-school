@@ -9,6 +9,8 @@ import {
   ArabicPlacementList,
   PLACEMENT_NOTICE,
 } from "@/components/arabic/placement-editor";
+import { CODING_PLACEMENT_NOTICE, CodingPlacementList } from "@/components/coding/placement-list";
+import { RoboticsLevelRoster } from "@/components/robotics/level-roster";
 import {
   Avatar,
   ButtonLink,
@@ -120,6 +122,8 @@ export default function TeacherStudentsPage() {
       )}
 
       <ArabicPlacementSection />
+      <CodingPlacementSection />
+      <RoboticsLevelSection />
     </div>
   );
 }
@@ -138,6 +142,35 @@ export default function TeacherStudentsPage() {
  * chose, et la garde du serveur (`placementRules.mayPlaceStudent`) vérifie le
  * même lien à l'écriture.
  */
+/**
+ * « CODE AVEC PIO » : le pays de chacun de mes élèves, et où le placer. Ne
+ * s'affiche que si une école du professeur a allumé le module, comme l'arabe.
+ */
+function CodingPlacementSection() {
+  const modules = useQuery(api.modules.getMine);
+  const roster = useQuery(api.coding.progress.listForTeacher);
+  const enabled = modules?.some((module_) => module_.key === "code_pio" && module_.enabled);
+  if (!enabled) return null;
+  return (
+    <Card as="section" className="p-5">
+      <CardTitle icon={GraduationCap}>Code avec Pio : le pays de mes élèves</CardTitle>
+      <p className="mb-4 mt-2 text-sm text-stone-600">{CODING_PLACEMENT_NOTICE}</p>
+      {roster === undefined ? <LoadingBlock /> : <CodingPlacementList students={roster.students} />}
+    </Card>
+  );
+}
+
+/** Robotique : le niveau de chacun de mes élèves (1 à 6), qui ne dépend pas de la classe. */
+function RoboticsLevelSection() {
+  const roster = useQuery(api.robotics.placement.listForTeacher);
+  return (
+    <Card as="section" className="p-5">
+      <CardTitle icon={GraduationCap}>Robotique : le niveau de mes élèves</CardTitle>
+      <div className="mt-2">{roster === undefined ? <LoadingBlock /> : <RoboticsLevelRoster students={roster.students} />}</div>
+    </Card>
+  );
+}
+
 function ArabicPlacementSection() {
   const modules = useQuery(api.modules.getMine);
   const roster = useQuery(api.arabic.placement.listForTeacher);

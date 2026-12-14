@@ -10,6 +10,7 @@ import { CauriIcon, caurisLabel } from "@/components/student/game/cauri";
 import { useStudentStats, useWallet } from "@/hooks/use-student-data";
 import { MotionConfig } from "framer-motion";
 import { DashboardTour } from "@/components/onboarding/dashboard-tour";
+import { ClassModeBanner } from "@/components/student/class-mode-banner";
 
 /**
  * LA COQUILLE DU JEU — ce qui entoure chaque écran de l'espace élève.
@@ -71,9 +72,14 @@ function isFocusRoute(pathname: string): boolean {
     // écouter, répéter au micro et écrire au doigt, et la barre du bas
     // passerait sous le carré d'écriture sur un téléphone.
     /^\/student\/arabe\/lecon/.test(pathname) ||
+    // « Code avec Pio » est un jeu plein écran : son socle de cartes tient le
+    // bas de l'écran, la barre de navigation passerait dessus.
+    /^\/student\/code/.test(pathname) ||
     // Tout le module d'anglais : c'est un monde à part (le voyage de Pio), avec
     // son propre retour au camp ; la scène, les ballons et le micro prennent l'écran.
-    /^\/student\/anglais/.test(pathname)
+    /^\/student\/anglais/.test(pathname) ||
+    // « Les robots de Bitou » : une scène 3D et un socle de cartes plein écran, comme « Code avec Pio ».
+    /^\/student\/robotique/.test(pathname)
   );
 }
 
@@ -150,6 +156,7 @@ export default function StudentLayout({
                 <ProfileAvatarLink className="hidden sm:flex" />
               </div>
             </div>
+            <ClassModeBanner />
           </header>
         )}
 

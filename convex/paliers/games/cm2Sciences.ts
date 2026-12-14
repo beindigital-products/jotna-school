@@ -197,6 +197,9 @@ const MLI_TROU = withUsefulLetter(gapRows("sc-cm2-milieux", MLI_POOLS), false);
 const MLI_ECRIRE = writeRows("sc-cm2-milieux", MLI_POOLS);
 
 const MLI_RELIER: readonly LinkRow[] = [
+  link("Relie chaque animal à sa façon de se déplacer.", [["Poisson", "Il nage"], ["Oiseau", "Il vole"], ["Chèvre", "Elle marche"]]),
+  link("Relie chaque plante à son milieu.", [["Nénuphar", "Étang"], ["Baobab", "Savane"], ["Palétuvier", "Mangrove"]]),
+  link("Relie chaque animal à son milieu.", [["Crevette", "Dans l'eau"], ["Lion", "Sur la terre ferme"], ["Oiseau", "Dans les airs et les arbres"]]),
   link("Relie chaque animal à ce qui couvre son corps.", [["Poisson", "Écailles"], ["Chèvre", "Poils"], ["Oiseau", "Plumes"]]),
   link("Relie chaque partie à son rôle.", [["Branchies", "Respirer dans l'eau"], ["Nageoires", "Nager"], ["Écailles", "Protéger la peau"]]),
   link("Relie chaque être vivant à sa place.", [["Poisson", "Dans l'eau"], ["Chèvre", "Sur la terre ferme"], ["Nénuphar", "À la surface de l'eau"]]),
@@ -392,6 +395,9 @@ const APR_TROU = withUsefulLetter(gapRows("sc-cm2-appareils", APR_POOLS), false)
 const APR_ECRIRE = writeRows("sc-cm2-appareils", APR_POOLS);
 
 const APR_ORDRE: readonly OrderRow[] = [
+  order("Range les gestes pour ranger un fer à repasser, du premier au dernier.", ["Débrancher le fer", "Laisser refroidir le fer", "Enrouler le fil", "Poser le fer à sa place"], "apr-ordre:ranger"),
+  order("Range les gestes pour utiliser un ventilateur, du premier au dernier.", ["Brancher le ventilateur", "Allumer le ventilateur", "Éteindre le ventilateur", "Débrancher le ventilateur"], "apr-ordre:utiliser"),
+  order("Range les gestes pour garder un reste de repas au frais, du premier au dernier.", ["Laisser refroidir le plat", "Couvrir le plat", "Mettre le plat au réfrigérateur", "Fermer la porte du réfrigérateur"], "apr-ordre:reste"),
   order("Range les gestes pour repasser un habit en sécurité, du premier au dernier.", ["Brancher le fer", "Attendre qu'il chauffe", "Repasser l'habit", "Débrancher le fer"], "apr-ordre:repasser"),
   order("Range les gestes pour nettoyer un ventilateur, du premier au dernier.", ["Débrancher le ventilateur", "Enlever la poussière", "Laisser sécher", "Rebrancher le ventilateur"], "apr-ordre:ventilateur"),
   order("Range les gestes pour recharger un téléphone, du premier au dernier.", ["Brancher le chargeur", "Brancher le téléphone", "Attendre la fin de la charge", "Débrancher le chargeur"], "apr-ordre:telephone"),
@@ -400,6 +406,9 @@ const APR_ORDRE: readonly OrderRow[] = [
 ];
 
 const APR_RELIER: readonly LinkRow[] = [
+  link("Relie chaque appareil à la partie qui le fait marcher.", [["Ventilateur", "Pales"], ["Fer à repasser", "Semelle chaude"], ["Téléphone portable", "Batterie"]]),
+  link("Relie chaque problème au bon réflexe.", [["Appareil qui fume", "Appeler un adulte"], ["Fil abîmé", "Ne plus l'utiliser"], ["Mains mouillées", "Les sécher pour brancher"]]),
+  link("Relie chaque appareil à un geste qui économise l'électricité.", [["Réfrigérateur", "Fermer vite la porte"], ["Ventilateur", "L'éteindre en sortant"], ["Chargeur", "Le débrancher après la charge"]]),
   link("Relie chaque appareil à son usage.", [["Réfrigérateur", "Garder au frais"], ["Ventilateur", "Rafraîchir l'air"], ["Téléphone portable", "Appeler"], ["Fer à repasser", "Défroisser"]]),
   link("Relie chaque appareil à ce qu'il fait.", [["Réfrigérateur", "Conserve les aliments"], ["Ventilateur", "Fait du vent"], ["Fer à repasser", "Chauffe pour lisser les habits"]]),
   link("Relie chaque geste à son effet.", [["Éteindre la lumière", "Économiser l'électricité"], ["Fermer la porte du réfrigérateur", "Garder le froid"], ["Débrancher l'appareil", "Éviter le choc électrique"]]),
@@ -633,6 +642,9 @@ const NUT_TROU = withUsefulLetter(gapRows("sc-cm2-nutrition", NUT_POOLS), false)
 const NUT_ECRIRE = writeRows("sc-cm2-nutrition", NUT_POOLS);
 
 const NUT_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes du trajet d'un aliment dans le corps, de la première à la dernière.", ["Mâcher dans la bouche", "Avaler", "Passer dans l'estomac", "Passer dans l'intestin"], "nut-ordre:digestion"),
+  order("Range les gestes pour préparer un jus de fruits, du premier au dernier.", ["Se laver les mains", "Laver les fruits", "Presser les fruits", "Servir le jus"], "nut-ordre:jus"),
+  order("Range les gestes d'hygiène du repas, du premier au dernier.", ["Se laver les mains", "Manger le repas", "Se brosser les dents"], "nut-ordre:hygiene"),
   order("Range les repas de la journée du matin au soir.", ["Petit-déjeuner", "Déjeuner", "Goûter", "Dîner"], "nut-ordre:repas"),
   order("Range les repas de la journée du matin au soir.", ["Petit-déjeuner", "Déjeuner", "Dîner"], "nut-ordre:trois"),
   order("Range les repas de la journée du matin au soir.", ["Déjeuner", "Goûter", "Dîner"], "nut-ordre:soir"),
@@ -641,6 +653,9 @@ const NUT_ORDRE: readonly OrderRow[] = [
 ];
 
 const NUT_RELIER: readonly LinkRow[] = [
+  link("Relie chaque aliment à son groupe.", [["Mil", "Énergétique"], ["Œuf", "Construction"], ["Carotte", "Protection"]]),
+  link("Relie chaque aliment à ce qu'il apporte surtout.", [["Riz", "Énergie"], ["Poisson", "Protéines"], ["Mangue", "Vitamines"]]),
+  link("Relie chaque problème à un geste qui l'évite.", [["Obésité", "Manger moins de sucre"], ["Carie dentaire", "Se brosser les dents"], ["Diarrhée", "Boire de l'eau propre"]]),
   link("Relie chaque aliment à son groupe.", [["Riz", "Énergétique"], ["Poisson", "Construction"], ["Mangue", "Protection"]]),
   link("Relie chaque aliment à son groupe.", [["Igname", "Énergétique"], ["Niébé", "Construction"], ["Orange", "Protection"]]),
   link("Relie chaque plat à ses ingrédients.", [["Thiéboudienne", "Riz et poisson"], ["Mafé", "Riz et sauce d'arachide"], ["Yassa", "Poulet et oignons"]]),
@@ -838,6 +853,9 @@ const RSC_TROU = withUsefulLetter(gapRows("sc-cm2-ressources", RSC_POOLS), false
 const RSC_ECRIRE = writeRows("sc-cm2-ressources", RSC_POOLS);
 
 const RSC_ORDRE: readonly OrderRow[] = [
+  order("Range les étapes du compost, de la première à la dernière.", ["Ramasser les épluchures", "Les mettre en tas", "Laisser pourrir quelques mois", "Mettre le compost au champ"], "rsc-ordre:compost"),
+  order("Range les étapes pour garder l'eau de pluie, de la première à la dernière.", ["Poser un bidon sous le toit", "La pluie remplit le bidon", "Couvrir le bidon", "Arroser le jardin avec cette eau"], "rsc-ordre:pluie"),
+  order("Range les étapes du recyclage d'une bouteille en plastique, de la première à la dernière.", ["Jeter la bouteille dans le bon bac", "Ramasser les bouteilles", "Fondre le plastique à l'usine", "Fabriquer un nouvel objet"], "rsc-ordre:recyclage"),
   order("Range les étapes de la jachère, de la première à la dernière.", ["On cultive le champ", "Le sol s'épuise", "On laisse le champ au repos", "Le sol retrouve sa richesse"], "rsc-ordre:jachere"),
   order("Range les gestes d'un pêcheur responsable, du premier au dernier.", ["Jeter le filet", "Remonter le filet", "Rejeter les petits poissons", "Vendre les gros poissons au marché"], "rsc-ordre:pecheur"),
   order("Range les gestes pour se laver les mains sans gaspiller l'eau, du premier au dernier.", ["Mouiller les mains", "Fermer le robinet", "Se savonner", "Rouvrir pour rincer"], "rsc-ordre:mains"),
@@ -846,6 +864,9 @@ const RSC_ORDRE: readonly OrderRow[] = [
 ];
 
 const RSC_RELIER: readonly LinkRow[] = [
+  link("Relie chaque ressource à son usage.", [["Eau", "Boire et cultiver"], ["Bois", "Cuire les repas"], ["Sol", "Faire pousser les plantes"]]),
+  link("Relie chaque geste à la ressource qu'il protège.", [["Foyer amélioré", "Bois"], ["Compost", "Sol"], ["Filet à grandes mailles", "Poissons"]]),
+  link("Relie chaque déchet au bon geste.", [["Épluchures", "Compost"], ["Bouteille en plastique", "Recyclage"], ["Pile usée", "Bac spécial"]]),
   link("Relie chaque problème à son effet.", [["Sol épuisé", "Récoltes plus petites"], ["Surpêche", "Moins de poissons"], ["Manque d'eau", "Cultures qui sèchent"]]),
   link("Relie chaque geste à son but.", [["Jachère", "Reposer le sol"], ["Fermer le robinet", "Garder l'eau"], ["Planter un arbre", "Refaire la forêt"]]),
   link("Relie chaque mot à ce qu'il désigne.", [["Ressource naturelle", "Eau, arbres, sol"], ["Pauvreté", "Manque de biens"], ["Jachère", "Champ au repos"]]),
@@ -1057,6 +1078,9 @@ const SAN_TROU = withUsefulLetter(gapRows("sc-cm2-sante", SAN_POOLS), false);
 const SAN_ECRIRE = writeRows("sc-cm2-sante", SAN_POOLS);
 
 const SAN_ORDRE: readonly OrderRow[] = [
+  order("Range les gestes pour préparer une solution de réhydratation, du premier au dernier.", ["Se laver les mains", "Verser un litre d'eau potable", "Ajouter le sachet", "Mélanger puis donner"], "san-ordre:sro"),
+  order("Range les gestes pour se protéger du paludisme le soir, du premier au dernier.", ["Fermer les fenêtres", "Installer la moustiquaire", "Se coucher sous la moustiquaire"], "san-ordre:paludisme"),
+  order("Range ces repas de la croissance d'un enfant, du premier au dernier.", ["Lait maternel seul", "Premières bouillies", "Repas de la famille"], "san-ordre:croissance"),
   order("Range ces moments de la vie d'un bébé, du premier au dernier.", ["Consultation prénatale", "Naissance", "Allaitement"], "san-ordre:bebe"),
   order("Range ces moments de la vie d'un bébé, du premier au dernier.", ["Consultation prénatale", "Naissance", "Premier vaccin"], "san-ordre:vaccin"),
   order("Range ces moments de la vie d'un enfant, du premier au dernier.", ["Naissance", "Premier anniversaire", "Entrée à l'école"], "san-ordre:enfant"),
@@ -1066,6 +1090,9 @@ const SAN_ORDRE: readonly OrderRow[] = [
 ];
 
 const SAN_RELIER: readonly LinkRow[] = [
+  link("Relie chaque âge au repas du bébé.", [["De 0 à 6 mois", "Lait maternel seul"], ["Vers 6 mois", "Premières bouillies"], ["Vers 1 an", "Repas de la famille"]]),
+  link("Relie chaque maladie à un moyen de s'en protéger.", [["Paludisme", "Moustiquaire"], ["Rougeole", "Vaccin"], ["Diarrhée", "Eau potable"]]),
+  link("Relie chaque document ou chaque lieu à son rôle.", [["Carnet de vaccination", "Garder la trace des vaccins"], ["Maternité", "Lieu de l'accouchement"], ["Pharmacie", "Vendre les médicaments"]]),
   link("Relie chaque geste à son but.", [["Consultation prénatale", "Suivre la grossesse"], ["Vaccination", "Protéger l'enfant"], ["Allaitement", "Nourrir le bébé"]]),
   link("Relie chaque mot à son usage.", [["Carnet de santé", "Noter les vaccins"], ["Centre de santé", "Soigner et vacciner"], ["Lait maternel", "Nourrir et protéger"]]),
   link("Relie chaque mot à ce qu'il désigne.", [["VIH", "Virus"], ["Sida", "Maladie"], ["Vaccin", "Protection"]]),

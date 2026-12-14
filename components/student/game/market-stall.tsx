@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Check, Tent } from "lucide-react";
-import { SHOP_ITEMS, type ShopItem } from "@/convex/gameCatalog";
+import { shopItemsFor, type ShopItem } from "@/convex/gameCatalog";
 import { campItemImageSrc } from "@/lib/game-assets";
 import { getRarityChipClass, getRarityLabel } from "@/lib/badges";
 import { kidMessages } from "@/lib/kidCopy";
@@ -31,7 +31,10 @@ export function MarketStall({
   busyId,
   notice,
   onBuy,
+  codingEnabled = false,
 }: {
+  /** « Code avec Pio » allumé pour l'école : l'étal vend aussi pour Bitou. */
+  codingEnabled?: boolean;
   cauris: number;
   ownedItemIds: readonly string[];
   /** Le réseau est là : sans lui, on regarde mais on n'achète pas. */
@@ -84,7 +87,7 @@ export function MarketStall({
         </p>
 
         <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {SHOP_ITEMS.map((item, i) => {
+          {shopItemsFor(codingEnabled).map((item, i) => {
             const has = owned.has(item.id);
             const missing = Math.max(0, item.price - cauris);
             return (
@@ -109,6 +112,11 @@ export function MarketStall({
                       {getRarityLabel(item.rarity)}
                     </span>
                   )}
+                  {item.owner === "bitou" && (
+                    <span className="absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-teal-600 px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-white shadow">
+                      Pour Bitou
+                    </span>
+                  )}
                 </div>
                 <div className="flex-1">
                   <h2 className="font-display text-lg font-extrabold leading-tight text-amber-950">{item.name}</h2>
@@ -117,7 +125,7 @@ export function MarketStall({
                 {has ? (
                   <p className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl bg-green-700 px-2 font-display text-sm font-extrabold text-white sm:text-base">
                     <Check className="h-5 w-5" aria-hidden />
-                    {pioSays.marketOwned}
+                    {item.owner === "bitou" ? "Posé près de Bitou" : pioSays.marketOwned}
                   </p>
                 ) : missing > 0 ? (
                   <p className="flex min-h-12 items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-amber-400 px-2 text-center font-display text-sm font-extrabold text-amber-900">

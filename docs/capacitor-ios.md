@@ -248,3 +248,44 @@ et une image système `android-36;google_apis;arm64-v8a`.
 Le routeur de Capacitor Android a le même comportement que celui d'iOS pour
 les chemins sans extension : les règles de navigation ci-dessus valent pour
 les deux plateformes.
+
+Si Gradle répond « SDK location not found », c'est que `ANDROID_HOME` manque
+dans le shell qui lance la construction. Avec Homebrew :
+
+```bash
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+```
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21
+```
+
+### Essayer contre un Convex local
+
+Pour essayer l'application avec des données fictives, sans toucher à la
+production, on la construit contre un Convex local :
+
+1. Lancer `npx convex dev` : il écrit `NEXT_PUBLIC_CONVEX_URL` (par exemple
+   `http://127.0.0.1:3212`) dans `.env.local`, et `next build` le reprend.
+2. Construire avec la variable `CAP_LOCAL_BACKEND` :
+
+   ```bash
+   CAP_LOCAL_BACKEND=1 pnpm android:sync
+   ```
+
+   Elle sert la page en `http://localhost` et permet le trafic non chiffré
+   (`capacitor.config.ts`). Sans elle, la vue web refuse `ws://127.0.0.1`,
+   un contenu non chiffré dans une page servie en `https://localhost`.
+3. Ouvrir le port de Convex à l'émulateur, puis installer l'application :
+
+   ```bash
+   adb reverse tcp:3212 tcp:3212
+   ```
+
+4. Pour jouer sans réseau, retirer ce tunnel (`adb reverse --remove
+   tcp:3212`), puis forcer l'arrêt de l'application et la relancer. Sans ce
+   redémarrage, la connexion déjà ouverte vers Convex reste vivante et l'essai
+   n'est pas vraiment hors ligne.
+
+Après l'essai, reconstruire sans la variable (`pnpm android:sync`) :
+l'application de production ne doit jamais permettre le trafic non chiffré.

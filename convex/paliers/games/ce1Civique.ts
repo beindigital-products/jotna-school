@@ -628,6 +628,21 @@ const CIVIC_WRITES: readonly WriteFact[] = [
     accepted: ["lumière", "la lumière", "une lumière", "lampe", "ampoule"],
     hints: ["Elle éclaire la pièce.", "On appuie sur un bouton.", "Le mot commence par la lettre l."],
   },
+  {
+    prompt: "Que plante-t-on pour donner de l'ombre au quartier ? Écris le mot.",
+    accepted: ["arbre", "un arbre", "l'arbre", "des arbres", "arbres"],
+    hints: ["Il a un tronc et des branches.", "Les oiseaux y font leur nid.", "Le mot commence par la lettre a."],
+  },
+  {
+    prompt: "Que garde-t-on en fermant bien le robinet ? Écris le mot.",
+    accepted: ["eau", "l'eau", "de l'eau"],
+    hints: ["On la boit chaque jour.", "Elle coule à la fontaine.", "Le mot commence par la lettre e."],
+  },
+  {
+    prompt: "Où marche-t-on au bord de la route ? Écris le mot.",
+    accepted: ["trottoir", "le trottoir", "un trottoir", "sur le trottoir"],
+    hints: ["Il longe la chaussée.", "Il est un peu plus haut que la rue.", "Le mot commence par la lettre t."],
+  },
 ];
 
 /** « Que ferme-t-on après avoir bu à la borne-fontaine ? Écris le mot. » : un mot à écrire, de la liste fermée. */
@@ -915,6 +930,21 @@ const AUTHORITY_WRITES: readonly WriteFact[] = [
     prompt: "Qui dirige un village ? Écris le mot.",
     accepted: ["chef", "le chef", "chef de village", "le chef de village"],
     hints: ["Il est respecté de tous.", "Les habitants lui demandent conseil.", "Le mot commence par la lettre c."],
+  },
+  {
+    prompt: "Qui règle la circulation au carrefour ? Écris le mot.",
+    accepted: ["policier", "le policier", "un policier", "policière", "la policière", "agent", "agent de police"],
+    hints: ["Il siffle et lève le bras.", "Il porte un uniforme.", "Le mot commence par la lettre p."],
+  },
+  {
+    prompt: "Qui dirige le pays ? Écris le mot.",
+    accepted: ["président", "le président", "présidente", "la présidente", "président de la république", "le président de la république"],
+    hints: ["Les citoyens l'élisent.", "Il habite au palais, à Dakar.", "Le mot commence par la lettre p."],
+  },
+  {
+    prompt: "Qui dirige la classe ? Écris le mot.",
+    accepted: ["maître", "le maître", "maitre", "maîtresse", "la maîtresse", "maitresse", "instituteur", "enseignant", "professeur"],
+    hints: ["Il fait la leçon.", "Il écrit au tableau.", "Le mot commence par la lettre m."],
   },
 ];
 
@@ -1209,6 +1239,21 @@ const DIFF_WRITES: readonly WriteFact[] = [
     prompt: "Comment s'appelle ce qui rapproche des familles par le rire ? Écris le mot.",
     accepted: ["cousinage", "le cousinage", "cousinage à plaisanterie", "le cousinage à plaisanterie"],
     hints: ["On s'y taquine gentiment.", "Il unit des familles.", "Le mot commence par la lettre c."],
+  },
+  {
+    prompt: "Quel mot veut dire accepter les autres comme ils sont ? Écris le mot.",
+    accepted: ["tolérance", "la tolérance", "tolerance"],
+    hints: ["On vit ensemble en paix.", "C'est une belle valeur.", "Le mot commence par la lettre t."],
+  },
+  {
+    prompt: "Quelle langue parle-t-on le plus au Sénégal, avec le français ? Écris le mot.",
+    accepted: ["wolof", "le wolof", "ouolof"],
+    hints: ["On l'entend au marché.", "Beaucoup d'enfants la parlent à la maison.", "Le mot commence par la lettre w."],
+  },
+  {
+    prompt: "Comment appelle-t-on une personne qui vient d'un autre pays ? Écris le mot.",
+    accepted: ["étranger", "un étranger", "étrangère", "une étrangère", "etranger"],
+    hints: ["On l'accueille avec la teranga.", "Elle parle parfois une autre langue.", "Le mot commence par la lettre é."],
   },
 ];
 

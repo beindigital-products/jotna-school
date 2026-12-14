@@ -38,6 +38,7 @@ import { verifyAnswer } from "../paliers/exerciseRules";
 import { readStudentPreferences, type StudentPreferences } from "../students";
 import { closeLesson, insertDeviceAttempt, isLessonItem } from "../arabic/lessons";
 import { getLesson } from "../arabic/curriculum";
+import { completeLessonFor, givePileFor, markSeenFor, moduleOpenFor } from "../coding/progress";
 import {
   MAX_EVENT_AGE_MS,
   offlineEventValidator,
@@ -77,6 +78,10 @@ export const apply = mutation({
         return await applyArabicAttempt(ctx, profile, event, now);
       case "arabicLessonComplete":
         return await applyLessonComplete(ctx, profile, event, now);
+      case "codingLesson":
+      case "codingSeen":
+      case "codingPile":
+        return await applyCoding(ctx, profile, event, now);
       case "soundEnabled":
         return await patchPrefs(ctx, profile, (prefs) =>
           prefs.soundEnabled === event.enabled ? null : { ...prefs, soundEnabled: event.enabled },
@@ -339,6 +344,36 @@ async function applyLessonComplete(
     kind: event.kind,
     appliedAt: now,
   });
+  return { status: "applied" };
+}
+
+// ===========================================================================
+// « CODE AVEC PIO » — une leçon, une cinématique, une pile, chacune une fois
+// (`offlineReceipts`). La leçon est rejouée par le serveur comme en ligne.
+// ===========================================================================
+
+async function applyCoding(
+  ctx: MutationCtx,
+  profile: Doc<"profiles">,
+  event: Extract<OfflineEvent, { kind: "codingLesson" | "codingSeen" | "codingPile" }>,
+  now: number,
+): Promise<OfflineEventResult> {
+  const receipt = await ctx.db
+    .query("offlineReceipts")
+    .withIndex("by_student_event", (q) => q.eq("studentId", profile._id).eq("eventId", event.id))
+    .unique();
+  if (receipt) return { status: "duplicate" };
+  if (!(await moduleOpenFor(ctx, profile))) return { status: "rejected", reason: "module_off" };
+
+  if (event.kind === "codingLesson") {
+    const done = await completeLessonFor(ctx, profile, event.lessonId, event.runs, clampTime(event.at, now));
+    if (!done.ok) return { status: "rejected", reason: done.reason };
+  } else if (event.kind === "codingSeen") {
+    if (!(await markSeenFor(ctx, profile, event.key))) return { status: "rejected", reason: "seen_locked" };
+  } else {
+    await givePileFor(ctx, profile);
+  }
+  await ctx.db.insert("offlineReceipts", { studentId: profile._id, eventId: event.id, kind: event.kind, appliedAt: now });
   return { status: "applied" };
 }
 

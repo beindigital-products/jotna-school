@@ -29,7 +29,7 @@ import { v, type Infer } from "convex/values";
  * Élargir une union est additif : aucune ligne déjà écrite n'en devient
  * invalide.
  */
-export const moduleKeyValidator = v.union(v.literal("arabe_coran"));
+export const moduleKeyValidator = v.union(v.literal("arabe_coran"), v.literal("code_pio"));
 
 export type ModuleKey = Infer<typeof moduleKeyValidator>;
 
@@ -61,6 +61,20 @@ export const MODULES: readonly ModuleDescriptor[] = [
     emoji: "🕌",
     color: "#15803d",
     medallion: "/images/coran/medallion.jpg",
+  },
+  {
+    // « Code avec Pio » (docs/module-code.md) : apprendre à programmer en
+    // réparant le robot Bitou, du CI au CM2. Éteint par défaut comme l'arabe :
+    // le propriétaire l'a voulu ainsi (4 décembre 2026).
+    key: "code_pio",
+    title: "Code avec Pio",
+    summary:
+      "Apprendre à programmer en réparant le robot Bitou : six pays, du CI au " +
+      "CM2, des flèches aux boucles, aux conditions et au texte. Tout est dit à voix haute.",
+    studentHref: "/student/code",
+    emoji: "🤖",
+    color: "#0f766e",
+    medallion: "/images/code/medallion.jpg",
   },
 ];
 

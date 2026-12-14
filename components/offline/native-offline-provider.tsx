@@ -163,6 +163,25 @@ export function NativeOfflineProvider({ children }: { children: ReactNode }) {
     engine.setArabic(serverArabic);
   }, [engine, serverArabic, serverSnapshot]);
 
+  // 4. « CODE AVEC PIO », quand l'école l'a allumé : la progression gardée par le serveur.
+  const codingOn = useMemo(
+    () => engine?.snapshot?.modules.some((m) => m.key === "code_pio" && m.enabled) ?? false,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- le moteur change de version, pas d'identité
+    [engine, engineVersion],
+  );
+  const serverCoding = useQuery(api.coding.progress.getState, isAuthenticated && codingOn ? {} : "skip");
+  // Seulement quand l'état du module CHANGE : le reposer à chaque nouveau
+  // paquet principal daterait de « maintenant » un état ancien, et le journal
+  // oublierait trop tôt une leçon jouée sans réseau.
+  const lastCoding = useRef<typeof serverCoding>(undefined);
+  useEffect(() => {
+    if (!engine || !serverCoding || !serverSnapshot) return;
+    if (serverSnapshot.profile._id !== engine.profileId) return;
+    if (lastCoding.current === serverCoding) return;
+    lastCoding.current = serverCoding;
+    engine.setCoding(serverCoding);
+  }, [engine, serverCoding, serverSnapshot]);
+
   // Le serveur reconnaît-il l'élève du moteur ?
   const confirmed =
     !!engine && !!serverSnapshot && serverSnapshot.profile._id === engine.profileId;

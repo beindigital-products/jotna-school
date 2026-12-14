@@ -43,6 +43,9 @@ transaction qui existe déjà :
   l'application : les deux chemins paient.
 - `quests.recordQuestActivity` appelle `rewardQuests`.
 - `badges.checkAndAward` appelle `rewardBadge`.
+- `familyChallenge.markDone` verse 30 cauris (raison `family`, clé
+  `family-<lundi>`) quand un parent coche le défi famille de la semaine
+  (`lib/family-challenges.ts`). Une fois par semaine au plus.
 
 ### Rien n'est payé deux fois
 
@@ -69,8 +72,8 @@ Le solde est à part du profil. Il bouge à chaque palier, et l'écrire dans
 
 ## Le coffre du jour
 
-`economy.getMyWallet` rend son état : `locked` tant qu'aucun palier n'est fini
-aujourd'hui, `ready` ensuite, `opened` une fois ouvert. Le jour est celui de
+`economy.getMyWallet` rend son état : `locked` tant qu'aucun palier, aucune
+leçon de code et aucune leçon d'anglais n'est finie aujourd'hui, `ready` ensuite, `opened` une fois ouvert. Le jour est celui de
 Dakar, comme pour la série et les missions.
 
 `economy.openDailyChest` tire le coffre avec `rollChest`. La graine est

@@ -26,6 +26,7 @@ import { gradeSession, type LocalLogEntry, type SessionGrade } from "./session-r
 import type {
   ArabicSnapshot,
   BadgeInputs,
+  CodingSnapshot,
   ContentPack,
   LocalBadge,
   LocalSession,
@@ -67,10 +68,24 @@ export async function writeDevice(state: DeviceState): Promise<void> {
 // LE MOTEUR
 // ===========================================================================
 
+/** Le paquet qui reflète une entrée du journal : celui de l'arabe, celui du code, ou le paquet principal. */
+export function receivedAtFor(
+  kind: OutboxEvent["kind"],
+  data: Pick<OfflineData, "arabicReceivedAt" | "codingReceivedAt" | "snapshotReceivedAt">,
+): number {
+  if (kind === "arabicAttempt" || kind === "arabicLessonComplete") return data.arabicReceivedAt;
+  // Une leçon de code fait aussi avancer la mission du jour, portée par le
+  // paquet principal : elle reste au journal tant que les DEUX la reflètent.
+  if (kind === "codingLesson") return Math.min(data.codingReceivedAt, data.snapshotReceivedAt);
+  if (kind === "codingSeen" || kind === "codingPile") return data.codingReceivedAt;
+  return data.snapshotReceivedAt;
+}
+
 type LocalMeta = {
   seq: number;
   snapshotReceivedAt: number;
   arabicReceivedAt: number;
+  codingReceivedAt: number;
   localBadges: LocalBadge[];
   explanations: OfflineData["explanations"];
   rejected: RejectedEntry[];
@@ -81,6 +96,7 @@ const EMPTY_META: LocalMeta = {
   seq: 0,
   snapshotReceivedAt: 0,
   arabicReceivedAt: 0,
+  codingReceivedAt: 0,
   localBadges: [],
   explanations: {},
   rejected: [],
@@ -126,11 +142,12 @@ export class OfflineEngine {
   /** Relit tout ce que l'appareil garde pour cet élève. */
   static async open(profileId: string): Promise<OfflineEngine> {
     const base = `p/${profileId}`;
-    const [snapshot, content, badgeInputs, arabic, meta] = await Promise.all([
+    const [snapshot, content, badgeInputs, arabic, coding, meta] = await Promise.all([
       readJson<Snapshot>(`${base}/pack/snapshot.json`),
       readJson<ContentPack>(`${base}/pack/content.json`),
       readJson<BadgeInputs>(`${base}/pack/badgeInputs.json`),
       readJson<ArabicSnapshot>(`${base}/pack/arabic.json`),
+      readJson<CodingSnapshot>(`${base}/pack/coding.json`),
       readJson<LocalMeta>(`${base}/local.json`),
     ]);
     const sessionFiles = (await listFiles(`${base}/sessions`)).filter((n) => n.endsWith(".json"));
@@ -157,6 +174,8 @@ export class OfflineEngine {
         badgeInputs,
         arabic,
         arabicReceivedAt: m.arabicReceivedAt,
+        coding,
+        codingReceivedAt: m.codingReceivedAt,
         sessions,
         outbox,
         localBadges: m.localBadges,
@@ -207,6 +226,10 @@ export class OfflineEngine {
     return this.data.arabic;
   }
 
+  get coding(): CodingSnapshot | null {
+    return this.data.coding;
+  }
+
   get badgeInputs(): BadgeInputs | null {
     return this.data.badgeInputs;
   }
@@ -236,6 +259,7 @@ export class OfflineEngine {
   private saveMeta(): Promise<void> {
     this.meta.snapshotReceivedAt = this.data.snapshotReceivedAt;
     this.meta.arabicReceivedAt = this.data.arabicReceivedAt;
+    this.meta.codingReceivedAt = this.data.codingReceivedAt;
     this.meta.localBadges = this.data.localBadges;
     this.meta.explanations = this.data.explanations;
     const meta = { ...this.meta };
@@ -291,6 +315,16 @@ export class OfflineEngine {
     this.changed();
   }
 
+  /** « Code avec Pio » : la progression rendue par le serveur, qui reflète les entrées déjà reçues. */
+  setCoding(coding: CodingSnapshot): void {
+    this.data.coding = coding;
+    this.data.codingReceivedAt = Date.now();
+    this.prune();
+    void this.persist(() => writeJson(`${this.base}/pack/coding.json`, coding));
+    void this.saveMeta();
+    this.changed();
+  }
+
   /**
    * Oublie ce que le paquet reflète désormais : les entrées accusées, les
    * séances finies que le serveur montre, les trophées qu'il a attribués.
@@ -302,8 +336,7 @@ export class OfflineEngine {
 
     const keep: OutboxEntry[] = [];
     for (const entry of this.data.outbox) {
-      const arabicKind = entry.event.kind === "arabicAttempt" || entry.event.kind === "arabicLessonComplete";
-      const receivedAt = arabicKind ? this.data.arabicReceivedAt : this.data.snapshotReceivedAt;
+      const receivedAt = receivedAtFor(entry.event.kind, this.data);
       if (reflected(entry.ackedAt, receivedAt)) this.dropEntry(entry);
       else keep.push(entry);
     }

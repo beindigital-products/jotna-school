@@ -97,6 +97,12 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /illustrer un texte de la premiere/, chain: ["Lire le texte", "Choisir le passage", "Dessiner la scène", "Colorier l'image"] },
   { when: /preparer un spectacle de la premiere/, chain: ["Choisir l'histoire", "Distribuer les rôles", "Répéter la pièce", "Jouer devant le public"] },
   { when: /moments d un spectacle du premier/, chain: ["Entrer en scène", "Jouer son rôle", "Saluer le public"] },
+  { when: /motif de tissu/, chain: ["Choisir un motif", "Le dessiner sur un papier", "Le reproduire sur le tissu", "Peindre le motif"] },
+  { when: /tracer un cercle au compas/, chain: ["Écarter le compas", "Piquer la pointe", "Tourner le compas", "Lever le compas"] },
+  { when: /peindre un paysage/, chain: ["Observer le paysage", "Dessiner au crayon", "Peindre le ciel", "Peindre les détails"] },
+  { when: /faire un portrait/, chain: ["Faire asseoir le modèle", "Tracer la forme du visage", "Placer les yeux et la bouche", "Colorier le portrait"] },
+  { when: /fabriquer un costume/, chain: ["Choisir le personnage", "Trouver les tissus", "Coudre le costume", "Essayer le costume"] },
+  { when: /monter un decor/, chain: ["Lire la pièce", "Dessiner le décor", "Peindre les panneaux", "Installer le décor sur scène"] },
 ];
 
 const PAIRS: [string, string][] = [
@@ -114,6 +120,14 @@ const PAIRS: [string, string][] = [
   // Mise en scène
   ["Décor", "Montre le lieu de l'histoire"], ["Costume", "Vêtement du personnage"], ["Metteur en scène", "Dirige les comédiens"], ["Comédien", "Joue un personnage"],
   ["Spectateur", "Regarde le spectacle"], ["Mise en scène", "Organise le spectacle"], ["Interpréter", "Jouer un personnage"],
+  ["Crayon", "Tracer"], ["Gomme", "Effacer"], ["Pinceau", "Peindre"],
+  ["Vert", "Bleu et jaune"], ["Orange", "Rouge et jaune"], ["Violet", "Rouge et bleu"],
+  ["Kora", "On pince les cordes"], ["Djembé", "On frappe la peau"], ["Flûte", "On souffle"],
+  ["Kora", "Calebasse"], ["Balafon", "Lames de bois"], ["Djembé", "Peau de chèvre"],
+  ["Forte", "Chanter fort"], ["Piano", "Chanter doucement"], ["Crescendo", "Chanter de plus en plus fort"],
+  ["Hymne national", "Lever des couleurs"], ["Berceuse", "Endormir un bébé"], ["Chant de lutte", "Encourager les lutteurs"],
+  ["Scène", "Les comédiens jouent"], ["Coulisses", "Les comédiens attendent"], ["Salle", "Le public regarde"],
+  ["Costumier", "Fabrique les costumes"], ["Éclairagiste", "Règle les lumières"], ["Souffleur", "Aide à retrouver le texte"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

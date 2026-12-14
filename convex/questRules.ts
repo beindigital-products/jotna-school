@@ -24,7 +24,9 @@ export type QuestType =
   | "do_exercises"
   | "earn_stars"
   | "validate_palier"
-  | "play_subject";
+  | "play_subject"
+  /** Une leçon de « Code avec Pio » finie, quand l'école a allumé le module. */
+  | "code_lesson";
 
 export type Quest = {
   key: string;
@@ -37,12 +39,14 @@ export type Quest = {
   subjectName?: string;
 };
 
-/** Ce qu'une fin de palier rapporte, tel que `submitPalier` le connaît. */
+/** Ce qu'une fin de palier rapporte, tel que `submitPalier` le connaît, ou une leçon de code finie. */
 export type ActivityEvent = {
   exercises: number;
   stars: number;
   palierValidated: boolean;
   subjectId?: string;
+  /** Leçons de « Code avec Pio » finies (`convex/coding/progress.ts`). */
+  codingLessons?: number;
 };
 
 export type SubjectOption = { id: string; name: string };
@@ -101,6 +105,8 @@ export function labelFor(quest: Pick<Quest, "type" | "target" | "subjectName">):
       return "Réussis un palier";
     case "play_subject":
       return `Fais ${quest.target} exercices en ${quest.subjectName ?? "une matière"}`;
+    case "code_lesson":
+      return "Fais une leçon avec Bitou";
   }
 }
 
@@ -110,11 +116,16 @@ export function labelFor(quest: Pick<Quest, "type" | "target" | "subjectName">):
  *   1. la facile : quelques exercices, toujours ;
  *   2. la moyenne : des étoiles, ou un palier réussi ;
  *   3. la couleur : des exercices dans une matière tirée au sort — ou des
- *      étoiles si aucune matière n'est jouable.
+ *      étoiles si aucune matière n'est jouable. Quand l'école a allumé
+ *      « Code avec Pio », un jour sur deux environ, une leçon avec Bitou.
+ *
+ * Le tirage de la leçon de code vient APRÈS les autres : allumer le module ne
+ * change pas les missions d'un jour, sauf la troisième quand elle tombe sur Bitou.
  */
 export function pickDailyQuests(input: {
   seed: string;
   subjects: readonly SubjectOption[];
+  codingEnabled?: boolean;
 }): Quest[] {
   const random = rng(seedFrom(input.seed));
 
@@ -150,6 +161,11 @@ export function pickDailyQuests(input: {
   }
   flavor.label = labelFor(flavor);
 
+  if (input.codingEnabled && random() < 0.5) {
+    flavor = { key: "q3", type: "code_lesson", target: 1, progress: 0, label: "" };
+    flavor.label = labelFor(flavor);
+  }
+
   return [easy, medium, flavor];
 }
 
@@ -167,6 +183,8 @@ function gainFor(quest: Quest, event: ActivityEvent): number {
       return event.palierValidated ? 1 : 0;
     case "play_subject":
       return quest.subjectId && event.subjectId === quest.subjectId ? event.exercises : 0;
+    case "code_lesson":
+      return event.codingLessons ?? 0;
   }
 }
 

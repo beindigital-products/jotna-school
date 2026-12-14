@@ -33,6 +33,8 @@ import {
   formatDayTime,
 } from "./ui";
 import { ReportList, type ReportRow } from "./report-views";
+import { WeeklySummaryView } from "./weekly-summary";
+import { ChildNotebook } from "./notebook";
 
 /** « 45 min », « 2 h 05 ». */
 export function formatDuration(ms: number): string {
@@ -55,6 +57,10 @@ export function StudentOverview({
   const stats = useQuery(api.students.getStudentStats, args);
   const detail = useQuery(api.students.getStudentDetail, args);
   const reports = useQuery(api.reports.listByStudent, args);
+  // « Code avec Pio » : un résumé, seulement si l'élève a commencé le module.
+  const coding = useQuery(api.coding.progress.studentSummary, args);
+  // La semaine en une phrase, une frise et une idée pour ce soir.
+  const week = useQuery(api.weekly.childWeek, args);
 
   if (studentId && (stats === undefined || detail === undefined)) {
     return <LoadingBlock />;
@@ -113,6 +119,15 @@ export function StudentOverview({
         <StatCard icon={Award} label="Badges" value={stats.badgeCount} />
       </section>
 
+      {week && (
+        <section className="space-y-3">
+          <SectionTitle>Cette semaine</SectionTitle>
+          <Card className="p-4">
+            <WeeklySummaryView week={week} />
+          </Card>
+        </section>
+      )}
+
       <section className="space-y-3">
         <SectionTitle>Progression par matière</SectionTitle>
         {detail.subjectProgress.length === 0 ? (
@@ -152,6 +167,33 @@ export function StudentOverview({
           </div>
         )}
       </section>
+
+      <ChildNotebook studentId={student._id} />
+
+      {coding && (
+        <section className="space-y-3" data-coding-summary>
+          <SectionTitle>Code avec Pio</SectionTitle>
+          <Card className="p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 truncate font-medium text-stone-900">
+                {coding.finished ? "Voyage fini : diplôme de Codeur de Pio" : `Pays ${coding.level} : ${coding.place} (${coding.grade})`}
+              </span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-stone-700">{coding.stars} étoiles</span>
+            </div>
+            {!coding.finished && (
+              <div className="mt-2">
+                <ProgressBar
+                  value={coding.boltsTotal > 0 ? Math.round((coding.bolts / coding.boltsTotal) * 100) : 0}
+                  label={`Boulons gagnés à ${coding.place}`}
+                />
+              </div>
+            )}
+            <p className="mt-2 text-xs text-stone-600">
+              {coding.bolts} boulons sur {coding.boltsTotal} dans ce pays · {coding.lessonsDone} étapes finies en tout
+            </p>
+          </Card>
+        </section>
+      )}
 
       {detail.earnedBadges.length > 0 && (
         <section className="space-y-3">

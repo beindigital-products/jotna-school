@@ -5,7 +5,8 @@
  *
  * Chaque étape reçoit ce qu'elle joue (`lib/english/session.ts`) et appelle
  * `onDone` quand l'enfant a fini. AUCUNE ÉTAPE NE BLOQUE : un mauvais ballon
- * se dégonfle et l'enfant retente ; au micro, l'aide monte d'un cran à chaque
+ * se dégonfle et l'enfant retente (les ballons sont ceux du kit commun,
+ * `game-kit/balloon-pick.tsx`, les mêmes qu'en arabe) ; au micro, l'aide monte d'un cran à chaque
  * essai, et au troisième Pio dit « on le redira plus tard » et laisse passer.
  * On ne dit jamais « faux » (section 7).
  */
@@ -18,6 +19,9 @@ import type { CoachKey } from "@/convex/english/coach";
 import { pioSaysOrder } from "@/convex/english/pioSays";
 import type { BalloonRound, Choice, PioSaysRound } from "@/lib/english/session";
 import { GameButton } from "@/components/student/game/game-button";
+import { ActionButton3D } from "@/components/student/game-kit/action-button-3d";
+import { BalloonPick } from "@/components/student/game-kit/balloon-pick";
+import { Tile3D } from "@/components/student/game-kit/tile-3d";
 import { CoachBubble, coachUtterance } from "./coach";
 import { EnglishMic, type MicOutcome } from "./mic";
 import { WordPicture } from "./word-picture";
@@ -26,7 +30,6 @@ import type { Utterance } from "./use-english-voice";
 type Say = (utterances: Utterance[], options?: { rate?: number }) => Promise<boolean>;
 export type RecordDevice = (activity: "balloon" | "pioSays" | "challenge" | "tap" | "listen" | "review", itemKey: string, correct: boolean) => void;
 
-const BALLOON_COLORS = ["from-rose-300 to-rose-500", "from-sky-300 to-sky-500", "from-lime-300 to-green-500"];
 const BRAVOS: CoachKey[] = ["bravo1", "bravo2", "bravo3", "bravo4"];
 
 export function choiceUtterance(lesson: EnglishLesson, choice: Choice): Utterance {
@@ -63,26 +66,32 @@ export function WordsStep({ lesson, choices, lang, say, onDone }: { lesson: Engl
     <div className="flex flex-col gap-4">
       <CoachBubble coachKey="words" lang={lang} onSay={(u) => void say(u)} />
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
-        {choices.map((choice) => (
-          <motion.button
+        {choices.map((choice, i) => (
+          // La tuile du kit commun : un mot entendu reste soulevé, comme une
+          // carte déjà retournée.
+          <Tile3D
             key={choice.itemKey}
-            type="button"
-            whileTap={{ scale: 0.93 }}
-            onClick={() => {
+            tone={i}
+            align="center"
+            state={heard.has(choice.itemKey) ? "choisie" : "repos"}
+            aria-label={choice.label}
+            onPress={() => {
               setHeard((prev) => new Set(prev).add(choice.itemKey));
               void say([choiceUtterance(lesson, choice)]);
             }}
-            className={`flex flex-col items-center gap-1 rounded-3xl border-[3px] bg-white p-2 shadow-md ${heard.has(choice.itemKey) ? "border-green-400" : "border-amber-200"}`}
+            className="h-full"
           >
-            <WordPicture choice={choice} size={64} />
-            <span className="font-display text-base font-extrabold text-amber-950" lang="en">{choice.label}</span>
-            {choice.word && <span className="text-[11px] leading-tight text-amber-800">{choice.word.fr}</span>}
-          </motion.button>
+            <span className="flex flex-col items-center gap-1">
+              <WordPicture choice={choice} size={64} />
+              <span className="font-display text-base font-extrabold" lang="en">{choice.label}</span>
+              {choice.word && <span className="text-[11px] font-semibold leading-tight opacity-80">{choice.word.fr}</span>}
+            </span>
+          </Tile3D>
         ))}
       </div>
-      <GameButton tone="sky" size="lg" onClick={onDone} icon={<Play className="h-5 w-5" />}>
+      <ActionButton3D tone="sky" onClick={onDone} icon={<Play className="h-5 w-5" />}>
         {lang === "en" ? "Let's play!" : "On joue !"}
-      </GameButton>
+      </ActionButton3D>
     </div>
   );
 }
@@ -98,6 +107,7 @@ export function BalloonsStep({
   say,
   record,
   activity,
+  coach,
   onDone,
 }: {
   lesson: EnglishLesson;
@@ -106,19 +116,15 @@ export function BalloonsStep({
   say: Say;
   record: RecordDevice;
   activity: "balloon" | "challenge" | "listen" | "review";
+  /** Une autre consigne d'ouverture que celle du jeu (le défi du jour, l'entraînement). */
+  coach?: CoachKey;
   onDone: () => void;
 }) {
   const [index, setIndex] = useState(0);
-  const [popped, setPopped] = useState<string | null>(null);
-  const [wrong, setWrong] = useState<string | null>(null);
-  const missed = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
   const round = rounds[index];
   const coachKey: CoachKey =
-    activity === "challenge" ? "challenge" : activity === "listen" ? "listenSpell" : activity === "review" ? "review" : "balloons";
+    coach ??
+    (activity === "challenge" ? "challenge" : activity === "listen" ? "listenSpell" : activity === "review" ? "review" : "balloons");
   // Ce que Pio fait entendre : le mot, ou ses lettres une à une (écoute de l'épellation).
   const prompt = useCallback(
     (target: Choice): Utterance[] =>
@@ -137,29 +143,7 @@ export function BalloonsStep({
   }, [index]);
 
   if (!round) return null;
-  const pick = (choice: Choice) => {
-    if (popped) return;
-    if (choice.itemKey === round.target.itemKey) {
-      setPopped(choice.itemKey);
-      // La note est celle du PREMIER geste ; l'enfant finit toujours par trouver.
-      // La note est celle du PREMIER geste : un raté l'a déjà écrite (`false`).
-      if (!missed.current) record(activity, round.target.itemKey, true);
-      void say([coachUtterance(BRAVOS[index % BRAVOS.length], lang)]);
-      timer.current = setTimeout(() => {
-        if (index + 1 >= rounds.length) return onDone();
-        missed.current = false;
-        setPopped(null);
-        setWrong(null);
-        setIndex(index + 1);
-      }, 1100);
-    } else {
-      if (!missed.current) record(activity, round.target.itemKey, false);
-      missed.current = true;
-      setWrong(choice.itemKey);
-      setTimeout(() => setWrong(null), 500);
-      play();
-    }
-  };
+  const byKey = new Map(round.options.map((choice) => [choice.itemKey, choice]));
 
   return (
     <div className="flex flex-col gap-4">
@@ -172,37 +156,36 @@ export function BalloonsStep({
           {lang === "en" ? "Again" : "Réécouter"}
         </GameButton>
       </div>
-      <div className="grid grid-cols-3 gap-3 pt-2">
-        {round.options.map((choice, i) => {
-          const isPopped = popped === choice.itemKey;
+      {/* Le jeu des ballons du kit commun, le même qu'en arabe : seul le
+          contenu du ballon (l'image et le mot) et la voix changent. */}
+      <BalloonPick
+        key={index}
+        size="lg"
+        round={index}
+        options={round.options.map((choice) => choice.itemKey)}
+        target={round.target.itemKey}
+        ariaLabel={(key) => byKey.get(key)?.label ?? key}
+        renderLabel={(key) => {
+          const choice = byKey.get(key);
+          if (!choice) return null;
           return (
-            <motion.button
-              key={`${index}-${choice.itemKey}`}
-              type="button"
-              onClick={() => pick(choice)}
-              aria-label={choice.label}
-              initial={{ y: 40, opacity: 0 }}
-              animate={
-                isPopped
-                  ? { scale: [1, 1.25, 0], opacity: [1, 1, 0] }
-                  : wrong === choice.itemKey
-                    ? { x: [0, -8, 8, -4, 0] }
-                    : { y: [0, -8, 0], opacity: 1 }
-              }
-              transition={isPopped ? { duration: 0.5 } : wrong === choice.itemKey ? { duration: 0.4 } : { duration: 2.6 + i * 0.3, repeat: Infinity, ease: "easeInOut" }}
-              className={`relative flex aspect-[4/5] flex-col items-center justify-center gap-1 rounded-[45%] bg-gradient-to-b ${BALLOON_COLORS[i % 3]} p-2 shadow-lg ring-4 ring-white`}
-            >
+            <span className="flex flex-col items-center gap-1">
               <span className="flex items-center justify-center rounded-full bg-white/90 p-1">
-                <WordPicture choice={choice} size={56} />
+                <WordPicture choice={choice} size={52} />
               </span>
-              <span className="font-display text-sm font-extrabold text-white [text-shadow:0_1px_2px_rgb(0_0_0_/_0.4)]" lang="en">
+              <span className="font-display text-sm font-extrabold leading-tight" lang="en">
                 {choice.label}
               </span>
-              <span aria-hidden className="absolute -bottom-5 h-6 w-0.5 bg-white/80" />
-            </motion.button>
+            </span>
           );
-        })}
-      </div>
+        }}
+        // La note est celle du PREMIER geste ; l'enfant finit toujours par trouver.
+        onFirstAnswer={(correct) => record(activity, round.target.itemKey, correct)}
+        onCheer={(n) => void say([coachUtterance(BRAVOS[n % BRAVOS.length], lang)])}
+        // Un ballon faux : Pio redit le mot (ou l'épelle encore).
+        onMiss={play}
+        onSolved={() => (index + 1 >= rounds.length ? onDone() : setIndex(index + 1))}
+      />
     </div>
   );
 }
@@ -305,18 +288,20 @@ export function PioSaysStep({
           <Volume2 className="h-5 w-5" /> {order(round).text}
         </button>
         <div className="grid grid-cols-3 gap-3">
-          {round.options.map((choice) => (
-            <motion.button
+          {round.options.map((choice, i) => (
+            <Tile3D
               key={choice.itemKey}
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              onClick={() => touch(choice)}
-              className="flex flex-col items-center gap-1 rounded-3xl bg-white p-2 shadow-md ring-2 ring-white"
+              tone={i}
+              align="center"
+              onPress={() => touch(choice)}
               aria-label={choice.label}
+              className="h-full"
             >
-              <WordPicture choice={choice} size={60} />
-              <span className="font-display text-sm font-bold text-sky-900" lang="en">{choice.label}</span>
-            </motion.button>
+              <span className="flex flex-col items-center gap-1">
+                <WordPicture choice={choice} size={60} />
+                <span className="font-display text-sm font-bold" lang="en">{choice.label}</span>
+              </span>
+            </Tile3D>
           ))}
         </div>
         <AnimatePresence>
@@ -333,9 +318,9 @@ export function PioSaysStep({
           )}
         </AnimatePresence>
       </div>
-      <GameButton tone="white" size="lg" onClick={freeze} icon={<Hand className="h-5 w-5" />}>
+      <ActionButton3D tone="white" onClick={freeze} icon={<Hand className="h-5 w-5" />}>
         Je ne bouge pas !
-      </GameButton>
+      </ActionButton3D>
     </div>
   );
 }
@@ -441,6 +426,7 @@ export function SpeakTask({
         setVerdict({ kind: "practice", url: outcome.url });
         return;
       }
+      if (outcome.kind === "talk") return; // la conversation a son propre écran
       const r = outcome.result;
       const attempt = tries + 1;
       setTries(attempt);
@@ -626,9 +612,9 @@ export function SpeakTask({
       </AnimatePresence>
 
       {passable ? (
-        <GameButton tone="green" size="lg" onClick={onDone} icon={<Play className="h-5 w-5" />}>
+        <ActionButton3D tone="green" onClick={onDone} icon={<Play className="h-5 w-5" />}>
           {lang === "en" ? "Next" : "Continuer"}
-        </GameButton>
+        </ActionButton3D>
       ) : (
         <button type="button" onClick={onDone} className="mx-auto text-sm font-semibold text-amber-800 underline underline-offset-4">
           Je n&apos;ai pas de micro : continuer sans parler
@@ -733,26 +719,27 @@ export function TapSpellStep({
       {!done && (
         <div className="grid grid-cols-5 gap-2 sm:gap-3">
           {tiles.map((letter, i) => (
-            <motion.button
+            // La tuile du kit : une lettre fausse prend le ton orange et dit
+            // non de la tête (`gk-shake-soft`), comme dans les autres matières.
+            <Tile3D
               key={i}
-              type="button"
+              tone={i}
+              align="center"
               disabled={used.has(i)}
-              onClick={() => tap(letter, i)}
-              whileTap={{ scale: 0.9 }}
-              animate={shake === i ? { x: [0, -8, 8, -4, 0] } : used.has(i) ? { scale: 0.85, opacity: 0.25 } : { scale: 1, opacity: 1 }}
+              state={shake === i ? "fausse" : "repos"}
+              onPress={() => tap(letter, i)}
               aria-label={`Lettre ${letter}`}
-              className="btn-chunky flex aspect-square min-h-12 items-center justify-center rounded-2xl border-[3px] border-white bg-gradient-to-b from-sky-300 to-sky-500 font-display text-2xl font-black text-white shadow-md sm:text-3xl"
-              style={{ "--btn-depth": "#075985" } as React.CSSProperties}
+              className={used.has(i) ? "opacity-25" : ""}
             >
-              {letter}
-            </motion.button>
+              <span className="font-display text-2xl font-black sm:text-3xl">{letter}</span>
+            </Tile3D>
           ))}
         </div>
       )}
       {done && (
-        <GameButton tone="green" size="lg" onClick={onDone} icon={<Play className="h-5 w-5" />}>
+        <ActionButton3D tone="green" onClick={onDone} icon={<Play className="h-5 w-5" />}>
           {lang === "en" ? "Next" : "Continuer"}
-        </GameButton>
+        </ActionButton3D>
       )}
     </div>
   );

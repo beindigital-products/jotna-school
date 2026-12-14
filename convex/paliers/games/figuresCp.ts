@@ -54,12 +54,24 @@ const PROCEDURES: readonly { prompt: string; steps: readonly string[] }[] = [
     steps: ["Je pose la règle sur la feuille.", "Je tiens bien la règle.", "Je trace le trait le long de la règle."],
   },
   {
+    prompt: "Mets dans le bon ordre les étapes pour colorier une figure.",
+    steps: ["Je choisis une couleur.", "Je colorie le bord de la figure.", "Je remplis l'intérieur sans dépasser."],
+  },
+  {
     prompt: "Mets dans le bon ordre les étapes pour reproduire une figure.",
     steps: ["Je regarde bien la figure.", "Je trace les traits avec la règle.", "Je compare avec la figure."],
   },
   {
+    prompt: "Mets dans le bon ordre les étapes pour tracer un carré sur le quadrillage.",
+    steps: ["Je compte les carreaux d'un côté.", "Je trace un côté.", "Je trace les trois autres côtés.", "Je vérifie que les côtés sont égaux."],
+  },
+  {
     prompt: "Mets dans le bon ordre les étapes pour découper une figure.",
     steps: ["Je dessine la figure sur la feuille.", "Je découpe en suivant le trait.", "Je colle la figure sur le cahier."],
+  },
+  {
+    prompt: "Mets dans le bon ordre les étapes pour plier une feuille en deux.",
+    steps: ["Je pose la feuille sur la table.", "Je rabats un bord sur l'autre.", "J'appuie sur le pli."],
   },
 ];
 

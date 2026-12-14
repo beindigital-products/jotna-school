@@ -13,6 +13,8 @@ import {
 } from "./badgeRules";
 import { isFinished } from "./progressionRules";
 import { badgeSnapshotInput } from "./badgeSnapshotRules";
+import { storedProgress } from "./coding/rules";
+import { codingCounts } from "../lib/coding/progress";
 import { assertTargetedDeployment } from "./testSeedsSchool";
 import { rewardBadge } from "./economy";
 import {
@@ -449,6 +451,13 @@ export async function buildStudentSnapshot(
     if (day.quests.length > 0 && done === day.quests.length) perfectQuestDays += 1;
   }
 
+  // « Code avec Pio » : les étapes finies et les Gardiens battus, gardés par le serveur.
+  const coding = await ctx.db
+    .query("codingProgress")
+    .withIndex("by_student", (q) => q.eq("studentId", studentId))
+    .unique();
+  const codingCountsNow = coding ? codingCounts(storedProgress(coding.progress)) : undefined;
+
   const prefs = readStudentPreferences(profile);
   // Le calcul est pur (`badgeSnapshotRules.ts`) : l'application qui joue sans
   // réseau juge les trophées avec les mêmes règles.
@@ -485,6 +494,7 @@ export async function buildStudentSnapshot(
       streakLongest: prefs.streak?.longest ?? 0,
       questsCompletedTotal,
       perfectQuestDays,
+      ...codingCountsNow,
     }),
   );
 }
@@ -584,6 +594,51 @@ const CATALOG_PARAMS: Record<string, Record<string, unknown>> = {
   secret_marathoner: { windowMs: 3_600_000, count: 30 },
   gaming_early_bird: { hour: 8, min: 1 },
 };
+
+/**
+ * LES TROPHÉES DE « CODE AVEC PIO ». Le catalogue vit en base (l'admin le
+ * gère) : cette mutation y pose les deux trophées du module s'ils manquent,
+ * reconnus par leur clé de catalogue. Rejouable sans rien doubler.
+ *
+ *     npx convex run badges:ensureCodingBadges '{"confirmDeployment":"<nom>"}'
+ */
+const CODING_BADGES = [
+  {
+    catalogKey: "coding_first_lesson",
+    name: "Apprenti codeur",
+    description: "Tu as fini ta première leçon avec Bitou.",
+    icon: "Puzzle",
+    condition: "coding_lessons_total",
+    conditionParams: { count: 1 },
+    rarity: "common" as const,
+    category: "exploration",
+  },
+  {
+    catalogKey: "coding_all_guardians",
+    name: "Codeur de Pio",
+    description: "Tu as battu les six Gardiens et réparé Bitou.",
+    icon: "Rocket",
+    condition: "coding_guardians_beaten",
+    conditionParams: { count: 6 },
+    rarity: "epic" as const,
+    category: "exploration",
+  },
+];
+
+export const ensureCodingBadges = internalMutation({
+  args: { confirmDeployment: v.string() },
+  handler: async (ctx, args) => {
+    assertTargetedDeployment(args.confirmDeployment);
+    const existing = await ctx.db.query("badges").take(1000);
+    const created: string[] = [];
+    for (const badge of CODING_BADGES) {
+      if (existing.some((row) => row.catalogKey === badge.catalogKey)) continue;
+      await ctx.db.insert("badges", { ...badge, conditionType: badge.condition });
+      created.push(badge.name);
+    }
+    return { created };
+  },
+});
 
 export const normalizeCatalog = internalMutation({
   args: { confirmDeployment: v.string(), dryRun: v.optional(v.boolean()) },

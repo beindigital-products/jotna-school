@@ -87,7 +87,7 @@ const UNKNOWN_NAME = "Élève";
  * s'arrêter à la première rendrait le placement incohérent avec la liste que
  * `listForTeacher` construit.
  */
-async function callerMayPlace(
+export async function callerMayPlace(
   ctx: QueryCtx | MutationCtx,
   studentId: Id<"profiles">,
   schoolId: Id<"schools">,

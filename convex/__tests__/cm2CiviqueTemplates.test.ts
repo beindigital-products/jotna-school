@@ -110,6 +110,14 @@ const CHAINS: { when: RegExp; chain: string[] }[] = [
   { when: /ensembles du plus grand au plus petit/, chain: ["Monde", "Afrique", "Afrique de l'Ouest", "Sénégal"] },
   { when: /echelons du plus petit au plus grand/, chain: ["Quartier", "Ville", "Pays", "Monde"] },
   { when: /echelons du plus grand au plus petit/, chain: ["Monde", "Pays", "Ville", "Quartier"] },
+  { when: /couleurs du drapeau/, chain: ["Vert", "Jaune", "Rouge"] },
+  { when: /jours de fete/, chain: ["1er janvier", "4 avril", "1er mai"] },
+  { when: /etapes pour voter/, chain: ["Présenter sa carte d'électeur", "Prendre les bulletins", "Passer dans l'isoloir", "Glisser l'enveloppe dans l'urne"] },
+  { when: /etapes d une loi/, chain: ["Un projet de loi est écrit", "Les députés le discutent", "Les députés le votent", "Le Président promulgue la loi"] },
+  { when: /pays du nord au sud/, chain: ["Mauritanie", "Sénégal", "Guinée"] },
+  { when: /fleuves du nord au sud/, chain: ["Fleuve Sénégal", "Fleuve Gambie", "Fleuve Casamance"] },
+  { when: /continents du plus petit/, chain: ["Océanie", "Europe", "Afrique", "Asie"] },
+  { when: /oceans du plus petit/, chain: ["Océan Indien", "Océan Atlantique", "Océan Pacifique"] },
 ];
 
 const PAIRS: [string, string][] = [
@@ -130,6 +138,16 @@ const PAIRS: [string, string][] = [
   ["UNICEF", "Enfants"], ["OMS", "Santé"], ["FAO", "Alimentation"], ["HCR", "Réfugiés"],
   ["OIT", "Travail"], ["OMC", "Commerce"], ["FNUAP", "Population"], ["UNESCO", "Éducation et culture"],
   ["CIO", "Jeux olympiques"], ["FIFA", "Football mondial"], ["CICR", "Croix-Rouge"],
+  ["Président de la République", "Chef de l'État"], ["Assemblée nationale", "Vote les lois"], ["Gouvernement", "Applique les lois"],
+  ["Fête de l'indépendance", "4 avril"], ["Fête du travail", "1er mai"], ["Nouvel an", "1er janvier"],
+  ["Électeur", "Voter"], ["Élève", "Respecter l'école"], ["Conducteur", "Respecter le code de la route"],
+  ["Union africaine", "Addis-Abeba"], ["BCEAO", "Dakar"], ["CEDEAO", "Abuja"],
+  ["UA", "Union africaine"], ["BAD", "Banque africaine de développement"], ["CAF", "Confédération africaine de football"],
+  ["CAF", "Sport"], ["BCEAO", "Monnaie"], ["OMVS", "Eau du fleuve"],
+  ["Présidentielle", "Président de la République"], ["Législatives", "Députés"], ["Municipales", "Conseillers municipaux"],
+  ["Pouvoir exécutif", "Gouvernement"], ["Pouvoir législatif", "Assemblée nationale"], ["Pouvoir judiciaire", "Cours et tribunaux"],
+  ["ONU", "New York"], ["UNESCO", "Paris"], ["FAO", "Rome"],
+  ["Afrique", "Sénégal"], ["Europe", "France"], ["Asie", "Chine"],
 ];
 
 const MEMBERS: Record<string, string[]> = {

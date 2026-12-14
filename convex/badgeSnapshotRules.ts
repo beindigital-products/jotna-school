@@ -41,6 +41,9 @@ export type BadgeSnapshotRaw = {
   streakLongest: number;
   questsCompletedTotal: number;
   perfectQuestDays: number;
+  /** « Code avec Pio » (`codingCounts`, `lib/coding/progress.ts`) ; absent sans le module. */
+  codingLessonsDone?: number;
+  codingGuardiansBeaten?: number;
 };
 
 export function badgeSnapshotInput(raw: BadgeSnapshotRaw): SnapshotInput {
@@ -88,6 +91,8 @@ export function badgeSnapshotInput(raw: BadgeSnapshotRaw): SnapshotInput {
     streakLongest: raw.streakLongest,
     questsCompletedTotal: raw.questsCompletedTotal,
     perfectQuestDays: raw.perfectQuestDays,
+    codingLessonsDone: raw.codingLessonsDone ?? 0,
+    codingGuardiansBeaten: raw.codingGuardiansBeaten ?? 0,
     // Le Sénégal vit à l'heure UTC : les trophées du matin et du soir aussi.
     utcOffsetHours: 0,
   };

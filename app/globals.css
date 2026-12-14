@@ -179,7 +179,7 @@
   80% { transform: translateX(4px); }
 }
 
-/* LE BALLON QUI ÉCLATE (`components/arabic/balloon-fx.tsx`). Des animations CSS
+/* LE BALLON QUI ÉCLATE (`components/student/game-kit/balloon-fx.tsx`). Des animations CSS
    et non framer-motion : elles tournent sur le compositeur, si bien que
    l'éclatement reste fluide pendant que le fil JavaScript lance le son et la
    voix. Chaque éclat porte sa trajectoire en
@@ -421,6 +421,29 @@
 @keyframes gk-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-4px); }
+}
+/* Bitou qui danse (module « Code avec Pio ») : il sautille en se balançant. */
+@keyframes gk-dance {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-12%) rotate(-9deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-12%) rotate(9deg); }
+}
+/* Les réactions des personnages (module « Code avec Pio », les événements). */
+@keyframes gk-react-jump {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.08, 0.9); }
+  45% { transform: translateY(-38%) scale(0.95, 1.06); }
+  75% { transform: translateY(0) scale(1.06, 0.94); }
+}
+@keyframes gk-react-dive {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  45% { transform: translateY(34%) rotate(12deg); opacity: 0.25; }
+  70% { transform: translateY(10%) rotate(-6deg); opacity: 0.8; }
+}
+@keyframes gk-react-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 /* La voix qui joue, sur le bouton « Écouter » : des barres qui battent depuis
    leur pied. Un `scaleY`, rien d'autre. */
