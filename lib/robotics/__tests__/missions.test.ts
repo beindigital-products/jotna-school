@@ -52,12 +52,11 @@ describe("missions robotiques", () => {
       if (mission.kind === "direct" || mission.kind === "program" || mission.kind === "debug") {
         it("a un par qui est le minimum, dans chaque monde", () => {
           for (const round of roundsOf(mission)) {
-            if (mission.kind === "program" && round.start) continue;
-            const limit = Math.max(round.maxBlocks ?? mission.maxBlocks, round.par);
-            const found = solve(round.world, mission.solutionParts, mission.palette, limit);
+            // Chercher jusqu'au « par » suffit : un programme plus court le casserait.
+            const found = solve(round.world, mission.solutionParts, mission.palette, round.par, true);
             expect(found.optimum, `${mission.id}`).toBe(round.par);
           }
-        });
+        }, 120_000);
       }
 
       for (const need of mission.needs ?? []) {
@@ -65,21 +64,21 @@ describe("missions robotiques", () => {
           const isPart = !(need in CARDS);
           let needed = false;
           for (const round of roundsOf(mission)) {
-            const limit = Math.max(round.maxBlocks ?? mission.maxBlocks, round.par);
+            const limit = round.par;
             if (isPart) {
               const without = mission.solutionParts.filter((p) => p !== need);
               if (run(round.world, without, round.solution).outcome !== "success") needed = true;
             } else if (mission.kind === "program" || mission.kind === "direct") {
               // Sans la carte, aucun programme au plus court : elle est la notion du monde.
               const palette = mission.palette.filter((c) => c !== need);
-              const best = solve(round.world, mission.solutionParts, palette, limit).optimum;
+              const best = solve(round.world, mission.solutionParts, palette, limit, true).optimum;
               if (best === null || best > round.par) needed = true;
             } else if (flatten(round.solution).includes(need as never)) {
               needed = true;
             }
           }
           expect(needed).toBe(true);
-        });
+        }, 120_000);
       }
 
       if (mission.start) {

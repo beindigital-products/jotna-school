@@ -45,7 +45,9 @@ function stateKey(world: World, result: RunResult): string {
   return [cellKey(at), heading, last?.carrying ?? "-", last?.lightOn ? "L" : "-", taken.join("|"), starred ? "*" : "-"].join(";");
 }
 
-const DEAD = new Set(["bump", "no-part", "sleep", "too-long"]);
+const DEAD = new Set(["bump", "no-part", "sleep", "too-long", "miss"]);
+/** Ce qu'aucune carte ajoutée ensuite ne peut défaire. */
+const DEAD_FOR_GOOD = new Set(["bump", "no-part", "sleep", "miss"]);
 
 function solveFlat(world: World, parts: readonly Part[], palette: readonly CardId[], maxBlocks: number): Solution {
   let frontier = new Map<string, { cards: CardId[]; ways: number }>();
@@ -85,7 +87,7 @@ function solveFlat(world: World, parts: readonly Part[], palette: readonly CardI
   return { optimum, example, count, withGold };
 }
 
-function solveTree(world: World, parts: readonly Part[], palette: readonly CardId[], maxBlocks: number): Solution {
+function solveTree(world: World, parts: readonly Part[], palette: readonly CardId[], maxBlocks: number, first = false): Solution {
   let optimum: number | null = null;
   let example: CardId[] | null = null;
   let count = 0;
@@ -96,6 +98,7 @@ function solveTree(world: World, parts: readonly Part[], palette: readonly CardI
   for (let size = 1; size <= maxBlocks; size++) {
     const program: CardId[] = [];
     const walk = (placed: number, open: number) => {
+      if (first && optimum !== null) return;
       if (placed === size && open >= 0) {
         // Les blocs encore ouverts se ferment tout seuls à la fin.
         const result = run(world, parts, parse(program));
@@ -111,7 +114,12 @@ function solveTree(world: World, parts: readonly Part[], palette: readonly CardI
       if (placed < size) {
         for (const id of cards) {
           program.push(id);
-          walk(placed + 1, open + (isOpener(id) ? 1 : 0));
+          // Un choc, une pièce qui manque ou un robot endormi dans le début du programme
+          // reste vrai quoi qu'on ajoute après, tant qu'aucun bloc n'est ouvert (une carte ajoutée
+          // dans une boucle change ses tours suivants) : on n'explore pas plus loin.
+          const nowOpen = open + (isOpener(id) ? 1 : 0);
+          const dead = nowOpen === 0 && DEAD_FOR_GOOD.has(run(world, parts, parse(program)).outcome);
+          if (!dead) walk(placed + 1, nowOpen);
           program.pop();
         }
       }
@@ -123,12 +131,17 @@ function solveTree(world: World, parts: readonly Part[], palette: readonly CardI
       }
     };
     walk(0, 0);
+    if (first && optimum !== null) break;
     if (optimum !== null && withGold !== null) break;
     if (optimum !== null && size >= optimum + 3) break;
   }
   return { optimum, example, count, withGold };
 }
 
-export function solve(world: World, parts: readonly Part[], palette: readonly CardId[], maxBlocks: number): Solution {
-  return palette.some(isOpener) ? solveTree(world, parts, palette, maxBlocks) : solveFlat(world, parts, palette.filter((id) => id !== "end"), maxBlocks);
+/**
+ * `first` : s'arrêter au premier programme le plus court (les tests n'ont besoin que de sa
+ * longueur ; `count` et `withGold` sont alors incomplets).
+ */
+export function solve(world: World, parts: readonly Part[], palette: readonly CardId[], maxBlocks: number, first = false): Solution {
+  return palette.some(isOpener) ? solveTree(world, parts, palette, maxBlocks, first) : solveFlat(world, parts, palette.filter((id) => id !== "end"), maxBlocks);
 }

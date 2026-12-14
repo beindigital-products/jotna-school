@@ -21,6 +21,7 @@
 
 import type { Block, Part, World } from "./engine";
 import type { CardId } from "./cards";
+import { CP_MISSIONS } from "./missions-cp";
 
 export type ChantierId = "ci" | "cp" | "ce1" | "ce2" | "cm1" | "cm2";
 
@@ -144,6 +145,7 @@ const GAME = (rows: readonly string[], goals: World["goals"], heading?: World["h
 const REACH: World["goals"] = [{ kind: "reach" }];
 
 export const MISSIONS: readonly Mission[] = [
+  ...CP_MISSIONS,
   // ── CI · étape 1 · Le rover se réveille ──────────────────────────────────
   {
     id: "ci-1-1",
@@ -621,9 +623,9 @@ export const MISSIONS: readonly Mission[] = [
     solutionParts: ROVER,
     axes: ["A", "B"],
     activity: [
-      "Dessinez 9 cases par terre (3 sur 3), avec une craie ou des feuilles.",
-      "Posez un objet (une mangue, un caillou) sur une case.",
-      "L'ami pose des cartes-flèches ou les dit : « en haut », « à droite »…",
+      "Dessinez neuf cases par terre, avec une craie ou des feuilles.",
+      "Posez un objet sur une case.",
+      "L'ami pose des cartes-flèches ou les dit à voix haute.",
       "Toi, le robot, tu fais un pas par flèche, sans réfléchir !",
       "Arrivé sur l'objet ? Changez de rôle.",
     ],
@@ -685,32 +687,6 @@ export const MISSIONS: readonly Mission[] = [
   },
 
   // ── Avant-goûts : la première mission des niveaux suivants ──────────────
-  {
-    id: "cp-1-1",
-    chantier: "cp",
-    etape: 1,
-    number: 1,
-    title: "Avance et pivote",
-    kind: "program",
-    consigne: "Ce chariot a un avant. Il sait avancer, ou pivoter d'un quart de tour. Emmène-le jusqu'au drapeau.",
-    bravo: "Tu as guidé le chariot en le faisant pivoter. Bien roulé !",
-    world: GAME(["R.S", "S.G"], REACH, "down"),
-    more: [{ world: GAME(["R..", "..S", "..G"], REACH, "down"), solution: [F, F, TL, F, F], par: 5 }],
-    theme: "marche",
-    robot: { model: "chariot", fixed: ROVER },
-    palette: ["forward", "turn-left", "turn-right"],
-    maxBlocks: 8,
-    par: 6,
-    solution: [TL, F, TR, F, TL, F],
-    solutionParts: ROVER,
-    needs: ["turn-left"],
-    beebot: true,
-    axes: ["B"],
-    enVrai: {
-      robot: "Le Bee-Bot pivote lui aussi sur place avec ← et →. Posez-le sur le départ, face au bas du quadrillage.",
-      sansRobot: "L'enfant-robot ne fait que « avance » et « pivote ». Qui le guide jusqu'à la porte ?",
-    },
-  },
   {
     id: "ce1-1-1",
     chantier: "ce1",
@@ -779,5 +755,12 @@ export function missionById(id: string): Mission | undefined {
 
 /** Les missions du chantier CI, dans l'ordre du chemin. */
 export const CI_PATH = MISSIONS.filter((m) => m.chantier === "ci");
-/** Les avant-goûts, débloqués quand le chantier CI est fini. */
-export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci");
+export const CP_PATH = MISSIONS.filter((m) => m.chantier === "cp");
+
+/** Les missions d'un chantier, dans l'ordre du chemin. */
+export function pathOfChantier(chantier: ChantierId): readonly Mission[] {
+  return MISSIONS.filter((m) => m.chantier === chantier).sort((a, b) => a.etape - b.etape || a.number - b.number);
+}
+
+/** Les avant-goûts : la première mission des niveaux pas encore construits. */
+export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp");

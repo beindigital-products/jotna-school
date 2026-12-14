@@ -86,6 +86,12 @@ export interface World {
   /** Où le robot regarde au départ (défaut : à droite). */
   heading?: Dir;
   goals: readonly Goal[];
+  /**
+   * Mains précises : une pince qui se ferme sur rien, ou qui pose hors du panier,
+   * arrête le programme (verdict « miss »). Pour les missions où « prends » et
+   * « pose » partout dans une boucle contourneraient la notion.
+   */
+  strictHands?: boolean;
 }
 
 export interface Cell {
@@ -126,7 +132,7 @@ export interface Step {
   target?: Cell;
 }
 
-export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long";
+export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss";
 
 export interface RunResult {
   steps: readonly Step[];
@@ -349,6 +355,7 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
             push(index, "pick", { target: at });
           } else {
             push(index, "pick-miss");
+            if (world.strictHands) throw new Stop("miss");
           }
           break;
         }
@@ -364,6 +371,7 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
             push(index, "drop", { target: at });
           } else {
             push(index, "drop-miss");
+            if (world.strictHands) throw new Stop("miss");
           }
           break;
         }

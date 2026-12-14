@@ -140,9 +140,11 @@ export function CardGlyph({ id, className = "size-8" }: { id: CardId; className?
     case "repeat-3":
     case "repeat-4":
       return (
-        <span className={`${className} inline-flex items-center justify-center font-display text-2xl font-extrabold`}>
-          ×{id.slice(-1)}
-        </span>
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <text x="32" y="47" textAnchor="middle" fontSize="44" fontWeight="800" fill="currentColor" fontFamily="inherit">
+            ×{id.slice(-1)}
+          </text>
+        </svg>
       );
     case "until-obstacle":
     case "if-obstacle":

@@ -147,16 +147,25 @@ Flèches absolues : « en haut » va vers le haut de l'écran, sans que le rover
 | 2. Porter et déposer | La pince (programme) · Au panier (prendre puis déposer) · La mangue cachée (programme) · Le seau d'eau (programme) · Quelle pièce ? (monter) · Le moins de cartes (raccourcir) · **Défi : le marché du samedi** | A B D |
 | 3. Le jardin grandit | La graine du jardin (planter) · Arroser · La lampe du soir (allumer) · Le rover ne voit pas (prédire, trois mondes) · Joue au robot (sans écran, jamais bloquant) · Le rover danse (atelier) · **Défi : le jardin de Mame** | B E G |
 
-### CP · « Le porteur du marché de Sandaga » (les trois premières missions jouables sont des avant-goûts)
+### CP · « Le porteur du marché de Sandaga » (construit le 14 décembre 2026)
 
 Robot : un chariot à six roues qui porte des paniers. Il a un avant : « avance » ;
-« pivote à gauche » ; « pivote à droite ».
+« tourne à gauche » ; « tourne à droite » (il pivote sur place, comme un Bee-Bot).
+Missions : `lib/robotics/missions-cp.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Les courses de Sandaga | Avance et pivote (programme, **construite**) · Décoder le programme d'un ami (prédire) · La carte « répète » (programme) · Répéter un pas de deux (programme) · Deux erreurs à trouver (réparer) · Le plus court (raccourcir) · **Défi** | B |
-| 2. Le robot s'arrête tout seul | Le capteur d'obstacle, déjà monté (programme) · S'arrêter devant l'âne (programme) · Que voit le robot ? (prédire) · La manivelle et l'essieu (monter) · Allumer la lampe : pile, fil, ampoule (monter) · Quand la pile se vide (prédire) · **Défi** | C D E |
-| 3. Le bon robot pour le bon travail | Pince ou panier ? (monter) · Robot ou personne ? (sans écran) · Réparer une roue (réparer) · Deux paniers au marché (programme) · Un robot pour ma famille (atelier : dessin légendé) · Le marché du samedi (programme) · **Défi** | D F G |
+| 1. Les courses de Sandaga | Avance et pivote (programme) · Le programme d'un ami (prédire, trois mondes) · La carte répète (programme) · Répéter un pas de deux (programme, escaliers) · L'erreur cachée (réparer) · Le plus court (raccourcir) · **Défi : la tournée de Sandaga** | A B |
+| 2. Le robot s'arrête tout seul | L'œil du chariot (monter le capteur) · Jusqu'à l'obstacle (programme, trois distances) · Le bout du couloir (programme) · Que voit le chariot ? (prédire) · La lampe du soir (monter : pile et lampe) · Le marché de nuit (programme) · **Défi : le couloir de nuit** | A B C E |
+| 3. Le bon robot pour le bon travail | Pince ou lampe ? (monter) · Robot ou personne ? (sans écran, jamais bloquant) · Réparer une roue (réparer) · Deux courses d'un coup (programme) · Un robot pour ma famille (atelier) · La grande tournée (programme, « mains précises ») · **Défi : le marché au complet** | B D F G |
+
+Ce que la construction a appris (et que les tests gardent) : le solveur a trouvé
+des programmes plus courts que prévu, par exemple deux boucles « jusqu'à
+l'obstacle » imbriquées qui longent tout un couloir en L, ou une boucle
+« avance, prends, pose » qui marche sur n'importe quelle longueur. Les mondes ont
+été changés pour que la notion visée reste nécessaire ; pour la dernière, le
+monde a des « mains précises » : une pince qui se ferme sur rien arrête le
+programme (`strictHands`, verdict « miss »).
 
 ### CE1 · « La pirogue-robot de Joal »
 
@@ -243,7 +252,7 @@ pas la classe, qui ouvre les missions.
 - **Serveur** : table `roboticsPlacement` (une ligne par enfant, qui le suit
   d'une école à l'autre), `convex/robotics/placement.ts`. Les étoiles sont dans
   `roboticsProgress` (`convex/robotics/progress.ts`). Un niveau dont les missions
-  ne sont pas construites est décrit mais pas choisissable : seul le niveau 1 l'est aujourd'hui.
+  ne sont pas construites est décrit mais pas choisissable : les niveaux 1 et 2 le sont aujourd'hui.
 - Aperçu sans compte : `/dev/robotique-niveaux`.
 
 ## 5. Pourquoi l'enfant veut revenir (sans piège)
@@ -364,9 +373,10 @@ Construit le 13 décembre 2026 :
 - un solveur qui sert aux tests (`lib/robotics/solver.ts`) : le « par » est le
   minimum, chaque notion enseignée est nécessaire, une carte fausse se corrige
   en une carte ;
-- le chantier CI complet (21 missions, trois mondes pour les missions-clés), plus
-  trois missions d'avant-goût qui sont les premières des niveaux 2 à 4
-  (CP avance et pivote, CE1 sa gauche et ma gauche, CE2 jusqu'à la dalle verte) ;
+- le chantier CI complet (21 missions, trois mondes pour les missions-clés) et
+  le chantier CP complet (21 missions, le 14 décembre 2026), plus deux missions
+  d'avant-goût qui sont les premières des niveaux 3 et 4 (CE1 sa gauche et ma
+  gauche, CE2 jusqu'à la dalle verte) ;
 - l'écran 3D (et 2D sans WebGL) : le monde, le robot construit de ses pièces,
   l'établi, les cartes qui passent à la ligne, les trois caméras, le pas à pas,
   l'aide graduée, les étoiles, la carte « En vrai » avec les touches du Bee-Bot ;
@@ -380,7 +390,7 @@ Construit le 13 décembre 2026 :
 
 À faire, dans l'ordre proposé :
 
-1. Les missions des niveaux 2 à 6 (105 missions, tableaux du §4), avec les
+1. Les missions des niveaux 3 à 6 (84 missions, tableaux du §4), avec les
    capacités du moteur listées dans `docs/module-robotique-moteur.md`.
 2. Allumer le module par école, puis le lier depuis l'accueil.
 3. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est

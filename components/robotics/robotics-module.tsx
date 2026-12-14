@@ -34,12 +34,12 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CARDS, countCards, depths, flatten, openBlocks, parse, type CardId } from "@/lib/robotics/cards";
 import { pathOf, run, type Cell, type Part, type RunResult } from "@/lib/robotics/engine";
-import { CHANTIERS, CI_PATH, PREVIEWS, roundsOf, type Mission, type Slot } from "@/lib/robotics/missions";
+import { CHANTIERS, PREVIEWS, pathOfChantier, roundsOf, type Mission, type Slot } from "@/lib/robotics/missions";
 import { beebotKeys } from "@/lib/robotics/beebot";
 import { stateAt } from "@/lib/robotics/playback";
 import { loadProgress, mergeProgress, saveProgress, withStars, type RoboticsProgress } from "@/lib/robotics/progress";
 import { levelDone, missionStars, starsForRound, unlockedIds } from "@/lib/robotics/score";
-import { levelOfChantier } from "@/lib/robotics/levels";
+import { LEVELS, levelByNumber, levelOfChantier } from "@/lib/robotics/levels";
 import { COMMON_LINES, lineSrc, type CommonLine } from "@/lib/robotics/voice";
 import { newVoiceOwner, onNextGesture, playUrl, stopPlaying } from "@/lib/voice-player";
 import { CardGlyph, PART_LABEL, PartIcon } from "./part-icons";
@@ -188,12 +188,19 @@ function Workshop({
   onBack?: () => void;
 }) {
   const say = useVoice();
+  const playable = LEVELS.filter((l) => l.available);
+  const [viewed, setViewed] = useState(() => (levelByNumber(level)?.available ? level : 1));
+  const viewedLevel = levelByNumber(viewed) ?? LEVELS[0];
+  const path = useMemo(() => pathOfChantier(viewedLevel.chantier), [viewedLevel]);
+  // Un niveau en dessous de celui de l'enfant est ouvert en entier ; le sien suit le chemin (défi d'abord).
   const open = useMemo(
-    () => (level > 1 ? new Set(CI_PATH.map((m) => m.id)) : unlockedIds(CI_PATH, progress.stars)),
-    [progress, level],
+    () => (viewed < level ? new Set(path.map((m) => m.id)) : unlockedIds(path, progress.stars)),
+    [progress, level, viewed, path],
   );
-  const ciDone = levelDone(CI_PATH, progress.stars);
-  const total = CI_PATH.reduce((sum, m) => sum + (progress.stars[m.id] ?? 0), 0);
+  const viewedDone = levelDone(path, progress.stars);
+  const nextAvailable = levelByNumber(viewed + 1)?.available ?? false;
+  const firstDone = levelDone(pathOfChantier("ci"), progress.stars);
+  const total = path.reduce((sum, m) => sum + (progress.stars[m.id] ?? 0), 0);
 
   return (
     <div className="min-h-dvh bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] pb-16">
@@ -217,7 +224,9 @@ function Workshop({
       <section className="mx-4 mt-4 flex items-center gap-3 rounded-3xl border-2 border-amber-200 bg-[#fff8e6] p-3 shadow-lg">
         <img src={BITOU_SRC} alt="Bitou" className="h-28 w-auto shrink-0" />
         <div className="flex-1">
-          <p className="font-display text-lg font-extrabold text-amber-950">Niveau 1 : {levelOfChantier("ci").title}</p>
+          <p className="font-display text-lg font-extrabold text-amber-950">
+            Niveau {viewedLevel.number} : {viewedLevel.title}
+          </p>
           <p className="mt-1 text-sm text-[#3d4a63]">{COMMON_LINES.bienvenue}</p>
           <button
             type="button"
@@ -229,13 +238,36 @@ function Workshop({
         </div>
       </section>
 
-      {ciDone && (
+      {playable.length > 1 && (
+        <nav className="mx-4 mt-4 flex flex-wrap gap-2" aria-label="Les niveaux">
+          {playable.map((l) => {
+            const reachable = unlockAll || l.number <= level;
+            return (
+              <button
+                key={l.number}
+                type="button"
+                disabled={!reachable}
+                onClick={() => setViewed(l.number)}
+                className={`flex min-h-11 items-center gap-1 rounded-full border-2 px-4 font-display font-extrabold shadow ${
+                  viewed === l.number ? "border-amber-500 bg-savanna-sun text-amber-950" : "border-amber-200 bg-[#fff8e6] text-amber-950"
+                } ${reachable ? "" : "opacity-50"}`}
+              >
+                {reachable ? null : <Lock className="size-4" />} Niveau {l.number}
+              </button>
+            );
+          })}
+        </nav>
+      )}
+
+      {viewedDone && (
         <section className="mx-4 mt-4 flex items-center gap-3 rounded-3xl border-2 border-[#2e7d32] bg-[#e8f5e9] p-3 shadow-lg">
           <Pio state="cheer" size={64} />
-          <p className="flex-1 font-display font-extrabold text-amber-950">{COMMON_LINES["level.fini"]}</p>
+          <p className="flex-1 font-display font-extrabold text-amber-950">
+            {COMMON_LINES[nextAvailable ? "level.suivant" : "level.fini"]}
+          </p>
           <button
             type="button"
-            onClick={() => say("level.fini")}
+            onClick={() => say(nextAvailable ? "level.suivant" : "level.fini")}
             className="flex size-11 items-center justify-center rounded-full bg-white"
             aria-label="Écouter"
           >
@@ -244,8 +276,8 @@ function Workshop({
         </section>
       )}
 
-      {CHANTIERS.ci.etapes.map((etape, i) => {
-        const missions = CI_PATH.filter((m) => m.etape === i + 1);
+      {CHANTIERS[viewedLevel.chantier].etapes.map((etape, i) => {
+        const missions = path.filter((m) => m.etape === i + 1);
         return (
           <section key={etape} className="mx-4 mt-6">
             <h2 className="font-display text-lg font-extrabold text-amber-950">
@@ -289,13 +321,13 @@ function Workshop({
       <section className="mx-4 mt-8">
         <h2 className="font-display text-lg font-extrabold text-amber-950">Les prochains niveaux</h2>
         <p className="text-sm text-[#3d4a63]">
-          {ciDone || unlockAll || level > 1
+          {firstDone || unlockAll || level > 1
             ? "Un avant-goût de ce qui t'attend !"
             : "Réussis les trois défis du niveau 1 pour essayer un avant-goût."}
         </p>
         <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {PREVIEWS.map((m) => {
-            const unlocked = unlockAll || ciDone || level > 1;
+            const unlocked = unlockAll || firstDone || level > 1;
             const chantier = CHANTIERS[m.chantier];
             return (
               <button
@@ -679,7 +711,7 @@ function MissionScreen({
                 <span className="flex-1 text-amber-950">{line}</span>
                 <button
                   type="button"
-                  onClick={() => say(`debranche.${i + 1}`)}
+                  onClick={() => say(`${mission.id}.etape.${i + 1}`)}
                   className="flex size-11 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-900"
                   aria-label={`Écouter l'étape ${i + 1}`}
                 >
@@ -1098,7 +1130,7 @@ export function RoboticsModule({
   );
 
   if (current) {
-    const path = current.chantier === "ci" ? CI_PATH : PREVIEWS;
+    const path = PREVIEWS.some((m) => m.id === current.id) ? PREVIEWS : pathOfChantier(current.chantier);
     const index = path.findIndex((m) => m.id === current.id);
     const nextMission = index >= 0 && index + 1 < path.length ? path[index + 1] : null;
     return (

@@ -20,6 +20,7 @@ export const COMMON_LINES = {
   "oups.too-long": "Le robot tourne en rond sans s'arrêter. Change ta boucle.",
   "predict.faux": "Ce n'est pas là. Lance le programme pour voir où il va vraiment.",
   "aide.montre": "Regarde bien, je te montre une solution. Ensuite, à toi !",
+  "oups.miss": "La pince s'est fermée sur rien, ou elle a posé hors du panier. Prends et pose seulement au bon endroit.",
   "oups.overshoot": "Le robot a bien touché le but, mais il a continué. Retire une carte pour qu'il s'arrête là.",
   "oups.orphan": "Cette carte « fin » ne ferme rien. Retire-la, ou pose d'abord une boucle.",
   "oups.full": "La boîte est pleine. Retire une carte pour en poser une autre.",
@@ -29,14 +30,10 @@ export const COMMON_LINES = {
   "round.suite": "Bien joué ! Un autre jardin t'attend.",
   "aide.offre": "Tu veux un coup de main ? Touche Bitou, et il te montre.",
   "aide.atoi": "À toi maintenant ! Refais-le tout seul.",
+  "level.suivant": "Bravo, tu as fini tout ce niveau ! Le niveau suivant est ouvert : touche-le en haut.",
   "level.fini": "Bravo, tu as fini tout ce niveau ! Le suivant arrive bientôt.",
   "defi.dabord": "Tu sais déjà ? Tente le défi d'abord.",
   "webgl.non": "Ton écran ne sait pas montrer la 3D. Tu peux quand même jouer avec les cartes.",
-  "debranche.1": "Dessinez neuf cases par terre, avec une craie ou des feuilles.",
-  "debranche.2": "Posez un objet sur une case.",
-  "debranche.3": "L'ami pose des cartes-flèches ou les dit à voix haute.",
-  "debranche.4": "Toi, le robot, tu fais un pas par flèche, sans réfléchir !",
-  "debranche.5": "Arrivé sur l'objet ? Changez de rôle.",
   "slot.dessous": "Dessous, pour rouler.",
   "slot.ventre": "Dans le ventre, pour la force.",
   "slot.avant": "À l'avant, pour travailler.",
@@ -53,6 +50,9 @@ export function allLines(): Record<string, string> {
   for (const mission of MISSIONS) {
     lines[`${mission.id}.consigne`] = mission.consigne;
     lines[`${mission.id}.bravo`] = mission.bravo;
+    (mission.activity ?? []).forEach((line, i) => {
+      lines[`${mission.id}.etape.${i + 1}`] = line;
+    });
   }
   return lines;
 }
