@@ -3,19 +3,21 @@
 import { useState } from "react";
 
 import { SEGMENT, SEGMENT_ITEM, WOOD } from "./landing-style";
+import { ParentPreview } from "./space-preview/parent-preview";
+import { SchoolPreview } from "./space-preview/school-preview";
+import { TeacherPreview } from "./space-preview/teacher-preview";
 
 /**
  * TROIS ESPACES D'ADULTE, UN ONGLET CHACUN : parent, professeur, école. L'école
  * a le sien, comme les deux autres : c'est elle qui partage le code école et
  * active les modules.
  *
- * LES APERÇUS SONT DES EXEMPLES, dessinés ici avec des noms et des chiffres
- * inventés, et étiquetés « Exemple d'écran ». Ils montrent ce que l'adulte
- * suit ; ce ne sont pas des captures de l'application.
+ * L'APERÇU EST UNE MAQUETTE INTERACTIVE de l'espace choisi
+ * (`components/landing/space-preview/`) : même coque, mêmes couleurs et mêmes
+ * écrans que l'application, mais avec des noms et des chiffres inventés, sans
+ * compte ni serveur. Il reste étiqueté « Exemple d'écran ».
  */
-type Row = { title: string; chip: string; warn?: boolean; detail: string; percent?: number };
-
-type Space = { id: string; label: string; title: string; points: string[]; screen: string; rows: Row[] };
+type Space = { id: string; label: string; title: string; points: string[]; hint: string; Preview: () => React.ReactNode };
 
 const SPACES: Space[] = [
   {
@@ -28,11 +30,8 @@ const SPACES: Space[] = [
       "Une notification quand un badge est gagné",
       "Un temps d'écran maîtrisé",
     ],
-    screen: "Espace parent",
-    rows: [
-      { title: "Awa · CE2", chip: "Badge : Petit matheux", detail: "Les fractions", percent: 68 },
-      { title: "Modou · CP", chip: "Série : 5 jours", detail: "Lire les syllabes", percent: 39 },
-    ],
+    hint: "Ouvrez la progression d'un enfant ou un rapport.",
+    Preview: ParentPreview,
   },
   {
     id: "professeur",
@@ -45,12 +44,8 @@ const SPACES: Space[] = [
       "Les difficultés qui reviennent, repérées pour vous",
       "Des contenus validés avant publication",
     ],
-    screen: "Classe CE2 A",
-    rows: [
-      { title: "Difficulté qui revient", chip: "4 élèves", warn: true, detail: "Les fractions : additionner un demi et un quart" },
-      { title: "Awa D.", chip: "En avance", detail: "Conjugaison", percent: 82 },
-      { title: "Ibrahima S.", chip: "À accompagner", warn: true, detail: "Les fractions", percent: 22 },
-    ],
+    hint: "Ouvrez une classe, cherchez un élève, lisez un rapport.",
+    Preview: TeacherPreview,
   },
   {
     id: "ecole",
@@ -63,12 +58,8 @@ const SPACES: Space[] = [
       "Chaque classe confiée à un professeur",
       "Des modules à activer, comme Arabe & Coran",
     ],
-    screen: "Mon école",
-    rows: [
-      { title: "CI A", chip: "Mme Ndiaye", detail: "28 élèves" },
-      { title: "CE2 A", chip: "M. Fall", detail: "31 élèves" },
-      { title: "CM2 B", chip: "À confier", warn: true, detail: "Aucun professeur pour le moment" },
-    ],
+    hint: "Confiez la classe de CM2 B à un professeur, ouvrez les élèves d'une classe.",
+    Preview: SchoolPreview,
   },
 ];
 
@@ -107,7 +98,7 @@ export function ForWhom() {
           </div>
         </div>
 
-        <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr]" aria-live="polite">
+        <div className="mt-8 grid items-center gap-8 lg:grid-cols-[0.75fr_1.25fr]">
           <div>
             <h3 className="font-display text-2xl font-bold text-[#2b1d0e] sm:text-3xl">{space.title}</h3>
             <ul className="mt-4 space-y-2.5 text-base leading-6 text-[#2b1d0e]">
@@ -123,35 +114,26 @@ export function ForWhom() {
             </ul>
           </div>
 
-          <div className={WOOD}>
-            <div className="grid gap-3 rounded-[14px] bg-[#fffdf7] p-4 text-sm text-[#2b1d0e]">
-              <div className="flex items-center gap-3">
-                <p className="font-display text-base font-semibold">{space.screen}</p>
-                <span className="ml-auto rounded-lg border border-dashed border-[#6b563f] px-2 py-0.5 text-xs font-medium text-[#6b563f]">
+          <figure className="min-w-0">
+            <div className={WOOD}>
+              <div className="mb-2 flex items-center gap-2 px-1.5 pt-0.5 text-[#fff1d6]">
+                <span aria-hidden className="flex gap-1">
+                  <span className="size-2.5 rounded-full bg-[#fff1d6]/35" />
+                  <span className="size-2.5 rounded-full bg-[#fff1d6]/35" />
+                  <span className="size-2.5 rounded-full bg-[#fff1d6]/35" />
+                </span>
+                <span className="ml-auto rounded-md border border-dashed border-[#fff1d6]/70 px-2 py-0.5 text-[11px] font-medium">
                   Exemple d&apos;écran
                 </span>
               </div>
-              {space.rows.map((row) => (
-                <div key={row.title} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 rounded-xl bg-[#fff8e7] px-3 py-2.5">
-                  <p className="min-w-0 font-semibold">{row.title}</p>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      row.warn ? "bg-[#fbe6c8] text-[#8a5200]" : "bg-[#e3f1d6] text-savanna-leaf-deep"
-                    }`}
-                  >
-                    {row.chip}
-                  </span>
-                  <p className="min-w-0">{row.detail}</p>
-                  <span className="tabular-nums">{row.percent === undefined ? "" : `${row.percent} %`}</span>
-                  {row.percent === undefined ? null : (
-                    <div className="col-span-2 h-2 overflow-hidden rounded-full bg-[#ecd9ac]">
-                      <div className="h-full rounded-full bg-savanna-sun" style={{ width: `${row.percent}%` }} />
-                    </div>
-                  )}
-                </div>
-              ))}
+              <section aria-label={`Aperçu interactif de l'espace ${space.label.toLowerCase()}, avec des données d'exemple`}>
+                <space.Preview key={space.id} />
+              </section>
             </div>
-          </div>
+            <figcaption className="mt-3 text-center text-sm text-[#6b563f]">
+              <span className="font-semibold text-[#2b1d0e]">Essayez :</span> {space.hint} Noms et chiffres inventés.
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
