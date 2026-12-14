@@ -24,8 +24,7 @@ import { api } from "@/convex/_generated/api";
 import { ENGLISH_CURRICULUM, LESSON_ORDER, getLesson, type EnglishLesson } from "@/convex/english/curriculum";
 import { isLessonUnlocked } from "@/convex/english/progressRules";
 import { buildSession, choiceOfWord, reviewRounds, type Step } from "@/lib/english/session";
-import { WORLD, sceneOf } from "@/lib/english/world";
-import { Pio } from "@/components/student/pio";
+import { PIO_CHEER, WORLD, sceneOf } from "@/lib/english/world";
 import { GameButton } from "@/components/student/game/game-button";
 import { CoachBubble, coachUtterance } from "@/components/english/coach";
 import { BalloonsStep, PioSaysStep, SpeakTask, TapSpellStep, WordsStep, type RecordDevice } from "@/components/english/steps";
@@ -533,7 +532,7 @@ function FinishScreen({ lesson, stars, cauris, nextLesson, isStudent }: { lesson
   return (
     <div className="flex flex-col items-center gap-4 rounded-[2rem] border-4 border-white bg-gradient-to-b from-sky-100 to-amber-50 p-6 text-center shadow-xl">
       { }
-      <motion.div role="img" aria-label="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: 0, scale: 1 }}><Pio state="bravo" size={176} /></motion.div>
+      <motion.img src={PIO_CHEER} alt="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: [0, -12, 0], scale: 1 }} transition={{ y: { repeat: Infinity, duration: 1.4 } }} className="h-44 w-32 object-contain drop-shadow-xl" />
       <p className="font-display text-3xl font-black text-amber-950" lang="en">Well done!</p>
       <p className="font-display text-lg font-bold text-amber-900">{lesson.title} : c&apos;est fait !</p>
       <div role="img" className="flex gap-1" aria-label={`${stars} étoile${stars > 1 ? "s" : ""} sur 3`}>

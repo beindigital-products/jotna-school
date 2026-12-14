@@ -28,8 +28,7 @@ import { api } from "@/convex/_generated/api";
 import { coachText } from "@/convex/english/coach";
 import { buildPractice, practiceTotal, type PracticeSet } from "@/lib/english/practice";
 import { choiceOfWord } from "@/lib/english/session";
-import { WORLD, sceneOf } from "@/lib/english/world";
-import { Pio } from "@/components/student/pio";
+import { PIO_CHEER, PIO_HELLO, WORLD, sceneOf } from "@/lib/english/world";
 import { GameButton } from "@/components/student/game/game-button";
 import { coachUtterance } from "@/components/english/coach";
 import { BalloonsStep, SpeakTask, type RecordDevice } from "@/components/english/steps";
@@ -49,7 +48,8 @@ export default function EnglishPracticePage() {
 function Loading() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-      <Pio state="hello" size={128} animated={false} className="animate-bounce" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
+      <img src={PIO_HELLO} alt="" className="h-32 w-24 animate-bounce object-contain" />
       <p className="font-display text-lg font-bold text-amber-950">Pio prépare tes mots…</p>
     </div>
   );
@@ -58,7 +58,8 @@ function Loading() {
 function Message({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center gap-4 p-6 text-center">
-      <Pio state="hello" size={128} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
+      <img src={PIO_HELLO} alt="" className="h-32 w-24 object-contain" />
       <p className="font-display text-xl font-bold text-amber-950">{children}</p>
       <GameButton href="/student/anglais" tone="sky">
         Retour au camp
@@ -245,7 +246,7 @@ function EndScreen({ mode, stars, cauris, lang, onAgain }: { mode: Mode; stars: 
   const other = lang === "en" ? coachText(mode === "jour" ? "daily_done" : "practice_done", "fr").text : null;
   return (
     <div className="flex flex-col items-center gap-4 rounded-[2rem] border-4 border-white bg-gradient-to-b from-sky-100 to-amber-50 p-6 text-center shadow-xl">
-      <motion.div role="img" aria-label="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: 0, scale: 1 }}><Pio state="bravo" size={160} /></motion.div>
+      <motion.img src={PIO_CHEER} alt="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: [0, -12, 0], scale: 1 }} transition={{ y: { repeat: Infinity, duration: 1.4 } }} className="h-40 w-28 object-contain drop-shadow-xl" />
       <p className="font-display text-2xl font-black text-amber-950" lang={line.lang}>
         {line.text}
       </p>

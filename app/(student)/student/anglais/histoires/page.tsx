@@ -32,8 +32,7 @@ import { stageOfLevel, type Stage } from "@/convex/english/levels";
 import { getLesson } from "@/convex/english/curriculum";
 import { getWord } from "@/convex/english/words";
 import { choiceOfWord, seeded, shuffle, type Choice } from "@/lib/english/session";
-import { WORLD } from "@/lib/english/world";
-import { Pio } from "@/components/student/pio";
+import { PIO_CHEER, PIO_HELLO, WORLD } from "@/lib/english/world";
 import { GameButton } from "@/components/student/game/game-button";
 import { WordPicture } from "@/components/english/word-picture";
 import { coachUtterance } from "@/components/english/coach";
@@ -56,7 +55,8 @@ export default function EnglishStoriesPage() {
 function Loading() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-      <Pio state="hello" size={128} animated={false} className="animate-bounce" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
+      <img src={PIO_HELLO} alt="" className="h-32 w-24 animate-bounce object-contain" />
       <p className="font-display text-lg font-bold text-amber-950">Pio ouvre la bibliothèque…</p>
     </div>
   );
@@ -310,9 +310,13 @@ function StoryReader({ story, isStudent }: { story: EnglishStory; isStudent: boo
                       })}
                     </div>
                   )}
-                  <div className="absolute bottom-2 left-3 drop-shadow-xl">
-                    <Pio state={speaker === "P" && speaking ? "recite" : "hello"} size={144} />
-                  </div>
+                  <motion.img
+                    src={speaker === "P" && speaking ? PIO_CHEER : PIO_HELLO}
+                    alt="Pio"
+                    animate={speaker === "P" && speaking ? { y: [0, -10, 0] } : { y: 0 }}
+                    transition={{ duration: 0.6, repeat: speaker === "P" && speaking ? Infinity : 0 }}
+                    className="absolute bottom-2 left-3 h-36 w-24 object-contain drop-shadow-xl"
+                  />
                   <motion.img
                     src={world.friendImage}
                     alt={world.friend}
@@ -401,7 +405,8 @@ function StoryQuestion({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-2">
-        <Pio state="hello" size={80} className="shrink-0" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- Pio, export statique */}
+        <img src={PIO_HELLO} alt="Pio" className="h-20 w-14 shrink-0 object-contain" />
         <div className="rounded-3xl border-4 border-sky-300 bg-white px-4 py-3 shadow-md">
           <p className="font-display text-xl font-bold text-slate-900" lang="en">
             {story.question.en}
@@ -442,7 +447,7 @@ function StoryQuestion({
 function StoryEnd({ story, onAgain }: { story: EnglishStory; onAgain: () => void }) {
   return (
     <div className="flex flex-col items-center gap-4 rounded-[2rem] border-4 border-white bg-gradient-to-b from-sky-100 to-amber-50 p-6 text-center shadow-xl">
-      <motion.div role="img" aria-label="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: 0, scale: 1 }}><Pio state="bravo" size={160} /></motion.div>
+      <motion.img src={PIO_CHEER} alt="Pio est content" initial={{ y: 30, scale: 0.6 }} animate={{ y: [0, -12, 0], scale: 1 }} transition={{ y: { repeat: Infinity, duration: 1.4 } }} className="h-40 w-28 object-contain drop-shadow-xl" />
       <p className="font-display text-2xl font-black text-amber-950" lang="en">
         The end!
       </p>

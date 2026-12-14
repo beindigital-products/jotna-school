@@ -1124,9 +1124,9 @@ découvrir un autre jeu des ballons. La règle :
   orange, jamais rose ni rouge), `ActionButton3D` pour l'action principale
   d'une étape, `Reward` ou `useConfetti()` (`game-kit/use-confetti.ts`) pour
   les confettis, plafonnés par le budget du jeu.
-- **Pio est le même partout** : le composant `Pio` animé, sa bulle blanche à
-  flanc crème. Une tenue de module passe par `outfit` (le boubou de l'arabe),
-  pas par un autre dessin du personnage.
+- **Pio garde sa bulle** blanche à flanc crème partout. Ses vêtements, eux,
+  peuvent suivre le thème du module (le boubou de l'arabe, la tenue de
+  voyageur de l'anglais) : choix du propriétaire.
 - **Voir d'un coup d'œil** : `/dev/da?jeu=…` joue les jeux partagés sans
   serveur.
 

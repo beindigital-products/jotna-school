@@ -43,8 +43,7 @@ import { coachUtterance } from "@/components/english/coach";
 import { useEnglishVoice } from "@/components/english/use-english-voice";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { journeyState } from "@/lib/english/journey";
-import { GOAL_LONDON, MEDALLION, WORLD } from "@/lib/english/world";
-import { Pio } from "@/components/student/pio";
+import { GOAL_LONDON, MEDALLION, PIO_HELLO, WORLD } from "@/lib/english/world";
 
 const SHAKE_MS = 480;
 
@@ -58,7 +57,8 @@ export default function EnglishJourneyPage() {
   if (path === undefined) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3">
-        <Pio state="hello" size={128} animated={false} className="animate-bounce" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- vignette, export statique */}
+        <img src={PIO_HELLO} alt="" className="h-32 w-24 animate-bounce object-contain" />
         <p className="font-display text-lg font-bold">Pio prépare son sac…</p>
       </div>
     );

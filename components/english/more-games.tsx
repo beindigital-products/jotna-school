@@ -22,12 +22,11 @@ import type { EnglishLesson } from "@/convex/english/curriculum";
 import { CHANTS, type ChantKey } from "@/convex/english/chants";
 import type { WordKind } from "@/convex/english/words";
 import type { Choice } from "@/lib/english/session";
-import { WORLD } from "@/lib/english/world";
+import { WORLD, PIO_HELLO } from "@/lib/english/world";
 import { playClip } from "@/lib/sounds/synth";
 import { GameButton } from "@/components/student/game/game-button";
 import { ActionButton3D } from "@/components/student/game-kit/action-button-3d";
 import { Tile3D } from "@/components/student/game-kit/tile-3d";
-import { pioPosterSrc } from "@/components/student/pio";
 import { CoachBubble, coachUtterance } from "./coach";
 import { choiceUtterance, type RecordDevice } from "./steps";
 import { WordPicture } from "./word-picture";
@@ -131,7 +130,7 @@ export function StoryStep({
               >
                 <span className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element -- qui parle */}
-                  <img src={lesson.scene[i][0] === "F" ? world.friendImage : pioPosterSrc("hello")} alt="" className="h-12 w-10 shrink-0 object-contain" />
+                  <img src={lesson.scene[i][0] === "F" ? world.friendImage : PIO_HELLO} alt="" className="h-12 w-10 shrink-0 object-contain" />
                   <span className="min-w-0">
                     <span className="block text-[11px] font-black uppercase opacity-70">{speakerName(i)}</span>
                     <span lang="en" className="block text-base font-bold leading-snug">
