@@ -21,6 +21,7 @@ export const SCHOOL_PRICE_LABEL = "sur devis";
 const FAMILY = [
   "Tous les exercices de la classe de l'enfant",
   "Les sept matières du programme officiel sénégalais et l'anglais, du CI au CM2",
+  "L'anglais à l'oral : le défi du jour, les histoires, la conversation au CM",
   "Le suivi des progrès, chapitre par chapitre",
   "Sur ordinateur, tablette et téléphone",
 ];
@@ -29,7 +30,7 @@ const SCHOOL = [
   "Toutes les classes de l'établissement sur un seul écran",
   "Un code école à partager avec les professeurs",
   "Chaque classe confiée à un professeur",
-  "Des modules à activer, comme Arabe & Coran",
+  "Des modules à activer : Code avec Pio, Arabe & Coran",
 ];
 
 function Included({ items }: { items: string[] }) {

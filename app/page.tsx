@@ -7,6 +7,7 @@ import { GetStarted } from "@/components/landing/get-started";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { MeetPio } from "@/components/landing/meet-pio";
+import { Modules } from "@/components/landing/modules";
 import { Navbar } from "@/components/landing/navbar";
 import { Pricing } from "@/components/landing/pricing";
 import { QuickPlay } from "@/components/landing/quick-play";
@@ -41,6 +42,7 @@ export default function StorefrontPage() {
         <QuickPlay />
         <FullDemo />
         <Subjects />
+        <Modules />
         <MeetPio />
         <ForWhom />
         <HowItWorks />
