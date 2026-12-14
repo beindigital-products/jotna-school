@@ -16,6 +16,8 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
+import { Paint, StillScene, fadeGround, useStillScene } from "./toon";
+import { BODY, THEME, TILE_COLOR } from "./palette";
 import type { Cell, Dir, ItemKind, Part } from "@/lib/robotics/engine";
 import type { RobotModel, Slot, Theme } from "@/lib/robotics/missions";
 import { cellKey, type WorldState } from "@/lib/robotics/playback";
@@ -41,35 +43,13 @@ export interface SceneProps {
   chosenCell?: Cell | null;
   /** La couleur choisie au garage pour le corps du robot (sinon celle du modèle). */
   paint?: string;
+  /** Mouvement réduit demandé : rien ne tourne ni ne respire, le robot et la caméra se posent d'un coup. */
+  still?: boolean;
   /** La scène bouge : faux quand tout est posé, pour que le téléphone se repose (l'image ne se redessine que si un état change). */
   live?: boolean;
 }
 
 const ANGLE: Record<Dir, number> = { right: 0, up: Math.PI / 2, left: Math.PI, down: -Math.PI / 2 };
-
-const THEME: Record<Theme, { a: string; b: string; around: string }> = {
-  // La palette savane de l'appli (`docs/direction-jeu-exercices.md`, §1) : le
-  // sable du camp autour, la feuille, la terre ; le ciel est celui de la page.
-  jardin: { a: "#7cc45a", b: "#6ab04c", around: "#f2c95e" },
-  marche: { a: "#f6d27a", b: "#f6c452", around: "#e9a83a" },
-  fleuve: { a: "#f2d79a", b: "#e9cb86", around: "#3aa0e8" },
-  champs: { a: "#c07a3e", b: "#a5602c", around: "#e0a63d" },
-  // La ville : le goudron des rues et le trottoir clair.
-  ville: { a: "#8d96a3", b: "#7c8591", around: "#e8d9b8" },
-  // Le centre de tri : le béton clair et le vert du recyclage.
-  tri: { a: "#d9d4c7", b: "#cbc5b6", around: "#7cc45a" },
-};
-
-const BODY: Record<RobotModel, { main: string; light: string }> = {
-  rover: { main: "#3fa7a3", light: "#5cc7c0" },
-  chariot: { main: "#e58a2b", light: "#f4a64a" },
-  pirogue: { main: "#d9473b", light: "#f2c230" },
-  arroseur: { main: "#3d8fd6", light: "#62aee8" },
-  pompier: { main: "#d63a2f", light: "#f2c230" },
-  trieur: { main: "#2e9b5f", light: "#7fd39a" },
-};
-
-const TILE_COLOR: Record<string, string> = { r: "#e74c3c", y: "#f6c452", v: "#4caf50", k: "#2b2f36" };
 
 function toWorld(cell: Cell, width: number, height: number): [number, number] {
   return [cell.col - (width - 1) / 2, cell.row - (height - 1) / 2];
@@ -89,11 +69,11 @@ function Mango({ scale = 1 }: { scale?: number }) {
     <group scale={scale}>
       <mesh scale={[1, 0.85, 0.85]} position={[0, 0.14, 0]}>
         <sphereGeometry args={[0.14, 16, 12]} />
-        <meshStandardMaterial color="#f7a325" roughness={0.5} />
+        <Paint color="#f7a325" roughness={0.5} />
       </mesh>
       <mesh position={[0.02, 0.28, 0]} rotation={[0, 0, 0.6]}>
         <coneGeometry args={[0.04, 0.12, 6]} />
-        <meshStandardMaterial color="#3f8a2f" />
+        <Paint color="#3f8a2f" />
       </mesh>
     </group>
   );
@@ -104,15 +84,15 @@ function Bucket({ scale = 1 }: { scale?: number }) {
     <group scale={scale}>
       <mesh position={[0, 0.13, 0]}>
         <cylinderGeometry args={[0.14, 0.11, 0.24, 14, 1, true]} />
-        <meshStandardMaterial color="#5a8fd0" side={THREE.DoubleSide} />
+        <Paint color="#5a8fd0" side={THREE.DoubleSide} />
       </mesh>
       <mesh position={[0, 0.23, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.13, 14]} />
-        <meshStandardMaterial color="#8fd0ff" transparent opacity={0.8} />
+        <Paint color="#8fd0ff" transparent opacity={0.8} />
       </mesh>
       <mesh position={[0, 0.25, 0]}>
         <torusGeometry args={[0.13, 0.012, 6, 16, Math.PI]} />
-        <meshStandardMaterial color="#555" />
+        <Paint color="#555" />
       </mesh>
     </group>
   );
@@ -123,11 +103,11 @@ function SeedBag({ scale = 1 }: { scale?: number }) {
     <group scale={scale}>
       <mesh position={[0, 0.14, 0]} scale={[1, 1.1, 1]}>
         <sphereGeometry args={[0.15, 12, 10]} />
-        <meshStandardMaterial color="#c49a5a" roughness={0.9} />
+        <Paint color="#c49a5a" roughness={0.9} />
       </mesh>
       <mesh position={[0, 0.3, 0]}>
         <coneGeometry args={[0.06, 0.08, 8]} />
-        <meshStandardMaterial color="#a57a3e" />
+        <Paint color="#a57a3e" />
       </mesh>
     </group>
   );
@@ -139,16 +119,16 @@ function Net({ scale = 1 }: { scale?: number }) {
     <group scale={scale}>
       <mesh position={[0, 0.12, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.12, 0.12, 0.42, 12]} />
-        <meshStandardMaterial color="#7a8f6a" roughness={1} wireframe />
+        <Paint color="#7a8f6a" roughness={1} wireframe />
       </mesh>
       <mesh position={[0, 0.12, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.1, 0.1, 0.4, 12]} />
-        <meshStandardMaterial color="#5d6f50" roughness={1} />
+        <Paint color="#5d6f50" roughness={1} />
       </mesh>
       {[-0.14, 0, 0.14].map((x) => (
         <mesh key={x} position={[x, 0.25, 0]}>
           <sphereGeometry args={[0.04, 8, 6]} />
-          <meshStandardMaterial color="#f0a030" />
+          <Paint color="#f0a030" />
         </mesh>
       ))}
     </group>
@@ -161,7 +141,7 @@ function Fire({ out }: { out: boolean }) {
     return (
       <mesh position={[0, 0.08, 0]} scale={[1, 0.4, 1]}>
         <dodecahedronGeometry args={[0.25, 0]} />
-        <meshStandardMaterial color="#2b2f36" roughness={1} />
+        <Paint color="#2b2f36" roughness={1} />
       </mesh>
     );
   }
@@ -169,15 +149,15 @@ function Fire({ out }: { out: boolean }) {
     <group>
       <mesh position={[0, 0.25, 0]}>
         <coneGeometry args={[0.28, 0.55, 8]} />
-        <meshStandardMaterial color="#e74c3c" emissive="#e74c3c" emissiveIntensity={0.8} />
+        <Paint color="#e74c3c" emissive="#e74c3c" emissiveIntensity={0.8} />
       </mesh>
       <mesh position={[0.05, 0.3, 0.04]}>
         <coneGeometry args={[0.17, 0.45, 8]} />
-        <meshStandardMaterial color="#f39c12" emissive="#f39c12" emissiveIntensity={1} />
+        <Paint color="#f39c12" emissive="#f39c12" emissiveIntensity={1} />
       </mesh>
       <mesh position={[-0.04, 0.26, -0.03]}>
         <coneGeometry args={[0.09, 0.3, 6]} />
-        <meshStandardMaterial color="#ffd34d" emissive="#ffd34d" emissiveIntensity={1.2} />
+        <Paint color="#ffd34d" emissive="#ffd34d" emissiveIntensity={1.2} />
       </mesh>
       <pointLight color="#ff9a3d" intensity={1.5} distance={2} decay={1.6} position={[0, 0.4, 0]} />
     </group>
@@ -189,7 +169,7 @@ function Ramp() {
   return (
     <mesh position={[0, 0.12, 0]} rotation={[0, 0, 0.42]}>
       <boxGeometry args={[0.95, 0.06, 0.9]} />
-      <meshStandardMaterial color="#b98a4e" roughness={0.9} />
+      <Paint color="#b98a4e" roughness={0.9} />
     </mesh>
   );
 }
@@ -205,7 +185,7 @@ function Stone() {
   return (
     <mesh position={[0, 0.2, 0]} scale={[1.1, 0.75, 1]}>
       <dodecahedronGeometry args={[0.3, 0]} />
-      <meshStandardMaterial color="#9a9488" roughness={1} flatShading />
+      <Paint color="#9a9488" roughness={1} flatShading />
     </mesh>
   );
 }
@@ -217,15 +197,15 @@ function Tree({ big = false }: { big?: boolean }) {
       {/* Un acacia, comme ceux du camp : un tronc qui penche, une couronne plate. */}
       <mesh position={[0.03, 0.3, 0]} rotation={[0, 0, -0.12]}>
         <cylinderGeometry args={[0.05, 0.08, 0.6, 7]} />
-        <meshStandardMaterial color="#7a4a23" flatShading />
+        <Paint color="#7a4a23" flatShading />
       </mesh>
-      <mesh position={[0.08, 0.64, 0]} scale={[1, 0.28, 1]}>
+      <mesh position={[0.08, 0.64, 0]} scale={[1.35, 0.2, 1.1]}>
         <sphereGeometry args={[0.42, 10, 6]} />
-        <meshStandardMaterial color="#3f8a2f" flatShading />
+        <Paint color="#3f8a2f" flatShading />
       </mesh>
-      <mesh position={[-0.06, 0.72, 0.05]} scale={[1, 0.3, 1]}>
+      <mesh position={[-0.06, 0.71, 0.05]} scale={[1.2, 0.22, 1]}>
         <sphereGeometry args={[0.28, 9, 6]} />
-        <meshStandardMaterial color="#4c9a3b" flatShading />
+        <Paint color="#4c9a3b" flatShading />
       </mesh>
     </group>
   );
@@ -236,19 +216,19 @@ function Donkey() {
     <group rotation={[0, Math.PI, 0]}>
       <mesh position={[0, 0.36, 0]}>
         <boxGeometry args={[0.5, 0.24, 0.22]} />
-        <meshStandardMaterial color="#8d8a86" />
+        <Paint color="#8d8a86" />
       </mesh>
       <mesh position={[0.3, 0.52, 0]}>
         <boxGeometry args={[0.18, 0.16, 0.14]} />
-        <meshStandardMaterial color="#8d8a86" />
+        <Paint color="#8d8a86" />
       </mesh>
       <mesh position={[0.32, 0.66, 0.04]} rotation={[0.2, 0, 0]}>
         <boxGeometry args={[0.04, 0.14, 0.03]} />
-        <meshStandardMaterial color="#6f6c68" />
+        <Paint color="#6f6c68" />
       </mesh>
       <mesh position={[0.32, 0.66, -0.04]} rotation={[-0.2, 0, 0]}>
         <boxGeometry args={[0.04, 0.14, 0.03]} />
-        <meshStandardMaterial color="#6f6c68" />
+        <Paint color="#6f6c68" />
       </mesh>
       {[
         [0.18, 0.08],
@@ -258,7 +238,7 @@ function Donkey() {
       ].map(([x, z]) => (
         <mesh key={`${x}${z}`} position={[x, 0.13, z]}>
           <boxGeometry args={[0.06, 0.26, 0.06]} />
-          <meshStandardMaterial color="#6f6c68" />
+          <Paint color="#6f6c68" />
         </mesh>
       ))}
     </group>
@@ -270,11 +250,11 @@ function Basket({ filled }: { filled: ItemKind[] }) {
     <group>
       <mesh position={[0, 0.12, 0]}>
         <cylinderGeometry args={[0.3, 0.22, 0.24, 16, 1, true]} />
-        <meshStandardMaterial color="#c98b4a" side={THREE.DoubleSide} roughness={1} />
+        <Paint color="#c98b4a" side={THREE.DoubleSide} roughness={1} />
       </mesh>
       <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.22, 16]} />
-        <meshStandardMaterial color="#a8703a" />
+        <Paint color="#a8703a" />
       </mesh>
       {filled.map((kind, i) => (
         <group key={i} position={[(i - (filled.length - 1) / 2) * 0.16, 0.06, 0]}>
@@ -290,7 +270,7 @@ function Hole({ planted }: { planted: boolean }) {
     <group>
       <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[0.2, 16]} />
-        <meshStandardMaterial color="#5b3a1e" />
+        <Paint color="#5b3a1e" />
       </mesh>
       {planted && <Sprout />}
     </group>
@@ -302,15 +282,15 @@ function Sprout() {
     <group>
       <mesh position={[0, 0.1, 0]}>
         <cylinderGeometry args={[0.015, 0.015, 0.2, 6]} />
-        <meshStandardMaterial color="#4caf50" />
+        <Paint color="#4caf50" />
       </mesh>
       <mesh position={[0.06, 0.18, 0]} rotation={[0, 0, -0.8]} scale={[1, 0.4, 0.6]}>
         <sphereGeometry args={[0.07, 8, 6]} />
-        <meshStandardMaterial color="#6ad06a" />
+        <Paint color="#6ad06a" />
       </mesh>
       <mesh position={[-0.06, 0.2, 0]} rotation={[0, 0, 0.8]} scale={[1, 0.4, 0.6]}>
         <sphereGeometry args={[0.07, 8, 6]} />
-        <meshStandardMaterial color="#6ad06a" />
+        <Paint color="#6ad06a" />
       </mesh>
     </group>
   );
@@ -328,12 +308,12 @@ function Plant({ watered }: { watered: boolean }) {
     <group ref={ref} scale={0.85}>
       <mesh position={[0, 0.16, 0]}>
         <icosahedronGeometry args={[0.18, 0]} />
-        <meshStandardMaterial color={watered ? "#3fbf4f" : "#a3a95a"} flatShading />
+        <Paint color={watered ? "#3fbf4f" : "#a3a95a"} flatShading />
       </mesh>
       {watered && (
         <mesh position={[0.05, 0.34, 0.03]}>
           <sphereGeometry args={[0.05, 8, 6]} />
-          <meshStandardMaterial color="#ff6fa8" emissive="#ff6fa8" emissiveIntensity={0.3} />
+          <Paint color="#ff6fa8" emissive="#ff6fa8" emissiveIntensity={0.3} />
         </mesh>
       )}
     </group>
@@ -345,15 +325,15 @@ function Flag() {
     <group>
       <mesh position={[0, 0.35, 0]}>
         <cylinderGeometry args={[0.02, 0.02, 0.7, 6]} />
-        <meshStandardMaterial color="#eeeeee" />
+        <Paint color="#eeeeee" />
       </mesh>
       <mesh position={[0.12, 0.6, 0]}>
         <boxGeometry args={[0.24, 0.16, 0.02]} />
-        <meshStandardMaterial color="#e74c3c" />
+        <Paint color="#e74c3c" />
       </mesh>
       <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.28, 0.36, 24]} />
-        <meshStandardMaterial color="#ffffff" transparent opacity={0.7} />
+        <Paint color="#ffffff" transparent opacity={0.7} />
       </mesh>
     </group>
   );
@@ -364,15 +344,15 @@ function Hut() {
     <group>
       <mesh position={[0, 0.22, 0]}>
         <cylinderGeometry args={[0.32, 0.34, 0.44, 14]} />
-        <meshStandardMaterial color="#d9a066" roughness={1} />
+        <Paint color="#d9a066" roughness={1} />
       </mesh>
       <mesh position={[0, 0.6, 0]}>
         <coneGeometry args={[0.46, 0.4, 14]} />
-        <meshStandardMaterial color="#c9a13c" roughness={1} flatShading />
+        <Paint color="#c9a13c" roughness={1} flatShading />
       </mesh>
       <mesh position={[0.33, 0.16, 0]}>
         <boxGeometry args={[0.02, 0.28, 0.16]} />
-        <meshStandardMaterial color="#5b3a1e" emissive="#ffb84d" emissiveIntensity={0.6} />
+        <Paint color="#5b3a1e" emissive="#ffb84d" emissiveIntensity={0.6} />
       </mesh>
     </group>
   );
@@ -391,12 +371,13 @@ function GoldStar() {
     shape.closePath();
     return new THREE.ExtrudeGeometry(shape, { depth: 0.05, bevelEnabled: false });
   }, []);
+  const still = useStillScene();
   useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 1.6;
+    if (ref.current && !still) ref.current.rotation.y += dt * 1.6;
   });
   return (
     <mesh ref={ref} geometry={geometry} position={[0, 0.35, 0]}>
-      <meshStandardMaterial color="#ffd23f" emissive="#ffb000" emissiveIntensity={0.5} metalness={0.3} roughness={0.3} />
+      <Paint color="#ffd23f" emissive="#ffb000" emissiveIntensity={0.5} metalness={0.3} roughness={0.3} />
     </mesh>
   );
 }
@@ -421,9 +402,10 @@ function RobotBody({
   const has = (p: Part) => parts.includes(p);
   const colors = paint ? { ...BODY[model], main: paint } : BODY[model];
   const lift = has("roues") ? 0 : -0.08;
-  const blink = useRef<THREE.MeshStandardMaterial>(null);
+  const blink = useRef<THREE.MeshToonMaterial>(null);
+  const still = useStillScene();
   useFrame(({ clock }) => {
-    if (blink.current) blink.current.emissiveIntensity = Math.sin(clock.elapsedTime * 6) > 0 ? 1.2 : 0.1;
+    if (blink.current) blink.current.emissiveIntensity = still || Math.sin(clock.elapsedTime * 6) > 0 ? 1.2 : 0.1;
   });
 
   return (
@@ -433,42 +415,42 @@ function RobotBody({
         <group>
           <mesh position={[0, 0.24, 0]} scale={[1, 0.6, 0.55]}>
             <capsuleGeometry args={[0.24, 0.4, 4, 12]} />
-            <meshStandardMaterial color={colors.main} roughness={0.6} />
+            <Paint color={colors.main} roughness={0.6} />
           </mesh>
           <mesh position={[0, 0.3, 0]} scale={[1.02, 0.15, 0.57]}>
             <capsuleGeometry args={[0.24, 0.4, 4, 12]} />
-            <meshStandardMaterial color={colors.light} />
+            <Paint color={colors.light} />
           </mesh>
         </group>
       ) : (
         <mesh position={[0, 0.28, 0]}>
           <boxGeometry args={[model === "chariot" ? 0.72 : 0.6, 0.26, 0.5]} />
-          <meshStandardMaterial color={colors.main} roughness={0.55} />
+          <Paint color={colors.main} roughness={0.55} />
         </mesh>
       )}
       {/* La tête de Bitou : un dôme, un écran, deux yeux qui brillent */}
       <mesh position={[0.02, 0.41, 0]}>
         <sphereGeometry args={[0.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <meshStandardMaterial color={colors.light} roughness={0.5} />
+        <Paint color={colors.light} roughness={0.5} />
       </mesh>
       <mesh position={[0.21, 0.47, 0]} rotation={[0, 0, -0.35]}>
         <boxGeometry args={[0.02, 0.12, 0.24]} />
-        <meshStandardMaterial color="#10202a" roughness={0.3} />
+        <Paint color="#10202a" roughness={0.3} />
       </mesh>
       {[0.06, -0.06].map((z) => (
         <mesh key={z} position={[0.225, 0.48, z]} rotation={[0, 0, -0.35]}>
           <boxGeometry args={[0.012, 0.05, 0.035]} />
-          <meshStandardMaterial color="#7ef0e8" emissive="#7ef0e8" emissiveIntensity={1.4} />
+          <Paint color="#7ef0e8" emissive="#7ef0e8" emissiveIntensity={1.4} />
         </mesh>
       ))}
       {/* L'antenne orange */}
       <mesh position={[-0.05, 0.66, 0]}>
         <cylinderGeometry args={[0.012, 0.012, 0.14, 6]} />
-        <meshStandardMaterial color="#7d8590" />
+        <Paint color="#7d8590" />
       </mesh>
       <mesh position={[-0.05, 0.74, 0]}>
         <sphereGeometry args={[0.035, 10, 8]} />
-        <meshStandardMaterial color="#f0a030" emissive="#f0a030" emissiveIntensity={0.4} />
+        <Paint color="#f0a030" emissive="#f0a030" emissiveIntensity={0.4} />
       </mesh>
 
       {/* Les roues */}
@@ -478,11 +460,11 @@ function RobotBody({
             <group key={`${x}${z}`} position={[x, 0.12, z]} rotation={[Math.PI / 2, 0, 0]}>
               <mesh>
                 <cylinderGeometry args={[0.12, 0.12, 0.08, 16]} />
-                <meshStandardMaterial color="#2b2f36" roughness={0.9} />
+                <Paint color="#2b2f36" roughness={0.9} />
               </mesh>
               <mesh position={[0, z > 0 ? 0.045 : -0.045, 0]}>
                 <cylinderGeometry args={[0.05, 0.05, 0.01, 12]} />
-                <meshStandardMaterial color="#f0a030" />
+                <Paint color="#f0a030" />
               </mesh>
             </group>
           )),
@@ -491,7 +473,7 @@ function RobotBody({
         [-0.2, 0.2].map((x) => (
           <mesh key={x} position={[x, 0.09, 0]}>
             <boxGeometry args={[0.06, 0.06, 0.4]} />
-            <meshStandardMaterial color="#7d8590" />
+            <Paint color="#7d8590" />
           </mesh>
         ))
       )}
@@ -501,26 +483,26 @@ function RobotBody({
         <group position={[-0.33, 0.3, 0]}>
           <mesh>
             <boxGeometry args={[0.08, 0.2, 0.22]} />
-            <meshStandardMaterial color="#3a3f47" />
+            <Paint color="#3a3f47" />
           </mesh>
           <mesh position={[0, 0.06, 0]}>
             <boxGeometry args={[0.085, 0.08, 0.225]} />
-            <meshStandardMaterial color="#f2c230" />
+            <Paint color="#f2c230" />
           </mesh>
           <mesh position={[-0.045, -0.03, 0]}>
             <boxGeometry args={[0.01, 0.03, 0.1]} />
-            <meshStandardMaterial color="#5fd38a" emissive="#5fd38a" emissiveIntensity={1} />
+            <Paint color="#5fd38a" emissive="#5fd38a" emissiveIntensity={1} />
           </mesh>
         </group>
       ) : has("batterie") ? null : (
         <group position={[-0.31, 0.3, 0]}>
           <mesh>
             <boxGeometry args={[0.03, 0.18, 0.2]} />
-            <meshStandardMaterial color="#1a1d22" />
+            <Paint color="#1a1d22" />
           </mesh>
           <mesh position={[-0.02, 0.12, 0]}>
             <sphereGeometry args={[0.025, 8, 6]} />
-            <meshStandardMaterial ref={blink} color="#ff3b30" emissive="#ff3b30" />
+            <Paint ref={blink} color="#ff3b30" emissive="#ff3b30" />
           </mesh>
         </group>
       )}
@@ -531,7 +513,7 @@ function RobotBody({
           {[0.09, -0.09].map((z) => (
             <mesh key={z} position={[0.08, 0, z]} rotation={[0, z > 0 ? 0.5 : -0.5, 0]}>
               <boxGeometry args={[0.2, 0.04, 0.035]} />
-              <meshStandardMaterial color="#f0a030" />
+              <Paint color="#f0a030" />
             </mesh>
           ))}
           {carrying && carrying !== "filet" && (
@@ -547,11 +529,11 @@ function RobotBody({
         <group position={[0.34, 0.22, has("pince") ? 0.2 : 0]}>
           <mesh>
             <cylinderGeometry args={[0.07, 0.08, 0.14, 12]} />
-            <meshStandardMaterial color="#4caf50" />
+            <Paint color="#4caf50" />
           </mesh>
           <mesh position={[0.09, 0.03, 0]} rotation={[0, 0, -1]}>
             <cylinderGeometry args={[0.012, 0.018, 0.16, 6]} />
-            <meshStandardMaterial color="#3a8f3e" />
+            <Paint color="#3a8f3e" />
           </mesh>
         </group>
       )}
@@ -561,7 +543,7 @@ function RobotBody({
         <group position={[0.08, 0.62, 0]}>
           <mesh>
             <sphereGeometry args={[0.07, 12, 10]} />
-            <meshStandardMaterial
+            <Paint
               color={lightOn ? "#fff1a8" : "#c9ced6"}
               emissive={lightOn ? "#ffd34d" : "#000000"}
               emissiveIntensity={lightOn ? 2 : 0}
@@ -577,7 +559,7 @@ function RobotBody({
           {[0.08, -0.08].map((z) => (
             <mesh key={z} position={[0.01, 0, z]} rotation={[0, 0, Math.PI / 2]}>
               <cylinderGeometry args={[0.04, 0.04, 0.04, 12]} />
-              <meshStandardMaterial color="#1d2430" />
+              <Paint color="#1d2430" />
             </mesh>
           ))}
           {sensing?.kind === "obstacle" && (
@@ -600,11 +582,11 @@ function RobotBody({
         <group position={[0.3, 0.3, has("pince") ? -0.2 : 0]}>
           <mesh>
             <cylinderGeometry args={[0.05, 0.05, 0.08, 10]} />
-            <meshStandardMaterial color="#7d8590" />
+            <Paint color="#7d8590" />
           </mesh>
           <mesh position={[0.12, 0.05, 0]} rotation={[0, 0, -0.35]}>
             <boxGeometry args={[0.42, 0.035, 0.05]} />
-            <meshStandardMaterial color="#a5602c" />
+            <Paint color="#a5602c" />
           </mesh>
           {carrying === "filet" && (
             <group position={[0.3, -0.12, 0]}>
@@ -619,11 +601,11 @@ function RobotBody({
         <group position={[-0.1, 0.32, 0.27]}>
           <mesh>
             <boxGeometry args={[0.1, 0.07, 0.03]} />
-            <meshStandardMaterial color="#f4f1ea" />
+            <Paint color="#f4f1ea" />
           </mesh>
           <mesh position={[lightOn ? 0.02 : -0.02, 0, 0.02]}>
             <boxGeometry args={[0.04, 0.05, 0.02]} />
-            <meshStandardMaterial color={lightOn ? "#5fd38a" : "#9aa3ad"} />
+            <Paint color={lightOn ? "#5fd38a" : "#9aa3ad"} />
           </mesh>
         </group>
       )}
@@ -632,7 +614,7 @@ function RobotBody({
       {(has("fil-cuivre") || has("ficelle")) && (
         <mesh position={[-0.12, 0.5, -0.12]} rotation={[0, 0, 0.9]}>
           <torusGeometry args={[0.16, 0.012, 6, 16, Math.PI]} />
-          <meshStandardMaterial color={has("fil-cuivre") ? "#c8773a" : "#e8dcc0"} metalness={has("fil-cuivre") ? 0.6 : 0} roughness={0.5} />
+          <Paint color={has("fil-cuivre") ? "#c8773a" : "#e8dcc0"} metalness={has("fil-cuivre") ? 0.6 : 0} roughness={0.5} />
         </mesh>
       )}
 
@@ -641,11 +623,11 @@ function RobotBody({
         <group position={[-0.16, 0.6, 0]} rotation={[0, 0, 0.35]}>
           <mesh>
             <boxGeometry args={[0.34, 0.02, 0.4]} />
-            <meshStandardMaterial color="#2f5fa8" metalness={0.4} roughness={0.3} />
+            <Paint color="#2f5fa8" metalness={0.4} roughness={0.3} />
           </mesh>
           <mesh position={[0, -0.08, 0]}>
             <cylinderGeometry args={[0.015, 0.015, 0.16, 6]} />
-            <meshStandardMaterial color="#7d8590" />
+            <Paint color="#7d8590" />
           </mesh>
         </group>
       )}
@@ -654,7 +636,7 @@ function RobotBody({
       {has("batterie") && (
         <mesh position={[-0.33, 0.3, 0]}>
           <boxGeometry args={[0.08, 0.2, 0.24]} />
-          <meshStandardMaterial color="#2f8f5a" />
+          <Paint color="#2f8f5a" />
         </mesh>
       )}
 
@@ -662,13 +644,13 @@ function RobotBody({
       {has("moteur") && (
         <mesh position={[-0.1, 0.2, 0.2]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.06, 0.06, 0.1, 12]} />
-          <meshStandardMaterial color="#7d8590" metalness={0.5} />
+          <Paint color="#7d8590" metalness={0.5} />
         </mesh>
       )}
       {(has("courroie") || has("elastique")) && (
         <mesh position={[-0.15, 0.16, 0.3]}>
           <torusGeometry args={[0.08, has("courroie") ? 0.018 : 0.008, 6, 16]} />
-          <meshStandardMaterial color={has("courroie") ? "#2b2f36" : "#e8b0c8"} />
+          <Paint color={has("courroie") ? "#2b2f36" : "#e8b0c8"} />
         </mesh>
       )}
 
@@ -676,7 +658,7 @@ function RobotBody({
       {(has("cadre-triangle") || has("cadre-carre")) && (
         <mesh position={[0.05, 0.62, 0]} rotation={[Math.PI / 2, 0, has("cadre-triangle") ? 0 : Math.PI / 4]}>
           <torusGeometry args={[0.16, 0.02, 4, has("cadre-triangle") ? 3 : 4]} />
-          <meshStandardMaterial color="#a5602c" />
+          <Paint color="#a5602c" />
         </mesh>
       )}
 
@@ -686,7 +668,7 @@ function RobotBody({
           {[0.07, -0.07].map((z) => (
             <mesh key={z} position={[0, 0, z]} rotation={[0, 0, Math.PI / 2]}>
               <cylinderGeometry args={[0.045, 0.045, 0.05, 12]} />
-              <meshStandardMaterial color="#2f5fa8" />
+              <Paint color="#2f5fa8" />
             </mesh>
           ))}
         </group>
@@ -695,18 +677,18 @@ function RobotBody({
         <group position={[0.3, 0.42, 0.12]} rotation={[0, 0, -0.3]}>
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.025, 0.035, 0.28, 8]} />
-            <meshStandardMaterial color="#c0392b" />
+            <Paint color="#c0392b" />
           </mesh>
           <mesh position={[0.16, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.018, 0.025, 0.06, 8]} />
-            <meshStandardMaterial color="#9aa3ad" metalness={0.5} />
+            <Paint color="#9aa3ad" metalness={0.5} />
           </mesh>
         </group>
       )}
       {(has("engrenage-fort") || has("engrenage-rapide") || has("boite-vitesses")) && (
         <mesh position={[-0.05, 0.22, -0.29]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[has("engrenage-rapide") ? 0.07 : 0.11, has("engrenage-rapide") ? 0.07 : 0.11, 0.03, 12]} />
-          <meshStandardMaterial color={has("boite-vitesses") ? "#5a6270" : "#f0a030"} metalness={0.4} />
+          <Paint color={has("boite-vitesses") ? "#5a6270" : "#f0a030"} metalness={0.4} />
         </mesh>
       )}
 
@@ -715,11 +697,11 @@ function RobotBody({
         <group position={[-0.2, 0.46, 0.14]}>
           <mesh>
             <cylinderGeometry args={[0.05, 0.06, 0.06, 12]} />
-            <meshStandardMaterial color="#1d2430" />
+            <Paint color="#1d2430" />
           </mesh>
           <mesh position={[0, 0.04, 0]}>
             <sphereGeometry args={[0.035, 10, 8]} />
-            <meshStandardMaterial color="#ffd34d" emissive="#ffd34d" emissiveIntensity={0.6} />
+            <Paint color="#ffd34d" emissive="#ffd34d" emissiveIntensity={0.6} />
           </mesh>
         </group>
       )}
@@ -729,7 +711,7 @@ function RobotBody({
         <group position={[0.24, 0.08, 0]}>
           <mesh>
             <boxGeometry args={[0.08, 0.04, 0.1]} />
-            <meshStandardMaterial color="#1d2430" />
+            <Paint color="#1d2430" />
           </mesh>
           {sensing?.kind === "couleur" && (
             <mesh position={[0, -0.035, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -747,11 +729,11 @@ function RobotBody({
           {/* La citerne et le gyrophare */}
           <mesh rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.1, 0.1, 0.3, 12]} />
-            <meshStandardMaterial color="#e9edf2" metalness={0.3} />
+            <Paint color="#e9edf2" metalness={0.3} />
           </mesh>
           <mesh position={[0.12, 0.12, 0]}>
             <sphereGeometry args={[0.05, 10, 8]} />
-            <meshStandardMaterial color="#3d8fd6" emissive="#3d8fd6" emissiveIntensity={0.7} />
+            <Paint color="#3d8fd6" emissive="#3d8fd6" emissiveIntensity={0.7} />
           </mesh>
         </group>
       )}
@@ -759,7 +741,7 @@ function RobotBody({
       {model === "arroseur" && (
         <mesh position={[-0.12, 0.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.09, 0.09, 0.34, 12]} />
-          <meshStandardMaterial color="#8fd0ff" transparent opacity={0.85} />
+          <Paint color="#8fd0ff" transparent opacity={0.85} />
         </mesh>
       )}
 
@@ -785,6 +767,7 @@ function Robot({
 }) {
   const group = useRef<THREE.Group>(null);
   const shake = useRef({ key: -1, t: 1 });
+  const still = useStillScene();
   const { state, stepKey } = props;
   const [tx, tz] = toWorld(state.pose.at, width, height);
   const angle = ANGLE[state.pose.heading];
@@ -802,10 +785,10 @@ function Robot({
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
-    const k = Math.min(1, dt * 7);
+    const k = still ? 1 : Math.min(1, dt * 7);
     g.position.x = THREE.MathUtils.lerp(g.position.x, tx, k);
     g.position.z = THREE.MathUtils.lerp(g.position.z, tz, k);
-    g.rotation.y = lerpAngle(g.rotation.y, angle, Math.min(1, dt * 9));
+    g.rotation.y = lerpAngle(g.rotation.y, angle, still ? 1 : Math.min(1, dt * 9));
     // Le choc : le robot avance un peu, recule, et tremble.
     if (shake.current.t < 1) {
       shake.current.t = Math.min(1, shake.current.t + dt * 2.2);
@@ -853,6 +836,7 @@ function CameraRig({
   poseRef: React.MutableRefObject<{ x: number; z: number; angle: number }>;
 }) {
   const { camera } = useThree();
+  const still = useStillScene();
   const look = useRef(new THREE.Vector3());
   const first = useRef(true);
   useFrame((_, dt) => {
@@ -881,7 +865,7 @@ function CameraRig({
       pos = new THREE.Vector3(x + dx * 0.3, 0.55, z + dz * 0.3);
       target = new THREE.Vector3(x + dx * 3, 0.25, z + dz * 3);
     }
-    const k = first.current ? 1 : Math.min(1, dt * 4);
+    const k = first.current || still ? 1 : Math.min(1, dt * 4);
     first.current = false;
     camera.position.lerp(pos, k);
     look.current.lerp(target, k);
@@ -892,8 +876,10 @@ function CameraRig({
 
 function Turntable({ children }: { children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
+  const still = useStillScene();
   useFrame((_, dt) => {
-    if (ref.current) ref.current.rotation.y += dt * 0.5;
+    // Sans mouvement : le robot reste de trois quarts, déjà tourné vers l'enfant.
+    if (ref.current) ref.current.rotation.y = still ? -0.6 : ref.current.rotation.y + dt * 0.5;
   });
   return <group ref={ref}>{children}</group>;
 }
@@ -907,8 +893,9 @@ const SLOT_POS: Record<Slot, [number, number, number]> = {
 
 function SlotMarker({ slot }: { slot: Slot }) {
   const ref = useRef<THREE.Mesh>(null);
+  const still = useStillScene();
   useFrame(({ clock }) => {
-    if (ref.current) ref.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 4) * 0.2);
+    if (ref.current) ref.current.scale.setScalar(still ? 1.1 : 1 + Math.sin(clock.elapsedTime * 4) * 0.2);
   });
   return (
     <mesh ref={ref} position={SLOT_POS[slot]}>
@@ -935,14 +922,15 @@ function edgeOffset(cell: Cell, width: number, height: number): [number, number,
 function Terrain(props: SceneProps & { width: number; height: number }) {
   const { rows, theme, width, height, state, ghost, onCellTap, chosenCell } = props;
   const colors = THEME[theme];
+  // La nuit assombrit aussi le sol peint (il n'est pas éclairé par la scène).
+  const night = Boolean(props.night || state.last?.dark);
   const decorations = useMemo(() => {
     const out: { x: number; z: number; big: boolean }[] = [];
+    // Derrière le terrain seulement, comme les acacias du décor peint : un
+    // arbre devant cachait les cases et sortait de l'écran.
     const spots = [
-      [-1.4, -1.2],
-      [1.4, -1.4],
-      [-1.6, 1.3],
-      [1.5, 1.2],
-      [0.3, -1.7],
+      [1.35, -1.4],
+      [-0.5, -1.8],
     ];
     spots.forEach(([fx, fz], i) => {
       out.push({ x: (fx * (width + 1)) / 2, z: (fz * (height + 1)) / 2, big: i % 2 === 0 });
@@ -974,7 +962,7 @@ function Terrain(props: SceneProps & { width: number; height: number }) {
             }
           >
             <boxGeometry args={[0.96, 0.1, 0.96]} />
-            <meshStandardMaterial color={chosen ? "#ffd23f" : tile} roughness={0.95} />
+            <Paint color={chosen ? "#ffd23f" : tile} roughness={0.95} />
           </mesh>
           {ghostKeys.has(k) && (
             <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -994,7 +982,7 @@ function Terrain(props: SceneProps & { width: number; height: number }) {
             <>
               <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
                 <circleGeometry args={[0.32, 20]} />
-                <meshStandardMaterial color="#ffcf6b" emissive="#ffb84d" emissiveIntensity={0.5} />
+                <Paint color="#ffcf6b" emissive="#ffb84d" emissiveIntensity={0.5} />
               </mesh>
               {/* La case de Mame, juste derrière la case d'arrivée, vers le bord le plus proche. */}
               <group position={edgeOffset(cell, width, height)}>
@@ -1020,14 +1008,15 @@ function Terrain(props: SceneProps & { width: number; height: number }) {
 
   return (
     <group>
+      {/* Le sol du thème, qui s'efface dans le décor peint posé derrière la toile. */}
       <mesh position={[0, -0.11, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[Math.max(width, height) + 9, 40]} />
-        <meshStandardMaterial color={colors.around} roughness={1} />
+        <circleGeometry args={[Math.max(width, height) / 2 + 3.2, 48]} />
+        <meshBasicMaterial color={night ? "#46548a" : "#ffffff"} map={fadeGround(colors.around)} transparent depthWrite={false} />
       </mesh>
       {/* Le bord du terrain */}
       <mesh position={[0, -0.08, 0]}>
         <boxGeometry args={[width + 0.25, 0.06, height + 0.25]} />
-        <meshStandardMaterial color={theme === "fleuve" ? "#a0794a" : "#a5602c"} />
+        <Paint color={theme === "fleuve" ? "#a0794a" : "#a5602c"} />
       </mesh>
       {cells}
       {decorations.map((d, i) => (
@@ -1046,19 +1035,20 @@ function SceneContent(props: SceneProps) {
   const width = props.rows[0]?.length ?? 1;
   const poseRef = useRef({ x: 0, z: 0, angle: 0 });
   // En mode règles, la nuit peut tomber pendant le programme (« quand la nuit tombe »).
-  const night = Boolean(props.night || props.state.last?.dark);
+  // L'établi est à l'atelier, en plein jour : la nuit ne tombe que sur le terrain.
+  const night = Boolean(props.night || props.state.last?.dark) && !props.workbench;
 
   return (
     <>
       {night && <color attach="background" args={["#1e2a4a"]} />}
-      <hemisphereLight args={[night ? "#5a6fb0" : "#ffffff", night ? "#1a1f33" : "#8a7a55", night ? 0.45 : 1.1]} />
-      <directionalLight position={[3, 6, 4]} intensity={night ? 0.25 : 1.3} color={night ? "#9fb4ff" : "#fff6e0"} />
+      <hemisphereLight args={[night ? "#5a6fb0" : "#ffffff", night ? "#1a1f33" : "#8a7a55", night ? 0.8 : 1.1]} />
+      <directionalLight position={[3, 6, 4]} intensity={night ? 0.5 : 1.3} color={night ? "#9fb4ff" : "#fff6e0"} />
       <CameraRig mode={props.camera} width={width} height={height} workbench={Boolean(props.workbench)} poseRef={poseRef} />
       {props.workbench ? (
         <group>
           <mesh position={[0, -0.06, 0]}>
             <cylinderGeometry args={[0.7, 0.75, 0.12, 32]} />
-            <meshStandardMaterial color="#a5602c" />
+            <Paint color="#a5602c" />
           </mesh>
           <Turntable>
             <RobotBody model={props.model} parts={props.parts} carrying={null} lightOn={false} sensing={null} paint={props.paint} />
@@ -1086,7 +1076,10 @@ export function RoboticsScene(props: SceneProps) {
       camera={{ fov: 45, near: 0.05, far: 60, position: [0, 6, 6] }}
       style={{ touchAction: "manipulation" }}
     >
-      <SceneContent {...props} />
+      {/* Le contexte React ne traverse pas la toile : on le repose dedans. */}
+      <StillScene.Provider value={Boolean(props.still)}>
+        <SceneContent {...props} />
+      </StillScene.Provider>
     </Canvas>
   );
 }

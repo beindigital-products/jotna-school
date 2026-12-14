@@ -18,7 +18,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { ArrowRight, Languages, Map, Star, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { ENGLISH_CURRICULUM, LESSON_ORDER, getLesson, type EnglishLesson } from "@/convex/english/curriculum";
@@ -152,6 +152,8 @@ function LessonPlayer({ lesson, isStudent, dueWordKeys }: { lesson: EnglishLesso
   const next = useCallback((from: number) => setIndex((i) => (i === from ? i + 1 : i)), []);
   const step: Step | undefined = steps[index];
 
+  // Les confettis de toute l'appli : plafonnés par le budget du jeu.
+  const confetti = useConfetti();
   const finish = useCallback(async (): Promise<boolean> => {
     setError(null);
     if (!isStudent) {
@@ -165,7 +167,7 @@ function LessonPlayer({ lesson, isStudent, dueWordKeys }: { lesson: EnglishLesso
       // La fin d'un pays : le tampon du passeport ; la fin du voyage : Londres.
       const ending = endsStage(lesson);
       setCinema(ending);
-      if (!ending) void confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      if (!ending) confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
       return true;
     } catch (e) {
       const message = e instanceof Error ? e.message.replace(/^.*ConvexError: /, "") : "La leçon n'a pas pu se terminer.";
@@ -178,7 +180,7 @@ function LessonPlayer({ lesson, isStudent, dueWordKeys }: { lesson: EnglishLesso
       }
       return false;
     }
-  }, [completeLesson, isStudent, lesson, steps]);
+  }, [confetti, completeLesson, isStudent, lesson, steps]);
 
   const nextLesson = ENGLISH_CURRICULUM[lesson.index + 1] ?? null;
   const progress = Math.round(((finished ? steps.length : index) / steps.length) * 100);

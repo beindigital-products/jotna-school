@@ -18,7 +18,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { ChevronRight } from "lucide-react";
 import type { EnglishLesson } from "@/convex/english/curriculum";
 import { COACH, type CoachKey } from "@/convex/english/coach";
@@ -357,12 +357,13 @@ export function LessonIntro({ lesson, onDone }: { lesson: EnglishLesson; onDone:
 // ---------------------------------------------------------------------------
 
 export function StampCinematic({ lesson, say, onDone }: { lesson: EnglishLesson; say: Say; onDone: () => void }) {
+  const confetti = useConfetti();
   const world = WORLD[lesson.stage];
   const next = lesson.stage < 3 ? WORLD[(lesson.stage + 1) as 2 | 3] : null;
   useEffect(() => {
     const t = setTimeout(() => {
       chime("badge");
-      void confetti({ particleCount: 140, spread: 90, origin: { y: 0.45 }, colors: [world.color, "#facc15", "#ffffff"] });
+      confetti({ particleCount: 140, spread: 90, origin: { y: 0.45 }, colors: [world.color, "#facc15", "#ffffff"] });
       void say([coachUtterance("stamp", "en")]);
     }, 1300);
     return () => clearTimeout(t);
@@ -419,6 +420,7 @@ export function StampCinematic({ lesson, say, onDone }: { lesson: EnglishLesson;
 // ---------------------------------------------------------------------------
 
 export function LondonFinale({ say, onDone }: { say: Say; onDone: () => void }) {
+  const confetti = useConfetti();
   const reduced = useReducedMotion();
   useEffect(() => {
     chime("levelUp");
@@ -428,7 +430,7 @@ export function LondonFinale({ say, onDone }: { say: Say; onDone: () => void }) 
     let bursts = 0;
     const timer = setInterval(() => {
       bursts += 1;
-      void confetti({ particleCount: 70, spread: 360, startVelocity: 32, ticks: 90, gravity: 0.6, origin: { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.3 }, colors });
+      confetti({ particleCount: 70, spread: 360, startVelocity: 32, ticks: 90, gravity: 0.6, origin: { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.3 }, colors });
       if (bursts >= 8) clearInterval(timer);
     }, 550);
     return () => clearInterval(timer);

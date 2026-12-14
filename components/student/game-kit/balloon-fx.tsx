@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LES EFFETS DU JEU DES BALLONS (`drills.BalloonPick`).
+ * LES EFFETS DU JEU DES BALLONS (`game-kit/balloon-pick.tsx`, partagé par l'arabe et l'anglais).
  *
  * `BalloonPop` : le bon ballon éclate. Un éclair, une onde de choc, des
  * lambeaux de sa couleur et des confettis qui retombent. La lettre, elle,

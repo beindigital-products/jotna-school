@@ -174,7 +174,7 @@
   80% { transform: translateX(4px); }
 }
 
-/* LE BALLON QUI ÉCLATE (`components/arabic/balloon-fx.tsx`). Des animations CSS
+/* LE BALLON QUI ÉCLATE (`components/student/game-kit/balloon-fx.tsx`). Des animations CSS
    et non framer-motion : elles tournent sur le compositeur, si bien que
    l'éclatement reste fluide pendant que le fil JavaScript lance le son et la
    voix. Chaque éclat porte sa trajectoire en

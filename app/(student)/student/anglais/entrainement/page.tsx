@@ -22,7 +22,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { Dumbbell, RotateCcw, Star, Sun, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { coachText } from "@/convex/english/coach";
@@ -145,6 +145,8 @@ function PracticePlayer({
     [due, recordReview],
   );
 
+  // Les confettis de toute l'appli : plafonnés par le budget du jeu.
+  const confetti = useConfetti();
   const finish = useCallback(async () => {
     setError(null);
     try {
@@ -156,12 +158,12 @@ function PracticePlayer({
       });
       setResult({ stars: outcome.stars, cauris: outcome.cauris });
       void say([coachUtterance(mode === "jour" ? "daily_done" : "practice_done", lang)]);
-      void confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
     } catch (e) {
       const message = e instanceof Error ? e.message.replace(/^.*ConvexError: /, "") : "La manche n'a pas pu se terminer.";
       setError(message);
     }
-  }, [dayKey, finishPractice, lang, mode, say, set]);
+  }, [confetti, dayKey, finishPractice, lang, mode, say, set]);
 
   const next = useCallback(() => {
     setPhaseIndex((i) => {

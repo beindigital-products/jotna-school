@@ -6,6 +6,8 @@
  */
 
 import dynamic from "next/dynamic";
+import { StageBackdrop } from "@/components/student/game-kit";
+import { Scene2D } from "./scene2d";
 import { ArrowLeft, Volume2, Wrench } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Part } from "@/lib/robotics/engine";
@@ -115,11 +117,23 @@ export function GarageScreen({
         <section className="mx-4 mt-4 rounded-3xl border-2 border-amber-200 bg-[#fff8e6] p-3 shadow-lg">
           <p className="font-display text-lg font-extrabold text-amber-950">{robot.name}</p>
           <p className="text-xs font-bold uppercase tracking-wide text-sky-600">{CHANTIERS[robot.chantier].title}</p>
-          <div className="relative mt-2 h-64 overflow-hidden rounded-2xl bg-[#e8f4fb]">
+          <div className="relative mt-2 h-64 overflow-hidden rounded-2xl">
+            {/* Le décor du camp derrière le robot, comme sur l'écran de mission. */}
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+              <StageBackdrop className="h-full" horizon={34} />
+            </div>
             {flat ? (
-              <div className="flex h-full items-center justify-center">
-                <div className="size-32 rounded-[2rem] border-4 border-black/10 shadow-inner" style={{ background: paint ?? "#d6c8a8" }} />
-              </div>
+              <Scene2D
+                rows={EMPTY_WORLD.rows}
+                theme={THEME_OF[robot.chantier]}
+                model={robot.model}
+                parts={finishedParts(robot.chantier)}
+                state={worldState}
+                stepKey={0}
+                camera="dessus"
+                workbench
+                paint={paint}
+              />
             ) : (
               <RoboticsScene
                 rows={EMPTY_WORLD.rows}

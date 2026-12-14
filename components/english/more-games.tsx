@@ -22,9 +22,11 @@ import type { EnglishLesson } from "@/convex/english/curriculum";
 import { CHANTS, type ChantKey } from "@/convex/english/chants";
 import type { WordKind } from "@/convex/english/words";
 import type { Choice } from "@/lib/english/session";
-import { WORLD } from "@/lib/english/world";
+import { WORLD, PIO_HELLO } from "@/lib/english/world";
 import { playClip } from "@/lib/sounds/synth";
 import { GameButton } from "@/components/student/game/game-button";
+import { ActionButton3D } from "@/components/student/game-kit/action-button-3d";
+import { Tile3D } from "@/components/student/game-kit/tile-3d";
 import { CoachBubble, coachUtterance } from "./coach";
 import { choiceUtterance, type RecordDevice } from "./steps";
 import { WordPicture } from "./word-picture";
@@ -117,22 +119,26 @@ export function StoryStep({
           {shown
             .filter((i) => !placed.includes(i))
             .map((i) => (
-              <motion.button
+              // La tuile du kit : la réplique que Pio lit reste soulevée et
+              // entourée de l'anneau de la voix ; une mauvaise place dit non.
+              <Tile3D
                 key={i}
-                type="button"
-                onClick={() => pick(i)}
-                animate={shake === i ? { x: [0, -8, 8, -4, 0] } : telling === i ? { scale: 1.03 } : { scale: 1 }}
-                className={`flex items-center gap-3 rounded-2xl border-[3px] bg-white px-3 py-2 text-left shadow-md ${telling === i ? "border-sky-400 ring-4 ring-sky-200" : "border-amber-200"}`}
+                tone="neutre"
+                state={shake === i ? "fausse" : "repos"}
+                speaking={telling === i}
+                onPress={() => pick(i)}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element -- qui parle */}
-                <img src={lesson.scene[i][0] === "F" ? world.friendImage : "/images/anglais/pio-hello.webp"} alt="" className="h-12 w-10 shrink-0 object-contain" />
-                <span className="min-w-0">
-                  <span className="block text-[11px] font-black uppercase text-slate-500">{speakerName(i)}</span>
-                  <span lang="en" className="block font-display text-base font-bold leading-snug text-slate-900">
-                    {lesson.scene[i][1]}
+                <span className="flex items-center gap-3">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- qui parle */}
+                  <img src={lesson.scene[i][0] === "F" ? world.friendImage : PIO_HELLO} alt="" className="h-12 w-10 shrink-0 object-contain" />
+                  <span className="min-w-0">
+                    <span className="block text-[11px] font-black uppercase opacity-70">{speakerName(i)}</span>
+                    <span lang="en" className="block text-base font-bold leading-snug">
+                      {lesson.scene[i][1]}
+                    </span>
                   </span>
                 </span>
-              </motion.button>
+              </Tile3D>
             ))}
         </div>
       )}
@@ -141,9 +147,9 @@ export function StoryStep({
           {lang === "en" ? "Again" : "Réécouter"}
         </GameButton>
         {done && (
-          <GameButton tone="green" size="lg" className="flex-1" onClick={onDone} icon={<Play className="h-5 w-5" />}>
+          <ActionButton3D tone="green" className="flex-1" onClick={onDone} icon={<Play className="h-5 w-5" />}>
             {lang === "en" ? "Next" : "Continuer"}
-          </GameButton>
+          </ActionButton3D>
         )}
       </div>
     </div>
@@ -233,22 +239,25 @@ export function SortStep({
         </div>
       )}
       <div className="grid grid-cols-2 gap-3">
-        {baskets.map((basket) => {
+        {baskets.map((basket, rank) => {
           const info = BASKETS[basket];
           return (
-            <motion.button
+            // Le panier est une tuile du kit, comme les cases à ranger du code.
+            <Tile3D
               key={basket}
-              type="button"
+              tone={rank}
+              align="center"
               disabled={done}
-              onClick={() => choose(basket)}
-              animate={shake === basket ? { x: [0, -8, 8, -4, 0] } : { x: 0 }}
-              className="flex min-h-40 flex-col items-center gap-1 rounded-3xl border-4 border-amber-300 bg-gradient-to-b from-amber-50 to-amber-200 p-3 shadow-md"
+              state={shake === basket ? "fausse" : "repos"}
+              onPress={() => choose(basket)}
+              className="h-full"
             >
+              <span className="flex min-h-32 flex-col items-center gap-1">
               <span className="text-5xl" aria-hidden>
                 {info.icon}
               </span>
-              <span className="font-display text-base font-black text-amber-950">{info.fr}</span>
-              <span lang="en" className="text-xs font-bold text-amber-800">
+              <span className="text-base font-black">{info.fr}</span>
+              <span lang="en" className="text-xs font-bold opacity-80">
                 {info.en}
               </span>
               <span className="mt-1 flex flex-wrap justify-center gap-1">
@@ -260,14 +269,15 @@ export function SortStep({
                     </motion.span>
                   ))}
               </span>
-            </motion.button>
+              </span>
+            </Tile3D>
           );
         })}
       </div>
       {done && (
-        <GameButton tone="green" size="lg" onClick={onDone} icon={<Play className="h-5 w-5" />}>
+        <ActionButton3D tone="green" onClick={onDone} icon={<Play className="h-5 w-5" />}>
           {lang === "en" ? "Next" : "Continuer"}
-        </GameButton>
+        </ActionButton3D>
       )}
     </div>
   );
@@ -345,13 +355,13 @@ export function ChantStep({ chantKey, lang, say, onDone }: { chantKey: ChantKey;
         </ol>
       </div>
       <div className="flex gap-3">
-        <GameButton tone={rounds > 0 ? "white" : "sky"} size="lg" className="flex-1" disabled={playing} onClick={() => void perform()} icon={rounds > 0 ? <RotateCcw className="h-5 w-5" /> : <Play className="h-5 w-5" />}>
+        <ActionButton3D tone={rounds > 0 ? "white" : "sky"} className="flex-1" disabled={playing} onClick={() => void perform()} icon={rounds > 0 ? <RotateCcw className="h-5 w-5" /> : <Play className="h-5 w-5" />}>
           {rounds > 0 ? (lang === "en" ? "Again!" : "Encore !") : lang === "en" ? "Let's go!" : "On y va !"}
-        </GameButton>
+        </ActionButton3D>
         {rounds > 0 && (
-          <GameButton tone="green" size="lg" className="flex-1" onClick={onDone} icon={<Play className="h-5 w-5" />}>
+          <ActionButton3D tone="green" className="flex-1" onClick={onDone} icon={<Play className="h-5 w-5" />}>
             {lang === "en" ? "Next" : "Continuer"}
-          </GameButton>
+          </ActionButton3D>
         )}
       </div>
       {rounds === 0 && !playing && (

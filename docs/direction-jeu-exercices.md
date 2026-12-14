@@ -1108,6 +1108,38 @@ arrive alors en fondu, sans déplacement. Le coût des douze couches de la
 cascade sur un Android d'entrée de gamme. Le poids du paquet, qui gagne
 1,4 Mo. La réponse courte tapée en lettres n'a pas été capturée.
 
+## 7. Une seule DA dans toutes les matières (14 décembre 2026)
+
+Demande du propriétaire : un jeu qui existe dans deux matières a le même
+dessin dans les deux. L'enfant qui passe de l'arabe à l'anglais ne doit pas
+découvrir un autre jeu des ballons. La règle :
+
+- **Un jeu partagé vit dans le kit**, pas dans un module. Le jeu des ballons,
+  né en arabe, est `game-kit/balloon-pick.tsx` (et ses effets
+  `game-kit/balloon-fx.tsx`). L'arabe et l'anglais le montent tous les deux ;
+  chaque module ne fournit que le contenu du ballon et sa voix (`onCheer`,
+  `onMiss`).
+- **Les tuiles, les boutons et la fête sont ceux du kit** dans toutes les
+  matières : `Tile3D` (avec `state="fausse"` pour le non de la tête, ton
+  orange, jamais rose ni rouge), `ActionButton3D` pour l'action principale
+  d'une étape, `Reward` ou `useConfetti()` (`game-kit/use-confetti.ts`) pour
+  les confettis, plafonnés par le budget du jeu.
+- **Pio garde sa bulle** blanche à flanc crème partout. Ses vêtements, eux,
+  peuvent suivre le thème du module (le boubou de l'arabe, la tenue de
+  voyageur de l'anglais) : choix du propriétaire.
+- **Voir d'un coup d'œil** : `/dev/da?jeu=…` joue les jeux partagés sans
+  serveur.
+
+La robotique garde sa 3D (décision du propriétaire, 14 décembre 2026), mais
+repeinte à la DA : le ciel, les dunes et les acacias de `StageBackdrop`
+derrière le plateau, un sol de sable qui s'y fond, des matières en aplats à
+trois tons (`components/robotics/toon.tsx`), les couleurs de
+`components/robotics/palette.ts`. Sur les téléphones modestes
+(`useDeviceTier()` = `lite`) et sans WebGL, le même monde s'affiche en 2D
+dans la DA (`scene2d.tsx`) : images du catalogue, cadre en bois, robot vu
+de dessus. Mouvement réduit : la scène ne tourne plus et tout se pose d'un
+coup.
+
 ## Rappel des contraintes
 
 Un seul code (web, iOS, Android). Transform et opacity seulement, filtres

@@ -187,7 +187,7 @@ export function PredictGame({
                 className={`relative flex aspect-square items-center justify-center rounded-xl shadow-[inset_0_-3px_0_rgba(184,134,47,0.35),inset_0_2px_0_rgba(255,255,255,0.6)] gk-focus ${
                   guessed
                     ? wrong
-                      ? "bg-rose-200 ring-4 ring-rose-400"
+                      ? "bg-orange-200 ring-4 ring-orange-400"
                       : "bg-emerald-200 ring-4 ring-emerald-500"
                     : "bg-[#fde9a8]"
                 }`}
@@ -406,7 +406,7 @@ export function EventGame({
                 aria-label={`Quand je touche ${actor.name} : ${reaction ? `il ${REACTIONS[reaction].word}` : "pas encore de carte"}`}
                 className={`flex w-full items-center justify-center gap-1 rounded-xl border-2 px-1 py-1 font-display text-xs font-extrabold gk-focus ${
                   wrong.has(actor.id)
-                    ? "gk-motion animate-[gk-shake-soft_0.45s_ease-in-out] border-rose-400 bg-rose-50 text-rose-900"
+                    ? "gk-motion animate-[gk-shake-soft_0.45s_ease-in-out] border-orange-400 bg-orange-50 text-orange-900"
                     : selected === actor.id && !won
                       ? "border-savanna-sun bg-savanna-sun/40 text-amber-950"
                       : "border-white bg-white/85 text-amber-900"

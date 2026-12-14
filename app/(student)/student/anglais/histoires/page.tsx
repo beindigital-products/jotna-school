@@ -24,7 +24,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { ArrowLeft, ArrowRight, BookOpen, Ear, Languages, Lock, RotateCcw, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { getStory, storiesOfStage, storyOpen, type EnglishStory } from "@/convex/english/stories";
@@ -219,10 +219,12 @@ function StoryReader({ story, isStudent }: { story: EnglishStory; isStudent: boo
     // eslint-disable-next-line react-hooks/exhaustive-deps -- une lecture par page
   }, [page]);
 
+  // Les confettis de toute l'appli : plafonnés par le budget du jeu.
+  const confetti = useConfetti();
   const finish = useCallback(
     async (firstTry: boolean) => {
       setDone(true);
-      void confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
       if (!isStudent) return;
       try {
         await finishPractice({ mode: "story", correct: firstTry ? 1 : 0, total: 1 });
@@ -230,7 +232,7 @@ function StoryReader({ story, isStudent }: { story: EnglishStory; isStudent: boo
         // Sans réseau, l'histoire est lue quand même : seul le feu de camp attendra.
       }
     },
-    [finishPractice, isStudent],
+    [confetti, finishPractice, isStudent],
   );
 
   const current = atQuestion ? null : story.pages[page];

@@ -424,7 +424,7 @@ export function OrderGame({
                   data-wrong={wrong.has(item.id) || undefined}
                   className={`size-full overflow-hidden rounded-2xl border-[3px] bg-white shadow-[0_3px_0_#b8862f] gk-focus ${
                     wrong.has(item.id)
-                      ? "gk-motion animate-[gk-shake-soft_0.45s_ease-in-out] border-rose-400"
+                      ? "gk-motion animate-[gk-shake-soft_0.45s_ease-in-out] border-orange-400"
                       : won
                         ? "border-emerald-500"
                         : "border-white"
@@ -1034,7 +1034,7 @@ export function PixelGame({
             onClick={() => toggle(row, col)}
             className={`relative flex aspect-square items-center justify-center rounded-lg transition-transform duration-100 active:scale-95 gk-focus ${
               on ? "bg-teal-600 shadow-[inset_0_-3px_0_rgba(0,0,0,0.25)]" : "bg-[#fde9a8] shadow-[inset_0_-3px_0_rgba(184,134,47,0.35)]"
-            } ${oops === id ? "gk-motion animate-[gk-shake-soft_0.45s_ease-in-out] ring-4 ring-rose-400" : ""} ${glow === id ? "gk-motion animate-[gk-pop_0.9s_ease-in-out_infinite] ring-4 ring-savanna-sun" : ""}`}
+            } ${oops === id ? "gk-motion animate-[gk-shake-soft_0.45s_ease-in-out] ring-4 ring-orange-400" : ""} ${glow === id ? "gk-motion animate-[gk-pop_0.9s_ease-in-out_infinite] ring-4 ring-savanna-sun" : ""}`}
           >
             {mark && <span aria-hidden className="size-[34%] rounded-full bg-amber-900/80" />}
           </button>

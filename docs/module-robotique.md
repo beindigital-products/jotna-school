@@ -409,6 +409,19 @@ appareil au tableau, la classe propose, le maître pilote. Le module s'y branche
   rendu à la demande quand rien ne bouge.
 - **Les caméras** : trois boutons fixes, pas de rotation libre par défaut (un
   enfant de six ans s'y perd).
+- **La DA** (décision du 14 décembre 2026) : la 3D est repeinte à la DA de
+  l'application. Derrière le plateau, le décor du camp (`StageBackdrop`) ; le
+  sol est un disque de sable qui s'efface dans ce décor ; toutes les matières
+  passent par `Paint` (`components/robotics/toon.tsx`, aplats à trois tons) ;
+  les couleurs des thèmes et des robots sont dans
+  `components/robotics/palette.ts`. Avec « mouvement réduit », le plateau ne
+  tourne plus, l'étoile non plus, et robot et caméra se posent d'un coup
+  (prop `still`).
+- **Le plateau 2D** (`components/robotics/scene2d.tsx`) sert sur les
+  téléphones modestes (`useDeviceTier()` = `lite`) et quand le WebGL manque :
+  dalles des couleurs du thème dans un cadre en bois, choses du monde en
+  images du catalogue (`lib/item-images.ts`) ou en jetons crème, robot vu de
+  dessus avec sa flèche. Il garde la peinture du garage.
 - **Si le WebGL manque**, Pio le dit à voix haute et le monde s'affiche en 2D
   (`components/robotics/scene2d.tsx`) : les cartes, les voix et les étoiles
   fonctionnent pareil. La 3D se met en veille quand rien ne bouge

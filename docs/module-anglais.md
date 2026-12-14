@@ -640,7 +640,8 @@ montre neuf écrans cliquables :
 8. « My word book », l'album des mots et la révision du jour ;
 9. le passeport, ses tampons et ses « I can ».
 
-Pio y porte une tenue de voyageur (casquette, chemise bleue, sacoche, passeport).
+Pio y porte une tenue de voyageur (casquette, chemise bleue, sacoche, passeport) :
+la tenue de Pio suit le thème du module (choix du propriétaire, 14 décembre 2026).
 Lamin est un jeune hippopotame, pour rester dans un monde d'animaux comme celui
 de Pio. Ces personnages et les décors ont été générés pour la maquette : ils
 sont à reprendre avant toute mise en production.

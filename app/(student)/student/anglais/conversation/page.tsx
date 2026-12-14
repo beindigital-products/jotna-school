@@ -22,7 +22,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "convex/react";
 import { AnimatePresence, motion } from "framer-motion";
-import confetti from "canvas-confetti";
+import { useConfetti } from "@/components/student/game-kit/use-confetti";
 import { ArrowLeft, ArrowRight, Ear, Languages, Lightbulb, Lock, MessagesSquare, RotateCcw, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { ENGLISH_TALKS, getTalk, talkModel, talkOpen, talkReply, type EnglishTalk } from "@/convex/english/talks";
@@ -256,6 +256,8 @@ function Conversation({ talk, isStudent }: { talk: EnglishTalk; isStudent: boole
     [speak, talk, tries, turn],
   );
 
+  // Les confettis de toute l'appli : plafonnés par le budget du jeu.
+  const confetti = useConfetti();
   const next = useCallback(async () => {
     stop();
     setTries(0);
@@ -275,7 +277,7 @@ function Conversation({ talk, isStudent }: { talk: EnglishTalk; isStudent: boole
     } catch {
       // Sans réseau, ou un album encore vide : la conversation a eu lieu, seul le feu attendra.
     }
-  }, [finishPractice, isStudent, speak, stop, talk.turns.length, turn]);
+  }, [confetti, finishPractice, isStudent, speak, stop, talk.turns.length, turn]);
 
   const again = () => {
     understood.current = 0;

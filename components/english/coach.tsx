@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * PIO PARLE : son portrait de voyageur, sa bulle, et le bouton qui la redit.
+ * PIO PARLE : son portrait de voyageur (la tenue suit le thème du module),
+ * sa bulle (celle de `student/game/speech-bubble.tsx`), et le bouton qui la redit.
  *
  * L'IMMERSION (section 6 du programme) : en CI-CP la bulle est en français ;
  * à partir du CE, elle est en anglais, et « En français ? » la traduit (et la
@@ -45,6 +46,7 @@ export function CoachBubble({
   const text = showEn ? (line.en as string) : line.fr;
   return (
     <div className="flex items-start gap-2">
+      {/* Pio en tenue de voyageur : la tenue suit le thème du module. */}
       <motion.img
         key={cheer ? "cheer" : "hello"}
         src={cheer ? PIO_CHEER : PIO_HELLO}
@@ -54,8 +56,10 @@ export function CoachBubble({
         animate={{ scale: 1, opacity: 1 }}
         className="h-24 w-[72px] shrink-0 object-contain drop-shadow-lg"
       />
-      <div className="relative flex-1 rounded-3xl border-[3px] border-amber-200 bg-amber-50 px-4 py-3 shadow-md">
-        <span aria-hidden className="absolute -left-2.5 top-8 h-4 w-4 rotate-45 border-b-[3px] border-l-[3px] border-amber-200 bg-amber-50" />
+      {/* La bulle de Pio de toute l'appli (`student/game/speech-bubble.tsx`) :
+          blanche, bord ambre, flanc crème de 3 px. */}
+      <div className="relative flex-1 rounded-3xl border-2 border-amber-200 bg-white px-4 py-3 shadow-[0_3px_0_#d6c39a,0_8px_24px_-10px_rgba(0,0,0,0.35)]">
+        <span aria-hidden className="absolute -left-2 top-8 h-4 w-4 rotate-45 border-b-2 border-l-2 border-amber-200 bg-white" />
         <div className="flex items-start gap-2">
           <p className="flex-1 font-display text-lg font-bold leading-snug text-amber-950" lang={showEn ? "en" : "fr"}>
             {text}
