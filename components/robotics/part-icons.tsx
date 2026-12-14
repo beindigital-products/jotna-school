@@ -25,6 +25,13 @@ export const PART_LABEL: Record<Part, string> = {
   "fil-cuivre": "le fil de cuivre",
   ficelle: "la ficelle",
   interrupteur: "l'interrupteur",
+  batterie: "la batterie",
+  "panneau-solaire": "le panneau solaire",
+  moteur: "le moteur",
+  courroie: "la courroie",
+  elastique: "l'élastique",
+  "cadre-triangle": "le cadre en triangle",
+  "cadre-carre": "le cadre carré",
 };
 
 export function PartIcon({ part, className = "size-12" }: { part: Part; className?: string }) {
@@ -99,6 +106,50 @@ export function PartIcon({ part, className = "size-12" }: { part: Part; classNam
           <rect x="30" y="22" width="16" height="20" rx="4" fill="#5fd38a" />
           <circle cx="20" cy="32" r="4" fill="#9aa3ad" />
         </g>
+      )}
+      {part === "batterie" && (
+        <g>
+          <rect x="10" y="16" width="44" height="36" rx="6" fill="#3a3f47" />
+          <rect x="54" y="28" width="5" height="12" rx="2" fill="#c9ced6" />
+          <rect x="15" y="21" width="9" height="26" rx="2" fill="#5fd38a" />
+          <rect x="27" y="21" width="9" height="26" rx="2" fill="#5fd38a" />
+          <rect x="39" y="21" width="9" height="26" rx="2" fill="#5fd38a" opacity="0.35" />
+        </g>
+      )}
+      {part === "panneau-solaire" && (
+        <g>
+          <circle cx="52" cy="12" r="8" fill="#ffd34d" />
+          <path d="M8 50 L20 22 H56 L44 50 Z" fill="#2f5fa8" stroke="#c9ced6" strokeWidth="3" />
+          <path d="M14 36 H50 M26 22 L20 50 M38 22 L32 50" stroke="#8fb8f0" strokeWidth="2" />
+          <rect x="28" y="50" width="6" height="10" fill="#7d8590" />
+        </g>
+      )}
+      {part === "moteur" && (
+        <g>
+          <rect x="10" y="18" width="36" height="30" rx="8" fill="#7d8590" />
+          <rect x="14" y="22" width="28" height="4" rx="2" fill="#5a6270" />
+          <rect x="14" y="30" width="28" height="4" rx="2" fill="#5a6270" />
+          <rect x="14" y="38" width="28" height="4" rx="2" fill="#5a6270" />
+          <rect x="46" y="30" width="12" height="6" rx="2" fill="#f0a030" />
+        </g>
+      )}
+      {(part === "courroie" || part === "elastique") && (
+        <g fill="none">
+          <circle cx="18" cy="32" r="10" fill="#7d8590" />
+          <circle cx="48" cy="32" r="6" fill="#7d8590" />
+          <path
+            d="M18 21 L48 25 M18 43 L48 39"
+            stroke={part === "courroie" ? "#2b2f36" : "#e8b0c8"}
+            strokeWidth={part === "courroie" ? 6 : 3}
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+      {part === "cadre-triangle" && (
+        <path d="M32 8 L58 54 H6 Z" fill="none" stroke="#a5602c" strokeWidth="7" strokeLinejoin="round" />
+      )}
+      {part === "cadre-carre" && (
+        <rect x="10" y="10" width="44" height="44" fill="none" stroke="#a5602c" strokeWidth="7" strokeLinejoin="round" />
       )}
       {part === "capteur-lumiere" && (
         <g>
@@ -194,6 +245,8 @@ export function CardGlyph({ id, className = "size-8" }: { id: CardId; className?
       return <span className={`${className} inline-block rounded-md border-2 border-white bg-[#6ab04c] shadow`} />;
     case "if-red":
       return <span className={`${className} inline-block rounded-md border-2 border-white bg-[#e74c3c] shadow`} />;
+    case "recharge":
+      return <PartIcon part="panneau-solaire" className={className} />;
     case "when-button":
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden>

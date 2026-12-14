@@ -51,7 +51,17 @@ export type Part =
   | "fil-cuivre"
   | "ficelle"
   /** Il ouvre et ferme le circuit de la lampe : sans lui, le programme ne peut pas l'allumer. */
-  | "interrupteur";
+  | "interrupteur"
+  /** CE2, la chaîne d'énergie : la batterie se recharge au soleil par le panneau solaire. */
+  | "batterie"
+  | "panneau-solaire"
+  /** Le moteur fait tourner la poulie ; la courroie la relie aux roues (l'élastique glisse). */
+  | "moteur"
+  | "courroie"
+  | "elastique"
+  /** Le cadre qui porte le seau plein : le triangle tient, le carré se tord. */
+  | "cadre-triangle"
+  | "cadre-carre";
 
 export type Cond =
   | { kind: "obstacleAhead" }
@@ -95,7 +105,9 @@ export type Block =
   | { kind: "if"; cond: Cond; then: readonly Block[]; else?: readonly Block[] }
   | { kind: "when"; trigger: Trigger; body: readonly Block[] }
   | { kind: "go" }
-  | { kind: "stop" };
+  | { kind: "stop" }
+  /** Le robot attend au soleil : le panneau solaire remplit la batterie (pas la nuit). */
+  | { kind: "charge" };
 
 export type Goal =
   | { kind: "reach" }
@@ -126,6 +138,15 @@ export interface World {
    * un fil qui conduit (`fil-cuivre`) et un interrupteur.
    */
   circuit?: boolean;
+  /**
+   * CE2, la chaîne d'énergie : pour rouler, il faut le moteur et la courroie ; pour
+   * porter le seau plein, le cadre en triangle.
+   */
+  chain?: boolean;
+  /** CE2 : la batterie tient ce nombre de cases ; « recharge » la remplit au soleil. */
+  energy?: number;
+  /** Il fait nuit pendant tout le programme : pas de soleil pour le panneau. */
+  night?: boolean;
   /** Mode règles : les tiques où l'on touche le bouton du robot (défaut : la tique 0). */
   taps?: readonly number[];
   /** Mode règles : la tique où la nuit tombe (le capteur de lumière la sent). */
@@ -153,6 +174,9 @@ export type StepKind =
   | "sleep"
   /** Mode règles : une règle a joué (son index est celui de sa carte « quand »). */
   | "rule"
+  /** La batterie se remplit au soleil, ou pas (`charge-miss` : la nuit). */
+  | "charge"
+  | "charge-miss"
   /** Mode règles : rien ne se passe pendant une tique, on attend un moment. */
   | "wait";
 
@@ -174,9 +198,11 @@ export interface Step {
   target?: Cell;
   /** Mode règles : il fait nuit pendant ce pas. */
   dark?: boolean;
+  /** Ce qui reste dans la batterie après ce pas (mondes `energy`). */
+  energy?: number;
 }
 
-export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss" | "endless";
+export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss" | "endless" | "empty";
 
 export interface RunResult {
   steps: readonly Step[];
@@ -284,6 +310,8 @@ export function partFor(block: Block): Part | null {
       return "arrosoir";
     case "light":
       return "lampe";
+    case "charge":
+      return "panneau-solaire";
     default:
       return null;
   }
@@ -339,10 +367,21 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
   let dark = false;
   let motor = false;
   let litByDay = false;
+  let energy = world.energy;
 
   let everMet = false;
   const push = (index: number, kind: StepKind, extra: Partial<Step> = {}) => {
-    steps.push({ index, kind, at, heading, carrying, lightOn, ...(rulesMode ? { dark } : {}), ...extra });
+    steps.push({
+      index,
+      kind,
+      at,
+      heading,
+      carrying,
+      lightOn,
+      ...(rulesMode ? { dark } : {}),
+      ...(energy !== undefined ? { energy } : {}),
+      ...extra,
+    });
     if (lightOn && !dark) litByDay = true;
     if (kind !== "sense" && goalsMet()) everMet = true;
     if (steps.length >= MAX_STEPS) throw new Stop("too-long");
@@ -392,10 +431,22 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
   };
 
   const step = (index: number) => {
+    if (world.chain) {
+      // La chaîne d'énergie : la batterie fait tourner le moteur, la courroie entraîne les roues.
+      need(index, "moteur");
+      need(index, "courroie");
+    }
     const next = { row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col };
     if (blocked(next)) {
       push(index, "bump");
       throw new Stop("bump");
+    }
+    if (energy !== undefined) {
+      if (energy <= 0) {
+        push(index, "sleep", { part: "batterie" });
+        throw new Stop("empty");
+      }
+      energy -= 1;
     }
     at = next;
     if (charAt(rows, at) === "*") gotStar = true;
@@ -424,6 +475,10 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
         // Le filet est trop lourd pour la pince : il faut le levier.
         need(index, "levier");
       } else if (part) need(index, part);
+      if (part === "pince" && world.chain && block.kind === "pick" && carrying === null && items.get(key(at)) === "seau") {
+        // Le seau plein est lourd : un cadre carré se tord, le triangle tient.
+        need(index, "cadre-triangle");
+      }
       if (part === "lampe" && world.circuit) {
         need(index, "fil-cuivre");
         need(index, "interrupteur");
@@ -490,6 +545,13 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
         case "if":
           if (test(index, block.cond)) exec(block.then, index);
           else exec(block.else ?? [], index);
+          break;
+        case "charge":
+          if (world.night) push(index, "charge-miss");
+          else {
+            if (world.energy !== undefined) energy = world.energy;
+            push(index, "charge");
+          }
           break;
         case "go":
           motor = true;
@@ -561,7 +623,7 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
 
   let outcome: Outcome = "unfinished";
   try {
-    if (!has.has("pile")) {
+    if (!has.has("pile") && !has.has("batterie")) {
       push(0, "sleep", { part: "pile" });
       throw new Stop("sleep");
     }

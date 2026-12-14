@@ -41,6 +41,7 @@ export type CardId =
   | "when-green"
   | "go"
   | "stop"
+  | "recharge"
   | "end";
 
 export type Opener =
@@ -144,6 +145,7 @@ export const CARDS: Record<CardId, CardSpec> = {
   },
   go: { id: "go", label: "démarre", action: { block: { kind: "go" } }, family: "move" },
   stop: { id: "stop", label: "arrête", action: { block: { kind: "stop" } }, family: "move" },
+  recharge: { id: "recharge", label: "recharge au soleil", action: { block: { kind: "charge" } }, family: "act" },
   end: { id: "end", label: "fin", action: { end: true }, family: "end" },
 };
 
@@ -261,6 +263,8 @@ function cardOf(block: Block): CardId {
       return "go";
     case "stop":
       return "stop";
+    case "charge":
+      return "recharge";
     default:
       throw new Error(`Bloc sans carte : ${block.kind}`);
   }

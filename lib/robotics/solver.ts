@@ -42,7 +42,7 @@ function stateKey(world: World, result: RunResult): string {
     if (step.kind === "pick" || step.kind === "drop" || step.kind === "water") taken.push(`${step.kind}${cellKey(step.target!)}`);
   }
   if (result.gotStar) starred = true;
-  return [cellKey(at), heading, last?.carrying ?? "-", last?.lightOn ? "L" : "-", taken.join("|"), starred ? "*" : "-"].join(";");
+  return [cellKey(at), heading, last?.carrying ?? "-", last?.lightOn ? "L" : "-", taken.join("|"), starred ? "*" : "-", last?.energy ?? world.energy ?? "-"].join(";");
 }
 
 const DEAD = new Set(["bump", "no-part", "sleep", "too-long", "miss"]);

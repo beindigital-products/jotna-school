@@ -462,7 +462,7 @@ function RobotBody({
             <meshStandardMaterial color="#5fd38a" emissive="#5fd38a" emissiveIntensity={1} />
           </mesh>
         </group>
-      ) : (
+      ) : has("batterie") ? null : (
         <group position={[-0.31, 0.3, 0]}>
           <mesh>
             <boxGeometry args={[0.03, 0.18, 0.2]} />
@@ -583,6 +583,50 @@ function RobotBody({
         <mesh position={[-0.12, 0.5, -0.12]} rotation={[0, 0, 0.9]}>
           <torusGeometry args={[0.16, 0.012, 6, 16, Math.PI]} />
           <meshStandardMaterial color={has("fil-cuivre") ? "#c8773a" : "#e8dcc0"} metalness={has("fil-cuivre") ? 0.6 : 0} roughness={0.5} />
+        </mesh>
+      )}
+
+      {/* Le panneau solaire, incliné sur le dos */}
+      {has("panneau-solaire") && (
+        <group position={[-0.16, 0.6, 0]} rotation={[0, 0, 0.35]}>
+          <mesh>
+            <boxGeometry args={[0.34, 0.02, 0.4]} />
+            <meshStandardMaterial color="#2f5fa8" metalness={0.4} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, -0.08, 0]}>
+            <cylinderGeometry args={[0.015, 0.015, 0.16, 6]} />
+            <meshStandardMaterial color="#7d8590" />
+          </mesh>
+        </group>
+      )}
+
+      {/* La batterie, à la place de la pile */}
+      {has("batterie") && (
+        <mesh position={[-0.33, 0.3, 0]}>
+          <boxGeometry args={[0.08, 0.2, 0.24]} />
+          <meshStandardMaterial color="#2f8f5a" />
+        </mesh>
+      )}
+
+      {/* Le moteur et sa courroie (ou l'élastique), près de la roue arrière */}
+      {has("moteur") && (
+        <mesh position={[-0.1, 0.2, 0.2]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.06, 0.06, 0.1, 12]} />
+          <meshStandardMaterial color="#7d8590" metalness={0.5} />
+        </mesh>
+      )}
+      {(has("courroie") || has("elastique")) && (
+        <mesh position={[-0.15, 0.16, 0.3]}>
+          <torusGeometry args={[0.08, has("courroie") ? 0.018 : 0.008, 6, 16]} />
+          <meshStandardMaterial color={has("courroie") ? "#2b2f36" : "#e8b0c8"} />
+        </mesh>
+      )}
+
+      {/* Le cadre qui porte le seau */}
+      {(has("cadre-triangle") || has("cadre-carre")) && (
+        <mesh position={[0.05, 0.62, 0]} rotation={[Math.PI / 2, 0, has("cadre-triangle") ? 0 : Math.PI / 4]}>
+          <torusGeometry args={[0.16, 0.02, 4, has("cadre-triangle") ? 3 : 4]} />
+          <meshStandardMaterial color="#a5602c" />
         </mesh>
       )}
 

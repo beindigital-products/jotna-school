@@ -23,6 +23,7 @@ import type { Block, Part, World } from "./engine";
 import type { CardId } from "./cards";
 import { CP_MISSIONS } from "./missions-cp";
 import { CE1_MISSIONS } from "./missions-ce1";
+import { CE2_MISSIONS } from "./missions-ce2";
 
 export type ChantierId = "ci" | "cp" | "ce1" | "ce2" | "cm1" | "cm2";
 
@@ -111,6 +112,8 @@ export interface Mission {
   axes: readonly ("A" | "B" | "C" | "D" | "E" | "F" | "G")[];
   /** « Refais-le en classe » : avec un robot de l'école, puis sans robot. */
   enVrai: { robot: string; sansRobot: string };
+  /** Le programme de l'enfant reste d'un monde à l'autre : un seul programme pour tous les mondes. */
+  keepProgram?: boolean;
   /** Pour `debranche` : les étapes de l'activité. */
   activity?: readonly string[];
 }
@@ -132,7 +135,6 @@ const U: Block = { kind: "move", dir: "up" };
 const D: Block = { kind: "move", dir: "down" };
 const L: Block = { kind: "move", dir: "left" };
 const R: Block = { kind: "move", dir: "right" };
-const F: Block = { kind: "forward" };
 const PICK: Block = { kind: "pick" };
 const DROP: Block = { kind: "drop" };
 const WATER: Block = { kind: "water" };
@@ -146,6 +148,7 @@ const REACH: World["goals"] = [{ kind: "reach" }];
 export const MISSIONS: readonly Mission[] = [
   ...CP_MISSIONS,
   ...CE1_MISSIONS,
+  ...CE2_MISSIONS,
   // ── CI · étape 1 · Le rover se réveille ──────────────────────────────────
   {
     id: "ci-1-1",
@@ -687,31 +690,6 @@ export const MISSIONS: readonly Mission[] = [
   },
 
   // ── Avant-goûts : la première mission des niveaux suivants ──────────────
-  {
-    id: "ce2-1-2",
-    chantier: "ce2",
-    etape: 1,
-    number: 2,
-    title: "Jusqu'à la dalle verte",
-    kind: "program",
-    consigne: "Ce robot lit la couleur du sol. Avec deux cartes, fais-le avancer jusqu'à la dalle verte.",
-    bravo: "Ton robot s'arrête tout seul, grâce à son capteur. Sentir, décider, agir !",
-    world: GAME(["R....v"], [{ kind: "reachColor", color: "v" }], "right"),
-    more: [{ world: GAME(["R..........v"], [{ kind: "reachColor", color: "v" }], "right"), solution: [{ kind: "until", cond: { kind: "onColor", color: "v" }, body: [F] }], par: 2 }],
-    theme: "champs",
-    robot: { model: "arroseur", fixed: [...ROVER, "capteur-couleur"] },
-    palette: ["forward", "until-green", "end"],
-    maxBlocks: 2,
-    par: 2,
-    solution: [{ kind: "until", cond: { kind: "onColor", color: "v" }, body: [F] }],
-    solutionParts: [...ROVER, "capteur-couleur"],
-    needs: ["until-green", "capteur-couleur"],
-    axes: ["A", "C"],
-    enVrai: {
-      robot: "mBot (suiveur de ligne) ou LEGO (capteur de couleur) : posez une feuille de couleur au sol, le robot s'arrête dessus. Un Thymio distingue seulement clair et sombre.",
-      sansRobot: "L'enfant-robot regarde ses pieds et avance jusqu'à la feuille verte.",
-    },
-  },
 ];
 
 export const CHANTIERS: Record<ChantierId, { title: string; robot: string; etapes: readonly string[] }> = {
@@ -737,4 +715,4 @@ export function pathOfChantier(chantier: ChantierId): readonly Mission[] {
 }
 
 /** Les avant-goûts : la première mission des niveaux pas encore construits. */
-export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp" && m.chantier !== "ce1");
+export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp" && m.chantier !== "ce1" && m.chantier !== "ce2");

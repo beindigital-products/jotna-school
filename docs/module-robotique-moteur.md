@@ -3,7 +3,8 @@
 Note de conception du 13 décembre 2026, issue de la revue pédagogique (point P0-6).
 Elle décrit ce que le moteur (`lib/robotics/engine.ts`) fait aujourd'hui, ce que
 les niveaux 3 à 6 demandent, et dans quel ordre le faire. Le point 1 (événements
-et règles) est construit depuis le 14 décembre 2026 ; le reste ne l'est pas.
+et règles) et la chaîne d'énergie du CE2 sont construits depuis le 14 décembre
+2026 ; le reste ne l'est pas.
 
 ## Ce qu'il fait aujourd'hui
 
@@ -48,6 +49,11 @@ et règles) est construit depuis le 14 décembre 2026 ; le reste ne l'est pas.
    blocs définis par l'enfant, dépliés avant l'exécution (pas de récursion).
 4. **Bruit** (niveau 6). Une graine fixe par monde : le bruit est faux mais
    rejouable, donc testable. Jamais d'aléatoire pur.
+   Construit aussi pour le CE2 (hors plan de départ) : la chaîne d'énergie.
+   `World.energy` (une batterie qui tient N cases, `Step.energy` pour la jauge,
+   verdict « empty »), le bloc « charge » (panneau solaire, rien si
+   `World.night`), et `World.chain` (rouler demande moteur et courroie ; prendre
+   le seau, le cadre en triangle). Tests : `lib/robotics/__tests__/energy.test.ts`.
 5. **Mécanismes** (niveau 5). Pas dans le moteur de programme : un petit calcul
    à part (rapport d'engrenage, force, vitesse) qui donne le temps pour monter une rampe.
 6. **Apprentissage** (niveau 6). Un classifieur à plus proches voisins sur quelques

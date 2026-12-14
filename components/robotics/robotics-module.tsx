@@ -322,6 +322,8 @@ function Workshop({
         );
       })}
 
+      {/* Les avant-goûts des niveaux pas encore construits (aucun quand tout est construit). */}
+      {PREVIEWS.length > 0 && (
       <section className="mx-4 mt-8">
         <h2 className="font-display text-lg font-extrabold text-amber-950">Les prochains niveaux</h2>
         <p className="text-sm text-[#3d4a63]">
@@ -353,6 +355,7 @@ function Workshop({
           })}
         </div>
       </section>
+      )}
     </div>
   );
 }
@@ -477,7 +480,8 @@ function MissionScreen({
     (index: number) => {
       const next = rounds[index];
       setRoundIdx(index);
-      setCards(next.start ? flatten(next.start) : []);
+      // « Un robot, trois champs » : le même programme passe d'un monde à l'autre.
+      setCards((current) => (next.start ? flatten(next.start) : mission.keepProgram ? current : []));
       setPlayback(null);
       setFeedback(null);
       setGuess(null);
@@ -486,7 +490,7 @@ function MissionScreen({
       setHelped(false);
       setLaunches(0);
     },
-    [rounds],
+    [rounds, mission.keepProgram],
   );
 
   const finish = useCallback(
@@ -788,7 +792,7 @@ function MissionScreen({
             <Scene
               rows={round.world.rows}
               theme={mission.theme}
-              night={mission.night}
+              night={mission.night || round.world.night}
               model={mission.robot.model}
               parts={parts}
               state={world}
@@ -822,6 +826,22 @@ function MissionScreen({
               >
                 <Icon className="size-6" />
               </button>
+            ))}
+          </div>
+        )}
+
+        {/* La batterie (CE2) : ce qu'il reste, case par case */}
+        {!inWorkbench && phase === "play" && round.world.energy !== undefined && (
+          <div
+            className="absolute bottom-2 left-2 flex items-center gap-1 rounded-xl bg-[#fff8e6]/90 px-2 py-1 shadow"
+            aria-label={`Batterie : ${world.last?.energy ?? round.world.energy} sur ${round.world.energy}`}
+          >
+            <PartIcon part="batterie" className="size-6" />
+            {Array.from({ length: round.world.energy }, (_, i) => (
+              <span
+                key={i}
+                className={`h-4 w-2.5 rounded-sm ${i < (world.last?.energy ?? round.world.energy!) ? "bg-[#5fd38a]" : "bg-[#d9dde3]"}`}
+              />
             ))}
           </div>
         )}

@@ -63,6 +63,7 @@ describe("le niveau monte avec les défis", async () => {
     expect(effectiveLevel(1, { "ci-1-7": 3, "ci-2-7": 3, "ci-3-7": 1, "cp-1-7": 2, "cp-2-7": 2, "cp-3-7": 2 })).toBe(3);
     // Pas au-delà du dernier niveau construit.
     const all = { "ci-1-7": 3, "ci-2-7": 3, "ci-3-7": 1, "cp-1-7": 2, "cp-2-7": 2, "cp-3-7": 2, "ce1-1-7": 2, "ce1-2-7": 2, "ce1-3-7": 2 };
-    expect(effectiveLevel(1, all)).toBe(3);
+    expect(effectiveLevel(1, all)).toBe(4);
+    expect(effectiveLevel(1, { ...all, "ce2-1-7": 1, "ce2-2-7": 1, "ce2-3-7": 1 })).toBe(4);
   });
 });

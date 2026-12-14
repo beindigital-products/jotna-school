@@ -23,6 +23,7 @@ export const COMMON_LINES = {
   "oups.miss": "La pince s'est fermée sur rien, ou elle a posé hors du panier. Prends et pose seulement au bon endroit.",
   "oups.overshoot": "Le robot a bien touché le but, mais il a continué. Retire une carte pour qu'il s'arrête là.",
   "oups.orphan": "Cette carte « fin » ne ferme rien. Retire-la, ou pose d'abord une boucle.",
+  "oups.empty": "La batterie est vide ! Pense à recharger au soleil avant qu'elle soit à plat.",
   "oups.endless": "Le robot ne s'arrête jamais. Ajoute une règle qui l'arrête.",
   "oups.loose": "Une carte est posée avant toute règle : elle ne fera rien. Pose d'abord une carte « quand ».",
   "oups.full": "La boîte est pleine. Retire une carte pour en poser une autre.",

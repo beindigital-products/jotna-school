@@ -189,16 +189,27 @@ la pirogue avant la nuit, et le but « lampe de nuit » refuse une lampe allumé
 le jour. Une seule carte « tourne à gauche » au départ menait au but par un
 raccourci : un rocher le bouche.
 
-### CE2 · « L'arroseur des champs des Niayes »
+### CE2 · « L'arroseur des champs des Niayes » (construit le 14 décembre 2026)
 
-Robot : un robot à trois emplacements (avant, dessus, dessous), qui suit les
-rangées d'oignons.
+Robot : un robot arroseur qui suit les rangées d'oignons. Missions :
+`lib/robotics/missions-ce2.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Sentir, décider, agir | Jusqu'à la dalle verte (programme, **construite**) · Les trois verbes du robot (prédire) · Si… alors (programme) · Répète jusqu'à (programme) · Suivre un chemin coloré (programme) · La dalle qui ne vient pas (réparer) · **Défi** | A B C |
-| 2. Le soleil fait rouler | Le panneau solaire charge la batterie (monter) · Le moteur dans le circuit (monter) · Poulie et courroie (monter) · Une structure en triangle tient mieux (monter) · Nuit sans soleil (prédire) · La poulie qui glisse (réparer) · **Défi** | D E |
-| 3. Le concours du village | Contraintes : taille, poids, pièces (monter) · Le carnet de bord (sans écran) · Robots et métiers au Sénégal (sans écran) · Le plan avant de construire (atelier) · Un robot, trois champs (programme) · Le test qui échoue (réparer) · **Défi en équipe** | F G |
+| 1. Sentir, décider, agir | Les trois verbes du robot (prédire) · Jusqu'à la dalle verte (programme) · Si… alors (programme : « si rouge, tourne » dans une boucle) · Répète jusqu'à (programme, trois rangées) · Suivre un chemin coloré (programme) · La dalle qui ne vient pas (réparer) · **Défi : la rangée d'oignons** | A B C |
+| 2. Le soleil fait rouler | Le panneau solaire (monter) · Le moteur dans le circuit (monter) · Poulie et courroie (monter : la courroie ou l'élastique qui glisse) · Le triangle tient mieux (monter : le cadre qui porte le seau plein) · Nuit sans soleil (prédire) · La batterie à plat (réparer) · **Défi : le tour du champ au soleil** (monter puis programmer) | B C D E |
+| 3. Le concours du village | Le règlement du concours (monter : trois contraintes) · Le carnet de bord (sans écran) · Robots et métiers au Sénégal (sans écran) · Le plan avant de construire (atelier) · Un robot, trois champs (un seul programme pour trois mondes) · Le test qui échoue (réparer : sentir au lieu de compter) · **Défi : le grand concours** | C D E F G |
+
+Le moteur a appris la chaîne d'énergie : une batterie qui tient quelques cases
+(`World.energy`, jauge à l'écran) et la carte « recharge au soleil » (le panneau
+solaire, rien la nuit) ; dans un monde `chain`, rouler demande le moteur et la
+courroie, et porter le seau plein le cadre en triangle. La « poulie qui glisse »
+du plan est devenue « La batterie à plat » (une carte à changer dans un
+programme) ; la poulie est à l'étape 2 (monter). Ce que le solveur a trouvé :
+une boucle « répète 3 fois » double qui suit une rangée régulière sans regarder
+la couleur (les virages ne tombent plus à intervalles réguliers), et
+« jusqu'à l'obstacle » qui s'arrêtait sur le vert collé au bord (la case après
+le vert est libre).
 
 ### CM1 · « Le robot pompier de la ville »
 
@@ -385,11 +396,11 @@ Construit le 13 décembre 2026 :
   minimum, chaque notion enseignée est nécessaire, une carte fausse se corrige
   en une carte ;
 - le chantier CI complet (21 missions, trois mondes pour les missions-clés), les
-  chantiers CP et CE1 complets (21 missions chacun, le 14 décembre 2026), plus
-  une mission d'avant-goût, la première du niveau 4 (CE2 jusqu'à la dalle verte) ;
+  chantiers CP, CE1 et CE2 complets (21 missions chacun, le 14 décembre 2026) ;
 - le mode règles « quand… alors » (bouton, obstacle, nuit, vert ; priorité par
   l'ordre), le levier, le circuit de la lampe (fil de cuivre ou ficelle,
-  interrupteur) et le capteur de lumière, pour le CE1 ;
+  interrupteur) et le capteur de lumière, pour le CE1 ; la chaîne d'énergie
+  (batterie, panneau solaire, moteur, courroie, cadre en triangle) pour le CE2 ;
 - l'écran 3D (et 2D sans WebGL) : le monde, le robot construit de ses pièces,
   l'établi, les cartes qui passent à la ligne, les trois caméras, le pas à pas,
   l'aide graduée, les étoiles, la carte « En vrai » avec les touches du Bee-Bot ;
@@ -403,7 +414,7 @@ Construit le 13 décembre 2026 :
 
 À faire, dans l'ordre proposé :
 
-1. Les missions des niveaux 4 à 6 (63 missions, tableaux du §4), avec les
+1. Les missions des niveaux 5 et 6 (42 missions, tableaux du §4), avec les
    capacités du moteur listées dans `docs/module-robotique-moteur.md`.
 2. Allumer le module par école, puis le lier depuis l'accueil.
 3. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est

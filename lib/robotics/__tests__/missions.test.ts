@@ -81,6 +81,14 @@ describe("missions robotiques", () => {
         }, 120_000);
       }
 
+      if (mission.keepProgram) {
+        it("a un seul programme qui réussit dans tous ses mondes", () => {
+          for (const round of roundsOf(mission)) {
+            expect(run(round.world, mission.solutionParts, mission.solution).outcome).toBe("success");
+          }
+        });
+      }
+
       if (mission.start) {
         it("a un programme de départ qui marche (build, programme à raccourcir) ou échoue (debug)", () => {
           for (const round of roundsOf(mission)) {
@@ -88,8 +96,10 @@ describe("missions robotiques", () => {
             const result = run(round.world, mission.solutionParts, round.start);
             if (mission.kind === "debug") {
               // Des règles mal ordonnées ne cognent pas toujours : la pirogue s'arrête trop tôt.
-              if (isRules(round.start)) expect(result.outcome).not.toBe("success");
-              else expect(result.outcome).toBe("bump");
+              // Une batterie vide ou un test qui échoue ne cognent pas toujours non plus.
+              if (isRules(round.start) || round.world.energy !== undefined || mission.chantier === "ce2") {
+                expect(result.outcome).not.toBe("success");
+              } else expect(result.outcome).toBe("bump");
               const a = flatten(round.start);
               const b = flatten(round.solution);
               expect(a.length).toBe(b.length);
@@ -107,7 +117,7 @@ describe("missions robotiques", () => {
   }
 
   it("chaque étape a au moins un défi en dernier, et un jeu de prédire ou de réparer", () => {
-    for (const chantier of ["ci", "cp", "ce1"] as const)
+    for (const chantier of ["ci", "cp", "ce1", "ce2"] as const)
     for (const etape of [1, 2, 3] as const) {
       const ofEtape = MISSIONS.filter((m) => m.chantier === chantier && m.etape === etape);
       expect(ofEtape.at(-1)?.defi, `étape ${etape}`).toBe(true);
