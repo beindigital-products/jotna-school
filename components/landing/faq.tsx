@@ -30,6 +30,10 @@ const ITEMS = [
     a: "Les contenus sont calibrés pour les enfants du CI au CM2, mais certains chapitres conviennent aussi aux élèves de 6e en révision.",
   },
   {
+    q: "Qu'y a-t-il en plus des matières ?",
+    a: "L'anglais à l'oral, inclus dans l'anglais : un défi du jour, des histoires lues à voix haute et, au CM, une conversation avec Pio. Une école peut aussi activer des modules pour ses élèves : « Code avec Pio », pour apprendre à programmer du CI au CM2, et « Arabe & Coran ». « Les robots de Bitou », un atelier de robotique en 3D, arrive bientôt.",
+  },
+  {
     q: "Mon enfant a besoin d'une adresse email ?",
     a: "Non. L'adulte qui crée son compte reçoit un code de connexion personnel, et ce code suffit pour se connecter.",
   },

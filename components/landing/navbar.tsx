@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button";
 const LINKS = [
   { href: "#jouer", id: "jouer", label: "Essayer" },
   { href: "#matieres", id: "matieres", label: "Les mondes" },
+  { href: "#modules", id: "modules", label: "Modules" },
   { href: "#pour-qui", id: "pour-qui", label: "Pour qui" },
   { href: "#prix", id: "prix", label: "Prix" },
   { href: "#faq", id: "faq", label: "Questions" },

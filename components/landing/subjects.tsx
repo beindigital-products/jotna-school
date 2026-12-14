@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import type { ProgrammeSubjectKey } from "@/convex/programme/types";
 
-import { CARD, SHEET, WOOD } from "./landing-style";
+import { SHEET, WOOD } from "./landing-style";
 import { LANDING_SUBJECTS } from "./landing-subjects";
 
 /**
@@ -27,15 +27,6 @@ const WORLD_IMAGE: Record<ProgrammeSubjectKey, string> = {
 };
 
 const CLASSES = ["CI", "CP", "CE1", "CE2", "CM1", "CM2"];
-
-const ARABIC_LEVELS = [
-  "L'alphabet : écouter, reconnaître, prononcer, écrire du doigt",
-  "Les voyelles : les premières syllabes",
-  "Assembler les lettres pour lire un mot",
-  "Mes premiers mots",
-  "Mes premières sourates, verset par verset",
-  "Mémoriser, avec des révisions espacées",
-];
 
 const worldSrc = (key: ProgrammeSubjectKey, small = false) =>
   `/images/world/mondes/${WORLD_IMAGE[key]}${small ? "-s" : ""}.webp`;
@@ -117,41 +108,6 @@ export function Subjects() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className={`${CARD} p-5 sm:p-6`}>
-          <span className="inline-block rounded-full bg-[#e3f1d6] px-2.5 py-0.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-savanna-leaf-deep">
-            Disponible
-          </span>
-          <h3 className="mt-2 font-display text-xl font-bold text-[#2b1d0e]">Arabe &amp; Coran</h3>
-          <p className="mt-1 text-base leading-7 text-[#2b1d0e]">
-            Un parcours en six niveaux pour apprendre à lire l&apos;arabe, de l&apos;alphabet jusqu&apos;aux
-            premières sourates. Chaque niveau prépare le suivant.
-          </p>
-          <ol className="mt-3 grid gap-x-6 gap-y-2 text-sm leading-6 text-[#2b1d0e] sm:grid-cols-2">
-            {ARABIC_LEVELS.map((level, i) => (
-              <li key={level} className="flex gap-2.5">
-                <span className="flex size-6 flex-none items-center justify-center rounded-full bg-[#e3f1d6] text-xs font-bold text-savanna-leaf-deep">
-                  {i + 1}
-                </span>
-                <span>{level}</span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-3 text-sm leading-6 text-[#6b563f]">
-            Ce module est activé par l&apos;école : les élèves d&apos;une école qui ne l&apos;a pas demandé ne le
-            voient pas.
-          </p>
-        </div>
-        <div className={`${CARD} self-start p-5 sm:p-6`}>
-          <span className="inline-block rounded-full bg-[#fdeecb] px-2.5 py-0.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#a5602c]">
-            À venir
-          </span>
-          <h3 className="mt-2 font-display text-xl font-bold text-[#2b1d0e]">Autres langues</h3>
-          <p className="mt-1 text-base leading-7 text-[#2b1d0e]">
-            Espagnol, italien et d&apos;autres modules arriveront au fur et à mesure.
-          </p>
-        </div>
-      </div>
     </section>
   );
 }
