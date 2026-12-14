@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { renderToStaticMarkup } from "react-dom/server";
 
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
@@ -35,8 +34,9 @@ describe("référencement de la vitrine", () => {
   });
 
   it("reprend mot pour mot les questions de la page dans le JSON-LD", () => {
-    const html = renderToStaticMarkup(StructuredData());
-    const json = JSON.parse(html.replace(/^<script[^>]*>|<\/script>$/g, ""));
+    const script = StructuredData();
+    expect(script.props.type).toBe("application/ld+json");
+    const json = JSON.parse(script.props.dangerouslySetInnerHTML.__html);
     const faq = json["@graph"].find((n: { "@type": string }) => n["@type"] === "FAQPage");
     expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(FAQ_ITEMS.map((i) => i.q));
     const app = json["@graph"].find((n: { "@type": string }) => n["@type"] === "WebApplication");
