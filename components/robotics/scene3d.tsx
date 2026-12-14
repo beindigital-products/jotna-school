@@ -39,6 +39,8 @@ export interface SceneProps {
   ghost?: readonly Cell[] | null;
   onCellTap?: (cell: Cell) => void;
   chosenCell?: Cell | null;
+  /** La couleur choisie au garage pour le corps du robot (sinon celle du modèle). */
+  paint?: string;
   /** La scène bouge : faux quand tout est posé, pour que le téléphone se repose (l'image ne se redessine que si un état change). */
   live?: boolean;
 }
@@ -407,15 +409,17 @@ function RobotBody({
   carrying,
   lightOn,
   sensing,
+  paint,
 }: {
   model: RobotModel;
+  paint?: string;
   parts: readonly Part[];
   carrying: ItemKind | null;
   lightOn: boolean;
   sensing: { value: boolean; kind: "obstacle" | "couleur" } | null;
 }) {
   const has = (p: Part) => parts.includes(p);
-  const colors = BODY[model];
+  const colors = paint ? { ...BODY[model], main: paint } : BODY[model];
   const lift = has("roues") ? 0 : -0.08;
   const blink = useRef<THREE.MeshStandardMaterial>(null);
   useFrame(({ clock }) => {
@@ -827,6 +831,7 @@ function Robot({
         carrying={state.pose.carrying}
         lightOn={state.pose.lightOn}
         sensing={sensing}
+        paint={props.paint}
       />
     </group>
   );
@@ -1056,7 +1061,7 @@ function SceneContent(props: SceneProps) {
             <meshStandardMaterial color="#a5602c" />
           </mesh>
           <Turntable>
-            <RobotBody model={props.model} parts={props.parts} carrying={null} lightOn={false} sensing={null} />
+            <RobotBody model={props.model} parts={props.parts} carrying={null} lightOn={false} sensing={null} paint={props.paint} />
             {(props.emptySlots ?? []).map((slot) => (
               <SlotMarker key={slot} slot={slot} />
             ))}

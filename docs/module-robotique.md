@@ -320,6 +320,16 @@ pas la classe, qui ouvre les missions.
   mieux qu'hier.
 - **La panne du jour.** Chaque jour, un robot du garage tombe en panne : un
   programme cassé à réparer en deux minutes. Pas de série à perdre.
+
+Construits le 14 décembre 2026 (`lib/robotics/garage.ts`,
+`components/robotics/garage-screen.tsx`) : un robot entre au garage quand le
+premier défi de son niveau est réussi ; l'enfant le peint (huit couleurs) et
+lui pose jusqu'à trois autocollants, un par défi réussi et trois pour les
+pannes réparées (1, 5, 15). La panne du jour est fixée par la date : un robot
+du garage, une mission de programme qu'il a réussie, une carte changée pour la
+même forme qui fait échouer le programme. L'appareil compte les pannes
+réparées (une par jour au plus), jamais les jours manqués. Les goûts et le
+compte vivent sur l'appareil ; les autocollants se déduisent des étoiles.
 - **Le rejeu.** L'enfant revoit son robot rouler sous trois caméras et montre
   la vidéo à ses parents.
 - **Les défis de classe.** La classe répare ensemble « 30 pompes à eau ». Pas de
@@ -454,8 +464,7 @@ Construit le 13 décembre 2026 :
 À faire, dans l'ordre proposé :
 
 1. Allumer le module par école, puis le lier depuis l'accueil.
-2. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est
-   construit aujourd'hui, c'est ce qui fera revenir l'enfant.
+2. Le monde qui change (§5) : le garage et la panne du jour sont construits.
 3. Une feuille de flèches à imprimer pour le jeu sans écran, les fiches du
    maître et le réglage du kit de l'école.
 4. Le mode classe et le tableau de bord du maître.

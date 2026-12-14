@@ -48,6 +48,12 @@ export const COMMON_LINES = {
   "slot.avant": "À l'avant, pour travailler.",
   "slot.dessus": "Sur le dos, pour éclairer ou arroser.",
   "build.choisis": "Choisis une pièce pour chaque endroit qui brille.",
+  "garage.bienvenue": "Voici ton garage ! Chaque robot que tu as réussi vient s'y garer. Touche-le pour le peindre et lui coller tes autocollants.",
+  "garage.vide": "Ton garage est encore vide. Réussis le premier défi d'un niveau, et ton robot viendra s'y garer.",
+  "panne.consigne":
+    "Panne du jour ! Un robot du garage s'est déréglé pendant la nuit : une seule carte de son programme est fausse. Trouve-la et change-la.",
+  "panne.bravo": "Réparé ! Ton robot reprend le travail. Reviens demain : un autre robot aura peut-être besoin de toi.",
+  "panne.faite": "La panne du jour est réparée. Reviens demain pour la suivante !",
   "en-vrai": "Et maintenant, tu peux le refaire en vrai, en classe ou à la maison.",
 } as const;
 

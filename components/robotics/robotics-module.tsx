@@ -46,6 +46,20 @@ import { CardGlyph, PART_LABEL, PartIcon } from "./part-icons";
 import type { CameraMode, SceneProps } from "./scene3d";
 import { Scene2D } from "./scene2d";
 import { webglAvailable } from "./webgl";
+import { GarageScreen } from "./garage-screen";
+import {
+  PANNE_ID,
+  dayKey,
+  earnedStickers,
+  garageRobots,
+  loadGarage,
+  panneDuJour,
+  panneOrigin,
+  saveGarage,
+  withRepair,
+  type GarageState,
+  type Panne,
+} from "@/lib/robotics/garage";
 import { GameButton } from "@/components/student/game/game-button";
 import { Pio } from "@/components/student/pio";
 import { Tile3D } from "@/components/student/game-kit";
@@ -193,6 +207,10 @@ function Workshop({
   level,
   onOpen,
   onBack,
+  garageCount,
+  panne,
+  repairedToday,
+  onGarage,
 }: {
   progress: RoboticsProgress;
   unlockAll: boolean;
@@ -200,6 +218,12 @@ function Workshop({
   level: number;
   onOpen: (mission: Mission) => void;
   onBack?: () => void;
+  /** Les robots garés (`lib/robotics/garage.ts`). */
+  garageCount: number;
+  /** La panne du jour, s'il y a un robot au garage. */
+  panne: Panne | null;
+  repairedToday: boolean;
+  onGarage: () => void;
 }) {
   const say = useVoice();
   const playable = LEVELS.filter((l) => l.available);
@@ -250,6 +274,42 @@ function Workshop({
             <Volume2 className="size-4" /> Écouter
           </button>
         </div>
+      </section>
+
+      {/* Le garage et la panne du jour : ce qui fait revenir, sans série à perdre. */}
+      <section className="mx-4 mt-4 grid grid-cols-2 gap-3">
+        <button
+          type="button"
+          onClick={onGarage}
+          className="flex min-h-24 flex-col items-start rounded-2xl border-b-4 border-amber-300 bg-[#fff8e6] p-3 text-left shadow-md active:translate-y-0.5"
+        >
+          <span className="font-display text-xs font-extrabold uppercase tracking-wide text-sky-600">Mon garage</span>
+          <span className="mt-1 font-display text-base font-extrabold leading-tight text-amber-950">
+            {garageCount === 0 ? "Encore vide" : `${garageCount} robot${garageCount > 1 ? "s" : ""}`}
+          </span>
+          <span className="mt-auto pt-1 text-xs font-bold text-amber-800">Peindre, décorer</span>
+        </button>
+        <button
+          type="button"
+          disabled={!panne}
+          onClick={() => {
+            if (!panne) return;
+            if (repairedToday) say("panne.faite");
+            else onOpen(panne.mission);
+          }}
+          className={`flex min-h-24 flex-col items-start rounded-2xl border-b-4 p-3 text-left shadow-md active:translate-y-0.5 ${
+            panne && !repairedToday ? "border-[#c62828] bg-[#ffe0d6]" : "border-amber-200 bg-[#fff8e6]"
+          } ${panne ? "" : "opacity-50"}`}
+        >
+          <span className="flex items-center gap-1 font-display text-xs font-extrabold uppercase tracking-wide text-[#c62828]">
+            <Wrench className="size-4" /> Panne du jour
+          </span>
+          <span className="mt-1 font-display text-base font-extrabold leading-tight text-amber-950">
+            {!panne ? "Pas encore de robot" : repairedToday ? "Réparée, bravo !" : panne.robot.name}
+          </span>
+          {panne && !repairedToday && <span className="mt-auto pt-1 text-xs font-bold text-amber-800">{panneOrigin(panne)}</span>}
+          {repairedToday && <Check className="mt-auto size-5 text-[#2e7d32]" />}
+        </button>
       </section>
 
       {playable.length > 1 && (
@@ -1222,6 +1282,22 @@ export function RoboticsModule({
   const progress = useMemo(() => mergeProgress(local, remoteStars), [local, remoteStars]);
   const [current, setCurrent] = useState<Mission | null>(null);
   const [webgl] = useState(() => webglAvailable());
+  const say = useVoice();
+  const [garage, setGarage] = useState<GarageState>(() => loadGarage(owner));
+  const [inGarage, setInGarage] = useState(false);
+  // La date est lue une fois à l'ouverture : la panne ne change pas sous les doigts à minuit.
+  const [today] = useState(() => dayKey(new Date()));
+  const panne = useMemo(() => panneDuJour(progress.stars, today), [progress, today]);
+  const robots = useMemo(() => garageRobots(progress.stars), [progress]);
+  const stickers = useMemo(() => earnedStickers(progress.stars, garage.repaired), [progress, garage.repaired]);
+
+  const updateGarage = useCallback(
+    (next: GarageState) => {
+      setGarage(next);
+      saveGarage(next, owner);
+    },
+    [owner],
+  );
 
   const record = useCallback(
     (id: string, stars: number) => {
@@ -1244,12 +1320,38 @@ export function RoboticsModule({
         key={current.id}
         mission={current}
         flat={webgl === false}
-        onDone={(stars) => record(current.id, stars)}
+        onDone={(stars) => (current.id === PANNE_ID ? updateGarage(withRepair(garage, today)) : record(current.id, stars))}
         onExit={() => setCurrent(null)}
         onNext={nextMission ? () => setCurrent(nextMission) : null}
       />
     );
   }
 
-  return <Workshop progress={progress} unlockAll={unlockAll} level={level} onOpen={setCurrent} onBack={onBack} />;
+  if (inGarage) {
+    return (
+      <GarageScreen
+        robots={robots}
+        stickers={stickers}
+        state={garage}
+        flat={webgl === false}
+        onChange={updateGarage}
+        onBack={() => setInGarage(false)}
+        say={say}
+      />
+    );
+  }
+
+  return (
+    <Workshop
+      progress={progress}
+      unlockAll={unlockAll}
+      level={level}
+      onOpen={setCurrent}
+      onBack={onBack}
+      garageCount={robots.length}
+      panne={panne}
+      repairedToday={garage.lastRepair === today}
+      onGarage={() => setInGarage(true)}
+    />
+  );
 }
