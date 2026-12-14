@@ -1130,8 +1130,15 @@ découvrir un autre jeu des ballons. La règle :
 - **Voir d'un coup d'œil** : `/dev/da?jeu=…` joue les jeux partagés sans
   serveur.
 
-La robotique en 3D est une exception à part, en cours de décision
-(`docs/module-robotique.md`, « exception assumée »).
+La robotique garde sa 3D (décision du propriétaire, 14 décembre 2026), mais
+repeinte à la DA : le ciel, les dunes et les acacias de `StageBackdrop`
+derrière le plateau, un sol de sable qui s'y fond, des matières en aplats à
+trois tons (`components/robotics/toon.tsx`), les couleurs de
+`components/robotics/palette.ts`. Sur les téléphones modestes
+(`useDeviceTier()` = `lite`) et sans WebGL, le même monde s'affiche en 2D
+dans la DA (`scene2d.tsx`) : images du catalogue, cadre en bois, robot vu
+de dessus. Mouvement réduit : la scène ne tourne plus et tout se pose d'un
+coup.
 
 ## Rappel des contraintes
 

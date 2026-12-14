@@ -47,6 +47,7 @@ import type { CameraMode, SceneProps } from "./scene3d";
 import { Scene2D } from "./scene2d";
 import { webglAvailable } from "./webgl";
 import { GarageScreen } from "./garage-screen";
+import { useDeviceTier } from "@/hooks/use-device-tier";
 import {
   PANNE_ID,
   dayKey,
@@ -62,7 +63,7 @@ import {
 } from "@/lib/robotics/garage";
 import { GameButton } from "@/components/student/game/game-button";
 import { Pio } from "@/components/student/pio";
-import { Tile3D } from "@/components/student/game-kit";
+import { StageBackdrop, Tile3D, useGameFeel } from "@/components/student/game-kit";
 
 const RoboticsScene = dynamic<SceneProps>(() => import("./scene3d").then((m) => m.RoboticsScene), {
   ssr: false,
@@ -468,6 +469,7 @@ function MissionScreen({
   onExit,
   onNext,
   flat = false,
+  noWebgl = false,
 }: {
   mission: Mission;
   onDone: (stars: number) => void;
@@ -475,7 +477,11 @@ function MissionScreen({
   onNext: (() => void) | null;
   /** Pas de WebGL : le monde est montré à plat. */
   flat?: boolean;
+  /** L'appareil ne sait pas dessiner en 3D (Pio le dit) ; `flat` seul : un téléphone modeste, à qui on montre le plateau 2D sans rien dire. */
+  noWebgl?: boolean;
 }) {
+  // Le mouvement réduit de l'appareil vaut aussi dans la scène 3D.
+  const feel = useGameFeel();
   const say = useVoice();
   const rounds = useMemo(() => roundsOf(mission), [mission]);
   const [roundIdx, setRoundIdx] = useState(0);
@@ -507,8 +513,8 @@ function MissionScreen({
   const allSlotsFilled = slots.every((s) => chosen[s.slot]);
 
   useEffect(() => {
-    say(flat ? "webgl.non" : `${mission.id}.consigne`);
-  }, [mission.id, say, flat]);
+    say(noWebgl ? "webgl.non" : `${mission.id}.consigne`);
+  }, [mission.id, say, noWebgl]);
 
   // La 3D ne tourne que quand quelque chose bouge : le reste du temps, elle dort (batterie des tablettes).
   useEffect(() => {
@@ -860,12 +866,14 @@ function MissionScreen({
       />
 
       <div className="relative min-h-[220px] flex-1">
-        {/* Le soleil du camp, derrière la scène (le ciel est le dégradé de la page). */}
-        {!mission.night && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute right-6 top-4 size-16 rounded-full bg-[radial-gradient(circle,#fff7c2_0%,#ffd23f_70%)] shadow-[0_0_40px_12px_rgba(255,210,63,0.45)]"
-          />
+        {/* Le décor du camp derrière la scène : le ciel, le soleil, les
+            collines et les acacias de toute l'appli (`StageBackdrop`). Le sol
+            de la scène 3D s'efface dedans : le terrain est posé dans la
+            savane de Pio, pas sur un fond uni. La nuit garde son ciel sombre. */}
+        {(inWorkbench || !(mission.night || round.world.night)) && (
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <StageBackdrop className="h-full" horizon={34} />
+          </div>
         )}
         {(() => {
           const Scene = flat ? Scene2D : RoboticsScene;
@@ -885,6 +893,7 @@ function MissionScreen({
               onCellTap={mission.kind === "predict" && phase === "play" ? tapCell : undefined}
               chosenCell={guess}
               live={live || inWorkbench || Boolean(playback?.auto)}
+              still={feel.reducedMotion}
             />
           );
         })()}
@@ -1284,6 +1293,10 @@ export function RoboticsModule({
   const progress = useMemo(() => mergeProgress(local, remoteStars), [local, remoteStars]);
   const [current, setCurrent] = useState<Mission | null>(null);
   const [webgl] = useState(() => webglAvailable());
+  // Un téléphone modeste (peu de mémoire, peu de cœurs, économie de données)
+  // joue sur le plateau 2D, dans la même DA : la 3D y chaufferait et viderait
+  // la batterie (`hooks/use-device-tier.ts`).
+  const tier = useDeviceTier();
   const say = useVoice();
   const [garage, setGarage] = useState<GarageState>(() => loadGarage(owner));
   const [inGarage, setInGarage] = useState(false);
@@ -1321,7 +1334,8 @@ export function RoboticsModule({
       <MissionScreen
         key={current.id}
         mission={current}
-        flat={webgl === false}
+        flat={webgl === false || tier === "lite"}
+        noWebgl={webgl === false}
         onDone={(stars) => (current.id === PANNE_ID ? updateGarage(withRepair(garage, today)) : record(current.id, stars))}
         onExit={() => setCurrent(null)}
         onNext={nextMission ? () => setCurrent(nextMission) : null}
@@ -1335,7 +1349,7 @@ export function RoboticsModule({
         robots={robots}
         stickers={stickers}
         state={garage}
-        flat={webgl === false}
+        flat={webgl === false || tier === "lite"}
         onChange={updateGarage}
         onBack={() => setInGarage(false)}
         say={say}
