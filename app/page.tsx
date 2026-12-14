@@ -13,6 +13,7 @@ import { Pricing } from "@/components/landing/pricing";
 import { QuickPlay } from "@/components/landing/quick-play";
 import { ScrollToTop } from "@/components/landing/scroll-to-top";
 import { Subjects } from "@/components/landing/subjects";
+import { SiteAnalytics } from "@/components/analytics/site-analytics";
 import { NativeAppGate } from "@/components/native-app-gate";
 import { SignupGateProvider } from "@/components/launch/signup-gate";
 
@@ -55,6 +56,9 @@ export default function StorefrontPage() {
       </main>
         <Footer />
         <ScrollToTop />
+        {/* Mesure d'audience PostHog, après accord seulement
+            (`lib/analytics/posthog.ts`). */}
+        <SiteAnalytics />
       </div>
       </SignupGateProvider>
     </NativeAppGate>

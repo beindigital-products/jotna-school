@@ -99,6 +99,7 @@ describe("le contenu des textes", () => {
       "ElevenLabs",
       "OpenAI",
       "Resend",
+      "PostHog",
       "PayDunya",
       "Bictorys",
     ]) {
@@ -106,10 +107,11 @@ describe("le contenu des textes", () => {
     }
   });
 
-  it("dit que la voix n'est pas conservée, et que la bannière de cookies est inutile", () => {
+  it("dit que la voix n'est pas conservée, et que la mesure d'audience attend l'accord", () => {
     expect(fullText("confidentialite")).toMatch(/ne conserve ni l'enregistrement/);
     expect(fullText("mineurs")).toMatch(/Aucune voix n'est conservée/);
-    expect(fullText("cookies")).toMatch(/ni outil de mesure d'audience/);
+    expect(fullText("cookies")).toMatch(/rien n'est chargé ni enregistré avant votre « Accepter »/);
+    expect(fullText("cookies")).toMatch(/aucune mesure dans l'espace des élèves/);
   });
 });
 

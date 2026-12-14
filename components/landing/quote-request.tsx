@@ -7,6 +7,7 @@ import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
 
 import { api } from "@/convex/_generated/api";
+import { track } from "@/lib/analytics/posthog";
 import {
   cleanQuoteRequest,
   formatQuoteDate,
@@ -250,6 +251,8 @@ export function QuoteRequestButton({ className = "" }: { className?: string }) {
     setSending(true);
     try {
       await send(checked.value);
+      // Le type d'établissement seulement : rien de ce que la personne a écrit.
+      track("quote_request_sent", { school_type: checked.value.schoolType });
       setSent(true);
       setDraft(EMPTY);
     } catch (error) {
@@ -275,7 +278,7 @@ export function QuoteRequestButton({ className = "" }: { className?: string }) {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={`cursor-pointer ${BTN_PAPER} ${className}`}>
+      <button type="button" onClick={() => setOpen(true)} data-track="quote_request_opened" className={`cursor-pointer ${BTN_PAPER} ${className}`}>
         Demander un devis
       </button>
 
@@ -297,7 +300,7 @@ export function QuoteRequestButton({ className = "" }: { className?: string }) {
               Fermer
             </button>
           ) : (
-            <form onSubmit={submit} noValidate className="grid gap-5">
+            <form onSubmit={submit} noValidate data-ph-mask className="grid gap-5">
               <fieldset className="grid gap-4 sm:grid-cols-2">
                 <legend className="mb-1 font-display text-lg font-bold text-[#2b1d0e] sm:col-span-2">L&apos;école</legend>
                 <Field label="Nom de l'école" error={errorOf("schoolName")}>

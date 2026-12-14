@@ -78,3 +78,10 @@ leur registre donnait Bictorys pour « planned », et leur propre suivi de bugs
 signale que la doc Bictorys décrit une signature HMAC que Bictorys n'envoie pas.
 Vérifier avant d'agir.
 <!-- afrotools-end -->
+
+# Mesure d'audience : la vitrine seulement, après accord
+
+PostHog (`lib/analytics/posthog.ts`) ne tourne que sur `/` et `/legal/*`, et
+seulement après « Accepter » dans la bannière. Jamais dans l'espace élève, les
+espaces adultes ni l'application mobile. Ne pas poser `SiteAnalytics` ailleurs ni
+élargir `isPublicPath` sans demande explicite. Détails : `docs/mesure-audience.md`.

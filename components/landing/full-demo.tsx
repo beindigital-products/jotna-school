@@ -43,6 +43,7 @@ export function FullDemo() {
         type="button"
         aria-expanded={false}
         onClick={() => setOpen(true)}
+        data-track="exercise_catalog_opened"
         className={`mt-5 cursor-pointer ${BTN_PAPER}`}
       >
         Voir tous les exercices

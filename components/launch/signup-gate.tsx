@@ -22,6 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Pio } from "@/components/student/pio";
+import { track } from "@/lib/analytics/posthog";
 import { registerPath, type SignupRole } from "@/lib/signup";
 
 import { InvitationCodeForm } from "./invitation-code-form";
@@ -54,6 +55,8 @@ export function SignupGateProvider({ children }: { children: ReactNode }) {
   const gate = useMemo<SignupGate>(
     () => ({
       open: (nextRole) => {
+        // Mesure d'audience (sans effet sans accord du visiteur).
+        track("launch_popup_opened", { signup_role: nextRole ?? "aucun" });
         setRole(nextRole);
         setIsOpen(true);
       },
@@ -105,6 +108,7 @@ export function SignupGateProvider({ children }: { children: ReactNode }) {
 
           <InvitationCodeForm
             onAccepted={(code) => {
+              track("invitation_code_accepted", { signup_role: role ?? "aucun" });
               setIsOpen(false);
               router.push(registerPath({ code, role }));
             }}

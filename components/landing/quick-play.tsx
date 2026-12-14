@@ -5,6 +5,7 @@ import { Star } from "lucide-react";
 
 import { CauriIcon, caurisLabel } from "@/components/student/game/cauri";
 import { Pio, type PioState } from "@/components/student/pio";
+import { track } from "@/lib/analytics/posthog";
 import { cardImageSrc } from "@/lib/game-assets";
 
 import { BTN_LEAF, BTN_PAPER, SHEET, WOOD } from "./landing-style";
@@ -90,6 +91,7 @@ export function QuickPlay() {
       setWrong([]);
       setSolved(false);
     } else {
+      track("quick_play_completed", { errors });
       setPhase("result");
     }
   }
@@ -249,7 +251,7 @@ export function QuickPlay() {
                 objets pour son camp.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
-                <button type="button" onClick={replay} className={`cursor-pointer ${BTN_PAPER}`}>
+                <button type="button" onClick={replay} data-track="quick_play_replayed" className={`cursor-pointer ${BTN_PAPER}`}>
                   Rejouer
                 </button>
                 <a href="#exercices" className={BTN_LEAF}>

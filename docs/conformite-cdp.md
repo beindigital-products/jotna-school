@@ -15,14 +15,15 @@ Jotna est soumis à la loi et doit déclarer ses traitements à la CDP avant de 
 
 1. **Le module « Arabe & Coran » touche à une donnée que la loi interdit par défaut** : les
    convictions religieuses (articles 40 et 41).
-2. **Les données partent à l'étranger** (Convex, ElevenLabs, OpenAI, Resend, Vercel) :
+2. **Les données partent à l'étranger** (Convex, ElevenLabs, OpenAI, Resend, Vercel, et PostHog pour la mesure d'audience de la vitrine) :
    l'article 49 les permet seulement vers un pays au niveau de protection suffisant, et exige
    d'en informer la CDP avant.
 3. **Qui est responsable des données des élèves ?** Jotna ou l'école. La réponse change les
    contrats à signer.
 
 Le code applique déjà plusieurs principes de la loi : peu de données, aucune voix conservée,
-accès par rôle, pas de traceur. Ce dossier note ce qui manque encore.
+accès par rôle, pas de traceur sans accord (la mesure d'audience PostHog ne tourne que sur la
+vitrine, après « Accepter » : `docs/mesure-audience.md`). Ce dossier note ce qui manque encore.
 
 ## 1. La loi s'applique à Jotna
 
