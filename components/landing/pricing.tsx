@@ -9,14 +9,13 @@ import { QuoteRequestButton } from "./quote-request";
  *   - une famille paie 7 000 F CFA par mois et par enfant ;
  *   - une école demande un devis.
  *
- * Les mêmes mots sont dans les questions fréquentes (`faq.tsx`) : `PRICE_LABEL`
- * et `SCHOOL_PRICE_LABEL` sont les seuls endroits où les changer. Le devis se
+ * Les libellés vivent dans `offer.ts`, seul endroit où les changer : les
+ * questions fréquentes, les données structurées et `/llms.txt` les lisent. Le devis se
  * demande par un formulaire (`quote-request.tsx`) : aucune adresse n'est affichée.
  *
  * Ce que les listes promettent est ce que le site dit déjà ailleurs.
  */
-export const PRICE_LABEL = "7 000 F CFA par mois et par enfant";
-export const SCHOOL_PRICE_LABEL = "sur devis";
+export { PRICE_LABEL, SCHOOL_PRICE_LABEL } from "./offer";
 
 const FAMILY = [
   "Tous les exercices de la classe de l'enfant",
