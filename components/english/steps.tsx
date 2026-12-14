@@ -53,6 +53,15 @@ export function itemUtterance(lesson: EnglishLesson, item: LessonItem): Utteranc
   return { ref: { kind: "item", lessonKey: lesson.key, itemKey: item.key }, text: item.en, lang: "en" };
 }
 
+/** Colonnes d'une grille de tuiles : pas de tuile seule sur une ligne.
+ *  Quatre tuiles se rangent deux par deux, six en deux lignes de trois. */
+function gridCols(count: number): string {
+  if (count <= 3) return ["grid-cols-1", "grid-cols-1", "grid-cols-2", "grid-cols-3"][count];
+  if (count === 4) return "mx-auto w-full max-w-md grid-cols-2";
+  if (count <= 6) return "grid-cols-3";
+  return "grid-cols-3 sm:grid-cols-4";
+}
+
 // ---------------------------------------------------------------------------
 // Les mots du jour
 // ---------------------------------------------------------------------------
@@ -65,7 +74,7 @@ export function WordsStep({ lesson, choices, lang, say, onDone }: { lesson: Engl
   return (
     <div className="flex flex-col gap-4">
       <CoachBubble coachKey="words" lang={lang} onSay={(u) => void say(u)} />
-      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      <div className={`grid gap-3 ${gridCols(choices.length)}`}>
         {choices.map((choice, i) => (
           // La tuile du kit commun : un mot entendu reste soulevé, comme une
           // carte déjà retournée.
@@ -287,7 +296,7 @@ export function PioSaysStep({
         <button type="button" onClick={() => void say([order(round)])} className="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-white/90 py-2 font-display text-lg font-extrabold text-sky-900" lang="en">
           <Volume2 className="h-5 w-5" /> {order(round).text}
         </button>
-        <div className="grid grid-cols-3 gap-3">
+        <div className={`grid gap-3 ${gridCols(round.options.length)}`}>
           {round.options.map((choice, i) => (
             <Tile3D
               key={choice.itemKey}
