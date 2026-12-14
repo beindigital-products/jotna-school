@@ -97,7 +97,7 @@ describe("missions robotiques", () => {
             if (mission.kind === "debug") {
               // Des règles mal ordonnées ne cognent pas toujours : la pirogue s'arrête trop tôt.
               // Une batterie vide ou un test qui échoue ne cognent pas toujours non plus.
-              if (isRules(round.start) || round.world.energy !== undefined || mission.chantier === "ce2" || mission.chantier === "cm1") {
+              if (isRules(round.start) || round.world.energy !== undefined || mission.chantier === "ce2" || mission.chantier === "cm1" || mission.chantier === "cm2") {
                 expect(result.outcome).not.toBe("success");
               } else expect(result.outcome).toBe("bump");
               const a = flatten(round.start);
@@ -117,7 +117,7 @@ describe("missions robotiques", () => {
   }
 
   it("chaque étape a au moins un défi en dernier, et un jeu de prédire ou de réparer", () => {
-    for (const chantier of ["ci", "cp", "ce1", "ce2", "cm1"] as const)
+    for (const chantier of ["ci", "cp", "ce1", "ce2", "cm1", "cm2"] as const)
     for (const etape of [1, 2, 3] as const) {
       const ofEtape = MISSIONS.filter((m) => m.chantier === chantier && m.etape === etape);
       expect(ofEtape.at(-1)?.defi, `étape ${etape}`).toBe(true);

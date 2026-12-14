@@ -19,6 +19,11 @@
  *   `r` `y` `v` une dalle rouge, jaune ou verte (le capteur de couleur les lit)
  *   `x` un feu (obstacle ; s'en approcher à côté brûle, la lance l'éteint de loin)
  *   `h` une rampe (il faut un engrenage fort, lent, pour la monter)
+ *   `k` la ligne noire au sol (le capteur de ligne la voit)
+ *   `B` une barrière, `Q` une pompe, `C` une presse : des machines que le robot
+ *       actionne avec le bon mécanisme (crémaillère, bielle, came)
+ *   `b` `c` `o` `j` `e` `d` des déchets à trier (bouteille, canette, conserve,
+ *       journal, bocal, sac) : le trieur les range d'après ses exemples
  *
  * LA RÈGLE DE RÉUSSITE : tous les buts de la mission sont tenus QUAND LE
  * PROGRAMME EST FINI. Le robot ne devine pas qu'il est arrivé : il exécute
@@ -34,7 +39,7 @@
  */
 
 export type Dir = "up" | "down" | "left" | "right";
-export type FloorColor = "r" | "y" | "v";
+export type FloorColor = "r" | "y" | "v" | "k";
 export type ItemKind = "mangue" | "seau" | "graine" | "filet";
 
 /** Les pièces qu'on monte sur un robot (`components/robotics/part-icons.tsx`). */
@@ -72,14 +77,31 @@ export type Part =
   | "engrenage-fort"
   | "engrenage-rapide"
   /** La boîte de vitesses : les cartes « vitesse lente » et « vitesse rapide ». */
-  | "boite-vitesses";
+  | "boite-vitesses"
+  /** CM2 : le capteur de ligne (devant, à gauche, à droite). */
+  | "capteur-ligne"
+  /** Les mécanismes qui changent un mouvement : bielle (pompe), came (presse), crémaillère (barrière). */
+  | "bielle"
+  | "came"
+  | "cremaillere"
+  /** Solide ou fragile : le renfort porte une charge lourde, le ruban adhésif non. */
+  | "renfort"
+  | "ruban"
+  /** La caméra du trieur : elle voit la couleur et la forme ; la balance pèse. */
+  | "camera";
 
 export type Cond =
   | { kind: "obstacleAhead" }
   | { kind: "freeAhead" }
   | { kind: "onColor"; color: FloorColor }
-  /** Moins de `cells` cases libres entre le robot et l'obstacle devant (le capteur de distance). */
-  | { kind: "near"; cells: number };
+  /**
+   * Moins de `cells` cases libres entre le robot et l'obstacle devant (le capteur de distance).
+   * `twice` : quand la mesure dit « près », le robot mesure une seconde fois, sans bouger, et
+   * croit la seconde (contre le bruit, CM2).
+   */
+  | { kind: "near"; cells: number; twice?: boolean }
+  /** CM2 : la ligne noire devant le robot, à sa gauche ou à sa droite (le capteur de ligne). */
+  | { kind: "line"; side: "ahead" | "left" | "right" };
 
 /**
  * CE QUI DÉCLENCHE UNE RÈGLE « QUAND… ALORS » (CE1).
@@ -107,7 +129,8 @@ export type Trigger =
  */
 export type Block =
   | { kind: "move"; dir: Dir }
-  | { kind: "forward" }
+  /** `n` : la carte à réglage « avance 2, 3 » (CM2) ; une case sinon. */
+  | { kind: "forward"; n?: number }
   | { kind: "turn"; side: "left" | "right" }
   | { kind: "pick" }
   | { kind: "drop" }
@@ -128,7 +151,28 @@ export type Block =
   | { kind: "define"; body: readonly Block[] }
   | { kind: "call" }
   /** CM1 : la boîte de vitesses passe en lente (forte) ou en rapide. */
-  | { kind: "gear"; fast: boolean };
+  | { kind: "gear"; fast: boolean }
+  /** CM2 : le robot actionne la machine devant lui (barrière, pompe, presse). */
+  | { kind: "operate" }
+  /** CM2 : un exemple donné au trieur (« la canette va au métal »). */
+  | { kind: "example"; item: WasteKind; bin: Bin };
+
+/** CM2 : les déchets du trieur, et ce que sa caméra et sa balance en voient. */
+export type WasteKind = "bouteille" | "canette" | "conserve" | "journal" | "bocal" | "sac";
+export type Bin = "plastique" | "metal" | "papier" | "verre";
+export const WASTE: Record<WasteKind, { char: string; bin: Bin; couleur: string; poids: "léger" | "lourd"; forme: string }> = {
+  bouteille: { char: "b", bin: "plastique", couleur: "bleu", poids: "léger", forme: "haute" },
+  canette: { char: "c", bin: "metal", couleur: "gris", poids: "léger", forme: "ronde" },
+  conserve: { char: "o", bin: "metal", couleur: "gris", poids: "lourd", forme: "ronde" },
+  journal: { char: "j", bin: "papier", couleur: "blanc", poids: "léger", forme: "plate" },
+  bocal: { char: "e", bin: "verre", couleur: "vert", poids: "lourd", forme: "haute" },
+  sac: { char: "d", bin: "plastique", couleur: "blanc", poids: "léger", forme: "molle" },
+};
+const WASTE_OF: Record<string, WasteKind> = Object.fromEntries(
+  (Object.keys(WASTE) as WasteKind[]).map((kind) => [WASTE[kind].char, kind]),
+);
+/** Les machines et le mécanisme qui les actionne. */
+const MACHINE_PART: Record<string, Part> = { B: "cremaillere", Q: "bielle", C: "came" };
 
 export type Goal =
   | { kind: "reach" }
@@ -143,7 +187,11 @@ export type Goal =
   /** Arrêté juste devant un obstacle, sans l'avoir touché (le capteur d'obstacle). */
   | { kind: "nearObstacle" }
   /** Tous les feux sont éteints. */
-  | { kind: "extinguish" };
+  | { kind: "extinguish" }
+  /** CM2 : toutes les machines (pompe, presse) ont été actionnées. */
+  | { kind: "operate" }
+  /** CM2 : tous les déchets sont dans le bon bac. */
+  | { kind: "sort" };
 
 export interface World {
   rows: readonly string[];
@@ -180,6 +228,14 @@ export interface World {
   taps?: readonly number[];
   /** Mode règles : la tique où la nuit tombe (le capteur de lumière la sent). */
   darkFrom?: number;
+  /** CM2 : le capteur de distance lit `offset` cases de trop (il faut régler son seuil). */
+  offset?: number;
+  /** CM2 : les mesures de distance (comptées à partir de 0) qui lisent un faux écho, « 0 case ». */
+  noise?: readonly number[];
+  /** CM2 : la charge est lourde, prendre demande le renfort. */
+  heavy?: boolean;
+  /** CM2 : le trieur range les déchets d'après ses exemples, sans rouler. */
+  sort?: boolean;
 }
 
 export interface Cell {
@@ -211,6 +267,10 @@ export type StepKind =
   | "burn"
   | "stall"
   | "gear"
+  /** CM2 : une machine actionnée, ou rien devant ; un déchet rangé (juste ou faux). */
+  | "operate"
+  | "operate-miss"
+  | "sort"
   /** Mode règles : rien ne se passe pendant une tique, on attend un moment. */
   | "wait";
 
@@ -240,9 +300,16 @@ export interface Step {
   counter?: number;
   /** Mondes `gears` : la vitesse rapide est passée. */
   fast?: boolean;
+  /** CM2 : le bac choisi par le trieur (`sort`), et s'il est juste. */
+  bin?: Bin | null;
+  right?: boolean;
+  /** CM2 : la distance lue par le capteur, bruit compris (`sense` d'une condition `near`). */
+  reading?: number;
+  /** CM2 : combien de mesures de distance le robot a faites jusqu'ici (le bruit tombe sur l'une d'elles). */
+  readings?: number;
 }
 
-export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss" | "endless" | "empty" | "burn" | "stall" | "late";
+export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss" | "endless" | "empty" | "burn" | "stall" | "late" | "wrong";
 
 export interface RunResult {
   steps: readonly Step[];
@@ -271,9 +338,9 @@ const DELTA: Record<Dir, Cell> = {
 const LEFT_OF: Record<Dir, Dir> = { up: "left", left: "down", down: "right", right: "up" };
 const RIGHT_OF: Record<Dir, Dir> = { up: "right", right: "down", down: "left", left: "up" };
 
-const OBSTACLES = new Set(["S", "T", "A", "x"]);
+const OBSTACLES = new Set(["S", "T", "A", "x", "B", "Q", "C"]);
 const ITEM_OF: Record<string, ItemKind> = { m: "mangue", u: "seau", n: "graine", f: "filet" };
-const COLORS = new Set<FloorColor>(["r", "y", "v"]);
+const COLORS = new Set<FloorColor>(["r", "y", "v", "k"]);
 
 export function turned(dir: Dir, side: "left" | "right"): Dir {
   return side === "left" ? LEFT_OF[dir] : RIGHT_OF[dir];
@@ -318,6 +385,7 @@ export function countBlocks(program: readonly Block[]): number {
 /** La pièce que demande une condition. */
 export function sensorFor(cond: Cond): Part {
   if (cond.kind === "near") return "capteur-distance";
+  if (cond.kind === "line") return "capteur-ligne";
   return cond.kind === "onColor" ? "capteur-couleur" : "capteur-obstacle";
 }
 
@@ -357,6 +425,8 @@ export function partFor(block: Block): Part | null {
       return "panneau-solaire";
     case "gear":
       return "boite-vitesses";
+    case "example":
+      return "camera";
     default:
       return null;
   }
@@ -383,7 +453,44 @@ class Stop extends Error {
  * robot ne s'arrête jamais : verdict « endless ». Une carte posée hors d'une
  * règle ne fait rien.
  */
+/**
+ * LE TRIEUR (CM2) : il ne roule pas. Les cartes du programme sont des exemples
+ * (« la canette va au métal ») ; il range chaque déchet du tapis, dans l'ordre
+ * de lecture, dans le bac de l'exemple qui lui ressemble le plus (couleur,
+ * poids, forme ; à égalité, le premier exemple donné). Il s'arrête au premier
+ * déchet mal rangé : verdict « wrong ». C'est un apprentissage par l'exemple :
+ * avec de mauvais exemples, il se trompe.
+ */
+function runSort(world: World, parts: readonly Part[], program: readonly Block[]): RunResult {
+  const steps: Step[] = [];
+  const heading = world.heading ?? "right";
+  const examples = program.flatMap((block) => (block.kind === "example" ? [block] : []));
+  const base = (at: Cell): Omit<Step, "index" | "kind"> => ({ at, heading, carrying: null, lightOn: false });
+  const result = (outcome: Outcome): RunResult => ({ steps, outcome, gotStar: false, blockCount: countBlocks(program) });
+  if (examples.length > 0 && !parts.includes("camera")) {
+    steps.push({ index: 0, kind: "no-part", part: "camera", ...base(startOf(world)) });
+    return result("no-part");
+  }
+  const cells: { cell: Cell; kind: WasteKind }[] = [];
+  world.rows.forEach((row, r) => [...row].forEach((ch, c) => WASTE_OF[ch] && cells.push({ cell: { row: r, col: c }, kind: WASTE_OF[ch] })));
+  for (const { cell, kind } of cells) {
+    const seen = WASTE[kind];
+    let chosen: { bin: Bin; distance: number; index: number } | null = null;
+    for (let index = 0; index < examples.length; index++) {
+      const known = WASTE[examples[index].item];
+      const distance = Number(known.couleur !== seen.couleur) + Number(known.poids !== seen.poids) + Number(known.forme !== seen.forme);
+      if (!chosen || distance < chosen.distance) chosen = { bin: examples[index].bin, distance, index };
+    }
+    const right = chosen?.bin === seen.bin;
+    steps.push({ index: chosen?.index ?? 0, kind: "sort", target: cell, bin: chosen?.bin ?? null, right, ...base(cell) });
+    // Sans but (l'atelier), le trieur range tout, même de travers : l'enfant regarde ses erreurs.
+    if (!right && world.goals.length > 0) return result("wrong");
+  }
+  return result(cells.length > 0 ? "success" : "unfinished");
+}
+
 export function run(world: World, parts: readonly Part[], program: readonly Block[]): RunResult {
+  if (world.sort) return runSort(world, parts, program);
   const rows = world.rows;
   const has = new Set(parts);
   let at = startOf(world);
@@ -422,6 +529,10 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
   let inMyBlock = false;
   let fast = has.has("engrenage-rapide");
   let time = 0;
+  // CM2 : les machines actionnées (une barrière levée laisse passer), le bruit du capteur.
+  const machines = findChars(rows, "QC").map(key);
+  const operated = new Set<string>();
+  let readings = 0;
 
   let everMet = false;
   const push = (index: number, kind: StepKind, extra: Partial<Step> = {}) => {
@@ -469,11 +580,16 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
           return blocked({ row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col });
         case "extinguish":
           return fires.size > 0 && burning.size === 0;
+        case "operate":
+          return machines.length > 0 && machines.every((cell) => operated.has(cell));
+        case "sort":
+          return false;
       }
     });
 
   const blocked = (cell: Cell): boolean => {
     const ch = charAt(rows, cell);
+    if (ch === "B" && operated.has(key(cell))) return false;
     return ch === null || OBSTACLES.has(ch);
   };
 
@@ -546,11 +662,27 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
     const ahead = { row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col };
     const color = colorUnder();
     let value: boolean;
-    if (cond.kind === "near") value = distanceAhead() < cond.cells;
-    else if (cond.kind === "obstacleAhead") value = blocked(ahead);
+    let reading: number | undefined;
+    if (cond.kind === "near") {
+      // Le capteur peut être mal réglé (`offset`) ou entendre un faux écho (`noise`).
+      const measure = () => {
+        const read = world.noise?.includes(readings) ? 0 : distanceAhead() + (world.offset ?? 0);
+        readings += 1;
+        return read;
+      };
+      reading = measure();
+      // « Deux fois » : quand la mesure dit « près », le robot mesure encore une fois, sans bouger.
+      if (cond.twice && reading < cond.cells) reading = measure();
+      value = reading < cond.cells;
+    } else if (cond.kind === "line") {
+      const side = cond.side === "ahead" ? heading : turned(heading, cond.side);
+      // La dalle verte d'arrivée fait partie de la ligne.
+      const seen = charAt(rows, { row: at.row + DELTA[side].row, col: at.col + DELTA[side].col });
+      value = seen === "k" || seen === "v";
+    } else if (cond.kind === "obstacleAhead") value = blocked(ahead);
     else if (cond.kind === "freeAhead") value = !blocked(ahead);
     else value = color === cond.color;
-    push(index, "sense", { sensed: { cond, value, color } });
+    push(index, "sense", { sensed: { cond, value, color }, ...(reading !== undefined ? { reading, readings } : {}) });
     return value;
   };
 
@@ -571,6 +703,10 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
         // Le robot pompier : la lance éteint le feu de loin.
         need(index, "lance");
       } else if (part) need(index, part);
+      if (part === "pince" && world.heavy && block.kind === "pick" && carrying === null && items.has(key(at))) {
+        // La charge est lourde : le ruban adhésif lâche, le renfort tient.
+        need(index, "renfort");
+      }
       if (part === "pince" && world.chain && block.kind === "pick" && carrying === null && items.get(key(at)) === "seau") {
         // Le seau plein est lourd : un cadre carré se tord, le triangle tient.
         need(index, "cadre-triangle");
@@ -585,7 +721,7 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
           step(index);
           break;
         case "forward":
-          step(index);
+          for (let n = 0; n < (block.n ?? 1); n++) step(index);
           break;
         case "turn":
           heading = turned(heading, block.side);
@@ -685,6 +821,22 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
             exec(myBlock.body, index);
             inMyBlock = false;
           }
+          break;
+        case "operate": {
+          // La machine devant : il faut le mécanisme qui change le mouvement du moteur pour elle.
+          const ahead = { row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col };
+          const machine = charAt(rows, ahead);
+          if (machine && MACHINE_PART[machine] && !operated.has(key(ahead))) {
+            need(index, MACHINE_PART[machine]);
+            operated.add(key(ahead));
+            push(index, "operate", { target: ahead });
+          } else {
+            push(index, "operate-miss");
+            throw new Stop("miss");
+          }
+          break;
+        }
+        case "example":
           break;
         case "gear":
           fast = block.fast;

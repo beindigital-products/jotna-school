@@ -175,7 +175,7 @@ export const LEVELS: readonly RoboticsLevel[] = [
       { title: "Un robot qui apprend", summary: "Apprendre au trieur, les mauvais exemples, le chef-d'œuvre présenté à la classe." },
     ],
     realRobots: "mBot, micro:bit, LEGO Education, Thymio, ou sans robot.",
-    available: false,
+    available: true,
   },
 ];
 

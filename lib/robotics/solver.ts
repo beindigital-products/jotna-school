@@ -38,11 +38,14 @@ function stateKey(world: World, result: RunResult): string {
   const heading = last?.heading ?? world.heading ?? "right";
   const taken: string[] = [];
   let starred = false;
+  let readings = 0;
   for (const step of result.steps) {
-    if (step.kind === "pick" || step.kind === "drop" || step.kind === "water") taken.push(`${step.kind}${cellKey(step.target!)}`);
+    if (step.kind === "pick" || step.kind === "drop" || step.kind === "water" || step.kind === "operate") taken.push(`${step.kind}${cellKey(step.target!)}`);
+    // Un capteur qui entend un faux écho à la n-ième mesure : le nombre de mesures compte.
+    if (world.noise && step.readings !== undefined) readings = step.readings;
   }
   if (result.gotStar) starred = true;
-  return [cellKey(at), heading, last?.carrying ?? "-", last?.lightOn ? "L" : "-", taken.join("|"), starred ? "*" : "-", last?.energy ?? world.energy ?? "-", last?.time ?? "-", last?.counter ?? "-", last?.fast ? "F" : "-"].join(";");
+  return [cellKey(at), heading, last?.carrying ?? "-", last?.lightOn ? "L" : "-", taken.join("|"), starred ? "*" : "-", last?.energy ?? world.energy ?? "-", last?.time ?? "-", last?.counter ?? "-", last?.fast ? "F" : "-", readings].join(";");
 }
 
 const DEAD = new Set(["bump", "no-part", "sleep", "too-long", "miss", "burn", "stall", "late"]);
@@ -73,7 +76,8 @@ function solveFlat(world: World, parts: readonly Part[], palette: readonly CardI
           if (result.gotStar && withGold === null) withGold = depth;
         }
         if (DEAD.has(result.outcome)) continue;
-        const key = stateKey(world, result);
+        // Le trieur ne bouge pas : deux jeux d'exemples ne se confondent jamais.
+        const key = world.sort ? program.join(",") : stateKey(world, result);
         const known = next.get(key);
         if (known) known.ways += ways;
         else if (!seen.has(key)) next.set(key, { cards: program, ways });

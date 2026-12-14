@@ -31,8 +31,8 @@ import {
   Volume2,
   Wrench,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CARDS, countCards, depths, flatten, isRuleCard, looseCards, openBlocks, parse, type CardId } from "@/lib/robotics/cards";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { CARDS, CODE_LABEL, countCards, depths, flatten, isRuleCard, looseCards, openBlocks, parse, type CardId } from "@/lib/robotics/cards";
 import { pathOf, run, type Cell, type Part, type RunResult } from "@/lib/robotics/engine";
 import { CHANTIERS, PREVIEWS, pathOfChantier, roundsOf, type Mission, type Slot } from "@/lib/robotics/missions";
 import { beebotKeys } from "@/lib/robotics/beebot";
@@ -126,7 +126,7 @@ function ChunkyButton({
 
 /** Une couleur d'option de l'appli (`Tile3D`) par famille de cartes. */
 /** Le mot du titre pour les mondes d'une mission, selon le décor. */
-const ROUND_WORD: Record<Mission["theme"], string> = { jardin: "jardin", marche: "allée", fleuve: "sortie", champs: "champ", ville: "quartier" };
+const ROUND_WORD: Record<Mission["theme"], string> = { jardin: "jardin", marche: "allée", fleuve: "sortie", champs: "champ", ville: "quartier", tri: "tapis" };
 
 const FAMILY_TONE: Record<string, number | "neutre"> = {
   move: 0,
@@ -136,6 +136,9 @@ const FAMILY_TONE: Record<string, number | "neutre"> = {
   event: 3,
   end: "neutre",
 };
+
+/** CM2, « du bloc au texte » : les cartes s'écrivent comme une ligne de code. */
+const CodeMode = createContext(false);
 
 function CardTile({
   id,
@@ -151,6 +154,7 @@ function CardTile({
   small?: boolean;
 }) {
   const card = CARDS[id];
+  const code = useContext(CodeMode) && CODE_LABEL[id];
   return (
     <Tile3D
       tone={FAMILY_TONE[card.family]}
@@ -166,10 +170,16 @@ function CardTile({
       }`}
     >
       <span className="flex flex-col items-center">
-        <CardGlyph id={id} className={small ? "size-6" : "size-7"} />
-        <span className="mt-0.5 text-center text-[11px] leading-tight [overflow-wrap:normal] [word-break:normal]">
-          {card.label}
-        </span>
+        {code ? (
+          <span className="text-center font-mono text-[11px] font-bold leading-tight [overflow-wrap:anywhere]">{code}</span>
+        ) : (
+          <>
+            <CardGlyph id={id} className={small ? "size-6" : "size-7"} />
+            <span className="mt-0.5 text-center text-[11px] leading-tight [overflow-wrap:normal] [word-break:normal]">
+              {card.label}
+            </span>
+          </>
+        )}
       </span>
     </Tile3D>
   );
@@ -541,7 +551,14 @@ function MissionScreen({
         // En contrôle direct, un chemin pas encore fini n'est pas une erreur.
         if (mission.kind === "direct" && result.outcome === "unfinished") return;
         // La lance qui arrose dans le vide n'est pas la pince qui se ferme sur rien.
-        const line = (result.outcome === "miss" && result.steps.at(-1)?.kind === "water-miss" ? "oups.citerne" : `oups.${result.outcome}`) as CommonLine;
+        const lastKind = result.steps.at(-1)?.kind;
+        const line = (
+          result.outcome === "miss" && lastKind === "water-miss"
+            ? "oups.citerne"
+            : result.outcome === "miss" && lastKind === "operate-miss"
+              ? "oups.machine"
+              : `oups.${result.outcome}`
+        ) as CommonLine;
         setFeedback(line);
         setFailures((n) => n + 1);
         say(line);
@@ -771,6 +788,7 @@ function MissionScreen({
   }
 
   return (
+    <CodeMode.Provider value={!!mission.text}>
     <div className="flex h-dvh flex-col bg-[linear-gradient(180deg,#5db9f2_0%,#9ddcfb_55%,#f7e2a6_100%)]">
       <TopBar
         mission={mission}
@@ -1060,6 +1078,7 @@ function MissionScreen({
         </div>
       )}
     </div>
+    </CodeMode.Provider>
   );
 }
 

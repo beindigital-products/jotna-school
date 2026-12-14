@@ -13,7 +13,7 @@
  * autre). Un programme de règles n'a donc pas besoin de carte « fin ».
  */
 
-import type { Block, Cond, Dir, FloorColor, Trigger } from "./engine";
+import type { Bin, Block, Cond, Dir, FloorColor, Trigger, WasteKind } from "./engine";
 
 export type CardId =
   | "up"
@@ -53,7 +53,18 @@ export type CardId =
   | "call"
   | "gear-slow"
   | "gear-fast"
+  | "forward-2"
+  | "forward-3"
+  | "until-near-2-twice"
+  | "if-line-ahead"
+  | "if-line-left"
+  | "if-line-right"
+  | "operate"
+  | ExampleCard
   | "end";
+
+/** CM2 : un exemple pour le trieur, « ex-<déchet>-<bac> ». */
+export type ExampleCard = `ex-${WasteKind}-${Bin}`;
 
 export type Opener =
   | { kind: "repeat"; times: number }
@@ -81,6 +92,27 @@ const arrow = (id: CardId, dir: Dir, label: string): CardSpec => ({
 });
 
 const colorCond = (color: FloorColor): Cond => ({ kind: "onColor", color });
+
+const WASTE_NAME: Record<WasteKind, string> = {
+  bouteille: "la bouteille",
+  canette: "la canette",
+  conserve: "la boîte de conserve",
+  journal: "le journal",
+  bocal: "le bocal",
+  sac: "le sac",
+};
+const BIN_NAME: Record<Bin, string> = { plastique: "plastique", metal: "métal", papier: "papier", verre: "verre" };
+const WASTE_KINDS: readonly WasteKind[] = ["bouteille", "canette", "conserve", "journal", "bocal", "sac"];
+const BINS: readonly Bin[] = ["plastique", "metal", "papier", "verre"];
+/** Toutes les paires déchet → bac, justes ou fausses : une mission n'en met que quelques-unes dans sa boîte. */
+const EXAMPLE_CARDS = Object.fromEntries(
+  WASTE_KINDS.flatMap((item) =>
+    BINS.map((bin): [ExampleCard, CardSpec] => {
+      const id: ExampleCard = `ex-${item}-${bin}`;
+      return [id, { id, label: `${WASTE_NAME[item]} → ${BIN_NAME[bin]}`, action: { block: { kind: "example", item, bin } }, family: "act" }];
+    }),
+  ),
+) as Record<ExampleCard, CardSpec>;
 
 export const CARDS: Record<CardId, CardSpec> = {
   up: arrow("up", "up", "en haut"),
@@ -190,7 +222,60 @@ export const CARDS: Record<CardId, CardSpec> = {
   call: { id: "call", label: "mon bloc", action: { block: { kind: "call" } }, family: "event" },
   "gear-slow": { id: "gear-slow", label: "vitesse lente", action: { block: { kind: "gear", fast: false } }, family: "act" },
   "gear-fast": { id: "gear-fast", label: "vitesse rapide", action: { block: { kind: "gear", fast: true } }, family: "act" },
+  "forward-2": { id: "forward-2", label: "avance 2", action: { block: { kind: "forward", n: 2 } }, family: "move" },
+  "forward-3": { id: "forward-3", label: "avance 3", action: { block: { kind: "forward", n: 3 } }, family: "move" },
+  "until-near-2-twice": {
+    id: "until-near-2-twice",
+    label: "jusqu'à distance < 2, deux fois",
+    action: { open: { kind: "until", cond: { kind: "near", cells: 2, twice: true } } },
+    family: "loop",
+  },
+  "if-line-ahead": {
+    id: "if-line-ahead",
+    label: "si ligne devant",
+    action: { open: { kind: "if", cond: { kind: "line", side: "ahead" } } },
+    family: "cond",
+  },
+  "if-line-left": {
+    id: "if-line-left",
+    label: "si ligne à gauche",
+    action: { open: { kind: "if", cond: { kind: "line", side: "left" } } },
+    family: "cond",
+  },
+  "if-line-right": {
+    id: "if-line-right",
+    label: "si ligne à droite",
+    action: { open: { kind: "if", cond: { kind: "line", side: "right" } } },
+    family: "cond",
+  },
+  operate: { id: "operate", label: "actionne", action: { block: { kind: "operate" } }, family: "act" },
+  ...EXAMPLE_CARDS,
   end: { id: "end", label: "fin", action: { end: true }, family: "end" },
+};
+
+/**
+ * CM2, « du bloc au texte » : la même carte écrite comme une ligne de code (un
+ * pseudo-Python en français). Les missions `text` n'utilisent que ces cartes.
+ */
+export const CODE_LABEL: Partial<Record<CardId, string>> = {
+  forward: "avance()",
+  "forward-2": "avance(2)",
+  "forward-3": "avance(3)",
+  "turn-left": "gauche()",
+  "turn-right": "droite()",
+  pick: "prends()",
+  drop: "pose()",
+  operate: "actionne()",
+  "repeat-2": "répète 2:",
+  "repeat-3": "répète 3:",
+  "repeat-4": "répète 4:",
+  "until-obstacle": "jusqu'à obstacle:",
+  "if-obstacle": "si obstacle:",
+  "if-line-ahead": "si ligne_devant:",
+  "if-line-left": "si ligne_gauche:",
+  "if-line-right": "si ligne_droite:",
+  else: "sinon:",
+  end: "fin",
 };
 
 /** Une carte « quand… » : elle ouvre une règle. */
@@ -302,6 +387,8 @@ function cardOf(block: Block): CardId {
     case "move":
       return block.dir;
     case "forward":
+      if (block.n === 2) return "forward-2";
+      if (block.n === 3) return "forward-3";
       return "forward";
     case "turn":
       return block.side === "left" ? "turn-left" : "turn-right";
@@ -325,6 +412,10 @@ function cardOf(block: Block): CardId {
       return "call";
     case "gear":
       return block.fast ? "gear-fast" : "gear-slow";
+    case "operate":
+      return "operate";
+    case "example":
+      return `ex-${block.item}-${block.bin}`;
     default:
       throw new Error(`Bloc sans carte : ${block.kind}`);
   }
@@ -341,11 +432,20 @@ function openerCard(block: Block): CardId {
     if (block.cond.kind === "onColor" && block.cond.color === "v") return "until-green";
   }
   if (block.kind === "until" && block.cond.kind === "near") {
+    if (block.cond.twice) {
+      if (block.cond.cells === 2) return "until-near-2-twice";
+      throw new Error("Pas de carte « deux fois » pour ce seuil");
+    }
     if (block.cond.cells === 1) return "until-near-1";
     if (block.cond.cells === 2) return "until-near-2";
     if (block.cond.cells === 3) return "until-near-3";
   }
   if (block.kind === "if" && block.cond.kind === "near" && block.cond.cells === 2) return "if-near-2";
+  if (block.kind === "if" && block.cond.kind === "line") {
+    if (block.cond.side === "ahead") return "if-line-ahead";
+    if (block.cond.side === "left") return "if-line-left";
+    if (block.cond.side === "right") return "if-line-right";
+  }
   if (block.kind === "if" && !block.else) {
     if (block.cond.kind === "obstacleAhead") return "if-obstacle";
     if (block.cond.kind === "onColor" && block.cond.color === "r") return "if-red";

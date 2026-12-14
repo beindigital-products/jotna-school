@@ -29,6 +29,8 @@ export const COMMON_LINES = {
   "oups.burn": "Aïe, trop près du feu ! Le robot pompier doit s'arrêter plus loin. Change le seuil.",
   "oups.stall": "Le moteur cale sur la rampe : il manque de force. Passe en vitesse lente avant de monter.",
   "oups.late": "Trop lent : le feu est passé au rouge avant l'arrivée. Choisis une vitesse plus rapide.",
+  "oups.wrong": "Le trieur a mis un déchet dans le mauvais bac. Regarde lequel, et change tes exemples.",
+  "oups.machine": "Le robot a actionné son mécanisme dans le vide : il ne regardait pas une machine. Tourne-le face à elle.",
   "oups.citerne": "La lance a arrosé dans le vide : le feu est trop loin, ou il n'y en a pas. Arrose seulement près d'un feu.",
   "oups.full": "La boîte est pleine. Retire une carte pour en poser une autre.",
   "direct.bump": "Aïe, une pierre ! Le rover reste là. Prends une autre direction.",

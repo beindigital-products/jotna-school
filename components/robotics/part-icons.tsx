@@ -37,6 +37,13 @@ export const PART_LABEL: Record<Part, string> = {
   "engrenage-fort": "l'engrenage fort",
   "engrenage-rapide": "l'engrenage rapide",
   "boite-vitesses": "la boîte de vitesses",
+  "capteur-ligne": "le capteur de ligne",
+  bielle: "la bielle",
+  came: "la came",
+  cremaillere: "la crémaillère",
+  renfort: "le renfort en métal",
+  ruban: "le ruban adhésif",
+  camera: "la caméra",
 };
 
 /** Une roue dentée, pour les engrenages. */
@@ -213,6 +220,59 @@ export function PartIcon({ part, className = "size-12" }: { part: Part; classNam
           <circle cx="44" cy="24" r="5" fill="#f0a030" />
         </g>
       )}
+      {part === "capteur-ligne" && (
+        <g>
+          <rect x="6" y="40" width="52" height="10" rx="2" fill="#1d2430" />
+          <rect x="12" y="14" width="40" height="18" rx="6" fill="#3fa7a3" />
+          <circle cx="22" cy="32" r="5" fill="#ff5a4e" />
+          <circle cx="42" cy="32" r="5" fill="#ff5a4e" />
+        </g>
+      )}
+      {part === "bielle" && (
+        <g>
+          <circle cx="18" cy="44" r="12" fill="#5a6270" />
+          <circle cx="22" cy="38" r="3" fill="#f0a030" />
+          <path d="M22 38 L48 16" stroke="#f0a030" strokeWidth="6" strokeLinecap="round" />
+          <rect x="42" y="8" width="14" height="16" rx="3" fill="#3d8fd6" />
+        </g>
+      )}
+      {part === "came" && (
+        <g>
+          <path d="M14 40 a16 16 0 1 0 22 -16 q12 -8 16 6 q4 12 -10 14 z" fill="#5a6270" />
+          <circle cx="28" cy="40" r="4" fill="#fff8e6" />
+          <rect x="40" y="6" width="8" height="18" rx="2" fill="#f0a030" />
+        </g>
+      )}
+      {part === "cremaillere" && (
+        <g>
+          <rect x="8" y="46" width="48" height="8" fill="#f0a030" />
+          {[12, 20, 28, 36, 44, 52].map((x) => (
+            <rect key={x} x={x - 3} y="40" width="6" height="7" fill="#f0a030" />
+          ))}
+          <Gear cx={32} cy={24} r={10} teeth={8} fill="#5a6270" />
+        </g>
+      )}
+      {part === "renfort" && (
+        <g>
+          <path d="M8 50 L32 12 L56 50 Z" fill="none" stroke="#7d8590" strokeWidth="7" strokeLinejoin="round" />
+          <path d="M20 50 L32 30 L44 50" fill="none" stroke="#9aa3ad" strokeWidth="5" />
+        </g>
+      )}
+      {part === "ruban" && (
+        <g>
+          <circle cx="32" cy="32" r="20" fill="#e9d79a" />
+          <circle cx="32" cy="32" r="9" fill="#fff8e6" />
+          <path d="M44 46 L58 54" stroke="#e9d79a" strokeWidth="8" />
+        </g>
+      )}
+      {part === "camera" && (
+        <g>
+          <rect x="8" y="18" width="48" height="32" rx="8" fill="#2f5fa8" />
+          <circle cx="32" cy="34" r="11" fill="#1d2430" />
+          <circle cx="32" cy="34" r="5" fill="#8fd0ff" />
+          <rect x="14" y="12" width="12" height="8" rx="2" fill="#2f5fa8" />
+        </g>
+      )}
       {part === "capteur-lumiere" && (
         <g>
           <rect x="14" y="30" width="36" height="24" rx="6" fill="#3fa7a3" />
@@ -238,6 +298,9 @@ export function PartIcon({ part, className = "size-12" }: { part: Part; classNam
 const ROTATE: Partial<Record<CardId, number>> = { up: 0, right: 90, down: 180, left: 270 };
 
 /** Le dessin d'une carte du programme. */
+const WASTE_EMOJI: Record<string, string> = { bouteille: "🧴", canette: "🥤", conserve: "🥫", journal: "📰", bocal: "🫙", sac: "🛍️" };
+const BIN_DOT: Record<string, string> = { plastique: "#f6c452", metal: "#9aa3ad", papier: "#3d8fd6", verre: "#4caf50" };
+
 export function CardGlyph({ id, className = "size-8" }: { id: CardId; className?: string }) {
   if (id in ROTATE) {
     return (
@@ -391,7 +454,35 @@ export function CardGlyph({ id, className = "size-8" }: { id: CardId; className?
           <path d="M5 4 v16 M5 4 h12 l-3 4 3 4 H5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" />
         </svg>
       );
+    case "forward-2":
+    case "forward-3":
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden>
+          <path d="M9 2 L16 10 H12 V22 H6 V10 H2 Z" fill="currentColor" />
+          <text x="19" y="21" textAnchor="middle" fontSize="11" fontWeight="800" fill="currentColor" fontFamily="inherit">
+            {id === "forward-2" ? "2" : "3"}
+          </text>
+        </svg>
+      );
+    case "until-near-2-twice":
+      return <PartIcon part="capteur-distance" className={className} />;
+    case "if-line-ahead":
+    case "if-line-left":
+    case "if-line-right":
+      return <PartIcon part="capteur-ligne" className={className} />;
+    case "operate":
+      return <PartIcon part="cremaillere" className={className} />;
     default:
+      if (id.startsWith("ex-")) {
+        // Un exemple pour le trieur : le déchet, et la couleur de son bac.
+        const [, item, bin] = id.split("-");
+        return (
+          <span className={`${className} relative inline-flex items-center justify-center text-2xl leading-none`} aria-hidden>
+            {WASTE_EMOJI[item] ?? "♻️"}
+            <span className="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border border-white" style={{ background: BIN_DOT[bin] }} />
+          </span>
+        );
+      }
       return null;
   }
 }

@@ -25,6 +25,7 @@ import { CP_MISSIONS } from "./missions-cp";
 import { CE1_MISSIONS } from "./missions-ce1";
 import { CE2_MISSIONS } from "./missions-ce2";
 import { CM1_MISSIONS } from "./missions-cm1";
+import { CM2_MISSIONS } from "./missions-cm2";
 
 export type ChantierId = "ci" | "cp" | "ce1" | "ce2" | "cm1" | "cm2";
 
@@ -46,9 +47,9 @@ export type MissionKind =
 
 export type Slot = "dessous" | "ventre" | "avant" | "dessus";
 
-export type RobotModel = "rover" | "chariot" | "pirogue" | "arroseur" | "pompier";
+export type RobotModel = "rover" | "chariot" | "pirogue" | "arroseur" | "pompier" | "trieur";
 
-export type Theme = "jardin" | "marche" | "fleuve" | "champs" | "ville";
+export type Theme = "jardin" | "marche" | "fleuve" | "champs" | "ville" | "tri";
 
 /** Un monde de la mission, avec sa solution : on découvre, puis on s'entraîne. */
 export interface Round {
@@ -115,6 +116,8 @@ export interface Mission {
   enVrai: { robot: string; sansRobot: string };
   /** Le programme de l'enfant reste d'un monde à l'autre : un seul programme pour tous les mondes. */
   keepProgram?: boolean;
+  /** CM2 : les cartes s'affichent en texte (« avance(2) »), du bloc au texte. */
+  text?: boolean;
   /** Pour `debranche` : les étapes de l'activité. */
   activity?: readonly string[];
 }
@@ -151,6 +154,7 @@ export const MISSIONS: readonly Mission[] = [
   ...CE1_MISSIONS,
   ...CE2_MISSIONS,
   ...CM1_MISSIONS,
+  ...CM2_MISSIONS,
   // ── CI · étape 1 · Le rover se réveille ──────────────────────────────────
   {
     id: "ci-1-1",
@@ -717,4 +721,4 @@ export function pathOfChantier(chantier: ChantierId): readonly Mission[] {
 }
 
 /** Les avant-goûts : la première mission des niveaux pas encore construits. */
-export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp" && m.chantier !== "ce1" && m.chantier !== "ce2" && m.chantier !== "cm1");
+export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp" && m.chantier !== "ce1" && m.chantier !== "ce2" && m.chantier !== "cm1" && m.chantier !== "cm2");

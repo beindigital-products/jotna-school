@@ -2,10 +2,10 @@
 
 Note de conception du 13 décembre 2026, issue de la revue pédagogique (point P0-6).
 Elle décrit ce que le moteur (`lib/robotics/engine.ts`) fait aujourd'hui, ce que
-les niveaux 3 à 6 demandent, et dans quel ordre le faire. Les points 1 à 3 et 5
-(événements et règles, seuils, variables et fonctions, engrenages) et la chaîne
-d'énergie du CE2 sont construits depuis le 14 décembre 2026 ; le bruit et
-l'apprentissage (niveau 6) ne le sont pas.
+les niveaux 3 à 6 demandent, et dans quel ordre le faire. Tous les points sont
+construits depuis le 14 décembre 2026 : événements et règles, seuils, variables
+et fonctions, bruit, engrenages et mécanismes, apprentissage, et la chaîne
+d'énergie du CE2.
 
 ## Ce qu'il fait aujourd'hui
 
@@ -52,8 +52,13 @@ l'apprentissage (niveau 6) ne le sont pas.
    (`define`, au premier rang ; `call` le joue, et ne fait rien dans lui-même : pas
    de récursion). Le moteur compte aussi les cartes jouées (`MAX_PLAYED`) : des
    « répète compteur fois » vides imbriqués tournaient sans faire un pas.
-4. **Bruit** (niveau 6). Une graine fixe par monde : le bruit est faux mais
-   rejouable, donc testable. Jamais d'aléatoire pur.
+4. **Bruit** (niveau 6, construit). Pas de hasard : `World.noise` liste les
+   mesures de distance (0, 1, 2…) qui lisent 0, un faux écho rejouable et donc
+   testable. `World.offset` est un capteur mal réglé (il voit N cases de trop).
+   La carte « jusqu'à distance < 2, deux fois » mesure une seconde fois quand la
+   première dit « près ». Le solveur compte les mesures dans l'état
+   (`Step.readings`). Le capteur de ligne (`k`, la ligne noire ; la dalle verte
+   compte comme ligne) voit la case devant, à gauche ou à droite.
    Construit aussi pour le CE2 (hors plan de départ) : la chaîne d'énergie.
    `World.energy` (une batterie qui tient N cases, `Step.energy` pour la jauge,
    verdict « empty »), le bloc « charge » (panneau solaire, rien si
@@ -66,9 +71,18 @@ l'apprentissage (niveau 6) ne le sont pas.
    rapide (« stall ») ; `World.timeLimit` est le feu rouge (« late »). Les feux
    `x` : obstacles ; arriver juste à côté d'un feu qui brûle, c'est « burn » ; la
    lance éteint le premier feu à trois cases ou moins (but « extinguish »).
-   Tests : `lib/robotics/__tests__/cm1.test.ts`.
-6. **Apprentissage** (niveau 6). Un classifieur à plus proches voisins sur quelques
-   exemples, simulé, comme dans « Code avec Pio » : aucun micro, aucune donnée de l'enfant.
+   Tests : `lib/robotics/__tests__/cm1.test.ts`. Au niveau 6 : les machines
+   `B` (barrière, crémaillère ; levée, elle laisse passer), `Q` (pompe, bielle)
+   et `C` (presse, came), actionnées par la carte « actionne » face à elles
+   (but « operate ») ; `World.heavy` (prendre demande le renfort, le ruban
+   lâche) ; « avance 2 » et « avance 3 » (`forward.n`).
+6. **Apprentissage** (niveau 6, construit). Un plus proche voisin sur trois traits
+   (couleur, poids, forme) de six déchets (`WASTE`) : les cartes sont des
+   exemples (« la canette va au métal ») ; dans un monde `sort`, le trieur range
+   chaque déchet du tapis comme l'exemple le plus proche, le premier à égalité,
+   et s'arrête au premier déchet mal rangé (« wrong »). Simulé, comme dans
+   « Code avec Pio » : aucun micro, aucune donnée de l'enfant. Tests :
+   `lib/robotics/__tests__/cm2.test.ts`.
 
 ## Règles qui ne bougent pas
 

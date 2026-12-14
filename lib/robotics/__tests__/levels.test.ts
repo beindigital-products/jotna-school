@@ -66,6 +66,8 @@ describe("le niveau monte avec les défis", async () => {
     expect(effectiveLevel(1, all)).toBe(4);
     const upToCe2 = { ...all, "ce2-1-7": 1, "ce2-2-7": 1, "ce2-3-7": 1 };
     expect(effectiveLevel(1, upToCe2)).toBe(5);
-    expect(effectiveLevel(1, { ...upToCe2, "cm1-1-7": 1, "cm1-2-7": 1, "cm1-3-7": 1 })).toBe(5);
+    const upToCm1 = { ...upToCe2, "cm1-1-7": 1, "cm1-2-7": 1, "cm1-3-7": 1 };
+    expect(effectiveLevel(1, upToCm1)).toBe(6);
+    expect(effectiveLevel(1, { ...upToCm1, "cm2-1-7": 1, "cm2-2-7": 1, "cm2-3-7": 1 })).toBe(6);
   });
 });

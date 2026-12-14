@@ -19,6 +19,7 @@ import * as THREE from "three";
 import type { Cell, Dir, ItemKind, Part } from "@/lib/robotics/engine";
 import type { RobotModel, Slot, Theme } from "@/lib/robotics/missions";
 import { cellKey, type WorldState } from "@/lib/robotics/playback";
+import { Cm2Parts, Machine, Waste, WASTE_CHAR } from "./scene3d-cm2";
 
 export type CameraMode = "dessus" | "derriere" | "yeux";
 
@@ -53,6 +54,8 @@ const THEME: Record<Theme, { a: string; b: string; around: string }> = {
   champs: { a: "#c07a3e", b: "#a5602c", around: "#e0a63d" },
   // La ville : le goudron des rues et le trottoir clair.
   ville: { a: "#8d96a3", b: "#7c8591", around: "#e8d9b8" },
+  // Le centre de tri : le béton clair et le vert du recyclage.
+  tri: { a: "#d9d4c7", b: "#cbc5b6", around: "#7cc45a" },
 };
 
 const BODY: Record<RobotModel, { main: string; light: string }> = {
@@ -61,9 +64,10 @@ const BODY: Record<RobotModel, { main: string; light: string }> = {
   pirogue: { main: "#d9473b", light: "#f2c230" },
   arroseur: { main: "#3d8fd6", light: "#62aee8" },
   pompier: { main: "#d63a2f", light: "#f2c230" },
+  trieur: { main: "#2e9b5f", light: "#7fd39a" },
 };
 
-const TILE_COLOR: Record<string, string> = { r: "#e74c3c", y: "#f6c452", v: "#4caf50" };
+const TILE_COLOR: Record<string, string> = { r: "#e74c3c", y: "#f6c452", v: "#4caf50", k: "#2b2f36" };
 
 function toWorld(cell: Cell, width: number, height: number): [number, number] {
   return [cell.col - (width - 1) / 2, cell.row - (height - 1) / 2];
@@ -732,6 +736,8 @@ function RobotBody({
         </group>
       )}
 
+      <Cm2Parts has={has} />
+
       {model === "pompier" && (
         <group position={[-0.12, 0.5, 0]}>
           {/* La citerne et le gyrophare */}
@@ -974,6 +980,8 @@ function Terrain(props: SceneProps & { width: number; height: number }) {
           {ch === "S" && <Stone />}
           {ch === "x" && <Fire out={state.watered.has(k)} />}
           {ch === "h" && <Ramp />}
+          {(ch === "B" || ch === "Q" || ch === "C") && <Machine ch={ch} on={state.operated.has(k)} />}
+          {WASTE_CHAR[ch] && <Waste kind={WASTE_CHAR[ch]} sorted={state.sorted.get(k)} />}
           {ch === "T" && <Tree />}
           {ch === "A" && <Donkey />}
           {ch === "G" && <Flag />}

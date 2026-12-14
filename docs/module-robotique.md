@@ -240,18 +240,34 @@ plus courte que deux copies). Le solveur a appris à ignorer les débuts de
 programme qui mènent au même état, et le moteur arrête les boucles vides
 imbriquées (`MAX_PLAYED`).
 
-### CM2 · « Mission recyclage »
+### CM2 · « Mission recyclage » (construit le 14 décembre 2026)
 
-Robot : un robot autonome qui suit une ligne et trie les déchets.
+Robot : un robot autonome qui suit une ligne, fait marcher les machines du
+centre de tri et trie les déchets. Missions : `lib/robotics/missions-cm2.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. Le robot autonome | Deux capteurs ensemble (programme) · Calibrer un seuil (programme) · Suivre une ligne : zigzag, puis en douceur (programme) · Éviter un obstacle sur la ligne (programme) · Le bruit du capteur (prédire) · Le robot qui hésite (réparer) · **Défi** | B C |
-| 2. Mécanismes | Bielle, came, crémaillère : tourner devient pousser (monter) · Solide ou fragile ? (monter) · Blocs à réglage (programme) · Du bloc au texte (programme) · Quel mécanisme ? (prédire) · La came qui coince (réparer) · **Défi** | B D |
-| 3. Un robot qui apprend | Apprendre au trieur avec des exemples (programme) · Quand les exemples sont mauvais, il se trompe (prédire) · Le tri qui dérape (réparer) · Robots, emploi et déchets électroniques (sans écran) · Mon robot : le plan (atelier) · Mon robot : l'essai (atelier) · **Chef-d'œuvre : mon robot pour le quartier**, présenté à la classe | F G |
+| 1. Le robot autonome | Deux capteurs ensemble (programme : la ligne et la dalle verte) · Calibrer un seuil (programme : le capteur voit une ou deux cases de trop) · Suivre une ligne en zigzag (programme) · Éviter les obstacles (programme : tourner quand un obstacle est à une case) · Le bruit du capteur (prédire : un faux écho) · Le robot qui hésite (réparer : mesurer deux fois) · **Défi : le robot autonome** (suivre la ligne jusqu'à la presse, capteur mal réglé) | B C |
+| 2. Mécanismes | Bielle, came, crémaillère : tourner devient pousser (monter) · Solide ou fragile ? (monter : renfort ou ruban) · Blocs à réglage (programme : « avance 3 ») · Du bloc au texte (programme, cartes en texte : « avance(3) ») · Quel mécanisme ? (prédire : où le robot sans bielle s'arrête) · La came qui coince (réparer : le robot ne regarde pas la presse) · **Défi : le centre de tri tourne** (monter, puis programmer) | B D |
+| 3. Un robot qui apprend | Apprendre au trieur avec des exemples (programme) · Quand les exemples sont mauvais, il se trompe (prédire) · Le tri qui dérape (réparer) · Robots, emploi et déchets électroniques (sans écran) · Mon robot : le plan (atelier) · Mon robot : l'essai (atelier) · **Chef-d'œuvre : le trieur du quartier** (quatre bacs, le moins d'exemples), présenté à la classe | F G |
 
-Ce que le moteur actuel ne sait pas encore faire, et ce qu'il faudra pour les
-niveaux 3 à 6 : `docs/module-robotique-moteur.md`.
+Le moteur a appris : le capteur de ligne, le capteur mal réglé (`offset`), le
+faux écho (`noise`) et la mesure en double, les machines et leurs mécanismes,
+la charge lourde, les cartes à réglage, l'affichage en texte (`Mission.text`),
+et le trieur qui apprend par l'exemple (`docs/module-robotique-moteur.md`,
+points 4 à 6). Ce que le solveur a trouvé : un robot qui tourne sur place
+jusqu'à voir la ligne à sa droite suivait l'escalier sans la carte « ligne à
+gauche » (la ligne est maintenant bordée de balles de déchets) ; un escalier
+régulier se suivait par une boucle sans capteur (les marches n'ont plus la même
+longueur) ; « jusqu'à distance < 2 » imbriqué suivait les murs sans regarder la
+ligne (la ligne tourne là où la voie reste libre devant) ; dans le défi, suivre
+la ligne jusqu'à la presse se fait en une seule boucle, plus courte que « ligne,
+puis dalle verte, puis presse ». Le chef-d'œuvre a une astuce : à égalité, le
+trieur suit le premier exemple, donc « le sac va au plastique » posé en premier
+range aussi la bouteille.
+
+Ce que le moteur a dû apprendre pour les niveaux 3 à 6 :
+`docs/module-robotique-moteur.md`.
 
 ### Équivalences avec « Code avec Pio »
 
@@ -414,14 +430,16 @@ Construit le 13 décembre 2026 :
   minimum, chaque notion enseignée est nécessaire, une carte fausse se corrige
   en une carte ;
 - le chantier CI complet (21 missions, trois mondes pour les missions-clés), les
-  chantiers CP, CE1, CE2 et CM1 complets (21 missions chacun, le 14 décembre 2026) ;
+  chantiers CP, CE1, CE2, CM1 et CM2 complets (21 missions chacun, le 14 décembre 2026) ;
 - le mode règles « quand… alors » (bouton, obstacle, nuit, vert ; priorité par
   l'ordre), le levier, le circuit de la lampe (fil de cuivre ou ficelle,
   interrupteur) et le capteur de lumière, pour le CE1 ; la chaîne d'énergie
   (batterie, panneau solaire, moteur, courroie, cadre en triangle) pour le CE2 ;
   le capteur de distance et ses seuils, « si… sinon », le compteur, « mon
   bloc », les feux et les engrenages (rampe, feu rouge, boîte de vitesses) pour
-  le CM1 ;
+  le CM1 ; le capteur de ligne, le bruit et le calibrage, les mécanismes
+  (bielle, came, crémaillère), les cartes en texte et le trieur qui apprend par
+  l'exemple pour le CM2 ;
 - l'écran 3D (et 2D sans WebGL) : le monde, le robot construit de ses pièces,
   l'établi, les cartes qui passent à la ligne, les trois caméras, le pas à pas,
   l'aide graduée, les étoiles, la carte « En vrai » avec les touches du Bee-Bot ;
@@ -435,15 +453,13 @@ Construit le 13 décembre 2026 :
 
 À faire, dans l'ordre proposé :
 
-1. Les missions du niveau 6 (21 missions, tableau du §4), avec les capacités
-   du moteur listées dans `docs/module-robotique-moteur.md`.
-2. Allumer le module par école, puis le lier depuis l'accueil.
-3. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est
+1. Allumer le module par école, puis le lier depuis l'accueil.
+2. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est
    construit aujourd'hui, c'est ce qui fera revenir l'enfant.
-4. Une feuille de flèches à imprimer pour le jeu sans écran, les fiches du
+3. Une feuille de flèches à imprimer pour le jeu sans écran, les fiches du
    maître et le réglage du kit de l'école.
-5. Le mode classe et le tableau de bord du maître.
-6. Un essai avec de vrais enfants et une enseignante sénégalaise.
+4. Le mode classe et le tableau de bord du maître.
+5. Un essai avec de vrais enfants et une enseignante sénégalaise.
 
 **À trancher :** qui allume le module (l'école, comme pour le code ?) ; le kit
 par école ou par classe ; la date de l'essai avec une enseignante ou une école
