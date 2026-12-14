@@ -16,6 +16,7 @@ const GLYPH: Record<string, string> = {
   m: "🥭",
   u: "🪣",
   n: "🫘",
+  f: "🥅",
   p: "🕳️",
   w: "🌱",
   K: "🧺",
@@ -45,7 +46,7 @@ export function Scene2D({ rows, state, ghost, onCellTap, chosenCell }: SceneProp
             const dropped = state.dropped.get(key);
             const gone = state.taken.has(key);
             const glyph =
-              ch === "R" || ch === "." ? "" : gone && (ch === "m" || ch === "u" || ch === "n") ? "" : (GLYPH[ch] ?? "");
+              ch === "R" || ch === "." ? "" : gone && (ch === "m" || ch === "u" || ch === "n" || ch === "f") ? "" : (GLYPH[ch] ?? "");
             const picked = chosenCell && chosenCell.row === r && chosenCell.col === c;
             return (
               <button

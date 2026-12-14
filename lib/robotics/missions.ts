@@ -22,6 +22,7 @@
 import type { Block, Part, World } from "./engine";
 import type { CardId } from "./cards";
 import { CP_MISSIONS } from "./missions-cp";
+import { CE1_MISSIONS } from "./missions-ce1";
 
 export type ChantierId = "ci" | "cp" | "ce1" | "ce2" | "cm1" | "cm2";
 
@@ -132,8 +133,6 @@ const D: Block = { kind: "move", dir: "down" };
 const L: Block = { kind: "move", dir: "left" };
 const R: Block = { kind: "move", dir: "right" };
 const F: Block = { kind: "forward" };
-const TL: Block = { kind: "turn", side: "left" };
-const TR: Block = { kind: "turn", side: "right" };
 const PICK: Block = { kind: "pick" };
 const DROP: Block = { kind: "drop" };
 const WATER: Block = { kind: "water" };
@@ -146,6 +145,7 @@ const REACH: World["goals"] = [{ kind: "reach" }];
 
 export const MISSIONS: readonly Mission[] = [
   ...CP_MISSIONS,
+  ...CE1_MISSIONS,
   // ── CI · étape 1 · Le rover se réveille ──────────────────────────────────
   {
     id: "ci-1-1",
@@ -688,32 +688,6 @@ export const MISSIONS: readonly Mission[] = [
 
   // ── Avant-goûts : la première mission des niveaux suivants ──────────────
   {
-    id: "ce1-1-1",
-    chantier: "ce1",
-    etape: 1,
-    number: 1,
-    title: "Sa gauche, ma gauche",
-    kind: "program",
-    consigne: "La pirogue a un avant. Quand elle regarde vers le bas, sa gauche n'est pas la tienne. Emmène-la au drapeau.",
-    bravo: "Tu t'es mis à la place de la pirogue. Bien navigué !",
-    world: GAME(["S.R", "..S", "G.."], REACH, "down"),
-    more: [{ world: GAME(["R.S", "..G"], REACH, "down"), solution: [F, TL, F, F], par: 4 }],
-    theme: "fleuve",
-    robot: { model: "pirogue", fixed: ROVER },
-    palette: ["forward", "turn-left", "turn-right"],
-    maxBlocks: 8,
-    par: 7,
-    solution: [TR, F, TL, F, F, TR, F],
-    solutionParts: ROVER,
-    needs: ["turn-left", "turn-right"],
-    beebot: true,
-    axes: ["B"],
-    enVrai: {
-      robot: "Blue-Bot et Thymio tournent sur place : ils n'ont pas de « haut », seulement un avant. Touches ci-dessous.",
-      sansRobot: "L'enfant-robot ne fait que « avance » et « tourne ». Qui le guide jusqu'à la porte ?",
-    },
-  },
-  {
     id: "ce2-1-2",
     chantier: "ce2",
     etape: 1,
@@ -743,7 +717,7 @@ export const MISSIONS: readonly Mission[] = [
 export const CHANTIERS: Record<ChantierId, { title: string; robot: string; etapes: readonly string[] }> = {
   ci: { title: "Le jardin de Mame", robot: "Le rover du jardin", etapes: ["Le rover se réveille", "Porter et déposer", "Le jardin grandit"] },
   cp: { title: "Le porteur du marché", robot: "Le chariot", etapes: ["Les courses de Sandaga", "Le robot s'arrête tout seul", "Le bon robot pour le bon travail"] },
-  ce1: { title: "La pirogue-robot de Joal", robot: "La pirogue", etapes: ["La pirogue a un avant", "Quand… alors", "Le levier et la pince"] },
+  ce1: { title: "La pirogue-robot de Joal", robot: "La pirogue", etapes: ["La pirogue a un avant", "Quand… alors", "Le levier et le circuit"] },
   ce2: { title: "L'arroseur des Niayes", robot: "L'arroseur", etapes: ["Sentir, décider, agir", "Le soleil fait rouler", "Le concours du village"] },
   cm1: { title: "Le robot pompier", robot: "Le pompier", etapes: ["Mesurer la distance", "Vite ou fort ?", "La démarche de l'ingénieur"] },
   cm2: { title: "Mission recyclage", robot: "Le trieur", etapes: ["Le robot autonome", "Mécanismes", "Un robot qui apprend"] },
@@ -763,4 +737,4 @@ export function pathOfChantier(chantier: ChantierId): readonly Mission[] {
 }
 
 /** Les avant-goûts : la première mission des niveaux pas encore construits. */
-export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp");
+export const PREVIEWS = MISSIONS.filter((m) => m.chantier !== "ci" && m.chantier !== "cp" && m.chantier !== "ce1");

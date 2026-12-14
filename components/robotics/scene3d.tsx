@@ -124,9 +124,32 @@ function SeedBag({ scale = 1 }: { scale?: number }) {
   );
 }
 
+/** Le filet de pêche roulé, avec ses flotteurs orange. */
+function Net({ scale = 1 }: { scale?: number }) {
+  return (
+    <group scale={scale}>
+      <mesh position={[0, 0.12, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.12, 0.12, 0.42, 12]} />
+        <meshStandardMaterial color="#7a8f6a" roughness={1} wireframe />
+      </mesh>
+      <mesh position={[0, 0.12, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.1, 0.1, 0.4, 12]} />
+        <meshStandardMaterial color="#5d6f50" roughness={1} />
+      </mesh>
+      {[-0.14, 0, 0.14].map((x) => (
+        <mesh key={x} position={[x, 0.25, 0]}>
+          <sphereGeometry args={[0.04, 8, 6]} />
+          <meshStandardMaterial color="#f0a030" />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function Item({ kind, scale = 1 }: { kind: ItemKind; scale?: number }) {
   if (kind === "mangue") return <Mango scale={scale} />;
   if (kind === "seau") return <Bucket scale={scale} />;
+  if (kind === "filet") return <Net scale={scale} />;
   return <SeedBag scale={scale} />;
 }
 
@@ -461,7 +484,7 @@ function RobotBody({
               <meshStandardMaterial color="#f0a030" />
             </mesh>
           ))}
-          {carrying && (
+          {carrying && carrying !== "filet" && (
             <group position={[0.15, -0.05, 0]}>
               <Item kind={carrying} scale={0.75} />
             </group>
@@ -522,6 +545,61 @@ function RobotBody({
         </group>
       )}
 
+      {/* Le levier : un long bras sur un pivot, à l'avant ; il porte le filet */}
+      {has("levier") && (
+        <group position={[0.3, 0.3, has("pince") ? -0.2 : 0]}>
+          <mesh>
+            <cylinderGeometry args={[0.05, 0.05, 0.08, 10]} />
+            <meshStandardMaterial color="#7d8590" />
+          </mesh>
+          <mesh position={[0.12, 0.05, 0]} rotation={[0, 0, -0.35]}>
+            <boxGeometry args={[0.42, 0.035, 0.05]} />
+            <meshStandardMaterial color="#a5602c" />
+          </mesh>
+          {carrying === "filet" && (
+            <group position={[0.3, -0.12, 0]}>
+              <Item kind="filet" scale={0.6} />
+            </group>
+          )}
+        </group>
+      )}
+
+      {/* L'interrupteur, sur le flanc */}
+      {has("interrupteur") && (
+        <group position={[-0.1, 0.32, 0.27]}>
+          <mesh>
+            <boxGeometry args={[0.1, 0.07, 0.03]} />
+            <meshStandardMaterial color="#f4f1ea" />
+          </mesh>
+          <mesh position={[lightOn ? 0.02 : -0.02, 0, 0.02]}>
+            <boxGeometry args={[0.04, 0.05, 0.02]} />
+            <meshStandardMaterial color={lightOn ? "#5fd38a" : "#9aa3ad"} />
+          </mesh>
+        </group>
+      )}
+
+      {/* Le fil du circuit, de la pile à la lampe : cuivre ou ficelle */}
+      {(has("fil-cuivre") || has("ficelle")) && (
+        <mesh position={[-0.12, 0.5, -0.12]} rotation={[0, 0, 0.9]}>
+          <torusGeometry args={[0.16, 0.012, 6, 16, Math.PI]} />
+          <meshStandardMaterial color={has("fil-cuivre") ? "#c8773a" : "#e8dcc0"} metalness={has("fil-cuivre") ? 0.6 : 0} roughness={0.5} />
+        </mesh>
+      )}
+
+      {/* Le capteur de lumière, sur le dos : un petit œil jaune tourné vers le ciel */}
+      {has("capteur-lumiere") && (
+        <group position={[-0.2, 0.46, 0.14]}>
+          <mesh>
+            <cylinderGeometry args={[0.05, 0.06, 0.06, 12]} />
+            <meshStandardMaterial color="#1d2430" />
+          </mesh>
+          <mesh position={[0, 0.04, 0]}>
+            <sphereGeometry args={[0.035, 10, 8]} />
+            <meshStandardMaterial color="#ffd34d" emissive="#ffd34d" emissiveIntensity={0.6} />
+          </mesh>
+        </group>
+      )}
+
       {/* Le capteur de couleur, sous le nez */}
       {has("capteur-couleur") && (
         <group position={[0.24, 0.08, 0]}>
@@ -572,7 +650,7 @@ function Robot({
   const angle = ANGLE[state.pose.heading];
   const last = state.last;
   const sensing =
-    last?.kind === "sense" && last.sensed
+    (last?.kind === "sense" || last?.kind === "rule") && last.sensed
       ? { value: last.sensed.value, kind: last.sensed.cond.kind === "onColor" ? ("couleur" as const) : ("obstacle" as const) }
       : null;
 
@@ -780,8 +858,8 @@ function Terrain(props: SceneProps & { width: number; height: number }) {
             </>
           )}
           {ch === "*" && <GoldStar />}
-          {(ch === "m" || ch === "u" || ch === "n") && !state.taken.has(k) && (
-            <Item kind={ch === "m" ? "mangue" : ch === "u" ? "seau" : "graine"} />
+          {(ch === "m" || ch === "u" || ch === "n" || ch === "f") && !state.taken.has(k) && (
+            <Item kind={ch === "m" ? "mangue" : ch === "u" ? "seau" : ch === "f" ? "filet" : "graine"} />
           )}
           {ch === "K" && (
             <Basket
@@ -822,7 +900,8 @@ function SceneContent(props: SceneProps) {
   const height = props.rows.length;
   const width = props.rows[0]?.length ?? 1;
   const poseRef = useRef({ x: 0, z: 0, angle: 0 });
-  const night = Boolean(props.night);
+  // En mode règles, la nuit peut tomber pendant le programme (« quand la nuit tombe »).
+  const night = Boolean(props.night || props.state.last?.dark);
 
   return (
     <>

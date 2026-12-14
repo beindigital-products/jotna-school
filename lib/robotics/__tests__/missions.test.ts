@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARDS, countCards, flatten, parse } from "../cards";
-import { findChars, run, type Part } from "../engine";
+import { findChars, isRules, run, type Part } from "../engine";
 import { MISSIONS, roundsOf } from "../missions";
 import { hasGoldStar, missionStars, starsForRound, unlockedIds } from "../score";
 import { solve } from "../solver";
@@ -87,7 +87,9 @@ describe("missions robotiques", () => {
             if (!round.start) continue;
             const result = run(round.world, mission.solutionParts, round.start);
             if (mission.kind === "debug") {
-              expect(result.outcome).toBe("bump");
+              // Des règles mal ordonnées ne cognent pas toujours : la pirogue s'arrête trop tôt.
+              if (isRules(round.start)) expect(result.outcome).not.toBe("success");
+              else expect(result.outcome).toBe("bump");
               const a = flatten(round.start);
               const b = flatten(round.solution);
               expect(a.length).toBe(b.length);
@@ -105,8 +107,9 @@ describe("missions robotiques", () => {
   }
 
   it("chaque étape a au moins un défi en dernier, et un jeu de prédire ou de réparer", () => {
+    for (const chantier of ["ci", "cp", "ce1"] as const)
     for (const etape of [1, 2, 3] as const) {
-      const ofEtape = MISSIONS.filter((m) => m.chantier === "ci" && m.etape === etape);
+      const ofEtape = MISSIONS.filter((m) => m.chantier === chantier && m.etape === etape);
       expect(ofEtape.at(-1)?.defi, `étape ${etape}`).toBe(true);
       expect(ofEtape.some((m) => m.kind === "predict" || m.kind === "debug" || m.start), `étape ${etape}`).toBe(true);
     }

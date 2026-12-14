@@ -2,8 +2,8 @@
 
 Note de conception du 13 décembre 2026, issue de la revue pédagogique (point P0-6).
 Elle décrit ce que le moteur (`lib/robotics/engine.ts`) fait aujourd'hui, ce que
-les niveaux 3 à 6 demandent, et dans quel ordre le faire. Rien de ce qui suit
-« Ce qu'il faudra » n'est construit.
+les niveaux 3 à 6 demandent, et dans quel ordre le faire. Le point 1 (événements
+et règles) est construit depuis le 14 décembre 2026 ; le reste ne l'est pas.
 
 ## Ce qu'il fait aujourd'hui
 
@@ -31,7 +31,14 @@ les niveaux 3 à 6 demandent, et dans quel ordre le faire. Rien de ce qui suit
 
 ## Ordre proposé
 
-1. **Événements et règles** (niveau 3). Un second mode de programme, « règles » :
+1. **Événements et règles** (niveau 3, construit). Ce qui a été fait :
+   `Block` « when » (un déclencheur et des cartes), « go » et « stop » ; le
+   bouton et la nuit sont des moments (la règle joue une fois, à la tique où ils
+   arrivent : `World.taps`, `World.darkFrom`), l'obstacle et le vert sont des
+   états (la règle joue à chaque tique où ils sont vrais). Le programme finit
+   quand le moteur est arrêté et que plus rien ne change ; au-delà de 40 tiques,
+   verdict « endless ». Tests : `lib/robotics/__tests__/rules.test.ts`.
+   Prévu au départ : un second mode de programme, « règles » :
    une liste de paires « quand… alors… » évaluée à chaque instant du monde (une
    « tique »), avec priorité par l'ordre de la liste. Le monde avance d'une tique
    à la fois ; les blocs actuels deviennent une règle qui s'exécute à chaque tique.

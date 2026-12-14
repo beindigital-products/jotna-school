@@ -13,7 +13,6 @@
  */
 
 import type { Block, Part, World } from "./engine";
-import type { CardId } from "./cards";
 import type { Mission } from "./missions";
 
 const F: Block = { kind: "forward" };

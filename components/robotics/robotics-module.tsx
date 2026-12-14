@@ -32,7 +32,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CARDS, countCards, depths, flatten, openBlocks, parse, type CardId } from "@/lib/robotics/cards";
+import { CARDS, countCards, depths, flatten, isRuleCard, looseCards, openBlocks, parse, type CardId } from "@/lib/robotics/cards";
 import { pathOf, run, type Cell, type Part, type RunResult } from "@/lib/robotics/engine";
 import { CHANTIERS, PREVIEWS, pathOfChantier, roundsOf, type Mission, type Slot } from "@/lib/robotics/missions";
 import { beebotKeys } from "@/lib/robotics/beebot";
@@ -125,11 +125,15 @@ function ChunkyButton({
 }
 
 /** Une couleur d'option de l'appli (`Tile3D`) par famille de cartes. */
+/** Le mot du titre pour les mondes d'une mission, selon le décor. */
+const ROUND_WORD: Record<Mission["theme"], string> = { jardin: "jardin", marche: "allée", fleuve: "sortie", champs: "champ" };
+
 const FAMILY_TONE: Record<string, number | "neutre"> = {
   move: 0,
   act: 2,
   loop: 4,
   cond: 1,
+  event: 3,
   end: "neutre",
 };
 
@@ -464,7 +468,7 @@ function MissionScreen({
     // Réparer : on ne montre pas le résultat avant d'avoir lancé une fois. Les cartes qui lisent le monde
     // (« jusqu'à », « si ») ne se devinent pas : pas de fantôme.
     if (mission.kind === "debug" && launches === 0) return null;
-    if (cards.some((id) => CARDS[id].family === "cond")) return null;
+    if (cards.some((id) => CARDS[id].family === "cond" || CARDS[id].family === "event")) return null;
     const preview = run(round.world, parts, parse(cards));
     return pathOf(round.world, preview);
   }, [playback, mission, round, parts, cards, launches]);
@@ -570,6 +574,12 @@ function MissionScreen({
   const launch = (program: CardId[], stepMode = false) => {
     setFeedback(null);
     setSelected(null);
+    if (looseCards(program) > 0) {
+      // Une carte posée avant toute règle ne ferait rien : on le dit au lieu de lancer.
+      setFeedback("oups.loose");
+      say("oups.loose");
+      return;
+    }
     const result = run(round.world, parts, parse(program));
     setLaunches((n) => n + 1);
     setPlayback({ result, shown: stepMode ? 1 : 0, auto: !stepMode, from: 0 });
@@ -689,6 +699,24 @@ function MissionScreen({
   const level = depths(cards);
   const topPositions = level.map((d, i) => (d === 0 && cards[i] !== "end" ? i : -1)).filter((i) => i >= 0);
   const glowingCard = lastStep && playback ? (topPositions[lastStep.index] ?? -1) : -1;
+
+  // Le mode règles : une ligne par règle (une carte « quand » ouvre une ligne).
+  const rulesMission = mission.palette.some(isRuleCard) || (round.start ?? []).some((b) => b.kind === "when");
+  const rulesView = cards.some(isRuleCard);
+  const ruleRows: number[][] = [];
+  cards.forEach((id, i) => {
+    if (i === 0 || isRuleCard(id)) ruleRows.push([i]);
+    else ruleRows[ruleRows.length - 1].push(i);
+  });
+  const renderCard = (i: number) => (
+    <CardTile
+      id={cards[i]}
+      small
+      glowing={glowingCard === i}
+      selected={selected === i}
+      onClick={locked || mission.kind === "direct" ? undefined : () => setSelected(selected === i ? null : i)}
+    />
+  );
 
   const emptySlots = slots.filter((s) => !chosen[s.slot]).map((s) => s.slot);
   const inWorkbench = phase === "build";
@@ -871,27 +899,39 @@ function MissionScreen({
       {phase === "play" && (
         <div className="space-y-2 bg-[linear-gradient(180deg,#bfe6fb_0%,#f9efd2_45%,#f6dfa4_100%)] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           {/* Le programme */}
-          <div className="flex min-h-[80px] items-center gap-1.5 overflow-x-auto rounded-2xl border-2 border-amber-200 bg-[#fff7e0] p-2 shadow-inner">
+          <div
+            className={`flex min-h-[80px] gap-1.5 rounded-2xl border-2 border-amber-200 bg-[#fff7e0] p-2 shadow-inner ${
+              rulesView ? "flex-col" : "items-center overflow-x-auto"
+            }`}
+          >
             {cards.length === 0 && (
               <span className="px-2 text-sm font-semibold text-amber-800/70">
-                {mission.kind === "direct" ? "Touche une flèche !" : "Touche les cartes pour écrire le programme."}
+                {mission.kind === "direct"
+                  ? "Touche une flèche !"
+                  : rulesMission
+                    ? "Touche une carte « quand » pour commencer une règle."
+                    : "Touche les cartes pour écrire le programme."}
               </span>
             )}
-            {cards.map((id, i) => (
-              <div key={i} className="flex items-center" style={{ marginLeft: level[i] * 10 }}>
-                <CardTile
-                  id={id}
-                  small
-                  glowing={glowingCard === i}
-                  selected={selected === i}
-                  onClick={
-                    locked || mission.kind === "direct" ? undefined : () => setSelected(selected === i ? null : i)
-                  }
-                />
-              </div>
-            ))}
+            {rulesView
+              ? // Les règles, une par ligne : la carte « quand », une flèche, puis ce qu'elle fait.
+                ruleRows.map((row, r) => (
+                  <div key={r} className="flex flex-wrap items-center gap-1.5">
+                    {row.map((i, k) => (
+                      <div key={i} className="flex items-center gap-1.5">
+                        {k === 1 && isRuleCard(cards[row[0]]) && <span className="font-display text-lg font-extrabold text-amber-700">→</span>}
+                        {renderCard(i)}
+                      </div>
+                    ))}
+                  </div>
+                ))
+              : cards.map((_, i) => (
+                  <div key={i} className="flex items-center" style={{ marginLeft: level[i] * 10 }}>
+                    {renderCard(i)}
+                  </div>
+                ))}
             {!locked && mission.kind !== "direct" && (
-              <span className="ml-auto shrink-0 pl-2 font-display text-sm font-extrabold text-amber-800/70">
+              <span className={`shrink-0 pl-2 font-display text-sm font-extrabold text-amber-800/70 ${rulesView ? "self-end" : "ml-auto"}`}>
                 {countCards(cards)}/{maxBlocks}
               </span>
             )}
@@ -1000,7 +1040,7 @@ function TopBar({
       <div className="min-w-0 flex-1">
         <p className="truncate text-xs font-bold uppercase tracking-wide text-amber-700">
           {CHANTIERS[mission.chantier].title} · {mission.defi ? "Défi" : `Mission ${mission.number}`}
-          {round ? ` · jardin ${round}` : ""}
+          {round ? ` · ${ROUND_WORD[mission.theme]} ${round}` : ""}
         </p>
         <h1 className="truncate font-display text-lg font-extrabold">{mission.title}</h1>
       </div>

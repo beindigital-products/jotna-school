@@ -7,9 +7,13 @@
  * cartes une à une, sans glisser ; `parse` en tire les blocs imbriqués du
  * moteur, `flatten` fait le chemin inverse (solutions, programmes de départ).
  * Une carte ouverte qu'on n'a pas fermée se ferme toute seule à la fin.
+ *
+ * LES RÈGLES (CE1) : une carte « quand… » ouvre une règle, et la carte
+ * « quand » suivante la ferme toute seule (une règle ne se pose jamais dans une
+ * autre). Un programme de règles n'a donc pas besoin de carte « fin ».
  */
 
-import type { Block, Cond, Dir, FloorColor } from "./engine";
+import type { Block, Cond, Dir, FloorColor, Trigger } from "./engine";
 
 export type CardId =
   | "up"
@@ -31,12 +35,19 @@ export type CardId =
   | "until-green"
   | "if-obstacle"
   | "if-red"
+  | "when-button"
+  | "when-obstacle"
+  | "when-dark"
+  | "when-green"
+  | "go"
+  | "stop"
   | "end";
 
 export type Opener =
   | { kind: "repeat"; times: number }
   | { kind: "until"; cond: Cond }
-  | { kind: "if"; cond: Cond };
+  | { kind: "if"; cond: Cond }
+  | { kind: "when"; trigger: Trigger };
 
 export interface CardSpec {
   id: CardId;
@@ -45,7 +56,7 @@ export interface CardSpec {
   /** Ce que la carte fait, ou ce qu'elle ouvre. */
   action: { block: Block } | { open: Opener } | { end: true };
   /** La famille, qui donne la couleur de la carte. */
-  family: "move" | "act" | "loop" | "cond" | "end";
+  family: "move" | "act" | "loop" | "cond" | "event" | "end";
 }
 
 const arrow = (id: CardId, dir: Dir, label: string): CardSpec => ({
@@ -107,8 +118,46 @@ export const CARDS: Record<CardId, CardSpec> = {
     action: { open: { kind: "if", cond: colorCond("r") } },
     family: "cond",
   },
+  "when-button": {
+    id: "when-button",
+    label: "quand bouton",
+    action: { open: { kind: "when", trigger: { kind: "button" } } },
+    family: "event",
+  },
+  "when-obstacle": {
+    id: "when-obstacle",
+    label: "quand obstacle",
+    action: { open: { kind: "when", trigger: { kind: "obstacle" } } },
+    family: "event",
+  },
+  "when-dark": {
+    id: "when-dark",
+    label: "quand la nuit",
+    action: { open: { kind: "when", trigger: { kind: "dark" } } },
+    family: "event",
+  },
+  "when-green": {
+    id: "when-green",
+    label: "quand vert",
+    action: { open: { kind: "when", trigger: { kind: "color", color: "v" } } },
+    family: "event",
+  },
+  go: { id: "go", label: "démarre", action: { block: { kind: "go" } }, family: "move" },
+  stop: { id: "stop", label: "arrête", action: { block: { kind: "stop" } }, family: "move" },
   end: { id: "end", label: "fin", action: { end: true }, family: "end" },
 };
+
+/** Une carte « quand… » : elle ouvre une règle. */
+export function isRuleCard(id: CardId): boolean {
+  const { action } = CARDS[id];
+  return "open" in action && action.open.kind === "when";
+}
+
+/** Les cartes posées avant la première règle, dans un programme de règles : elles ne font rien. */
+export function looseCards(cards: readonly CardId[]): number {
+  const first = cards.findIndex(isRuleCard);
+  return first <= 0 ? 0 : first;
+}
 
 export function isOpener(id: CardId): boolean {
   return "open" in CARDS[id].action;
@@ -130,7 +179,8 @@ export function orphanEnds(cards: readonly CardId[]): number {
     if (id === "end") {
       if (open > 0) open -= 1;
       else orphans += 1;
-    } else if (isOpener(id)) open += 1;
+    } else if (isRuleCard(id)) open = 1;
+    else if (isOpener(id)) open += 1;
   }
   return orphans;
 }
@@ -140,6 +190,7 @@ export function openBlocks(cards: readonly CardId[]): number {
   let open = 0;
   for (const id of cards) {
     if (id === "end") open = Math.max(0, open - 1);
+    else if (isRuleCard(id)) open = 1;
     else if (isOpener(id)) open += 1;
   }
   return open;
@@ -155,12 +206,17 @@ export function parse(cards: readonly CardId[]): Block[] {
     const opener = frame.opener!;
     if (opener.kind === "repeat") parent.body.push({ kind: "repeat", times: opener.times, body: frame.body });
     else if (opener.kind === "until") parent.body.push({ kind: "until", cond: opener.cond, body: frame.body });
-    else parent.body.push({ kind: "if", cond: opener.cond, then: frame.body });
+    else if (opener.kind === "if") parent.body.push({ kind: "if", cond: opener.cond, then: frame.body });
+    else parent.body.push({ kind: "when", trigger: opener.trigger, body: frame.body });
   };
   for (const id of cards) {
     const { action } = CARDS[id];
     if ("block" in action) stack[stack.length - 1].body.push(action.block);
-    else if ("open" in action) stack.push({ opener: action.open, body: [] });
+    else if ("open" in action) {
+      // Une règle ferme tout ce qui est ouvert : elle se pose toujours au premier rang.
+      if (action.open.kind === "when") while (stack.length > 1) close();
+      stack.push({ opener: action.open, body: [] });
+    }
     else if (stack.length > 1) close();
   }
   while (stack.length > 1) close();
@@ -174,6 +230,10 @@ export function depths(cards: readonly CardId[]): number[] {
     if (id === "end") {
       depth = Math.max(0, depth - 1);
       return depth;
+    }
+    if (isRuleCard(id)) {
+      depth = 1;
+      return 0;
     }
     const mine = depth;
     if (isOpener(id)) depth += 1;
@@ -197,6 +257,10 @@ function cardOf(block: Block): CardId {
       return "water";
     case "light":
       return block.on ? "light-on" : "light-off";
+    case "go":
+      return "go";
+    case "stop":
+      return "stop";
     default:
       throw new Error(`Bloc sans carte : ${block.kind}`);
   }
@@ -216,6 +280,13 @@ function openerCard(block: Block): CardId {
     if (block.cond.kind === "obstacleAhead") return "if-obstacle";
     if (block.cond.kind === "onColor" && block.cond.color === "r") return "if-red";
   }
+  if (block.kind === "when") {
+    const trigger = block.trigger;
+    if (trigger.kind === "button") return "when-button";
+    if (trigger.kind === "obstacle") return "when-obstacle";
+    if (trigger.kind === "dark") return "when-dark";
+    if (trigger.kind === "color" && trigger.color === "v") return "when-green";
+  }
   throw new Error(`Bloc sans carte : ${block.kind}`);
 }
 
@@ -227,6 +298,9 @@ export function flatten(blocks: readonly Block[]): CardId[] {
       out.push(openerCard(block), ...flatten(block.body), "end");
     } else if (block.kind === "if") {
       out.push(openerCard(block), ...flatten(block.then), "end");
+    } else if (block.kind === "when") {
+      // La règle suivante, ou la fin du programme, ferme la règle : pas de carte « fin ».
+      out.push(openerCard(block), ...flatten(block.body));
     } else {
       out.push(cardOf(block));
     }

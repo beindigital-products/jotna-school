@@ -95,17 +95,18 @@ export const LEVELS: readonly RoboticsLevel[] = [
     learns: [
       "Se mettre à la place du robot : sa gauche n'est pas toujours la mienne.",
       "Prévoir où le robot arrivera avant de lancer.",
-      "Les règles « quand… alors » : quand il fait nuit, allume.",
+      "Les règles « quand… alors » : quand on touche le bouton, démarre ; quand la nuit tombe, allume.",
+      "Deux règles en même temps : celle du haut gagne.",
       "Le levier, les matériaux conducteurs ou isolants, l'interrupteur.",
-      "Dessiner son robot, le tester, dire ce qui marche.",
+      "Inventer son robot, le tester, dire ce qui marche.",
     ],
     etapes: [
       { title: "La pirogue a un avant", summary: "Avancer et tourner, prévoir l'arrivée, programmes de 10 cartes." },
-      { title: "Quand… alors", summary: "Réagir à un bouton, à un obstacle, à la nuit ; deux règles qui se gênent." },
-      { title: "Le levier et la pince", summary: "Soulever le filet, conducteur ou isolant, l'interrupteur, tester son idée." },
+      { title: "Quand… alors", summary: "Réagir au bouton, à un obstacle, à la nuit, au vert ; deux règles qui se gênent." },
+      { title: "Le levier et le circuit", summary: "Le levier soulève le filet, conducteur ou isolant, l'interrupteur, tester son idée." },
     ],
     realRobots: "Blue-Bot, Thymio, micro:bit avec une voiture, ou sans robot.",
-    available: false,
+    available: true,
   },
   {
     number: 4,

@@ -167,16 +167,27 @@ l'obstacle » imbriquées qui longent tout un couloir en L, ou une boucle
 monde a des « mains précises » : une pince qui se ferme sur rien arrête le
 programme (`strictHands`, verdict « miss »).
 
-### CE1 · « La pirogue-robot de Joal »
+### CE1 · « La pirogue-robot de Joal » (construit le 14 décembre 2026)
 
 Robot : une petite pirogue autonome qui rapporte les filets. Elle a un avant :
-« avance », « tourne à gauche », « tourne à droite ».
+« avance », « tourne à gauche », « tourne à droite ». Missions :
+`lib/robotics/missions-ce1.ts`.
 
 | Étape | Missions (type) | Axes |
 | --- | --- | --- |
-| 1. La pirogue a un avant | Sa gauche, ma gauche (programme, **construite**) · Où va-t-elle arriver ? (prédire) · Ma gauche, sa gauche, sur le papier (prédire) · Programmes de 10 cartes (programme) · Plusieurs chemins, le plus court (raccourcir) · Le filet oublié (réparer) · **Défi** | B |
-| 2. Quand… alors | Quand je touche le bouton (règles) · Quand il y a un obstacle, recule (règles) · Quand il fait nuit, allume (règles) · Deux règles qui se gênent (réparer : le rejeu montre quelle règle a joué) · Quelle règle d'abord ? (prédire) · Une règle de plus (règles) · **Défi** | C |
-| 3. Le levier et la pince | Le levier soulève le filet (monter) · Conducteur ou isolant (monter) · L'interrupteur (monter) · Dessiner sa pirogue-robot (atelier) · Tester, dire ce qui marche (sans écran) · La pince qui lâche (réparer) · **Défi** | D E F |
+| 1. La pirogue a un avant | Sa gauche, ma gauche (programme) · Où va-t-elle arriver ? (prédire, trois mondes) · Sa gauche, sur le papier (prédire : la pirogue regarde vers l'enfant) · Le long chenal (programme de 10 cartes) · Le plus court chemin (raccourcir) · La pirogue perdue (réparer) · **Défi : la remontée du fleuve** | B C |
+| 2. Quand… alors | Quand je touche le bouton (règles, trois distances) · Quand il y a un obstacle, tourne (règles) · Quand il fait nuit, allume (règles : on part à la nuit tombée, lampe éteinte le jour) · Deux règles qui se gênent (réparer : seule la première règle joue) · Quelle règle d'abord ? (prédire) · Les bouées vertes (règles : le vert fait tourner, l'obstacle arrête) · **Défi : la pêche de nuit** | C |
+| 3. Le levier et le circuit | Le levier soulève le filet (monter) · Conducteur ou isolant (monter : fil de cuivre ou ficelle) · L'interrupteur (monter) · Ma pirogue-robot (atelier) · Tester, dire ce qui marche (sans écran, jamais bloquant) · Le filet qui n'arrive pas (réparer) · **Défi : la pêche du soir** (monter puis programmer) | C D E F G |
+
+Le mode règles du moteur (voir `docs/module-robotique-moteur.md`) : une carte
+« quand » ouvre une règle et la suivante la ferme, sans carte « fin ». À chaque
+tique, la première règle vraie joue, puis le moteur avance si on l'a démarré ;
+au rejeu, la carte « quand » de la règle qui joue s'allume. L'écran montre une
+règle par ligne. Ce que le solveur a trouvé : « quand obstacle, arrête et
+allume » allumait la lampe le soir en arrivant ; les mondes de nuit font arriver
+la pirogue avant la nuit, et le but « lampe de nuit » refuse une lampe allumée
+le jour. Une seule carte « tourne à gauche » au départ menait au but par un
+raccourci : un rocher le bouche.
 
 ### CE2 · « L'arroseur des champs des Niayes »
 
@@ -373,10 +384,12 @@ Construit le 13 décembre 2026 :
 - un solveur qui sert aux tests (`lib/robotics/solver.ts`) : le « par » est le
   minimum, chaque notion enseignée est nécessaire, une carte fausse se corrige
   en une carte ;
-- le chantier CI complet (21 missions, trois mondes pour les missions-clés) et
-  le chantier CP complet (21 missions, le 14 décembre 2026), plus deux missions
-  d'avant-goût qui sont les premières des niveaux 3 et 4 (CE1 sa gauche et ma
-  gauche, CE2 jusqu'à la dalle verte) ;
+- le chantier CI complet (21 missions, trois mondes pour les missions-clés), les
+  chantiers CP et CE1 complets (21 missions chacun, le 14 décembre 2026), plus
+  une mission d'avant-goût, la première du niveau 4 (CE2 jusqu'à la dalle verte) ;
+- le mode règles « quand… alors » (bouton, obstacle, nuit, vert ; priorité par
+  l'ordre), le levier, le circuit de la lampe (fil de cuivre ou ficelle,
+  interrupteur) et le capteur de lumière, pour le CE1 ;
 - l'écran 3D (et 2D sans WebGL) : le monde, le robot construit de ses pièces,
   l'établi, les cartes qui passent à la ligne, les trois caméras, le pas à pas,
   l'aide graduée, les étoiles, la carte « En vrai » avec les touches du Bee-Bot ;
@@ -390,7 +403,7 @@ Construit le 13 décembre 2026 :
 
 À faire, dans l'ordre proposé :
 
-1. Les missions des niveaux 3 à 6 (84 missions, tableaux du §4), avec les
+1. Les missions des niveaux 4 à 6 (63 missions, tableaux du §4), avec les
    capacités du moteur listées dans `docs/module-robotique-moteur.md`.
 2. Allumer le module par école, puis le lier depuis l'accueil.
 3. Le garage, la panne du jour, le monde qui change (§5) : rien de cela n'est

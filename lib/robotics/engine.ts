@@ -13,6 +13,7 @@
  *   `S` une pierre (obstacle)   `T` un arbre (obstacle)   `A` l'âne (obstacle)
  *   `G` le drapeau à atteindre  `H` la case de Mame (à atteindre, la nuit)
  *   `m` une mangue à prendre    `u` le seau à prendre     `n` le sac de graines
+ *   `f` le filet de pêche, lourd : seul le levier le soulève
  *   `K` le panier où déposer    `p` un trou où planter (déposer une graine)
  *   `w` une plante à arroser    `*` l'étoile dorée (bonus, facultative)
  *   `r` `y` `v` une dalle rouge, jaune ou verte (le capteur de couleur les lit)
@@ -32,7 +33,7 @@
 
 export type Dir = "up" | "down" | "left" | "right";
 export type FloorColor = "r" | "y" | "v";
-export type ItemKind = "mangue" | "seau" | "graine";
+export type ItemKind = "mangue" | "seau" | "graine" | "filet";
 
 /** Les pièces qu'on monte sur un robot (`components/robotics/part-icons.tsx`). */
 export type Part =
@@ -42,12 +43,33 @@ export type Part =
   | "arrosoir"
   | "lampe"
   | "capteur-obstacle"
-  | "capteur-couleur";
+  | "capteur-couleur"
+  | "capteur-lumiere"
+  /** Un long bras sur un pivot : il soulève ce que la pince ne peut pas (le filet). */
+  | "levier"
+  /** Le fil du circuit de la lampe : le cuivre conduit, la ficelle non. */
+  | "fil-cuivre"
+  | "ficelle"
+  /** Il ouvre et ferme le circuit de la lampe : sans lui, le programme ne peut pas l'allumer. */
+  | "interrupteur";
 
 export type Cond =
   | { kind: "obstacleAhead" }
   | { kind: "freeAhead" }
   | { kind: "onColor"; color: FloorColor };
+
+/**
+ * CE QUI DÉCLENCHE UNE RÈGLE « QUAND… ALORS » (CE1).
+ * - `button` et `dark` sont des MOMENTS : la règle joue à la tique où l'on
+ *   touche le bouton, à la tique où la nuit tombe, et pas après.
+ * - `obstacle` et `color` sont des ÉTATS : la règle joue à chaque tique où
+ *   l'obstacle est devant, où le robot est sur la couleur.
+ */
+export type Trigger =
+  | { kind: "button" }
+  | { kind: "dark" }
+  | { kind: "obstacle" }
+  | { kind: "color"; color: FloorColor };
 
 /**
  * LE CATALOGUE FERMÉ DES BLOCS.
@@ -57,6 +79,8 @@ export type Cond =
  * - `water` : l'arrosoir arrose la plante sous le robot.
  * - `light` : la lampe s'allume ou s'éteint.
  * - `repeat`, `until`, `if` : les boucles et la condition.
+ * - `when` : une règle « quand… alors » (voir `run`, le mode règles) ; `go` et
+ *   `stop` y mettent le moteur en marche ou l'arrêtent.
  */
 export type Block =
   | { kind: "move"; dir: Dir }
@@ -68,7 +92,10 @@ export type Block =
   | { kind: "light"; on: boolean }
   | { kind: "repeat"; times: number; body: readonly Block[] }
   | { kind: "until"; cond: Cond; body: readonly Block[] }
-  | { kind: "if"; cond: Cond; then: readonly Block[]; else?: readonly Block[] };
+  | { kind: "if"; cond: Cond; then: readonly Block[]; else?: readonly Block[] }
+  | { kind: "when"; trigger: Trigger; body: readonly Block[] }
+  | { kind: "go" }
+  | { kind: "stop" };
 
 export type Goal =
   | { kind: "reach" }
@@ -77,6 +104,8 @@ export type Goal =
   | { kind: "plant" }
   | { kind: "water" }
   | { kind: "lightOn" }
+  /** La lampe est allumée à la fin, et ne l'a jamais été en plein jour (on garde la pile). */
+  | { kind: "nightLight" }
   | { kind: "reachColor"; color: FloorColor }
   /** Arrêté juste devant un obstacle, sans l'avoir touché (le capteur d'obstacle). */
   | { kind: "nearObstacle" };
@@ -92,6 +121,15 @@ export interface World {
    * « pose » partout dans une boucle contourneraient la notion.
    */
   strictHands?: boolean;
+  /**
+   * La lampe est sur un circuit à monter : pour l'allumer ou l'éteindre, il faut
+   * un fil qui conduit (`fil-cuivre`) et un interrupteur.
+   */
+  circuit?: boolean;
+  /** Mode règles : les tiques où l'on touche le bouton du robot (défaut : la tique 0). */
+  taps?: readonly number[];
+  /** Mode règles : la tique où la nuit tombe (le capteur de lumière la sent). */
+  darkFrom?: number;
 }
 
 export interface Cell {
@@ -112,7 +150,11 @@ export type StepKind =
   | "light"
   | "sense"
   | "no-part"
-  | "sleep";
+  | "sleep"
+  /** Mode règles : une règle a joué (son index est celui de sa carte « quand »). */
+  | "rule"
+  /** Mode règles : rien ne se passe pendant une tique, on attend un moment. */
+  | "wait";
 
 export interface Step {
   /** La carte de premier rang qui a produit ce pas (à partir de 0). */
@@ -130,9 +172,11 @@ export interface Step {
   sensed?: { cond: Cond; value: boolean; color: FloorColor | null };
   /** La case où l'objet a été pris, posé, arrosé (`pick`, `drop`, `water`). */
   target?: Cell;
+  /** Mode règles : il fait nuit pendant ce pas. */
+  dark?: boolean;
 }
 
-export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss";
+export type Outcome = "success" | "bump" | "unfinished" | "overshoot" | "no-part" | "sleep" | "too-long" | "miss" | "endless";
 
 export interface RunResult {
   steps: readonly Step[];
@@ -146,6 +190,9 @@ export interface RunResult {
 /** Au-delà, le programme tourne en rond : on l'arrête. */
 export const MAX_STEPS = 300;
 
+/** Mode règles : au-delà de tant de tiques, le robot ne s'arrête jamais (« endless »). */
+export const MAX_TICKS = 40;
+
 const DELTA: Record<Dir, Cell> = {
   up: { row: -1, col: 0 },
   down: { row: 1, col: 0 },
@@ -157,7 +204,7 @@ const LEFT_OF: Record<Dir, Dir> = { up: "left", left: "down", down: "right", rig
 const RIGHT_OF: Record<Dir, Dir> = { up: "right", right: "down", down: "left", left: "up" };
 
 const OBSTACLES = new Set(["S", "T", "A"]);
-const ITEM_OF: Record<string, ItemKind> = { m: "mangue", u: "seau", n: "graine" };
+const ITEM_OF: Record<string, ItemKind> = { m: "mangue", u: "seau", n: "graine", f: "filet" };
 const COLORS = new Set<FloorColor>(["r", "y", "v"]);
 
 export function turned(dir: Dir, side: "left" | "right"): Dir {
@@ -195,6 +242,7 @@ export function countBlocks(program: readonly Block[]): number {
     total += 1;
     if (block.kind === "repeat" || block.kind === "until") total += countBlocks(block.body);
     if (block.kind === "if") total += countBlocks(block.then) + countBlocks(block.else ?? []);
+    if (block.kind === "when") total += countBlocks(block.body);
   }
   return total;
 }
@@ -202,6 +250,25 @@ export function countBlocks(program: readonly Block[]): number {
 /** La pièce que demande une condition. */
 export function sensorFor(cond: Cond): Part {
   return cond.kind === "onColor" ? "capteur-couleur" : "capteur-obstacle";
+}
+
+/** La pièce que demande un déclencheur : le bouton est sur tous les robots. */
+export function triggerPart(trigger: Trigger): Part | null {
+  switch (trigger.kind) {
+    case "button":
+      return null;
+    case "dark":
+      return "capteur-lumiere";
+    case "obstacle":
+      return "capteur-obstacle";
+    case "color":
+      return "capteur-couleur";
+  }
+}
+
+/** Un programme en mode règles : au moins une carte « quand » au premier rang. */
+export function isRules(program: readonly Block[]): boolean {
+  return program.some((block) => block.kind === "when");
 }
 
 /** La pièce que demande un bloc d'action, s'il en demande une. */
@@ -230,6 +297,18 @@ class Stop extends Error {
 
 /**
  * Exécute un programme. `parts` : les pièces montées sur le robot.
+ *
+ * LE MODE RÈGLES (CE1, `docs/module-robotique-moteur.md`) : quand le programme
+ * a des cartes « quand », il n'est plus une suite lue une fois. Le monde avance
+ * d'une tique à la fois. À chaque tique :
+ *   1. on lit les règles dans l'ordre ; la PREMIÈRE dont le déclencheur est
+ *      vrai joue, et elle seule (l'ordre est la priorité) ;
+ *   2. ses cartes s'exécutent (tourner, allumer, démarrer, arrêter…) ;
+ *   3. si le moteur tourne, le robot avance d'une case.
+ * Le programme est fini quand le moteur est arrêté, que plus rien ne change et
+ * qu'aucun moment (bouton, nuit) n'est à venir. Au-delà de `MAX_TICKS`, le
+ * robot ne s'arrête jamais : verdict « endless ». Une carte posée hors d'une
+ * règle ne fait rien.
  */
 export function run(world: World, parts: readonly Part[], program: readonly Block[]): RunResult {
   const rows = world.rows;
@@ -256,10 +335,15 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
   const targets = findChars(rows, "GH").map(key);
 
   const steps: Step[] = [];
+  const rulesMode = isRules(program);
+  let dark = false;
+  let motor = false;
+  let litByDay = false;
 
   let everMet = false;
   const push = (index: number, kind: StepKind, extra: Partial<Step> = {}) => {
-    steps.push({ index, kind, at, heading, carrying, lightOn, ...extra });
+    steps.push({ index, kind, at, heading, carrying, lightOn, ...(rulesMode ? { dark } : {}), ...extra });
+    if (lightOn && !dark) litByDay = true;
     if (kind !== "sense" && goalsMet()) everMet = true;
     if (steps.length >= MAX_STEPS) throw new Stop("too-long");
   };
@@ -281,6 +365,8 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
           return plants.size > 0 && watered.size === plants.size;
         case "lightOn":
           return lightOn;
+        case "nightLight":
+          return lightOn && !litByDay;
         case "reachColor":
           return colorUnder() === goal.color;
         case "nearObstacle":
@@ -328,12 +414,20 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
     return value;
   };
 
+  let motorRule = -1;
   const exec = (blocks: readonly Block[], top: number | null) => {
     for (let i = 0; i < blocks.length; i++) {
       const block = blocks[i];
       const index = top ?? i;
       const part = partFor(block);
-      if (part) need(index, part);
+      if (part === "pince" && (carrying === "filet" || (block.kind === "pick" && carrying === null && items.get(key(at)) === "filet"))) {
+        // Le filet est trop lourd pour la pince : il faut le levier.
+        need(index, "levier");
+      } else if (part) need(index, part);
+      if (part === "lampe" && world.circuit) {
+        need(index, "fil-cuivre");
+        need(index, "interrupteur");
+      }
       switch (block.kind) {
         case "move":
           heading = block.dir;
@@ -397,8 +491,72 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
           if (test(index, block.cond)) exec(block.then, index);
           else exec(block.else ?? [], index);
           break;
+        case "go":
+          motor = true;
+          motorRule = index;
+          break;
+        case "stop":
+          motor = false;
+          break;
+        case "when":
+          // Une règle ne se pose pas dans une autre (`parse` les sépare).
+          break;
       }
     }
+  };
+
+  const holds = (trigger: Trigger, tick: number, wasDark: boolean): boolean => {
+    switch (trigger.kind) {
+      case "button":
+        return (world.taps ?? [0]).includes(tick);
+      case "dark":
+        return dark && !wasDark;
+      case "obstacle":
+        return blocked({ row: at.row + DELTA[heading].row, col: at.col + DELTA[heading].col });
+      case "color":
+        return colorUnder() === trigger.color;
+    }
+  };
+
+  const senseOf = (trigger: Trigger): Step["sensed"] => {
+    if (trigger.kind === "obstacle") return { cond: { kind: "obstacleAhead" }, value: true, color: colorUnder() };
+    if (trigger.kind === "color") return { cond: { kind: "onColor", color: trigger.color }, value: true, color: colorUnder() };
+    return undefined;
+  };
+
+  const snapshot = () =>
+    [key(at), heading, carrying ?? "-", lightOn, collected, delivered, planted.size, watered.size, motor].join("|");
+
+  const runRules = () => {
+    const rules = program.flatMap((block, index) => (block.kind === "when" ? [{ block, index }] : []));
+    const lastMoment = Math.max(0, ...(world.taps ?? [0]), world.darkFrom ?? 0);
+    let wasDark = false;
+    for (let tick = 0; tick < MAX_TICKS; tick++) {
+      dark = world.darkFrom !== undefined && tick >= world.darkFrom;
+      const before = snapshot();
+      const shown = steps.length;
+      let fired: (typeof rules)[number] | null = null;
+      for (const rule of rules) {
+        const part = triggerPart(rule.block.trigger);
+        if (part) need(rule.index, part);
+        if (holds(rule.block.trigger, tick, wasDark)) {
+          fired = rule;
+          break;
+        }
+      }
+      wasDark = dark;
+      if (fired) {
+        push(fired.index, "rule", { sensed: senseOf(fired.block.trigger) });
+        exec(fired.block.body, fired.index);
+      }
+      if (motor) {
+        need(motorRule, "roues");
+        step(motorRule);
+      }
+      if (!motor && tick >= lastMoment && snapshot() === before) return;
+      if (steps.length === shown) push(-1, "wait");
+    }
+    throw new Stop("endless");
   };
 
   let outcome: Outcome = "unfinished";
@@ -407,7 +565,8 @@ export function run(world: World, parts: readonly Part[], program: readonly Bloc
       push(0, "sleep", { part: "pile" });
       throw new Stop("sleep");
     }
-    exec(program, null);
+    if (rulesMode) runRules();
+    else exec(program, null);
     outcome = goalsMet() || world.goals.length === 0 ? "success" : everMet ? "overshoot" : "unfinished";
   } catch (error) {
     if (!(error instanceof Stop)) throw error;

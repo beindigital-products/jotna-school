@@ -20,6 +20,11 @@ export const PART_LABEL: Record<Part, string> = {
   lampe: "la lampe",
   "capteur-obstacle": "le capteur d'obstacle",
   "capteur-couleur": "le capteur de couleur",
+  "capteur-lumiere": "le capteur de lumière",
+  levier: "le levier",
+  "fil-cuivre": "le fil de cuivre",
+  ficelle: "la ficelle",
+  interrupteur: "l'interrupteur",
 };
 
 export function PartIcon({ part, className = "size-12" }: { part: Part; className?: string }) {
@@ -65,6 +70,42 @@ export function PartIcon({ part, className = "size-12" }: { part: Part; classNam
           <circle cx="25" cy="32" r="6" fill="#1d2430" />
           <circle cx="13" cy="32" r="2.5" fill="#7ef0e8" />
           <circle cx="25" cy="32" r="2.5" fill="#7ef0e8" />
+        </g>
+      )}
+      {part === "levier" && (
+        <g>
+          <path d="M6 52 L58 20" stroke="#a5602c" strokeWidth="7" strokeLinecap="round" />
+          <path d="M30 40 L22 56 H40 Z" fill="#7d8590" />
+          <rect x="48" y="8" width="14" height="12" rx="2" fill="#5d6f50" />
+          <path d="M6 52 v-10" stroke="#f0a030" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      )}
+      {part === "fil-cuivre" && (
+        <g fill="none" strokeLinecap="round">
+          <path d="M8 44 C 18 10, 30 58, 40 24 S 56 30, 58 14" stroke="#c8773a" strokeWidth="6" />
+          <circle cx="8" cy="44" r="5" fill="#3a3f47" />
+          <circle cx="58" cy="14" r="5" fill="#3a3f47" />
+        </g>
+      )}
+      {part === "ficelle" && (
+        <g fill="none" strokeLinecap="round">
+          <path d="M8 44 C 18 10, 30 58, 40 24 S 56 30, 58 14" stroke="#e8dcc0" strokeWidth="6" />
+          <path d="M8 44 C 18 10, 30 58, 40 24 S 56 30, 58 14" stroke="#b9a47a" strokeWidth="2" strokeDasharray="3 4" />
+        </g>
+      )}
+      {part === "interrupteur" && (
+        <g>
+          <rect x="10" y="16" width="44" height="32" rx="6" fill="#f4f1ea" stroke="#9aa3ad" strokeWidth="3" />
+          <rect x="30" y="22" width="16" height="20" rx="4" fill="#5fd38a" />
+          <circle cx="20" cy="32" r="4" fill="#9aa3ad" />
+        </g>
+      )}
+      {part === "capteur-lumiere" && (
+        <g>
+          <rect x="14" y="30" width="36" height="24" rx="6" fill="#3fa7a3" />
+          <circle cx="32" cy="42" r="7" fill="#1d2430" />
+          <circle cx="32" cy="42" r="3" fill="#ffd34d" />
+          <path d="M40 6 a13 13 0 1 0 12 18 a10 10 0 1 1 -12 -18 z" fill="#ffd34d" />
         </g>
       )}
       {part === "capteur-couleur" && (
@@ -153,6 +194,40 @@ export function CardGlyph({ id, className = "size-8" }: { id: CardId; className?
       return <span className={`${className} inline-block rounded-md border-2 border-white bg-[#6ab04c] shadow`} />;
     case "if-red":
       return <span className={`${className} inline-block rounded-md border-2 border-white bg-[#e74c3c] shadow`} />;
+    case "when-button":
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <circle cx="32" cy="34" r="24" fill="#5a6270" />
+          <circle cx="32" cy="32" r="16" fill="#e74c3c" />
+          <circle cx="27" cy="27" r="5" fill="#ff8a7a" />
+        </svg>
+      );
+    case "when-obstacle":
+      return <PartIcon part="capteur-obstacle" className={className} />;
+    case "when-dark":
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <rect x="2" y="2" width="60" height="60" rx="12" fill="#1e2a4a" />
+          <path d="M36 12 a20 20 0 1 0 16 30 a16 16 0 1 1 -16 -30 z" fill="#ffd34d" />
+          <circle cx="16" cy="16" r="2.5" fill="#fff" />
+          <circle cx="50" cy="20" r="2" fill="#fff" />
+        </svg>
+      );
+    case "when-green":
+      return <span className={`${className} inline-block rounded-md border-2 border-white bg-[#6ab04c] shadow`} />;
+    case "go":
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden>
+          <path d="M6 3 L21 12 L6 21 Z" fill="currentColor" />
+        </svg>
+      );
+    case "stop":
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <path d="M22 4 h20 l18 18 v20 l-18 18 h-20 l-18 -18 v-20 z" fill="#e74c3c" />
+          <rect x="18" y="27" width="28" height="10" rx="3" fill="#fff" />
+        </svg>
+      );
     case "end":
       return (
         <svg viewBox="0 0 24 24" className={className} aria-hidden>
